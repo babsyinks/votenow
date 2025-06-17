@@ -1,4 +1,4 @@
-import axios from "axios";
+import { useAxios } from "hooks/useAxios";
 import React, { useEffect } from "react";
 import { useDispatch } from "react-redux";
 import useOrientation from "hooks/useOrientation";
