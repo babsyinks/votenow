@@ -1,5 +1,6 @@
 import {
   createOrganization,
+  getOrganizations,
   getOrganization,
   updateOrganization,
   deleteOrganization,
@@ -9,6 +10,7 @@ import { organizationService } from "../../services";
 jest.mock("../../services", () => ({
   organizationService: {
     createOrganization: jest.fn(),
+    getOrganizationsForUser: jest.fn(),
     getOrganizationById: jest.fn(),
     updateOrganization: jest.fn(),
     deleteOrganization: jest.fn(),
@@ -62,6 +64,36 @@ describe("organizationController", () => {
       );
 
       await createOrganization(req, res, next);
+
+      expect(next).toHaveBeenCalledWith(error);
+    });
+  });
+
+  describe("getOrganizations", () => {
+    it("returns organizations for the authenticated user", async () => {
+      const organizations = [{ organization_id: "org-1", name: "Org1" }];
+      req.user = { user_id: "user-1" };
+      (
+        organizationService.getOrganizationsForUser as jest.Mock
+      ).mockResolvedValue(organizations);
+
+      await getOrganizations(req, res, next);
+
+      expect(organizationService.getOrganizationsForUser).toHaveBeenCalledWith(
+        "user-1",
+      );
+      expect(res.status).toHaveBeenCalledWith(200);
+      expect(res.json).toHaveBeenCalledWith(organizations);
+    });
+
+    it("calls next on error", async () => {
+      const error = new Error("DB error");
+      req.user = { user_id: "user-1" };
+      (
+        organizationService.getOrganizationsForUser as jest.Mock
+      ).mockRejectedValue(error);
+
+      await getOrganizations(req, res, next);
 
       expect(next).toHaveBeenCalledWith(error);
     });

@@ -17,6 +17,7 @@ import {
   TabsTrigger,
 } from "@/features/dashboard/components/ui/Tabs";
 import { toast } from "sonner";
+import { useAxios } from "hooks/useAxios";
 
 interface VotersSectionProps {
   electionId: string;
@@ -27,6 +28,7 @@ export const VotersSection = ({ electionId }: VotersSectionProps) => {
   const [email, setEmail] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { triggerRequest } = useAxios<{ permittedCount?: number }>();
 
   const handleAddEmail = () => {
     if (!email.trim()) {
@@ -57,14 +59,22 @@ export const VotersSection = ({ electionId }: VotersSectionProps) => {
 
     setIsSubmitting(true);
 
-    // TODO: Send to backend
-    setTimeout(() => {
+    const response = await triggerRequest({
+      params: {
+        method: "POST",
+        url: "/api/v1/election/voters",
+        data: { electionId, emails: voters },
+      },
+    });
+    if (response) {
       toast.success(
         `${voters.length} voter${voters.length > 1 ? "s" : ""} permitted successfully!`,
       );
       setVoters([]);
-      setIsSubmitting(false);
-    }, 1500);
+    } else {
+      toast.error("Could not permit voters");
+    }
+    setIsSubmitting(false);
   };
 
   const handleFileUpload = async (e: React.FormEvent) => {
@@ -77,12 +87,24 @@ export const VotersSection = ({ electionId }: VotersSectionProps) => {
 
     setIsSubmitting(true);
 
-    // TODO: Send to backend for processing
-    setTimeout(() => {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("electionId", electionId);
+    const response = await triggerRequest({
+      params: {
+        method: "POST",
+        url: "/api/v1/election/voters/import",
+        data: formData,
+      },
+      useDefaultJsonHeader: false,
+    });
+    if (response) {
       toast.success("File uploaded and voters processed successfully!");
       setFile(null);
-      setIsSubmitting(false);
-    }, 2000);
+    } else {
+      toast.error("Could not upload voter file");
+    }
+    setIsSubmitting(false);
   };
 
   return (

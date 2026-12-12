@@ -3,6 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
+// @ts-ignore
 const sib_api_v3_sdk_1 = __importDefault(require("sib-api-v3-sdk"));
 const defaultClient = sib_api_v3_sdk_1.default.ApiClient.instance;
 const apiKey = defaultClient.authentications["api-key"];

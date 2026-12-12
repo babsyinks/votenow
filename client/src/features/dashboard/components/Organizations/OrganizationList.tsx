@@ -9,6 +9,7 @@ import {
 } from "@/features/dashboard/components/ui/Card";
 import { Button } from "@/features/dashboard/components/ui/Button";
 import { CreateOrganizationDialog } from "./CreateOrganizationDialog";
+import { useAxios } from "hooks/useAxios";
 
 interface Organization {
   id: string;
@@ -26,14 +27,27 @@ export const OrganizationList = ({
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const { triggerRequest } = useAxios<Array<{
+    organization_id: string;
+    name: string;
+    description?: string;
+  }>>();
 
   useEffect(() => {
-    // TODO: Fetch organizations from backend
-    // Simulating API call
-    setTimeout(() => {
-      setOrganizations([]);
+    const fetchOrganizations = async () => {
+      const response = await triggerRequest({
+        params: { method: "GET", url: "/api/v1/organization/" },
+      });
+      setOrganizations(
+        (response || []).map((org) => ({
+          id: org.organization_id,
+          name: org.name,
+          description: org.description || "",
+        })),
+      );
       setIsLoading(false);
-    }, 1000);
+    };
+    fetchOrganizations();
   }, []);
 
   const handleCreateOrganization = (org: Organization) => {

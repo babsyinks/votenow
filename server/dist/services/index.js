@@ -22,6 +22,7 @@ exports.electionService = (0, electionService_1.default)({
     votesService: exports.votesService,
     contestantsService: exports.contestantsService,
     timerService: exports.timerService,
+    ElectionModel: models_1.Election,
 });
 exports.organizationService = (0, organizationService_1.default)(models_1.Organization, models_1.UserOrganization, models_1.Election);
 exports.authService = {

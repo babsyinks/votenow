@@ -1,8 +1,13 @@
 import { Request, Response, NextFunction } from "express";
 
 import type { Organization } from "../models/organization";
+import type { UserAttributesWithRoles } from "../models/user";
 import { organizationService } from "../services";
 import type { CreateOrganizationParams } from "../services/organizationService";
+
+interface AuthenticatedRequest extends Request {
+  user: UserAttributesWithRoles;
+}
 
 /**
  * Create a new organization and assign user to given role.
@@ -24,6 +29,24 @@ export const createOrganization = async (
     });
 
     res.status(201).json(org);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Retrieves all organizations for a given tenant.
+ */
+export const getOrganizations = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const { user_id } = (req as AuthenticatedRequest).user;
+    const organizations =
+      await organizationService.getOrganizationsForUser(user_id);
+    res.status(200).json(organizations);
   } catch (error) {
     next(error);
   }
@@ -104,6 +127,7 @@ export const deleteOrganization = async (
 
 export default {
   createOrganization,
+  getOrganizations,
   getOrganization,
   updateOrganization,
   deleteOrganization,

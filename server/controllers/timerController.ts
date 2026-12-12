@@ -14,9 +14,10 @@ export const setTimer = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const { startDate, endDate } = req.body as {
+    const { startDate, endDate, electionId } = req.body as {
       startDate?: string | Date;
       endDate?: string | Date;
+      electionId?: string;
     };
 
     if (!startDate || !endDate) {
@@ -28,10 +29,22 @@ export const setTimer = async (
       raw: true,
     })) as Timer[];
 
-    if (timers.length === 0) {
-      await timerService.createTimer(req.body);
+    const matchingTimer = electionId
+      ? timers.find((timer) => timer.election_id === electionId)
+      : timers[0];
+
+    const timerData = {
+      startDate: startDate ? new Date(startDate) : undefined,
+      endDate: endDate ? new Date(endDate) : undefined,
+      ...(electionId ? { election_id: electionId } : {}),
+    };
+
+    if (!matchingTimer) {
+      await timerService.createTimer(
+        timerData as Parameters<typeof timerService.createTimer>[0],
+      );
     } else {
-      await timerService.updateExistingTimer(timers[0], req.body);
+      await timerService.updateExistingTimer(matchingTimer, timerData);
     }
 
     res.json({ startDate, endDate });

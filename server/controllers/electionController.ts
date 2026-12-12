@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 
 import type { UserAttributesWithRoles } from "../models/user";
 import { electionService } from "../services";
+import generateCustomError from "../utils/generateCustomError";
 
 // Extend Express Request to include `user` (since you access req.user)
 export interface AuthenticatedRequest extends Request {
@@ -17,11 +18,6 @@ export const addNewContestant = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    if (!req.file) {
-      res.status(400).json({ error: "No file uploaded" });
-      return;
-    }
-
     const { surname, firstName, post, manifesto, election_id } = req.body;
 
     const newContestant = await electionService.createContestant({
@@ -29,7 +25,7 @@ export const addNewContestant = async (
       firstname: firstName,
       position: post,
       manifesto,
-      picture: req.file.path,
+      picture: req.file?.path || "",
       election_id,
     });
 
@@ -56,6 +52,91 @@ export const getElectionDetails = async (
       userId: user.user_id,
       username: user.username,
       role: user.role,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const createElection = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const { organizationId, name, mode = "demo" } = req.body as {
+      organizationId?: string;
+      name?: string;
+      mode?: "demo" | "live";
+    };
+
+    if (!organizationId || !name?.trim()) {
+      generateCustomError("Organization and election name are required", 400);
+      return;
+    }
+
+    const election = await electionService.createElection({
+      organization_id: organizationId,
+      name: name.trim(),
+      mode,
+    });
+    res.status(201).json(election);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getElections = async (
+  req: Request<{ organizationId: string }>,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const elections = await electionService.getElectionsByOrganization(
+      req.params.organizationId,
+    );
+    res.status(200).json(elections);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const permitVoters = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const { electionId, emails } = req.body as {
+      electionId?: string;
+      emails?: string[];
+    };
+
+    if (!electionId || !Array.isArray(emails) || emails.length === 0) {
+      generateCustomError("Election and at least one voter email are required", 400);
+      return;
+    }
+
+    res.status(200).json({ electionId, permittedCount: emails.length });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const importVoters = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    if (!req.file) {
+      generateCustomError("No voter file uploaded", 400);
+      return;
+    }
+
+    res.status(200).json({
+      electionId: req.body.electionId,
+      fileName: req.file.originalname,
     });
   } catch (error) {
     next(error);
@@ -110,6 +191,10 @@ export const deleteElection = async (
 export default {
   addNewContestant,
   getElectionDetails,
+  createElection,
+  getElections,
+  permitVoters,
+  importVoters,
   castVote,
   deleteElection,
 };

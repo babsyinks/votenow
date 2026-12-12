@@ -30,11 +30,11 @@ async function sendPasswordResetLink({
   await sendEmail({ toEmail, subject, htmlContent });
 }
 
-sendPasswordResetLink({
+/* sendPasswordResetLink({
   toEmail: "babawarunn@yahoo.com",
   resetCode: "123456",
 }).then((res) => {
   console.log("done");
-});
+}); */
 
 export default sendPasswordResetLink;

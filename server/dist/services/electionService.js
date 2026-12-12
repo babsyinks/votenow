@@ -6,8 +6,18 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.createElectionService = void 0;
 const electionHelpers_1 = require("../helpers/electionHelpers");
 const generateCustomError_1 = __importDefault(require("../utils/generateCustomError"));
-const createElectionService = ({ votesService, contestantsService, timerService, }) => {
+const election_1 = require("../models/election");
+const createElectionService = ({ votesService, contestantsService, timerService, ElectionModel = election_1.Election, }) => {
     return {
+        async createElection(data) {
+            return ElectionModel.create(data);
+        },
+        async getElectionsByOrganization(organizationId) {
+            const elections = await ElectionModel.findAll({
+                where: { organization_id: organizationId },
+            });
+            return elections.map((election) => election);
+        },
         /**
          * Create a new contestant.
          *

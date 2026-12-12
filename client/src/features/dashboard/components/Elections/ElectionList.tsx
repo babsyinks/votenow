@@ -19,6 +19,7 @@ import { useState, useEffect } from "react";
 import { CreateElectionDialog } from "./CreateElectionDialog";
 
 import { Badge } from "@/features/dashboard/components/ui/Badge";
+import { useAxios } from "hooks/useAxios";
 
 interface Election {
   id: string;
@@ -40,13 +41,30 @@ export const ElectionList = ({
   const [elections, setElections] = useState<Election[]>([]);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const { triggerRequest } = useAxios<Array<{
+    election_id: string;
+    name: string;
+    mode: "demo" | "live";
+  }>>();
 
   useEffect(() => {
-    // TODO: Fetch elections from backend
-    setTimeout(() => {
-      setElections([]);
+    const fetchElections = async () => {
+      const response = await triggerRequest({
+        params: {
+          method: "GET",
+          url: `/api/v1/election/organization/${organizationId}`,
+        },
+      });
+      setElections(
+        (response || []).map((election) => ({
+          id: election.election_id,
+          name: election.name,
+          status: "upcoming",
+        })),
+      );
       setIsLoading(false);
-    }, 1000);
+    };
+    fetchElections();
   }, [organizationId]);
 
   const handleCreateElection = (election: Election) => {
@@ -171,6 +189,7 @@ export const ElectionList = ({
       <CreateElectionDialog
         open={isCreateDialogOpen}
         onOpenChange={setIsCreateDialogOpen}
+        organizationId={organizationId}
         onCreateElection={handleCreateElection}
       />
     </div>

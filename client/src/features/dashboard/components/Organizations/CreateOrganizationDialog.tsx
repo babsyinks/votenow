@@ -11,6 +11,10 @@ import { Textarea } from "@/features/dashboard/components/ui/Textarea";
 import { Input } from "@/features/dashboard/components/ui/Input";
 import { Label } from "@/features/dashboard/components/ui/Label";
 import { toast } from "sonner";
+import { useSelector } from "react-redux";
+
+import { useAxios } from "hooks/useAxios";
+import { userInfo } from "features/user/userSlice";
 
 interface CreateOrganizationDialogProps {
   open: boolean;
@@ -30,6 +34,12 @@ export const CreateOrganizationDialog = ({
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { userId } = useSelector(userInfo);
+  const { triggerRequest } = useAxios<{
+    organization_id: string;
+    name: string;
+    description?: string;
+  }>();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,21 +51,27 @@ export const CreateOrganizationDialog = ({
 
     setIsSubmitting(true);
 
-    // TODO: Send to backend
-    setTimeout(() => {
-      const newOrg = {
-        id: Math.random().toString(36).substr(2, 9),
-        name,
-        description,
-      };
-
-      onCreateOrganization(newOrg);
+    const created = await triggerRequest({
+      params: {
+        method: "POST",
+        url: "/api/v1/organization",
+        data: { name: name.trim(), description: description.trim(), userId, role: "election-manager" },
+      },
+    });
+    if (created) {
+      onCreateOrganization({
+        id: created.organization_id,
+        name: created.name,
+        description: created.description || "",
+      });
       toast.success("Organization created successfully!");
       setName("");
       setDescription("");
-      setIsSubmitting(false);
       onOpenChange(false);
-    }, 1000);
+    } else {
+      toast.error("Could not create organization");
+    }
+    setIsSubmitting(false);
   };
 
   return (

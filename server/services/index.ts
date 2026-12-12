@@ -27,6 +27,7 @@ export const electionService = createElectionService({
   votesService,
   contestantsService,
   timerService,
+  ElectionModel: Election,
 });
 export const organizationService = createOrganizationService(
   Organization,

@@ -1,4 +1,4 @@
-import type { Transaction } from "sequelize";
+import { Op, type Transaction } from "sequelize";
 
 import { sequelize } from "../models";
 import type { Election } from "../models/election";
@@ -14,7 +14,7 @@ export interface CreateOrganizationParams {
 
 export interface OrganizationService {
   createOrganization(params: CreateOrganizationParams): Promise<Organization>;
-  getAllOrganizations(): Promise<Organization[]>;
+  getOrganizationsForUser(userId: string): Promise<Organization[]>;
   getOrganizationById(organizationId: string): Promise<Organization | null>;
   updateOrganization(
     organizationId: string,
@@ -63,10 +63,22 @@ export const createOrganizationService = (
     },
 
     /**
-     * Get all organizations.
+     * Get organizations that the user belongs to.
      */
-    async getAllOrganizations(): Promise<Organization[]> {
-      const organizations = await OrganizationModel.findAll();
+    async getOrganizationsForUser(userId: string): Promise<Organization[]> {
+      const memberships = await UserOrganizationModel.findAll({
+        where: { user_id: userId },
+        attributes: ["organization_id"],
+      });
+      const organizationIds = memberships.map(
+        (membership) => membership.organization_id,
+      );
+
+      if (organizationIds.length === 0) return [];
+
+      const organizations = await OrganizationModel.findAll({
+        where: { organization_id: { [Op.in]: organizationIds } },
+      });
       return organizations.map((org) => org.toJSON() as Organization);
     },
 

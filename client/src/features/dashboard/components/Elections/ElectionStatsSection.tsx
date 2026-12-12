@@ -6,6 +6,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/features/dashboard/components/ui/Card";
+import { useEffect, useState } from "react";
+import { useAxios } from "hooks/useAxios";
 
 interface Election {
   id: string;
@@ -24,20 +26,54 @@ export const ElectionStatsSection = ({
   election,
   showResults,
 }: ElectionStatsSectionProps) => {
-  // Mock data - TODO: Fetch from backend
-  const stats = {
-    totalVoters: 1250,
-    votedCount: showResults ? 987 : 543,
-    startDate: election.startDate || "2024-03-01",
-    endDate: election.endDate || "2024-03-15",
-    results: showResults
-      ? [
-          { candidate: "John Doe", position: "President", votes: 450 },
-          { candidate: "Jane Smith", position: "President", votes: 387 },
-          { candidate: "Mike Johnson", position: "Vice President", votes: 150 },
-        ]
-      : [],
-  };
+  const [stats, setStats] = useState({
+    totalVoters: 0,
+    votedCount: 0,
+    startDate: election.startDate || "",
+    endDate: election.endDate || "",
+    results: [] as Array<{ candidate: string; position: string; votes: number }>,
+  });
+  const { triggerRequest } = useAxios<{
+    electionData: Array<{
+      position?: string;
+      firstname?: string;
+      surname?: string;
+      votes?: string[];
+    }>;
+  }>();
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      const response = await triggerRequest({
+        params: { method: "GET", url: "/api/v1/election/details" },
+      });
+      if (!response) return;
+
+      const electionData = Array.isArray(response.electionData)
+        ? response.electionData
+        : [];
+      const results = showResults
+        ? electionData
+            .map((item) => ({
+              candidate: [item.firstname, item.surname].filter(Boolean).join(" "),
+              position: item.position || "",
+              votes: Array.isArray(item.votes) ? item.votes.length : 0,
+            }))
+            .filter((item) => item.candidate)
+        : [];
+      const voterIds = new Set(
+        electionData.flatMap((item) =>
+          Array.isArray(item.votes) ? item.votes : [],
+        ),
+      );
+      setStats((current) => ({
+        ...current,
+        votedCount: voterIds.size,
+        results,
+      }));
+    };
+    fetchStats();
+  }, [election.id, showResults]);
 
   return (
     <div className="space-y-6">

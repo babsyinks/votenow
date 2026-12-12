@@ -2,6 +2,7 @@ import express, { Router } from "express";
 
 import authRoutes from "./authRoutes";
 import electionRoutes from "./electionRoutes";
+import organizationRoutes from "./organizationRoutes";
 import oAuthRoutes from "./oauthRoutes";
 import refreshTokenRoute from "./refreshTokenRoute";
 import timerRoutes from "./timerRoutes";
@@ -11,6 +12,7 @@ const router: Router = express.Router();
 router.use("/auth", authRoutes);
 router.use("/oauth", oAuthRoutes);
 router.use("/election", electionRoutes);
+router.use("/organization", organizationRoutes);
 router.use("/timer", timerRoutes);
 router.use("/token", refreshTokenRoute);
 

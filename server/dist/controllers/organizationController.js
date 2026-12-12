@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deleteOrganization = exports.updateOrganization = exports.getOrganization = exports.createOrganization = void 0;
+exports.deleteOrganization = exports.updateOrganization = exports.getOrganization = exports.getOrganizations = exports.createOrganization = void 0;
 const services_1 = require("../services");
 /**
  * Create a new organization and assign user to given role.
@@ -21,6 +21,16 @@ const createOrganization = async (req, res, next) => {
     }
 };
 exports.createOrganization = createOrganization;
+const getOrganizations = async (_req, res, next) => {
+    try {
+        const organizations = await services_1.organizationService.getAllOrganizations();
+        res.status(200).json(organizations);
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.getOrganizations = getOrganizations;
 /**
  * Retrieves an organization by its ID.
  */
@@ -78,6 +88,7 @@ const deleteOrganization = async (req, res, next) => {
 exports.deleteOrganization = deleteOrganization;
 exports.default = {
     createOrganization: exports.createOrganization,
+    getOrganizations: exports.getOrganizations,
     getOrganization: exports.getOrganization,
     updateOrganization: exports.updateOrganization,
     deleteOrganization: exports.deleteOrganization,

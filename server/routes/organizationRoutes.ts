@@ -9,7 +9,13 @@ import {
 const router: Router = express.Router();
 router.use(express.json());
 
-router.post("/organization", organizationController.createOrganization);
+router.post("/", organizationController.createOrganization);
+
+router.get(
+  "/",
+  checkAuthenticationStatus,
+  organizationController.getOrganizations,
+);
 
 router.get(
   "/organization/:id",

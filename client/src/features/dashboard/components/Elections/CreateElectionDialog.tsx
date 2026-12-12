@@ -10,10 +10,12 @@ import { Button } from "@/features/dashboard/components/ui/Button";
 import { Input } from "@/features/dashboard/components/ui/Input";
 import { Label } from "@/features/dashboard/components/ui/Label";
 import { toast } from "sonner";
+import { useAxios } from "hooks/useAxios";
 
 interface CreateElectionDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  organizationId?: string;
   onCreateElection: (election: {
     id: string;
     name: string;
@@ -24,10 +26,15 @@ interface CreateElectionDialogProps {
 export const CreateElectionDialog = ({
   open,
   onOpenChange,
+  organizationId,
   onCreateElection,
 }: CreateElectionDialogProps) => {
   const [name, setName] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { triggerRequest } = useAxios<{
+    election_id: string;
+    name: string;
+  }>();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,20 +46,32 @@ export const CreateElectionDialog = ({
 
     setIsSubmitting(true);
 
-    // TODO: Send to backend
-    setTimeout(() => {
-      const newElection = {
-        id: Math.random().toString(36).substr(2, 9),
-        name,
-        status: "upcoming" as const,
-      };
+    if (!organizationId) {
+      toast.error("Please select an organization");
+      setIsSubmitting(false);
+      return;
+    }
 
-      onCreateElection(newElection);
+    const created = await triggerRequest({
+      params: {
+        method: "POST",
+        url: "/api/v1/election/",
+        data: { organizationId, name: name.trim(), mode: "demo" },
+      },
+    });
+    if (created) {
+      onCreateElection({
+        id: created.election_id,
+        name: created.name,
+        status: "upcoming" as const,
+      });
       toast.success("Election created successfully!");
       setName("");
-      setIsSubmitting(false);
       onOpenChange(false);
-    }, 1000);
+    } else {
+      toast.error("Could not create election");
+    }
+    setIsSubmitting(false);
   };
 
   return (

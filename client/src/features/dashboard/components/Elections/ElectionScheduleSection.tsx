@@ -11,6 +11,7 @@ import { Button } from "@/features/dashboard/components/ui/Button";
 import { Input } from "@/features/dashboard/components/ui/Input";
 import { Label } from "@/features/dashboard/components/ui/Label";
 import { toast } from "sonner";
+import { useAxios } from "hooks/useAxios";
 
 interface ElectionScheduleSectionProps {
   electionId: string;
@@ -26,6 +27,7 @@ export const ElectionScheduleSection = ({
     endDate: string;
   } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { triggerRequest } = useAxios<{ startDate: string; endDate: string }>();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,12 +44,24 @@ export const ElectionScheduleSection = ({
 
     setIsSubmitting(true);
 
-    // TODO: Send to backend
-    setTimeout(() => {
+    const response = await triggerRequest({
+      params: {
+        method: "POST",
+        url: "/api/v1/timer/set",
+        data: {
+          electionId,
+          startDate: new Date(startDate).toISOString(),
+          endDate: new Date(endDate).toISOString(),
+        },
+      },
+    });
+    if (response) {
       setSchedule({ startDate, endDate });
       toast.success("Election schedule set successfully!");
-      setIsSubmitting(false);
-    }, 1000);
+    } else {
+      toast.error("Could not set election schedule");
+    }
+    setIsSubmitting(false);
   };
 
   return (

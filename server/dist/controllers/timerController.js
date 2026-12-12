@@ -11,7 +11,7 @@ const generateCustomError_1 = __importDefault(require("../utils/generateCustomEr
  */
 const setTimer = async (req, res, next) => {
     try {
-        const { startDate, endDate } = req.body;
+        const { startDate, endDate, electionId } = req.body;
         if (!startDate || !endDate) {
             (0, generateCustomError_1.default)("Start and end dates must be set!", 400);
         }
@@ -19,11 +19,19 @@ const setTimer = async (req, res, next) => {
         const timers = (await services_1.timerService.getAllTimers({
             raw: true,
         }));
-        if (timers.length === 0) {
-            await services_1.timerService.createTimer(req.body);
+        const matchingTimer = electionId
+            ? timers.find((timer) => timer.election_id === electionId)
+            : timers[0];
+        const timerData = {
+            startDate: startDate ? new Date(startDate) : undefined,
+            endDate: endDate ? new Date(endDate) : undefined,
+            ...(electionId ? { election_id: electionId } : {}),
+        };
+        if (!matchingTimer) {
+            await services_1.timerService.createTimer(timerData);
         }
         else {
-            await services_1.timerService.updateExistingTimer(timers[0], req.body);
+            await services_1.timerService.updateExistingTimer(matchingTimer, timerData);
         }
         res.json({ startDate, endDate });
     }

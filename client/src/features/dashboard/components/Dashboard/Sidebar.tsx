@@ -20,7 +20,7 @@ export const Sidebar = () => {
     <aside className="w-64 bg-card border-r border-border hidden md:flex flex-col">
       <div className="p-6 border-b border-border">
         <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-          VoteHub
+          VoteNow
         </h1>
         <p className="text-sm text-muted-foreground mt-1 mb-0">
           Election Management

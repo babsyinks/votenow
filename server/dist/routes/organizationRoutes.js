@@ -41,8 +41,9 @@ const organizationController = __importStar(require("../controllers/organization
 const auth_1 = require("../middleware/auth");
 const router = express_1.default.Router();
 router.use(express_1.default.json());
-router.post("/organization", organizationController.addNewContestant);
-router.get("/organization", auth_1.checkAuthenticationStatus, organizationController.getElectionDetails);
-router.post("/vote", auth_1.checkAuthenticationStatus, organizationController.castVote);
-router.delete("/delete", auth_1.checkAuthorizationStatus, organizationController.deleteElection);
+router.post("/", organizationController.createOrganization);
+router.get("/", auth_1.checkAuthenticationStatus, organizationController.getOrganizations);
+router.get("/organization/:id", auth_1.checkAuthenticationStatus, organizationController.getOrganization);
+router.patch("/organization/:id", auth_1.checkAuthenticationStatus, organizationController.updateOrganization);
+router.delete("/organization/:id", auth_1.checkAuthorizationStatus, organizationController.deleteOrganization);
 exports.default = router;

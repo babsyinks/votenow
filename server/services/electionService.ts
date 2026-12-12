@@ -14,17 +14,35 @@ import type {
 } from "../models/contestants";
 import { Contestants } from "../models/contestants";
 import generateCustomError from "../utils/generateCustomError";
+import type { ElectionCreationAttributes } from "../models/election";
+import { Election } from "../models/election";
 
 export const createElectionService = ({
   votesService,
   contestantsService,
   timerService,
+  ElectionModel = Election,
 }: {
   votesService: VotesService;
   contestantsService: ContestantsService;
   timerService: TimerService;
+  ElectionModel?: typeof Election;
 }) => {
   return {
+    async createElection(
+      data: ElectionCreationAttributes,
+    ): Promise<Election> {
+      return ElectionModel.create(data);
+    },
+
+    async getElectionsByOrganization(
+      organizationId: string,
+    ): Promise<Election[]> {
+      const elections = await ElectionModel.findAll({
+        where: { organization_id: organizationId },
+      });
+      return elections.map((election) => election);
+    },
     /**
      * Create a new contestant.
      *

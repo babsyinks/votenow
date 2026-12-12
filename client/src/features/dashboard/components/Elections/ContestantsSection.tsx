@@ -20,6 +20,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/features/dashboard/components/ui/Card";
+import { useAxios } from "hooks/useAxios";
 
 interface Contestant {
   id: string;
@@ -46,6 +47,9 @@ export const ContestantsSection = ({
   const [manifesto, setManifesto] = useState("");
   const [picture, setPicture] = useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { triggerRequest } = useAxios<{
+    contestant: Contestant & { contestant_id?: string; picture?: string };
+  }>();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,28 +70,47 @@ export const ContestantsSection = ({
 
     setIsSubmitting(true);
 
-    // TODO: Send to backend
-    setTimeout(() => {
-      const newContestant: Contestant = {
-        id: Math.random().toString(36).substr(2, 9),
-        surname,
-        firstname,
-        position,
-        manifesto,
-        picture: picture ? URL.createObjectURL(picture) : undefined,
-      };
+    const formData = new FormData();
+    formData.append("surname", surname.trim());
+    formData.append("firstName", firstname.trim());
+    formData.append("post", position);
+    formData.append("manifesto", manifesto.trim());
+    formData.append("election_id", electionId);
+    if (picture) {
+      formData.append("picture", picture);
+    }
 
-      setContestants([...contestants, newContestant]);
+    const response = await triggerRequest({
+      params: {
+        method: "POST",
+        url: "/api/v1/election/contestants",
+        data: formData,
+      },
+      useDefaultJsonHeader: false,
+    });
+    if (response?.contestant) {
+      const created = response.contestant;
+      setContestants([
+        ...contestants,
+        {
+          id: created.contestant_id || created.id,
+          surname: created.surname,
+          firstname: created.firstname,
+          position: created.position,
+          manifesto: created.manifesto,
+          picture: created.picture,
+        },
+      ]);
       toast.success("Contestant added successfully!");
-
-      // Reset form
       setSurname("");
       setFirstname("");
       setPosition("");
       setManifesto("");
       setPicture(null);
-      setIsSubmitting(false);
-    }, 1000);
+    } else {
+      toast.error("Could not add contestant");
+    }
+    setIsSubmitting(false);
   };
 
   return (

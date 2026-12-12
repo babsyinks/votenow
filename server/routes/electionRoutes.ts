@@ -16,6 +16,23 @@ router.post(
   electionController.addNewContestant,
 );
 
+router.post("/", checkAuthenticationStatus, electionController.createElection);
+
+router.get(
+  "/organization/:organizationId",
+  checkAuthenticationStatus,
+  electionController.getElections,
+);
+
+router.post("/voters", checkAuthenticationStatus, electionController.permitVoters);
+
+router.post(
+  "/voters/import",
+  checkAuthenticationStatus,
+  upload.single("file"),
+  electionController.importVoters,
+);
+
 router.get(
   "/details",
   checkAuthenticationStatus,

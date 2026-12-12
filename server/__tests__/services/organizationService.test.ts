@@ -2,6 +2,7 @@ import { createOrganizationService } from "../../services/organizationService";
 import { Organization } from "../../models/organization";
 import { UserOrganization } from "../../models/userOrganization";
 import { Election } from "../../models/election";
+import { Op } from "sequelize";
 
 jest.mock("../../models", () => ({
   sequelize: {
@@ -27,6 +28,7 @@ describe("organizationService", () => {
     UserOrganizationModel = {
       create: jest.fn(),
       destroy: jest.fn(),
+      findAll: jest.fn(),
     } as any;
 
     ElectionModel = {
@@ -113,29 +115,39 @@ describe("organizationService", () => {
     });
   });
 
-  describe("getAllOrganizations", () => {
-    it("returns all organizations", async () => {
+  describe("getOrganizationsForUser", () => {
+    it("returns only organizations associated with the user's memberships", async () => {
+      (UserOrganizationModel.findAll as jest.Mock).mockResolvedValue([
+        { organization_id: "1" },
+      ]);
       const orgs = [
         {
           toJSON: jest
             .fn()
             .mockReturnValue({ organization_id: "1", name: "Org1" }),
         },
-        {
-          toJSON: jest
-            .fn()
-            .mockReturnValue({ organization_id: "2", name: "Org2" }),
-        },
       ];
       (OrganizationModel.findAll as jest.Mock).mockResolvedValue(orgs);
 
-      const result = await service.getAllOrganizations();
+      const result = await service.getOrganizationsForUser("user-1");
 
-      expect(OrganizationModel.findAll).toHaveBeenCalled();
-      expect(result).toEqual([
-        { organization_id: "1", name: "Org1" },
-        { organization_id: "2", name: "Org2" },
-      ]);
+      expect(UserOrganizationModel.findAll).toHaveBeenCalledWith({
+        where: { user_id: "user-1" },
+        attributes: ["organization_id"],
+      });
+      expect(OrganizationModel.findAll).toHaveBeenCalledWith({
+        where: { organization_id: { [Op.in]: ["1"] } },
+      });
+      expect(result).toEqual([{ organization_id: "1", name: "Org1" }]);
+    });
+
+    it("does not query organizations when the user has no memberships", async () => {
+      (UserOrganizationModel.findAll as jest.Mock).mockResolvedValue([]);
+
+      const result = await service.getOrganizationsForUser("user-1");
+
+      expect(OrganizationModel.findAll).not.toHaveBeenCalled();
+      expect(result).toEqual([]);
     });
   });
 
