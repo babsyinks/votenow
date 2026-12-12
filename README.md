@@ -1,0 +1,156 @@
+# VoteNow Voting App
+
+VoteNow Voting App is a React and Express voting application for managing organizations, elections, contestants, votes, timers, authentication, and results. The client runs in a browser, the server exposes API routes under `/api/v1`, and PostgreSQL stores application data.
+
+## Tech stack
+
+| Layer | Technology | Evidence |
+|---|---|---|
+| Frontend | React 18, TypeScript, Redux Toolkit, React Router | `source/client/package.json`, `source/client/src/` |
+| API | Express, TypeScript, Passport, JWT | `source/server/package.json`, `source/server/server.ts` |
+| Database | PostgreSQL with Sequelize; SQLite is used for tests | `source/server/config/config.ts`, `source/server/models/index.ts` |
+| Authentication | Email/password flows, OAuth, access/refresh tokens | `source/server/routes/authRoutes.ts`, `source/server/routes/oauthRoutes.ts` |
+| Media and email | Cloudinary and Brevo | `source/server/middleware/uploadMedia.ts`, `source/server/config/brevo.ts` |
+| Tests | Jest and React Testing Library | `source/server/package.json`, `source/client/package.json` |
+| Containers | Docker Compose, Dockerfiles, Nginx | `source/docker-compose.yml`, `source/client/Dockerfile`, `source/server/Dockerfile` |
+
+## Architecture / folder overview
+
+```text
+source/
+├── docker-compose.yml       # Client, PostgreSQL, and server services
+├── package.json             # Root development command
+├── client/
+│   ├── src/
+│   │   ├── pages/           # Route-level screens
+│   │   ├── routes/          # React Router configuration
+│   │   ├── features/        # Auth, election, timer, and result features
+│   │   ├── components/      # Shared UI components
+│   │   └── hooks/           # Axios and application hooks
+│   └── nginx/default.conf   # Static client serving configuration
+└── server/
+    ├── server.ts            # Express startup and /api/v1 mounting
+    ├── routes/              # Auth, OAuth, election, timer, and token routes
+    ├── controllers/         # Request handlers
+    ├── middleware/          # Authentication and media upload
+    ├── models/              # Sequelize models and associations
+    ├── migrations/          # PostgreSQL/Sequelize migrations
+    ├── strategies/social/   # Google, Facebook, and GitHub strategies
+    └── __tests__/           # Server tests
+```
+
+The client proxies API requests to `http://localhost:3001`. Docker exposes the client on port 3000 and the server on port 3001.
+
+## Prerequisites
+
+| Tool | Version | Source |
+|---|---|---|
+| Node.js | Server: 18.18.0; client Docker image: 14-alpine | `source/server/Dockerfile`, `source/client/Dockerfile.dev` |
+| PostgreSQL | 14 | `source/docker-compose.yml` |
+| npm | UNVERIFIED | `npm install` is used in Dockerfiles and startup script |
+| Docker | UNVERIFIED | `source/docker-compose.yml` |
+| Docker Compose | UNVERIFIED | `source/docker-compose.yml` |
+
+No project-wide Node.js version pin or `engines` field is present, so the Docker image versions are the most specific verified requirements.
+
+## Environment variables
+
+Create `source/.env` before starting the server or Docker Compose. The values below are names or safe placeholders, not secret values.
+
+| Variable | Purpose | Required? | Placeholder |
+|---|---|---|---|
+| `DATABASE_URL` | PostgreSQL connection string in production | Yes in production | `<postgresql-connection-url>` |
+| `CLOUDINARY_API_KEY` | Cloudinary upload authentication | Required for uploads | `<cloudinary-api-key>` |
+| `CLOUDINARY_API_SECRET` | Cloudinary upload authentication | Required for uploads | `<cloudinary-api-secret>` |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary account name | Required for uploads | `<cloudinary-cloud-name>` |
+| `ACCESS_TOKEN_SECRET` | Signs access tokens | Yes | `<access-token-secret>` |
+| `REFRESH_TOKEN_SECRET` | Signs refresh tokens | Yes | `<refresh-token-secret>` |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID | For Google OAuth | `<google-client-id>` |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret | For Google OAuth | `<google-client-secret>` |
+| `FACEBOOK_APP_ID` | Facebook OAuth application ID | For Facebook OAuth | `<facebook-app-id>` |
+| `FACEBOOK_APP_SECRET` | Facebook OAuth application secret | For Facebook OAuth | `<facebook-app-secret>` |
+| `GITHUB_CLIENT_ID` | GitHub OAuth client ID | For GitHub OAuth | `<github-client-id>` |
+| `GITHUB_CLIENT_SECRET` | GitHub OAuth client secret | For GitHub OAuth | `<github-client-secret>` |
+| `BREVO_API_KEY` | Brevo transactional email authentication | For email delivery | `<brevo-api-key>` |
+| `BREVO_VERIFIED_SENDER_EMAIL` | Verified sender used for application email | For email delivery | `<verified-sender-email>` |
+| `CLIENT_URL` | Browser base URL used in redirects and links | Yes | `http://localhost:3000` |
+| `PORT` | Server listening port; defaults to 3001 | No | `3001` |
+| `NODE_ENV` | Selects development, test, or production configuration | No; defaults to development | `development` |
+| `POSTGRES_USER` | Local Compose PostgreSQL username | Compose-managed | `<compose-postgres-user>` |
+| `POSTGRES_PASSWORD` | Local Compose PostgreSQL password | Compose-managed | `<compose-postgres-password>` |
+| `POSTGRES_DB` | Local Compose PostgreSQL database name | Compose-managed | `<compose-postgres-database>` |
+| `WAIT_HOSTS` | Docker wait tool's PostgreSQL host and port | Compose-managed | `<postgres-host>:<port>` |
+| `DOCKER_ID` | Docker Hub username used by CI | For Docker image pushes | `<docker-hub-username>` |
+| `DOCKER_PASSWORD` | Docker Hub credential used by CI | For Docker image pushes | `<docker-hub-credential>` |
+| `NPM_CONFIG_PRODUCTION` | Disables production dependency omission during the Render-style postbuild | Set by `render-postbuild` | `false` |
+
+## Local setup
+
+### Docker Compose
+
+Create `source/.env`, start the repository, and run:
+
+```bash
+cd source
+docker compose up --build
+```
+
+The server container waits for PostgreSQL, runs `npm install`, applies Sequelize migrations, and starts the server. Open `http://localhost:3000`. The API is available at `http://localhost:3001/api/v1`.
+
+Docker Compose is marked UNVERIFIED for a first-time run in this workspace because the repository notes say the Docker path was not tested after recent changes.
+
+### Manual setup
+
+1. Install and start PostgreSQL 14.
+2. Create the development database `votingAppDB` and use the configured development credentials in `source/server/config/config.ts`.
+3. Create `source/.env` with the required variables above.
+4. Install and run the application from the repository root:
+
+```bash
+cd source
+npm install
+npm run dev
+```
+
+The root `dev` script concurrently starts `source/server` with nodemon and `source/client` with React Scripts. The client uses port 3000 and the server defaults to port 3001.
+
+To apply migrations separately, use the server startup command sequence:
+
+```bash
+cd source/server
+npx sequelize-cli db:migrate
+npm start
+```
+
+## Running tests
+
+Run the server suite:
+
+```bash
+cd source/server
+npm test
+```
+
+Run the client suite once:
+
+```bash
+cd source/client
+npm test -- --watchAll=false
+```
+
+The server test environment uses in-memory SQLite; the client suite uses React Testing Library and Jest. There is no working root test command: the root `test` script exits with an error.
+
+## Deployment notes
+
+`source/.travis.yml` defines a CI pipeline that builds a server image, runs server tests in Docker, builds client and Nginx images, logs in to Docker Hub, and pushes the three images. It requires `DOCKER_ID` and `DOCKER_PASSWORD`.
+
+The server package also contains `render-postbuild`, which installs and builds the client before a Render-style deployment. Production hosting details and the final live hosting provider are UNVERIFIED. Docker deployment behavior is also UNVERIFIED because the repository notes indicate the Docker path was not tested after significant changes.
+
+## Known limitations
+
+- The root `npm test` script is a failing placeholder; use the server and client package scripts separately.
+- PostgreSQL development configuration uses fixed local credentials and must be replaced for any non-local environment.
+- The Docker Compose `.env` file is required but is not included in the repository.
+- The Docker Compose path may be stale or broken after recent changes; this is UNVERIFIED.
+- OAuth, Cloudinary, and Brevo integrations require external accounts and credentials.
+- The project is described in repository context as work in progress and not yet complete; feature completeness beyond the implemented routes and screens is UNVERIFIED.
