@@ -1,3 +1,5 @@
+import { Op } from "sequelize";
+
 import type { TimerAttributes, TimerCreationAttributes } from "../models/timer";
 import { Timer } from "../models/timer";
 
@@ -59,8 +61,14 @@ export const createTimerService = (TimerModel: typeof Timer) => {
      *
      * @returns Promise<number> number of destroyed rows
      */
-    async clearTimer(): Promise<number> {
-      return TimerModel.destroy({ truncate: true });
+    async clearTimer(electionIds?: string[]): Promise<number> {
+      if (!electionIds) {
+        return TimerModel.destroy({ truncate: true });
+      }
+      if (electionIds.length === 0) return 0;
+      return TimerModel.destroy({
+        where: { election_id: { [Op.in]: electionIds } },
+      });
     },
   };
 };

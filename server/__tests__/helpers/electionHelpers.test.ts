@@ -173,6 +173,34 @@ describe("electionControllerHelpers", () => {
       expect(result[0].position).toBe("president");
     });
 
+    it("should include custom positions after ranked positions", () => {
+      const additionalContestants: ContestantsAttributes[] = [
+        {
+          ...contestants[0],
+          contestant_id: "c4",
+          position: "general secretary",
+        },
+        { ...contestants[0], contestant_id: "c5", position: "Treasurer" },
+        { ...contestants[0], contestant_id: "c6", position: "Oluko" },
+        { ...contestants[0], contestant_id: "c7", position: "oluko" },
+      ];
+
+      const result = getAllContestantsElectionDetails({
+        contestants: [...contestants, ...additionalContestants],
+        votes: [],
+      });
+
+      expect(result.map(({ position }) => position)).toEqual([
+        "president",
+        "vice president",
+        "general secretary",
+        "Treasurer",
+        "Oluko",
+      ]);
+      expect(result[3].contestants).toHaveLength(1);
+      expect(result[4].contestants).toHaveLength(2);
+    });
+
     it("should add the second contestant in same position", () => {
       const contestants = [
         {

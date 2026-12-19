@@ -152,10 +152,21 @@ describe("timerController", () => {
   describe("cancelTimer", () => {
     it("clears timer and returns {}", async () => {
       (timerService.clearTimer as jest.Mock).mockResolvedValue(undefined);
+      req.body = undefined;
 
       await cancelTimer(req as Request, res as Response, next);
 
       expect(timerService.clearTimer).toHaveBeenCalled();
+      expect(res.json).toHaveBeenCalledWith({});
+    });
+
+    it("clears only the selected election timer", async () => {
+      (timerService.clearTimer as jest.Mock).mockResolvedValue(undefined);
+      req.body = { electionId: "election-1" };
+
+      await cancelTimer(req as Request, res as Response, next);
+
+      expect(timerService.clearTimer).toHaveBeenCalledWith(["election-1"]);
       expect(res.json).toHaveBeenCalledWith({});
     });
 

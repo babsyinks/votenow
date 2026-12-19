@@ -1,3 +1,5 @@
+import { Op } from "sequelize";
+
 import { createTimerService } from "../../services/timerService";
 
 describe("timerService", () => {
@@ -125,6 +127,17 @@ describe("timerService", () => {
       const result = await timerService.clearTimer();
 
       expect(Timer.destroy).toHaveBeenCalledWith({ truncate: true });
+      expect(result).toBe(1);
+    });
+
+    it("clears timers for the supplied elections only", async () => {
+      Timer.destroy.mockResolvedValue(1);
+
+      const result = await timerService.clearTimer(["election-1"]);
+
+      expect(Timer.destroy).toHaveBeenCalledWith({
+        where: { election_id: { [Op.in]: ["election-1"] } },
+      });
       expect(result).toBe(1);
     });
   });

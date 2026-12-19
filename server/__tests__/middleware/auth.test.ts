@@ -10,6 +10,8 @@ jest.mock("jsonwebtoken", () => ({ verify: jest.fn() }));
 
 jest.mock("../../models", () => ({
   User: { findOne: jest.fn() },
+  UserOrganization: { findOne: jest.fn() },
+  Election: { findByPk: jest.fn() },
 }));
 
 const mockUser = { user_id: 123, username: "John", role: "user" };
@@ -19,10 +21,14 @@ describe("Auth Middleware", () => {
   let req: Request, res: Response, next: NextFunction;
   const mockedJwtVerify = jwt.verify as jest.Mock;
   const mockedUserFindOne = models.User.findOne as jest.Mock;
+  const mockedMembershipFindOne = models.UserOrganization.findOne as jest.Mock;
+  const mockedElectionFindByPk = models.Election.findByPk as jest.Mock;
 
   beforeEach(() => {
     mockedJwtVerify.mockReturnValue({ user: { user_id: 123 } });
     req = { headers: {}, cookies: {} } as unknown as Request;
+    req.params = {};
+    req.body = {};
     res = {
       status: jest.fn().mockReturnThis(),
       json: jest.fn(),
@@ -126,16 +132,75 @@ describe("Auth Middleware", () => {
   });
 
   describe("checkAuthorizationStatus", () => {
-    it("returns 403 if not admin", async () => {
+    it("returns 403 if the user is not an election manager in the target organization", async () => {
       mockedUserFindOne.mockResolvedValue({ toJSON: () => mockUser });
+      req.params.id = "org-1";
+      mockedMembershipFindOne.mockResolvedValue(null);
 
       await checkAuthorizationStatus(req, res, next);
 
+      expect(mockedMembershipFindOne).toHaveBeenCalledWith({
+        where: {
+          user_id: mockUser.user_id,
+          organization_id: "org-1",
+          role: "election-manager",
+        },
+      });
       expect(res.status).toHaveBeenCalledWith(403);
       expect(res.json).toHaveBeenCalledWith({
         authorized: false,
         error: "John is unauthorized to access this resource.",
       });
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it("calls next when the user is an election manager for the target election", async () => {
+      mockedUserFindOne.mockResolvedValue({ toJSON: () => mockUser });
+      mockedElectionFindByPk.mockResolvedValue({
+        organization_id: "org-1",
+      });
+      mockedMembershipFindOne.mockResolvedValue({});
+      req.body = { electionId: "election-1" };
+
+      await checkAuthorizationStatus(req, res, next);
+
+      expect(mockedElectionFindByPk).toHaveBeenCalledWith("election-1");
+      expect(mockedMembershipFindOne).toHaveBeenCalledWith({
+        where: {
+          user_id: mockUser.user_id,
+          organization_id: "org-1",
+          role: "election-manager",
+        },
+      });
+      expect(req.user).toEqual(mockUser);
+      expect(next).toHaveBeenCalledTimes(1);
+    });
+
+    it("denies users when an election does not belong to the requested organization", async () => {
+      mockedUserFindOne.mockResolvedValue({ toJSON: () => mockUser });
+      mockedElectionFindByPk.mockResolvedValue({
+        organization_id: "org-1",
+      });
+      req.body = { electionId: "election-1", organizationId: "org-2" };
+
+      await checkAuthorizationStatus(req, res, next);
+
+      expect(mockedMembershipFindOne).not.toHaveBeenCalled();
+      expect(res.status).toHaveBeenCalledWith(403);
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it("returns 400 if an election manager request has no organization or election scope", async () => {
+      mockedUserFindOne.mockResolvedValue({ toJSON: () => mockUser });
+
+      await checkAuthorizationStatus(req, res, next);
+
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(res.json).toHaveBeenCalledWith({
+        authorized: false,
+        error: "An organization or election ID is required.",
+      });
+      expect(next).not.toHaveBeenCalled();
     });
 
     it("calls next if admin", async () => {
@@ -145,6 +210,7 @@ describe("Auth Middleware", () => {
       await checkAuthorizationStatus(req, res, next);
 
       expect(req.user).toEqual(mockAdmin);
+      expect(mockedMembershipFindOne).not.toHaveBeenCalled();
       expect(next).toHaveBeenCalledTimes(1);
     });
   });

@@ -18,8 +18,11 @@ const _initializeArrayOfContestants = (): (ElectionDetails | null)[] => {
 /**
  * Gets the current rank of a position. The ranks are arranged in ascending order between 0 and 10.
  */
-const _getCurrentPositionRank = (contestant: ContestantsAttributes): number => {
-  return positionRank[contestant.position.toLowerCase()];
+const _getCurrentPositionRank = (
+  contestant: ContestantsAttributes,
+): number | undefined => {
+  const rank = positionRank[contestant.position.toLowerCase()];
+  return Number.isInteger(rank) ? rank : undefined;
 };
 
 /**
@@ -152,30 +155,50 @@ export const getAllContestantsElectionDetails = ({
   contestants: ContestantsAttributes[];
   votes: VotesAttributes[];
 }): ElectionDetails[] => {
-  const arrOfContestants = _initializeArrayOfContestants();
+  const rankedPositions = _initializeArrayOfContestants();
+  const customPositions = new Map<string, ElectionDetails>();
 
   for (let contestant of contestants) {
     const rank = _getCurrentPositionRank(contestant);
-    let electionDetailsObj = arrOfContestants[rank];
+    let electionDetailsObj: ElectionDetails | null | undefined;
 
-    if (!electionDetailsObj) {
-      electionDetailsObj = _buildElectionDetailsObj({
-        votes,
-        contestant,
-      });
-      arrOfContestants[rank] = electionDetailsObj;
-    } else if (!_findContestant(electionDetailsObj.contestants, contestant)) {
+    if (rank === undefined) {
+      const positionKey = contestant.position.toLowerCase();
+      electionDetailsObj = customPositions.get(positionKey);
+      if (!electionDetailsObj) {
+        customPositions.set(
+          positionKey,
+          _buildElectionDetailsObj({ votes, contestant }),
+        );
+        continue;
+      }
+    } else {
+      electionDetailsObj = rankedPositions[rank];
+      if (!electionDetailsObj) {
+        rankedPositions[rank] = _buildElectionDetailsObj({
+          votes,
+          contestant,
+        });
+        continue;
+      }
+    }
+
+    if (!_findContestant(electionDetailsObj.contestants, contestant)) {
       const updated = _buildContestantsObj({
         votes,
         contestant,
       });
-      arrOfContestants[rank]!.contestants.push(updated);
+      electionDetailsObj.contestants.push(updated);
     }
   }
 
-  return arrOfContestants.filter(
-    (contestantObj): contestantObj is ElectionDetails => contestantObj !== null,
-  );
+  return [
+    ...rankedPositions.filter(
+      (contestantObj): contestantObj is ElectionDetails =>
+        contestantObj !== null,
+    ),
+    ...customPositions.values(),
+  ];
 };
 
 /**

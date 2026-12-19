@@ -181,7 +181,13 @@ export const deleteElection = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    await electionService.clearElectionData();
+    const { organizationId } =
+      (req.body as { organizationId?: string } | undefined) || {};
+    if (organizationId) {
+      await electionService.clearElectionData(organizationId);
+    } else {
+      await electionService.clearElectionData();
+    }
     res.json({ message: "success" });
   } catch (error) {
     next(error);

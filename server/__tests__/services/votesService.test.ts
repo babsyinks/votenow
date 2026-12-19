@@ -1,3 +1,5 @@
+import { Op } from "sequelize";
+
 describe("votesService", () => {
   let Votes: any;
   let votesService: ReturnType<
@@ -78,6 +80,16 @@ describe("votesService", () => {
       await votesService.clearVotes();
 
       expect(Votes.destroy).toHaveBeenCalledWith({ truncate: true });
+    });
+
+    it("deletes votes for the supplied elections only", async () => {
+      Votes.destroy.mockResolvedValue(1);
+
+      await votesService.clearVotes(["election-1"]);
+
+      expect(Votes.destroy).toHaveBeenCalledWith({
+        where: { election_id: { [Op.in]: ["election-1"] } },
+      });
     });
   });
 });

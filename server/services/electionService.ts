@@ -129,9 +129,22 @@ export const createElectionService = ({
      *
      * @returns Promise<void>
      */
-    async clearElectionData(): Promise<void> {
-      await votesService.clearVotes();
-      await timerService.clearTimer();
+    async clearElectionData(organizationId?: string): Promise<void> {
+      if (!organizationId) {
+        await votesService.clearVotes();
+        await timerService.clearTimer();
+        return;
+      }
+
+      const elections = await ElectionModel.findAll({
+        where: { organization_id: organizationId },
+        attributes: ["election_id"],
+      });
+      const electionIds = elections.map((election) => election.election_id);
+      if (electionIds.length === 0) return;
+
+      await votesService.clearVotes(electionIds);
+      await timerService.clearTimer(electionIds);
     },
   };
 };

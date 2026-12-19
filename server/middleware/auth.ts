@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt, { JwtPayload } from "jsonwebtoken";
 
-import { User } from "../models";
+import { Election, User, UserOrganization } from "../models";
 import type { UserAttributesWithRoles } from "../models/user";
 
 // Define a type for the decoded JWT payload
@@ -23,7 +23,8 @@ const checkAuthenticationStatus = async (
 };
 
 /**
- * Middleware to check if the user is authorized (admin only).
+ * Middleware to check if the user is an admin or an election manager in the
+ * organization targeted by the request.
  */
 const checkAuthorizationStatus = async (
   req: Request,
@@ -55,7 +56,11 @@ function _handleAuth(statusType: "authentication" | "authorization") {
       }
 
       if (statusType === "authorization") {
-        const denied = _denyAuthorizationIfNotAdmin({ res, user });
+        const denied = await _denyAuthorizationIfNotManager({
+          req,
+          res,
+          user,
+        });
         if (denied) return;
       }
       req.user = user;
@@ -69,23 +74,72 @@ function _handleAuth(statusType: "authentication" | "authorization") {
 }
 
 /**
- * Restricts access if user is not an admin.
+ * Restricts access to admins and election managers for their own organizations.
  */
-function _denyAuthorizationIfNotAdmin({
+async function _denyAuthorizationIfNotManager({
+  req,
+  res,
+  user,
+}: {
+  req: Request;
+  res: Response;
+  user: UserAttributesWithRoles;
+}): Promise<boolean> {
+  if (user.role === "admin") return false;
+
+  const body = req.body as
+    | { electionId?: string; organizationId?: string }
+    | undefined;
+  const organizationId =
+    req.params.id || req.params.organizationId || body?.organizationId;
+  let resourceOrganizationId = organizationId;
+
+  if (body?.electionId) {
+    const election = await Election.findByPk(body.electionId);
+    if (
+      !election ||
+      (organizationId && election.organization_id !== organizationId)
+    ) {
+      return _denyAuthorization({ res, user });
+    }
+    resourceOrganizationId = election.organization_id;
+  }
+
+  if (!resourceOrganizationId) {
+    res.status(400).json({
+      authorized: false,
+      error: "An organization or election ID is required.",
+    });
+    return true;
+  }
+
+  const membership = await UserOrganization.findOne({
+    where: {
+      user_id: user.user_id,
+      organization_id: resourceOrganizationId,
+      role: "election-manager",
+    },
+  });
+
+  if (!membership) {
+    return _denyAuthorization({ res, user });
+  }
+
+  return false;
+}
+
+function _denyAuthorization({
   res,
   user,
 }: {
   res: Response;
   user: UserAttributesWithRoles;
-}) {
-  if (user.role !== "admin") {
-    res.status(403).json({
-      authorized: false,
-      error: `${user.username} is unauthorized to access this resource.`,
-    });
-    return true;
-  }
-  return false;
+}): true {
+  res.status(403).json({
+    authorized: false,
+    error: `${user.username} is unauthorized to access this resource.`,
+  });
+  return true;
 }
 
 /**

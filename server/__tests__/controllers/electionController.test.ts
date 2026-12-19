@@ -168,14 +168,28 @@ describe("electionController", () => {
 
   describe("deleteElection", () => {
     it("should clear election data and return success", async () => {
+      req.body = undefined;
+
       await electionController.deleteElection(
         req as Request,
         res as Response,
         next,
       );
 
-      expect(electionService.clearElectionData).toHaveBeenCalled();
+      expect(electionService.clearElectionData).toHaveBeenCalledWith();
       expect(res.json).toHaveBeenCalledWith({ message: "success" });
+    });
+
+    it("should clear only election data for the requested organization", async () => {
+      req.body = { organizationId: "org-1" };
+
+      await electionController.deleteElection(
+        req as Request,
+        res as Response,
+        next,
+      );
+
+      expect(electionService.clearElectionData).toHaveBeenCalledWith("org-1");
     });
 
     it("should call next on error", async () => {

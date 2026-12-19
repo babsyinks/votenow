@@ -100,7 +100,13 @@ export const cancelTimer = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    await timerService.clearTimer();
+    const { electionId } =
+      (req.body as { electionId?: string } | undefined) || {};
+    if (electionId) {
+      await timerService.clearTimer([electionId]);
+    } else {
+      await timerService.clearTimer();
+    }
     res.json({});
   } catch (error) {
     next(error);
