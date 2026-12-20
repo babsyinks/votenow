@@ -1,35 +1,35 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import ElectionDetailsHeaderButtons from "features/election/components/ElectionDetailsHeaderButtons";
-import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { useAxios } from "hooks/useAxios";
 import useOrientation from "hooks/useOrientation";
-import { userNotAuthenticated } from "features/auth/userAuthSlice";
 import { BlockProps } from "components/ui/Block";
 import { ElectionDetailsHeaderButtonProps } from "features/election/components/ElectionDetailsHeaderButton";
 import { vi, type Mock } from "vitest";
-
-vi.mock("react-redux", () => ({
-  useDispatch: vi.fn(),
-}));
 
 vi.mock("react-router-dom", () => ({
   useNavigate: vi.fn(),
 }));
 
-vi.mock("hooks/useOrientation", () => vi.fn());
-vi.mock("hooks/useAxios", () => ({
-  useAxios: vi.fn(),
+vi.mock("hooks/useOrientation", () => ({ default: vi.fn() }));
+
+vi.mock("features/auth/components/SignOutButton", () => ({
+  default: () => <button data-testid="btn-Sign Out">Sign Out</button>,
 }));
 
-vi.mock("components/ui/Block", () => ({ children, type }: BlockProps) => (
-  <div data-testid={`block-${type}`}>{children}</div>
-));
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, type }: BlockProps) => (
+    <div data-testid={`block-${type}`}>{children}</div>
+  ),
+}));
 
 vi.mock(
   "features/election/components/ElectionDetailsHeaderButton",
-  () =>
-    ({ onClick, btnLabel, className }: ElectionDetailsHeaderButtonProps) => (
+  () => ({
+    default: ({
+      onClick,
+      btnLabel,
+      className,
+    }: ElectionDetailsHeaderButtonProps) => (
       <button
         onClick={onClick}
         className={className}
@@ -38,32 +38,27 @@ vi.mock(
         {btnLabel}
       </button>
     ),
+  }),
 );
 
 const mockNavigate = vi.fn();
-const mockDispatch = vi.fn();
-const mockTriggerRequest = vi.fn(() => Promise.resolve());
 
 describe("ElectionDetailsHeaderButtons", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
     (useNavigate as Mock).mockReturnValue(mockNavigate);
-    (useDispatch as Mock).mockReturnValue(mockDispatch);
-    (useAxios as Mock).mockReturnValue({
-      triggerRequest: mockTriggerRequest,
-    });
     (useOrientation as Mock).mockReturnValue(true); // portrait
   });
 
-  it("renders both buttons for admin role", () => {
+  it("renders the admin button for admin role", () => {
     render(<ElectionDetailsHeaderButtons role="admin" />);
 
     expect(screen.getByTestId("btn-Admin In")).toBeInTheDocument();
     expect(screen.getByTestId("btn-Sign Out")).toBeInTheDocument();
   });
 
-  it("renders only Sign Out button for non-admin role", () => {
+  it("does not render the admin button for non-admin role", () => {
     render(<ElectionDetailsHeaderButtons role="user" />);
 
     expect(screen.queryByTestId("btn-Admin In")).not.toBeInTheDocument();
@@ -94,24 +89,10 @@ describe("ElectionDetailsHeaderButtons", () => {
   });
 
   it("Does not navigate to /admin if user is not admin", () => {
-    render(<ElectionDetailsHeaderButtons role="admin" />);
+    render(<ElectionDetailsHeaderButtons role="user" />);
 
-    fireEvent.click(screen.getByTestId("btn-Admin In"));
+    expect(screen.queryByTestId("btn-Admin In")).not.toBeInTheDocument();
 
-    expect(mockNavigate).toHaveBeenCalledWith("/admin");
-  });
-
-  it("signs out user and dispatches logout action", async () => {
-    render(<ElectionDetailsHeaderButtons role="admin" />);
-
-    fireEvent.click(screen.getByTestId("btn-Sign Out"));
-
-    await new Promise((resolve) => setTimeout(resolve, 0));
-
-    expect(mockTriggerRequest).toHaveBeenCalledWith({
-      params: { method: "POST", url: "/api/v1/auth/signout" },
-    });
-
-    expect(mockDispatch).toHaveBeenCalledWith(userNotAuthenticated());
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 });

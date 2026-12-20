@@ -15,6 +15,7 @@ import SignIn from "@/pages/SignIn";
 import SignUpStart from "@/pages/SignUpStart";
 import VerifyCode from "@/pages/VerifyCode";
 import VotingProcess from "@/pages/VotingProcess";
+import AuthenticatedPageLayout from "@/layout/AuthenticatedPageLayout";
 
 export default function AppRoutes() {
   return (
@@ -27,12 +28,14 @@ export default function AppRoutes() {
       <Route path="/oauth-success" element={<OAuthSuccess />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password/:resetCode" element={<ResetPassword />} />
-      <Route path="/admin" element={<Admin />} />
+      <Route element={<AuthenticatedPageLayout />}>
+        <Route path="/admin" element={<Admin />} />
+        <Route path="/time" element={<ElectionTimerSettings />} />
+        <Route path="/results" element={<Results />} />
+        <Route path="/dashboard" element={<DashBoard />} />
+      </Route>
       <Route path="/vote" element={<VotingProcess />} />
-      <Route path="/time" element={<ElectionTimerSettings />} />
       <Route path="/help" element={<Help />} />
-      <Route path="/results" element={<Results />} />
-      <Route path="/dashboard" element={<DashBoard />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

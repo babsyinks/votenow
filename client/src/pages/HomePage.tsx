@@ -24,7 +24,7 @@ export default function HomePage() {
 
   return (
     <Main className="mnh-100vh">
-      <MainHeader />
+      <MainHeader userIsAuthenticated={userIsAuthenticated} />
       <ElectionStatusIndicator />
       <HeroSection userIsAuthenticated={userIsAuthenticated} />
       <MiniFeatureSection section={featureCardConfig.expect} />

@@ -6,7 +6,7 @@ export default function HeroSectionMessage() {
   return (
     <>
       <Heading type="h1" className="text-4xl-r fw-700 mb-1p5r ta-left">
-        Welcome to <Span className="text-aqua">VoteNow</Span>
+        Welcome to <Span className="text-gold-warm">VoteNow</Span>
       </Heading>
       <Paragraph className="text-xl-r mb-2p5r paragraph-white paragraph-md fw-bold"> 
         Your secure and reliable online voting platform. Whether you're running

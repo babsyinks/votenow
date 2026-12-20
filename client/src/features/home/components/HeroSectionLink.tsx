@@ -45,13 +45,13 @@ export default function HeroSectionLink({
         </Block>
       ) : (
         <Block type="flex-horz-fs" className="gap-1r">
+          <Link to="/signup-start">
+            <Button className="hero-sign-up-btn">{"Sign Up"}</Button>
+          </Link>
           <Link to="/signin">
-            <Button className="neutral-btn bg-blueviolet-cool fw-bold text-black">
+            <Button className="hero-sign-in-btn">
               {"Sign In"}
             </Button>
-          </Link>
-          <Link to="/signup-start">
-            <Button className="primary-btn fw-bold">{"Sign up"}</Button>
           </Link>
         </Block>
       )}

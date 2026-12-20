@@ -12,17 +12,21 @@ vi.mock('react-redux', () => ({
   useSelector: vi.fn(),
 }));
 
-vi.mock('components/ui/Block', () => ({ children, ...props }: BlockProps) => (
-  <div data-testid="block" {...props}>
-    {children}
-  </div>
-));
+vi.mock('components/ui/Block', () => ({
+  default: ({ children, ...props }: BlockProps) => (
+    <div data-testid="block" {...props}>
+      {children}
+    </div>
+  ),
+}));
 
-vi.mock('components/ui/Button', () => ({ children, ...props }: ButtonProps) => (
-  <button data-testid="button" {...props}>
-    {children}
-  </button>
-));
+vi.mock('components/ui/Button', () => ({
+  default: ({ children, ...props }: ButtonProps) => (
+    <button data-testid="button" {...props}>
+      {children}
+    </button>
+  ),
+}));
 
 describe('HeroSectionLink', () => {
   const mockUseSelector = useSelector as Mock;
@@ -42,11 +46,11 @@ describe('HeroSectionLink', () => {
 
     renderComponent({ userIsAuthenticated: true });
 
-    const button = screen.getByTestId('button');
+    const button = screen.getAllByTestId('button')[0];
     expect(button).toHaveTextContent('Go to Voting Page');
     expect(button.className).toContain('secondary-btn');
 
-    const link = screen.getByRole('link');
+    const link = screen.getAllByRole('link')[0];
     expect(link).toHaveAttribute('href', '/vote');
   });
 
@@ -55,12 +59,12 @@ describe('HeroSectionLink', () => {
 
     renderComponent({ userIsAuthenticated: true });
 
-    const button = screen.getByTestId('button');
+    const button = screen.getAllByTestId('button')[0];
     expect(button).toHaveTextContent('Go to Results Page');
     expect(button.className).toContain('neutral-btn');
     expect(button.className).toContain('bg-grey-mute');
 
-    const link = screen.getByRole('link');
+    const link = screen.getAllByRole('link')[0];
     expect(link).toHaveAttribute('href', '/results');
   });
 
@@ -72,15 +76,14 @@ describe('HeroSectionLink', () => {
     const buttons = screen.getAllByTestId('button');
     expect(buttons).toHaveLength(2);
 
-    expect(buttons[0]).toHaveTextContent('Sign In');
-    expect(buttons[0].className).toContain('neutral-btn');
-    expect(buttons[0].className).toContain('bg-blueviolet-cool');
+    expect(buttons[0]).toHaveTextContent('Sign Up');
+    expect(buttons[0].className).toContain('hero-sign-up-btn');
 
-    expect(buttons[1]).toHaveTextContent('Sign up');
-    expect(buttons[1].className).toContain('primary-btn');
+    expect(buttons[1]).toHaveTextContent('Sign In');
+    expect(buttons[1].className).toContain('hero-sign-in-btn');
 
     const links = screen.getAllByRole('link');
-    expect(links[0]).toHaveAttribute('href', '/signin');
-    expect(links[1]).toHaveAttribute('href', '/signup-start');
+    expect(links[0]).toHaveAttribute('href', '/signup-start');
+    expect(links[1]).toHaveAttribute('href', '/signin');
   });
 });

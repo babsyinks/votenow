@@ -1,30 +1,44 @@
 import { render, screen } from "@testing-library/react";
+import { configureStore } from "@reduxjs/toolkit";
+import { Provider } from "react-redux";
 import { InitialEntry } from "history";
 import { MemoryRouter } from "react-router-dom";
 import AppRoutes from "routes/AppRoutes";
+import userAuthReducer, { userAuthenticated } from "features/auth/userAuthSlice";
 import { vi } from "vitest";
 
-vi.mock("pages/HomePage", () => () => <div>Home Page</div>);
-vi.mock("pages/Register", () => () => <div>Register Page</div>);
-vi.mock("pages/SignIn", () => () => <div>Sign In Page</div>);
-vi.mock("pages/SignUpStart", () => () => <div>Sign Up Start Page</div>);
-vi.mock("pages/VerifyCode", () => () => <div>Verify Code Page</div>);
-vi.mock("pages/OAuthSuccess", () => () => <div>OAuth Success Page</div>);
-vi.mock("pages/ForgotPassword", () => () => <div>Forgot Password Page</div>);
-vi.mock("pages/ResetPassword", () => () => <div>Reset Password Page</div>);
-vi.mock("pages/Admin", () => () => <div>Admin Page</div>);
-vi.mock("pages/VotingProcess", () => () => <div>Voting Process Page</div>);
-vi.mock("pages/ElectionTimerSettings", () => () => <div>Election Timer Settings Page</div>);
-vi.mock("pages/Help", () => () => <div>Help Page</div>);
-vi.mock("pages/Results", () => () => <div>Results Page</div>);
-vi.mock("pages/NotFound", () => () => <div>404 Not Found</div>);
+vi.mock("pages/HomePage", () => ({ default: () => <div>Home Page</div> }));
+vi.mock("pages/Register", () => ({ default: () => <div>Register Page</div> }));
+vi.mock("pages/SignIn", () => ({ default: () => <div>Sign In Page</div> }));
+vi.mock("pages/SignUpStart", () => ({ default: () => <div>Sign Up Start Page</div> }));
+vi.mock("pages/VerifyCode", () => ({ default: () => <div>Verify Code Page</div> }));
+vi.mock("pages/OAuthSuccess", () => ({ default: () => <div>OAuth Success Page</div> }));
+vi.mock("pages/ForgotPassword", () => ({ default: () => <div>Forgot Password Page</div> }));
+vi.mock("pages/ResetPassword", () => ({ default: () => <div>Reset Password Page</div> }));
+vi.mock("pages/Admin", () => ({ default: () => <div>Admin Page</div> }));
+vi.mock("pages/VotingProcess", () => ({ default: () => <div>Voting Process Page</div> }));
+vi.mock("pages/ElectionTimerSettings", () => ({
+  default: () => <div>Election Timer Settings Page</div>,
+}));
+vi.mock("pages/Help", () => ({ default: () => <div>Help Page</div> }));
+vi.mock("pages/Results", () => ({ default: () => <div>Results Page</div> }));
+vi.mock("pages/NotFound", () => ({ default: () => <div>404 Not Found</div> }));
+vi.mock("pages/DashBoard", () => ({ default: () => <div>Dashboard Page</div> }));
 
-const renderWithRoute = (route: InitialEntry) =>
-  render(
-    <MemoryRouter initialEntries={[route]}>
-      <AppRoutes />
-    </MemoryRouter>
+const renderWithRoute = (route: InitialEntry, authenticated = false) => {
+  const store = configureStore({ reducer: { userAuth: userAuthReducer } });
+  if (authenticated) {
+    store.dispatch(userAuthenticated({ role: "user" }));
+  }
+
+  return render(
+    <Provider store={store}>
+      <MemoryRouter initialEntries={[route]}>
+        <AppRoutes />
+      </MemoryRouter>
+    </Provider>,
   );
+};
 
 describe("AppRoutes", () => {
   it("renders HomePage at '/'", () => {
@@ -68,18 +82,20 @@ describe("AppRoutes", () => {
   });
 
   it("renders Admin page at '/admin'", () => {
-    renderWithRoute("/admin");
+    renderWithRoute("/admin", true);
     expect(screen.getByText("Admin Page")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign Out" })).toBeInTheDocument();
   });
 
   it("renders VotingProcess page at '/vote'", () => {
-    renderWithRoute("/vote");
+    renderWithRoute("/vote", true);
     expect(screen.getByText("Voting Process Page")).toBeInTheDocument();
   });
 
   it("renders ElectionTimerSettings page at '/time'", () => {
-    renderWithRoute("/time");
+    renderWithRoute("/time", true);
     expect(screen.getByText("Election Timer Settings Page")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign Out" })).toBeInTheDocument();
   });
 
   it("renders Help page at '/help'", () => {
@@ -88,8 +104,28 @@ describe("AppRoutes", () => {
   });
 
   it("renders Results page at '/results'", () => {
-    renderWithRoute("/results");
+    renderWithRoute("/results", true);
     expect(screen.getByText("Results Page")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign Out" })).toBeInTheDocument();
+  });
+
+  it("renders a Sign Out button on the dashboard for authenticated users", () => {
+    renderWithRoute("/dashboard", true);
+    expect(screen.getByText("Dashboard Page")).toBeInTheDocument();
+    const signOutButton = screen.getByRole("button", { name: "Sign Out" });
+    expect(screen.getByRole("banner")).toContainElement(signOutButton);
+    expect(screen.getByRole("banner")).not.toHaveClass("fixed");
+  });
+
+  it("does not render a Sign Out button on protected routes when unauthenticated", () => {
+    renderWithRoute("/dashboard");
+    expect(screen.getByText("Dashboard Page")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Sign Out" })).not.toBeInTheDocument();
+  });
+
+  it("does not render a Sign Out button on public pages", () => {
+    renderWithRoute("/signin", true);
+    expect(screen.queryByRole("button", { name: "Sign Out" })).not.toBeInTheDocument();
   });
 
   it("renders NotFound page for unknown route", () => {

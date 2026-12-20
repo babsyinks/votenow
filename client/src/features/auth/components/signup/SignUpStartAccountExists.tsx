@@ -8,7 +8,7 @@ export default function SignUpStartAccountExists() {
   return (
     <AuthAlternativeAccessMeans
       question="Already have an account?"
-      btnLabel="Sign in"
+      btnLabel="Sign In"
       route="/signin"
     />
   );

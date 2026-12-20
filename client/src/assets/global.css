@@ -64,6 +64,8 @@ button:disabled {
   --palette-pink-soft: #f7c5f7;
   --palette-pink-mute: #fdd0d0;
 
+  --palette-gold-warm: #F59E0B;
+
   --palette-orange: #ffa500;
   --palette-orange-soft: #fff0d1;
 
@@ -109,6 +111,7 @@ button:disabled {
   --palette-blue-neo-faded: #d1e3f6;
   --palette-blue-neo-faded-lite: #e3edf7;
   --palette-blue-carpet-pattern: rgba(59, 130, 246, 0.2);
+  --palette-royal-blue: #1b6ce5;
 
   --palette-blueviolet: #8a2be2;
   --palette-blueviolet-cool: #7ab5fd;
@@ -587,6 +590,9 @@ button:disabled {
 .text-aqua {
   color: var(--palette-aqua);
 }
+.text-gold-warm{
+  color: var(--palette-gold-warm);
+}
 .text-red {
   color: var(--palette-red);
 }
@@ -746,6 +752,27 @@ button:disabled {
 }
 .bg-blueviolet-cool:hover {
   background: var(--palette-blueviolet-firm-lite);
+}
+.hero-sign-up-btn,
+.hero-sign-in-btn {
+  display: inline-flex;
+  padding: 0.75rem 2rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border-radius: 0.75rem;
+  transition: background-color 0.3s ease;
+}
+.hero-sign-up-btn {
+  background-color: var(--palette-white);
+  color: var(--palette-royal-blue);
+}
+.hero-sign-in-btn {
+  border: 1.5px solid var(--palette-white);
+  background-color: transparent;
+  color: var(--palette-white);
+}
+.hero-sign-in-btn:hover {
+  background-color: rgba(255, 255, 255, 0.12);
 }
 .bg-blueviolet-mute {
   background-color: var(--palette-blueviolet-mute);

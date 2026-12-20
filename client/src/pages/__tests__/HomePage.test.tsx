@@ -30,7 +30,13 @@ vi.mock("components/ui/Main", () => ({
 
 vi.mock("layout/MainHeader", () => ({
   __esModule: true,
-  default: () => <div data-testid="MainHeader" />,
+  default: ({
+    userIsAuthenticated,
+  }: {
+    userIsAuthenticated: boolean;
+  }) => (
+    <div data-testid="MainHeader" data-authenticated={userIsAuthenticated} />
+  ),
 }));
 
 vi.mock("layout/MainFooter", () => ({
@@ -95,7 +101,10 @@ describe("HomePage component", () => {
     render(<HomePage />);
 
     expect(screen.getByTestId("Main")).toBeInTheDocument();
-    expect(screen.getByTestId("MainHeader")).toBeInTheDocument();
+    expect(screen.getByTestId("MainHeader")).toHaveAttribute(
+      "data-authenticated",
+      "true",
+    );
     expect(screen.getByTestId("ElectionStatusIndicator")).toBeInTheDocument();
     expect(screen.getByTestId("HeroSection")).toHaveTextContent("true");
 
