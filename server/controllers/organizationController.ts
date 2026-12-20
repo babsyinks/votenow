@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from "express";
 
 import type { Organization } from "../models/organization";
 import type { UserAttributesWithRoles } from "../models/user";
-import { organizationService } from "../services";
+import { organizationService, userService } from "../services";
 import type { CreateOrganizationParams } from "../services/organizationService";
 
 interface AuthenticatedRequest extends Request {
@@ -29,6 +29,78 @@ export const createOrganization = async (
     });
 
     res.status(201).json(org);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const createAdminOrganization = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const { name, description, managerEmail } = req.body as {
+      name?: string;
+      description?: string;
+      managerEmail?: string;
+    };
+    const user = (req as AuthenticatedRequest).user;
+
+    if (user.role !== "admin") {
+      res
+        .status(403)
+        .json({ error: "Only administrators can create organizations" });
+      return;
+    }
+    if (!name?.trim() || !managerEmail?.trim()) {
+      res
+        .status(400)
+        .json({ error: "Organization name and manager email are required" });
+      return;
+    }
+
+    const manager = await userService.getUserByEmail(managerEmail.trim());
+    if (!manager) {
+      res.status(404).json({ error: "No user found with that manager email" });
+      return;
+    }
+
+    const organization = await organizationService.createOrganization({
+      name: name.trim(),
+      description: description?.trim(),
+      userId: manager.user_id,
+      role: "election-manager",
+    });
+    res.status(201).json(organization);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const searchOrganizations = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const user = (req as AuthenticatedRequest).user;
+    const name =
+      typeof req.query.name === "string" ? req.query.name.trim() : "";
+    if (user.role !== "admin") {
+      res
+        .status(403)
+        .json({ error: "Only administrators can search organizations" });
+      return;
+    }
+    if (!name) {
+      res.status(200).json([]);
+      return;
+    }
+
+    const organizations =
+      await organizationService.searchOrganizationsByName(name);
+    res.status(200).json(organizations);
   } catch (error) {
     next(error);
   }
@@ -127,6 +199,8 @@ export const deleteOrganization = async (
 
 export default {
   createOrganization,
+  createAdminOrganization,
+  searchOrganizations,
   getOrganizations,
   getOrganization,
   updateOrganization,

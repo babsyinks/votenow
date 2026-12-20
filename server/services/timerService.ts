@@ -31,6 +31,10 @@ export const createTimerService = (TimerModel: typeof Timer) => {
       return timer?.toJSON();
     },
 
+    async findTimerByElectionId(election_id: string): Promise<Timer | null> {
+      return TimerModel.findOne({ where: { election_id } });
+    },
+
     /**
      * Create a new timer.
      *

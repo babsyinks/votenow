@@ -15,8 +15,10 @@ export const createVotesService = (VotesModel: typeof Votes) => {
      *
      * @returns {Promise<VotesAttributes[]>}
      */
-    async getAllVotes(): Promise<VotesAttributes[]> {
-      const votes = await VotesModel.findAll();
+    async getAllVotes(electionId?: string): Promise<VotesAttributes[]> {
+      const votes = electionId
+        ? await VotesModel.findAll({ where: { election_id: electionId } })
+        : await VotesModel.findAll();
       return votes.map((vote) => vote.toJSON());
     },
 

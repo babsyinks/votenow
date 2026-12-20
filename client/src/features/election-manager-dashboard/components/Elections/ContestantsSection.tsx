@@ -83,7 +83,7 @@ export const ContestantsSection = ({
     const response = await triggerRequest({
       params: {
         method: "POST",
-        url: "/api/v1/election/contestants",
+        url: `/api/v1/election/contestants?electionId=${encodeURIComponent(electionId)}`,
         data: formData,
       },
       useDefaultJsonHeader: false,

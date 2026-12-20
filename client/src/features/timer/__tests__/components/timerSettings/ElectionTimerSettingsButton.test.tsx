@@ -1,4 +1,3 @@
-
 import { render, screen, fireEvent } from "@testing-library/react";
 import ElectionTimerSettingsButton from "features/timer/components/timerSettings/ElectionTimerSettingsButton";
 import { useDispatch } from "react-redux";
@@ -15,7 +14,9 @@ vi.mock("hooks/useAxios", () => ({
   useAxios: vi.fn(),
 }));
 
-vi.mock("features/timer/hooks/useResponsiveFontSize", () => vi.fn());
+vi.mock("features/timer/hooks/useResponsiveFontSize", () => ({
+  default: vi.fn(),
+}));
 
 vi.mock("features/timer/timerSlice", () => ({
   setTimerData: vi.fn(),
@@ -55,6 +56,7 @@ describe("ElectionTimerSettingsButton", () => {
       <ElectionTimerSettingsButton
         label="Set Timer"
         className="custom"
+        electionId="election-1"
         electionSchedule={electionSchedule}
         setEnableDone={setEnableDone}
         triggerSuccessToast={triggerSuccessToast}
@@ -69,7 +71,7 @@ describe("ElectionTimerSettingsButton", () => {
       params: {
         method: "POST",
         url: "/api/v1/timer/set",
-        data: electionSchedule,
+        data: { ...electionSchedule, election_id: "election-1" },
       },
     });
   });
@@ -79,6 +81,7 @@ describe("ElectionTimerSettingsButton", () => {
       <ElectionTimerSettingsButton
         label="Cancel Timer"
         className="custom"
+        electionId="election-1"
         electionSchedule={electionSchedule}
         setEnableDone={setEnableDone}
         triggerSuccessToast={triggerSuccessToast}
@@ -93,6 +96,7 @@ describe("ElectionTimerSettingsButton", () => {
       params: {
         method: "DELETE",
         url: "/api/v1/timer/cancel",
+        data: { election_id: "election-1" },
       },
     });
   });
@@ -110,6 +114,7 @@ describe("ElectionTimerSettingsButton", () => {
       <ElectionTimerSettingsButton
         label="Set Timer"
         className="custom"
+        electionId="election-1"
         electionSchedule={electionSchedule}
         setEnableDone={setEnableDone}
         triggerSuccessToast={triggerSuccessToast}
@@ -138,6 +143,7 @@ describe("ElectionTimerSettingsButton", () => {
       <ElectionTimerSettingsButton
         label="Cancel Timer"
         className="custom"
+        electionId="election-1"
         electionSchedule={electionSchedule}
         setEnableDone={setEnableDone}
         triggerSuccessToast={triggerSuccessToast}

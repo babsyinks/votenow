@@ -1,4 +1,3 @@
-
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import AdminFormDetails from "features/admin/components/AdminFormDetails";
 import { HeadingProps } from "components/ui/Heading";
@@ -9,74 +8,66 @@ import { AdminFormFieldTextProps } from "features/admin/components/AdminFormFiel
 import { AdminFormFieldTextAreaProps } from "features/admin/components/AdminFormFieldTextArea";
 import { vi, type Mock } from "vitest";
 
-vi.mock(
-  "components/ui/Heading",
-  () =>
-    ({ children, className }: HeadingProps) => (
-      <h1 data-testid="heading" className={className}>
-        {children}
-      </h1>
-    ),
-);
+vi.mock("components/ui/Heading", () => ({
+  default: ({ children, className }: HeadingProps) => (
+    <h1 data-testid="heading" className={className}>
+      {children}
+    </h1>
+  ),
+}));
 
-vi.mock("components/ui/Block", () => ({ children, type }: BlockProps) => (
-  <div data-testid="block" data-type={type}>
-    {children}
-  </div>
-));
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, type }: BlockProps) => (
+    <div data-testid="block" data-type={type}>
+      {children}
+    </div>
+  ),
+}));
 
-vi.mock(
-  "features/admin/components/AdminFormFieldText",
-  () =>
-    ({ label, name, value, onChange }: AdminFormFieldTextProps) => (
-      <div data-testid={`text-${name}`}>
-        <label htmlFor={name}>{label}</label>
-        <input
-          type="text"
-          id={name}
-          name={name}
-          value={value}
-          onChange={onChange}
-        />
-      </div>
-    ),
-);
+vi.mock("features/admin/components/AdminFormFieldText", () => ({
+  default: ({ label, name, value, onChange }: AdminFormFieldTextProps) => (
+    <div data-testid={`text-${name}`}>
+      <label htmlFor={name}>{label}</label>
+      <input
+        type="text"
+        id={name}
+        name={name}
+        value={value}
+        onChange={onChange}
+      />
+    </div>
+  ),
+}));
 
-vi.mock(
-  "features/admin/components/AdminFormFieldSelect",
-  () =>
-    ({ label, name, value, onChange }: AdminFormFieldSelectProps) => (
-      <div data-testid={`select-${name}`}>
-        <label htmlFor={name}>{label}</label>
-        <select id={name} name={name} value={value} onChange={onChange}>
-          <option value="president">President</option>
-          <option value="vice president">Vice President</option>
-        </select>
-      </div>
-    ),
-);
+vi.mock("features/admin/components/AdminFormFieldSelect", () => ({
+  default: ({ label, name, value, onChange }: AdminFormFieldSelectProps) => (
+    <div data-testid={`select-${name}`}>
+      <label htmlFor={name}>{label}</label>
+      <select id={name} name={name} value={value} onChange={onChange}>
+        <option value="president">President</option>
+        <option value="vice president">Vice President</option>
+      </select>
+    </div>
+  ),
+}));
 
-vi.mock(
-  "features/admin/components/AdminFormFieldTextArea",
-  () =>
-    ({ label, name, value, onChange }: AdminFormFieldTextAreaProps) => (
-      <div data-testid={`textarea-${name}`}>
-        <label htmlFor={name}>{label}</label>
-        <textarea id={name} name={name} value={value} onChange={onChange} />
-      </div>
-    ),
-);
+vi.mock("features/admin/components/AdminFormFieldTextArea", () => ({
+  default: ({ label, name, value, onChange }: AdminFormFieldTextAreaProps) => (
+    <div data-testid={`textarea-${name}`}>
+      <label htmlFor={name}>{label}</label>
+      <textarea id={name} name={name} value={value} onChange={onChange} />
+    </div>
+  ),
+}));
 
-vi.mock(
-  "features/admin/components/AdminFormFieldFile",
-  () =>
-    ({ label, name, resetFile, onChange }: AdminFormFieldFileProps) => (
-      <div data-testid={`file-${name}`}>
-        <label htmlFor={name}>{label}</label>
-        <input type="file" id={name} name={name} onChange={onChange} />
-      </div>
-    ),
-);
+vi.mock("features/admin/components/AdminFormFieldFile", () => ({
+  default: ({ label, name, resetFile, onChange }: AdminFormFieldFileProps) => (
+    <div data-testid={`file-${name}`}>
+      <label htmlFor={name}>{label}</label>
+      <input type="file" id={name} name={name} onChange={onChange} />
+    </div>
+  ),
+}));
 
 describe("AdminFormDetails", () => {
   let setIsDisabled: Mock;
@@ -93,6 +84,7 @@ describe("AdminFormDetails", () => {
         setIsDisabled={setIsDisabled}
         setFormData={setFormData}
         dataSubmitted={false}
+        electionId="election-1"
       />,
     );
 
@@ -110,6 +102,7 @@ describe("AdminFormDetails", () => {
         setIsDisabled={setIsDisabled}
         setFormData={setFormData}
         dataSubmitted={false}
+        electionId="election-1"
       />,
     );
 
@@ -136,6 +129,7 @@ describe("AdminFormDetails", () => {
     expect(formArg.get("post")).toBe("vice president");
     expect(formArg.get("manifesto")).toBe("My vision...");
     expect(formArg.get("picture")).toBe(mockFile);
+    expect(formArg.get("election_id")).toBe("election-1");
   });
 
   it("disables submit button by setting disabled to true if no picture is set", () => {
@@ -144,6 +138,7 @@ describe("AdminFormDetails", () => {
         setIsDisabled={setIsDisabled}
         setFormData={setFormData}
         dataSubmitted={false}
+        electionId="election-1"
       />,
     );
     const pictureInput = screen.getByLabelText("Upload Picture");
@@ -159,6 +154,7 @@ describe("AdminFormDetails", () => {
         setIsDisabled={setIsDisabled}
         setFormData={setFormData}
         dataSubmitted={false}
+        electionId="election-1"
       />,
     );
 
@@ -183,6 +179,7 @@ describe("AdminFormDetails", () => {
         setIsDisabled={setIsDisabled}
         setFormData={setFormData}
         dataSubmitted={true}
+        electionId="election-1"
       />,
     );
 

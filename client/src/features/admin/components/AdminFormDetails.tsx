@@ -17,6 +17,7 @@ export interface AdminFormDetailsProps {
   setFormData: React.Dispatch<React.SetStateAction<FormData | null>>;
   /** Flag to indicate that data was submitted successfully and fields should reset */
   dataSubmitted: boolean;
+  electionId: string;
 }
 
 /**
@@ -30,6 +31,7 @@ const AdminFormDetails: React.FC<AdminFormDetailsProps> = ({
   setIsDisabled,
   setFormData,
   dataSubmitted,
+  electionId,
 }) => {
   const [surname, setSurname] = useState<string>("");
   const [firstName, setFirstName] = useState<string>("");
@@ -47,6 +49,7 @@ const AdminFormDetails: React.FC<AdminFormDetailsProps> = ({
       formData.set("post", post);
       formData.set("manifesto", manifesto);
       formData.set("picture", picture);
+      formData.set("election_id", electionId);
       setFormData(formData);
     } else {
       setIsDisabled(true);
@@ -57,6 +60,7 @@ const AdminFormDetails: React.FC<AdminFormDetailsProps> = ({
     post,
     manifesto,
     picture,
+    electionId,
     setIsDisabled,
     setFormData,
   ]);

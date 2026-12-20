@@ -1,4 +1,5 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { useSelector } from "react-redux";
 import { MemoryRouter, useNavigate } from "react-router-dom";
 import Admin from "pages/Admin";
@@ -18,13 +19,23 @@ vi.mock("react-router-dom", async () => ({
 }));
 vi.mock("hooks/useAxios");
 vi.mock("hooks/useToastMessage");
-vi.mock("features/admin/components/AdminElectionDelete", () => () => (
-  <div>AdminElectionDelete</div>
-));
+vi.mock("features/admin/components/AdminElectionDelete", () => ({
+  default: () => <div>AdminElectionDelete</div>,
+}));
+vi.mock("features/admin/components/AdminElectionSetup", () => ({
+  default: ({
+    onElectionSelected,
+  }: {
+    onElectionSelected: (id: string) => void;
+  }) => (
+    <button onClick={() => onElectionSelected("election-1")}>
+      Select Election
+    </button>
+  ),
+}));
 
-vi.mock(
-  "features/admin/components/AdminFormDetails",
-  () => (props: AdminFormDetailsProps) => (
+vi.mock("features/admin/components/AdminFormDetails", () => ({
+  default: (props: AdminFormDetailsProps) => (
     <div data-testid="admin-form-details">
       AdminFormDetails
       <button onClick={() => props.setIsDisabled(false)}>Enable Submit</button>
@@ -38,10 +49,9 @@ vi.mock(
       </button>
     </div>
   ),
-);
-vi.mock(
-  "features/admin/components/AdminDataToolTipsBtnsList",
-  () => (props: AdminDataToolTipsBtnsListProps) => (
+}));
+vi.mock("features/admin/components/AdminDataToolTipsBtnsList", () => ({
+  default: (props: AdminDataToolTipsBtnsListProps) => (
     <div data-testid="tooltips-list">
       AdminDataToolTipsBtnsList
       <button
@@ -52,10 +62,15 @@ vi.mock(
       </button>
     </div>
   ),
-);
-vi.mock("components/ui/ToastMessage", () => ({ toast }: ToastMessageProps) => (
-  <div>ToastMessage: {toast?.message}</div>
-));
+}));
+vi.mock("components/ui/ToastMessage", () => ({
+  default: ({ toast }: ToastMessageProps) => (
+    <div>ToastMessage: {toast?.message}</div>
+  ),
+}));
+vi.mock("layout/Container", () => ({
+  default: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+}));
 
 describe("Admin Component", () => {
   const mockNavigate = vi.fn();
@@ -88,6 +103,7 @@ describe("Admin Component", () => {
   it("renders all admin sections when user is admin", () => {
     render(<Admin />, { wrapper: MemoryRouter });
 
+    fireEvent.click(screen.getByText("Select Election"));
     expect(screen.getByText("AdminElectionDelete")).toBeInTheDocument();
     expect(screen.getByText("AdminFormDetails")).toBeInTheDocument();
     expect(screen.getByText("AdminDataToolTipsBtnsList")).toBeInTheDocument();
@@ -99,6 +115,7 @@ describe("Admin Component", () => {
 
     render(<Admin />, { wrapper: MemoryRouter });
 
+    fireEvent.click(screen.getByText("Select Election"));
     expect(mockNavigate).toHaveBeenCalledWith("/");
   });
 
@@ -113,6 +130,7 @@ describe("Admin Component", () => {
 
     render(<Admin />, { wrapper: MemoryRouter });
 
+    fireEvent.click(screen.getByText("Select Election"));
     // Simulate enabling submit button
     fireEvent.click(screen.getByText("Enable Submit"));
     fireEvent.click(screen.getByText("Set Form Data"));
@@ -123,7 +141,7 @@ describe("Admin Component", () => {
         expect.objectContaining({
           params: expect.objectContaining({
             method: "POST",
-            url: "/api/v1/election/contestants",
+            url: "/api/v1/election/contestants?electionId=election-1",
             data: { surname: "Test Candidate" },
           }),
           useDefaultJsonHeader: false,
@@ -150,6 +168,7 @@ describe("Admin Component", () => {
 
     render(<Admin />, { wrapper: MemoryRouter });
 
+    fireEvent.click(screen.getByText("Select Election"));
     expect(mockSuccess).toHaveBeenCalledWith(
       "New Contestant Successfully Added!!!",
     );
@@ -173,6 +192,7 @@ describe("Admin Component", () => {
 
     render(<Admin />, { wrapper: MemoryRouter });
 
+    fireEvent.click(screen.getByText("Select Election"));
     expect(mockFailure).toHaveBeenCalledWith("API Error");
   });
 });

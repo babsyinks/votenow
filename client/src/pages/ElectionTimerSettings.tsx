@@ -9,8 +9,11 @@ import Block from "components/ui/Block";
 import ElectionTimerSettingsForm from "features/timer/components/timerSettings/ElectionTimerSettingsForm";
 import ElectionTimerSettingsButtons from "features/timer/components/timerSettings/ElectionTimerSettingsButtons";
 import type { AppDispatch } from "app/rootReducer";
+import AdminElectionSetup from "features/admin/components/AdminElectionSetup";
+import { setTimerData } from "features/timer/timerSlice";
 
 function ElectionTimerSettings() {
+  const [electionId, setElectionId] = useState<string | null>(null);
   const [electionSchedule, setElectionSchedule] = useState({
     startDate: 0,
     endDate: 0,
@@ -23,8 +26,11 @@ function ElectionTimerSettings() {
     useToastMessage();
 
   useEffect(() => {
-    dispatch(fetchThenSetCurrentTimerStatus());
-  }, [dispatch]);
+    dispatch(setTimerData({}));
+    if (electionId) {
+      dispatch(fetchThenSetCurrentTimerStatus(electionId));
+    }
+  }, [dispatch, electionId]);
 
   useEffect(() => {
     if (!userAdminAccess) {
@@ -39,18 +45,25 @@ function ElectionTimerSettings() {
         className="w-80p h-70p border-rounded-10 border-1-grey bg-white"
       >
         {toastDetailsSet() && <ToastMessage toast={toast} />}
-        <ElectionTimerSettingsForm
-          setElectionSchedule={setElectionSchedule}
-          setEnableDone={setEnableDone}
-          triggerFailureToast={triggerFailureToast}
-        />
-        <ElectionTimerSettingsButtons
-          electionSchedule={electionSchedule}
-          enableDone={enableDone}
-          setEnableDone={setEnableDone}
-          triggerFailureToast={triggerFailureToast}
-          triggerSuccessToast={triggerSuccessToast}
-        />
+        <AdminElectionSetup onElectionSelected={setElectionId} />
+        {electionId && (
+          <>
+            <ElectionTimerSettingsForm
+              key={electionId}
+              setElectionSchedule={setElectionSchedule}
+              setEnableDone={setEnableDone}
+              triggerFailureToast={triggerFailureToast}
+            />
+            <ElectionTimerSettingsButtons
+              electionId={electionId}
+              electionSchedule={electionSchedule}
+              enableDone={enableDone}
+              setEnableDone={setEnableDone}
+              triggerFailureToast={triggerFailureToast}
+              triggerSuccessToast={triggerSuccessToast}
+            />
+          </>
+        )}
       </Block>
     </Block>
   );

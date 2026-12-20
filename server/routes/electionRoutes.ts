@@ -12,19 +12,24 @@ router.use(express.json());
 
 router.post(
   "/contestants",
+  checkAuthorizationStatus,
   upload.single("picture"),
   electionController.addNewContestant,
 );
 
-router.post("/", checkAuthenticationStatus, electionController.createElection);
+router.post("/", checkAuthorizationStatus, electionController.createElection);
 
 router.get(
   "/organization/:organizationId",
-  checkAuthenticationStatus,
+  checkAuthorizationStatus,
   electionController.getElections,
 );
 
-router.post("/voters", checkAuthenticationStatus, electionController.permitVoters);
+router.post(
+  "/voters",
+  checkAuthenticationStatus,
+  electionController.permitVoters,
+);
 
 router.post(
   "/voters/import",

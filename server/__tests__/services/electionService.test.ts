@@ -118,6 +118,18 @@ describe("electionService", () => {
       });
       expect(result).toBe(mockDetails);
     });
+
+    it("scopes contestants and votes to the requested election", async () => {
+      contestantsService.getAllContestants.mockResolvedValue([]);
+      votesService.getAllVotes.mockResolvedValue([]);
+
+      await electionService.getElectionSummary("election-1");
+
+      expect(contestantsService.getAllContestants).toHaveBeenCalledWith(
+        "election-1",
+      );
+      expect(votesService.getAllVotes).toHaveBeenCalledWith("election-1");
+    });
   });
 
   describe("castVote", () => {

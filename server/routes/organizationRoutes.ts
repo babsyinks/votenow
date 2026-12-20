@@ -10,6 +10,16 @@ const router: Router = express.Router();
 router.use(express.json());
 
 router.post("/", organizationController.createOrganization);
+router.post(
+  "/admin",
+  checkAuthorizationStatus,
+  organizationController.createAdminOrganization,
+);
+router.get(
+  "/search",
+  checkAuthorizationStatus,
+  organizationController.searchOrganizations,
+);
 
 router.get(
   "/",

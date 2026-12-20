@@ -15,6 +15,7 @@ jest.mock("../../utils/generateCustomError", () => {
 jest.mock("../../services", () => ({
   timerService: {
     getAllTimers: jest.fn(),
+    findTimerByElectionId: jest.fn(),
     createTimer: jest.fn(),
     updateExistingTimer: jest.fn(),
     clearTimer: jest.fn(),
@@ -31,6 +32,7 @@ describe("timerController", () => {
       body: {
         startDate: 1754816400000,
         endDate: 1754902800000,
+        election_id: "election-1",
       },
     };
     res = {
@@ -42,7 +44,11 @@ describe("timerController", () => {
 
   describe("setTimer", () => {
     it("forwards error to next when startDate/endDate missing", async () => {
-      req.body = { startDate: undefined, endDate: undefined };
+      req.body = {
+        startDate: undefined,
+        endDate: undefined,
+        election_id: "election-1",
+      };
 
       // Make the mocked generateCustomError throw a CustomError-like object
       (generateCustomError as unknown as jest.Mock).mockImplementation(
@@ -71,7 +77,9 @@ describe("timerController", () => {
       );
 
       // Ensure no service or response side-effects happened
-      expect(timerService.getAllTimers as jest.Mock).not.toHaveBeenCalled();
+      expect(
+        timerService.findTimerByElectionId as jest.Mock,
+      ).not.toHaveBeenCalled();
       expect(timerService.createTimer as jest.Mock).not.toHaveBeenCalled();
       expect(
         timerService.updateExistingTimer as jest.Mock,
@@ -79,36 +87,70 @@ describe("timerController", () => {
       expect(res.json).not.toHaveBeenCalled();
     });
 
+    it("requires an election id", async () => {
+      req.body = {
+        startDate: 1754816400000,
+        endDate: 1754902800000,
+      };
+      (generateCustomError as unknown as jest.Mock).mockImplementation(
+        (msg: string, code: number) => {
+          const error = new Error(msg) as Error & { statusCode: number };
+          error.statusCode = code;
+          throw error;
+        },
+      );
+
+      await setTimer(req as Request, res as Response, next);
+
+      expect(generateCustomError).toHaveBeenCalledWith(
+        "An election is required to set its timer",
+        400,
+      );
+      expect(timerService.findTimerByElectionId).not.toHaveBeenCalled();
+      expect(res.json).not.toHaveBeenCalled();
+    });
+
     it("creates a new timer when none exist", async () => {
-      (timerService.getAllTimers as jest.Mock).mockResolvedValue([]);
+      (timerService.findTimerByElectionId as jest.Mock).mockResolvedValue(null);
       (timerService.createTimer as jest.Mock).mockResolvedValue(undefined);
 
       await setTimer(req as Request, res as Response, next);
 
-      expect(timerService.getAllTimers).toHaveBeenCalledWith({ raw: true });
-      expect(timerService.createTimer).toHaveBeenCalledWith(req.body);
+      expect(timerService.findTimerByElectionId).toHaveBeenCalledWith(
+        "election-1",
+      );
+      expect(timerService.createTimer).toHaveBeenCalledWith({
+        election_id: "election-1",
+        startDate: new Date(req.body.startDate),
+        endDate: new Date(req.body.endDate),
+      });
       expect(res.json).toHaveBeenCalledWith({
         startDate: req.body?.startDate,
         endDate: req.body?.endDate,
+        electionId: "election-1",
       });
     });
 
     it("updates an existing timer when one exists", async () => {
-      const existing = { id: "1" };
-      (timerService.getAllTimers as jest.Mock).mockResolvedValue([existing]);
+      const existing = { timer_id: "1" };
+      (timerService.findTimerByElectionId as jest.Mock).mockResolvedValue(
+        existing,
+      );
       (timerService.updateExistingTimer as jest.Mock).mockResolvedValue(
         undefined,
       );
 
       await setTimer(req as Request, res as Response, next);
 
-      expect(timerService.updateExistingTimer).toHaveBeenCalledWith(
-        existing,
-        req.body,
-      );
+      expect(timerService.updateExistingTimer).toHaveBeenCalledWith(existing, {
+        election_id: "election-1",
+        startDate: new Date(req.body.startDate),
+        endDate: new Date(req.body.endDate),
+      });
       expect(res.json).toHaveBeenCalledWith({
         startDate: req.body?.startDate,
         endDate: req.body?.endDate,
+        electionId: "election-1",
       });
     });
   });
@@ -127,8 +169,9 @@ describe("timerController", () => {
       const start = 1754816400000;
       const end = 1754902800000;
       (timerService.getAllTimers as jest.Mock).mockResolvedValue([
-        { startDate: start, endDate: end },
+        { election_id: "election-1", startDate: start, endDate: end },
       ]);
+      req.query = { electionId: "election-1" };
 
       await getTimerStatus(req as Request, res as Response, next);
 
@@ -140,7 +183,7 @@ describe("timerController", () => {
 
     it("returns raw values when dates are falsy", async () => {
       (timerService.getAllTimers as jest.Mock).mockResolvedValue([
-        { startDate: null, endDate: null },
+        { election_id: "election-1", startDate: null, endDate: null },
       ]);
 
       await getTimerStatus(req as Request, res as Response, next);
@@ -150,19 +193,9 @@ describe("timerController", () => {
   });
 
   describe("cancelTimer", () => {
-    it("clears timer and returns {}", async () => {
-      (timerService.clearTimer as jest.Mock).mockResolvedValue(undefined);
-      req.body = undefined;
-
-      await cancelTimer(req as Request, res as Response, next);
-
-      expect(timerService.clearTimer).toHaveBeenCalled();
-      expect(res.json).toHaveBeenCalledWith({});
-    });
-
     it("clears only the selected election timer", async () => {
       (timerService.clearTimer as jest.Mock).mockResolvedValue(undefined);
-      req.body = { electionId: "election-1" };
+      req.body = { election_id: "election-1" };
 
       await cancelTimer(req as Request, res as Response, next);
 

@@ -84,5 +84,15 @@ describe("contestantsService", () => {
 
       expect(result).toEqual([]);
     });
+
+    it("filters contestants by election when an election ID is supplied", async () => {
+      Contestants.findAll.mockResolvedValue([]);
+
+      await contestantsService.getAllContestants("election-1");
+
+      expect(Contestants.findAll).toHaveBeenCalledWith({
+        where: { election_id: "election-1" },
+      });
+    });
   });
 });

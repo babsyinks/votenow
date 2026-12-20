@@ -40,8 +40,14 @@ export const createContestantsService = (
      *
      * @returns A list of all contestants as plain objects
      */
-    async getAllContestants(): Promise<ContestantsAttributes[]> {
-      const contestants = await ContestantsModel.findAll();
+    async getAllContestants(
+      electionId?: string,
+    ): Promise<ContestantsAttributes[]> {
+      const contestants = electionId
+        ? await ContestantsModel.findAll({
+            where: { election_id: electionId },
+          })
+        : await ContestantsModel.findAll();
       return contestants.map(
         (contestant) => contestant.toJSON() as ContestantsAttributes,
       );

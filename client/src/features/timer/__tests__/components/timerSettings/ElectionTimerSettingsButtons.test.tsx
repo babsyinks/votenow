@@ -1,4 +1,3 @@
-
 import { render, screen } from "@testing-library/react";
 import { useSelector } from "react-redux";
 import ElectionTimerSettingsButtons from "features/timer/components/timerSettings/ElectionTimerSettingsButtons";
@@ -7,7 +6,9 @@ import { vi, type Mock } from "vitest";
 
 vi.mock(
   "features/timer/components/timerSettings/ElectionTimerSettingsButton",
-  () => vi.fn(() => <div data-testid="mock-button" />),
+  () => ({
+    default: vi.fn(() => <div data-testid="mock-button" />),
+  }),
 );
 
 vi.mock("react-redux", () => ({
@@ -16,6 +17,7 @@ vi.mock("react-redux", () => ({
 
 describe("ElectionTimerSettingsButtons", () => {
   const defaultProps = {
+    electionId: "election-1",
     setEnableDone: vi.fn(),
     triggerSuccessToast: vi.fn(),
     triggerFailureToast: vi.fn(),

@@ -7,6 +7,7 @@ import Button from "components/ui/Button";
 import type { UseToastMessageReturn } from "hooks/useToastMessage";
 
 export interface ElectionTimerSettingsButtonPropsBase {
+  electionId: string;
   electionSchedule: {
     startDate: number;
     endDate: number;
@@ -26,6 +27,7 @@ function ElectionTimerSettingsButton({
   label,
   className,
   electionSchedule,
+  electionId,
   setEnableDone,
   triggerSuccessToast,
   triggerFailureToast,
@@ -58,7 +60,7 @@ function ElectionTimerSettingsButton({
       params: {
         method: "POST",
         url: "/api/v1/timer/set",
-        data: electionSchedule,
+        data: { ...electionSchedule, election_id: electionId },
       },
     });
   };
@@ -68,6 +70,7 @@ function ElectionTimerSettingsButton({
       params: {
         method: "DELETE",
         url: "/api/v1/timer/cancel",
+        data: { election_id: electionId },
       },
     });
   };

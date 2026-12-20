@@ -14,6 +14,7 @@ export interface CreateOrganizationParams {
 
 export interface OrganizationService {
   createOrganization(params: CreateOrganizationParams): Promise<Organization>;
+  searchOrganizationsByName(name: string): Promise<Organization[]>;
   getOrganizationsForUser(userId: string): Promise<Organization[]>;
   getOrganizationById(organizationId: string): Promise<Organization | null>;
   updateOrganization(
@@ -60,6 +61,16 @@ export const createOrganizationService = (
 
         return organization.toJSON() as Organization;
       });
+    },
+
+    async searchOrganizationsByName(name: string): Promise<Organization[]> {
+      const organizations = await OrganizationModel.findAll({
+        where: { name: { [Op.iLike]: `%${name}%` } },
+        order: [["name", "ASC"]],
+      });
+      return organizations.map(
+        (organization) => organization.toJSON() as Organization,
+      );
     },
 
     /**

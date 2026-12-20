@@ -3,6 +3,7 @@ import ToastMessage from "components/ui/ToastMessage";
 import AdminDataToolTipsBtnsList from "features/admin/components/AdminDataToolTipsBtnsList";
 import AdminElectionDelete from "features/admin/components/AdminElectionDelete";
 import AdminFormDetails from "features/admin/components/AdminFormDetails";
+import AdminElectionSetup from "features/admin/components/AdminElectionSetup";
 import { userIsAdmin } from "features/auth/userAuthSlice";
 import { useAxios } from "hooks/useAxios";
 import { useToastMessage } from "hooks/useToastMessage";
@@ -15,6 +16,7 @@ const Admin = () => {
   const [submitData, setSubmitData] = useState(false);
   const [isDisabled, setIsDisabled] = useState(true);
   const [formData, setFormData] = useState<FormData | null>(null);
+  const [electionId, setElectionId] = useState<string | null>(null);
   const { toast, triggerSuccessToast, triggerFailureToast, toastDetailsSet } =
     useToastMessage();
   const navigate = useNavigate();
@@ -33,7 +35,7 @@ const Admin = () => {
         await triggerRequest({
           params: {
             method: "POST",
-            url: "/api/v1/election/contestants",
+            url: `/api/v1/election/contestants?electionId=${encodeURIComponent(electionId || "")}`,
             data: formData,
             headers: { "Content-Type": "multipart/form-data" },
           },
@@ -69,17 +71,24 @@ const Admin = () => {
     <Container backgroundImage={backgroundImage}>
       {toastDetailsSet() && <ToastMessage toast={toast} />}
       <AdminElectionDelete />
-      <AdminFormDetails
-        dataSubmitted={submitData}
-        setFormData={setFormData}
-        setIsDisabled={setIsDisabled}
-      />
-      <Block type="flex-horz-sb" className="mb-2p">
-        <AdminDataToolTipsBtnsList
-          handleSubmitVals={handleSubmitVals}
-          isSubmitBtnDisabled={isDisabled}
-        />
-      </Block>
+      <AdminElectionSetup onElectionSelected={setElectionId} />
+      {electionId && (
+        <>
+          <AdminFormDetails
+            key={electionId}
+            dataSubmitted={submitData}
+            setFormData={setFormData}
+            setIsDisabled={setIsDisabled}
+            electionId={electionId}
+          />
+          <Block type="flex-horz-sb" className="mb-2p">
+            <AdminDataToolTipsBtnsList
+              handleSubmitVals={handleSubmitVals}
+              isSubmitBtnDisabled={isDisabled}
+            />
+          </Block>
+        </>
+      )}
     </Container>
   );
 };

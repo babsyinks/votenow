@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 
 import type { UserAttributesWithRoles } from "../models/user";
-import { electionService } from "../services";
+import { electionService, timerService } from "../services";
 import generateCustomError from "../utils/generateCustomError";
 
 // Extend Express Request to include `user` (since you access req.user)
@@ -19,6 +19,14 @@ export const addNewContestant = async (
 ): Promise<void> => {
   try {
     const { surname, firstName, post, manifesto, election_id } = req.body;
+
+    if (!election_id) {
+      generateCustomError(
+        "An election is required to create a contestant",
+        400,
+      );
+      return;
+    }
 
     const newContestant = await electionService.createContestant({
       surname,
@@ -45,7 +53,11 @@ export const getElectionDetails = async (
 ): Promise<void> => {
   try {
     const user = (req as AuthenticatedRequest).user;
-    const summary = await electionService.getElectionSummary();
+    const electionId =
+      typeof req.query?.electionId === "string"
+        ? req.query.electionId
+        : undefined;
+    const summary = await electionService.getElectionSummary(electionId);
 
     res.json({
       electionData: summary,
@@ -64,7 +76,11 @@ export const createElection = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const { organizationId, name, mode = "demo" } = req.body as {
+    const {
+      organizationId,
+      name,
+      mode = "demo",
+    } = req.body as {
       organizationId?: string;
       name?: string;
       mode?: "demo" | "live";
@@ -95,7 +111,34 @@ export const getElections = async (
     const elections = await electionService.getElectionsByOrganization(
       req.params.organizationId,
     );
-    res.status(200).json(elections);
+    const timers = await timerService.getAllTimers();
+    const electionsWithStatus = elections.map((election) => {
+      const timer = timers.find(
+        (candidate) => candidate.election_id === election.election_id,
+      );
+      const startDate = timer?.startDate
+        ? new Date(timer.startDate).getTime()
+        : undefined;
+      const endDate = timer?.endDate
+        ? new Date(timer.endDate).getTime()
+        : undefined;
+      const status =
+        !timer || (!startDate && !endDate)
+          ? "inActive"
+          : startDate !== undefined && startDate > Date.now()
+            ? "active_preElectionCountdown"
+            : startDate !== undefined &&
+                endDate !== undefined &&
+                startDate <= Date.now() &&
+                endDate > Date.now()
+              ? "active_election_live"
+              : endDate !== undefined && endDate <= Date.now()
+                ? "active_election_ended"
+                : "inActive";
+
+      return { ...election.toJSON(), status };
+    });
+    res.status(200).json(electionsWithStatus);
   } catch (error) {
     next(error);
   }
@@ -113,7 +156,10 @@ export const permitVoters = async (
     };
 
     if (!electionId || !Array.isArray(emails) || emails.length === 0) {
-      generateCustomError("Election and at least one voter email are required", 400);
+      generateCustomError(
+        "Election and at least one voter email are required",
+        400,
+      );
       return;
     }
 

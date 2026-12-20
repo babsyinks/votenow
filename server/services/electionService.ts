@@ -29,9 +29,7 @@ export const createElectionService = ({
   ElectionModel?: typeof Election;
 }) => {
   return {
-    async createElection(
-      data: ElectionCreationAttributes,
-    ): Promise<Election> {
+    async createElection(data: ElectionCreationAttributes): Promise<Election> {
       return ElectionModel.create(data);
     },
 
@@ -72,11 +70,15 @@ export const createElectionService = ({
      *
      * @returns Promise<Record<ElectionDetails[] | ContestantsAttributes[]>
      */
-    async getElectionSummary(): Promise<
-      ElectionDetails[] | ContestantsAttributes[]
-    > {
-      const contestants = await contestantsService.getAllContestants();
-      const votes = await votesService.getAllVotes();
+    async getElectionSummary(
+      electionId?: string,
+    ): Promise<ElectionDetails[] | ContestantsAttributes[]> {
+      const contestants = electionId
+        ? await contestantsService.getAllContestants(electionId)
+        : await contestantsService.getAllContestants();
+      const votes = electionId
+        ? await votesService.getAllVotes(electionId)
+        : await votesService.getAllVotes();
 
       if (contestants.length === 0) {
         return contestants;

@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import * as electionController  from "../../controllers/electionController";
+import * as electionController from "../../controllers/electionController";
 import { electionService } from "../../services";
 import type { AuthenticatedRequest } from "../../controllers/electionController";
 
@@ -28,8 +28,8 @@ describe("electionController", () => {
   });
 
   describe("addNewContestant", () => {
-    it("should return 400 if no file is uploaded", async () => {
-      req.file = null as any;
+    it("requires an election id", async () => {
+      req.body = {};
 
       await electionController.addNewContestant(
         req as Request,
@@ -37,8 +37,12 @@ describe("electionController", () => {
         next,
       );
 
-      expect(res.status).toHaveBeenCalledWith(400);
-      expect(res.json).toHaveBeenCalledWith({ error: "No file uploaded" });
+      expect(next).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: "An election is required to create a contestant",
+          statusCode: 400,
+        }),
+      );
     });
 
     it("should create contestant and return 201", async () => {
@@ -48,9 +52,10 @@ describe("electionController", () => {
         firstName: "John",
         post: "President",
         manifesto: "My vision...",
+        election_id: "election-1",
       };
 
-      const newContestant = { id: '1', surname: "Doe" };
+      const newContestant = { id: "1", surname: "Doe" };
       (electionService.createContestant as jest.Mock).mockResolvedValue(
         newContestant,
       );
@@ -67,6 +72,7 @@ describe("electionController", () => {
         position: "President",
         manifesto: "My vision...",
         picture: "path/to/file.jpg",
+        election_id: "election-1",
       });
       expect(res.status).toHaveBeenCalledWith(201);
       expect(res.json).toHaveBeenCalledWith({
@@ -93,7 +99,7 @@ describe("electionController", () => {
 
   describe("getElectionDetails", () => {
     it("should return election summary with user info", async () => {
-      req.user = { user_id: '5', username: "john", role: "voter" } as any;
+      req.user = { user_id: "5", username: "john", role: "voter" } as any;
       (electionService.getElectionSummary as jest.Mock).mockResolvedValue({
         totalVotes: 100,
       });
@@ -107,7 +113,7 @@ describe("electionController", () => {
       expect(electionService.getElectionSummary).toHaveBeenCalled();
       expect(res.json).toHaveBeenCalledWith({
         electionData: { totalVotes: 100 },
-        userId: '5',
+        userId: "5",
         username: "john",
         role: "voter",
       });
@@ -130,7 +136,7 @@ describe("electionController", () => {
 
   describe("castVote", () => {
     it("should return 400 if request is malformed", async () => {
-      req.body = { userId: '1', contestantId: null, position: "President" };
+      req.body = { userId: "1", contestantId: null, position: "President" };
 
       await electionController.castVote(req as Request, res as Response, next);
 
@@ -139,7 +145,12 @@ describe("electionController", () => {
     });
 
     it("should cast vote and return updated vote counts", async () => {
-      req.body = { userId: '1', contestantId: '2', electionId: '3', position: "President" };
+      req.body = {
+        userId: "1",
+        contestantId: "2",
+        electionId: "3",
+        position: "President",
+      };
       (electionService.castVote as jest.Mock).mockResolvedValue({
         positionVotes: 10,
         contestantVotes: 4,
@@ -147,7 +158,12 @@ describe("electionController", () => {
 
       await electionController.castVote(req as Request, res as Response, next);
 
-      expect(electionService.castVote).toHaveBeenCalledWith('1', '2', "President", '3');
+      expect(electionService.castVote).toHaveBeenCalledWith(
+        "1",
+        "2",
+        "President",
+        "3",
+      );
       expect(res.json).toHaveBeenCalledWith({
         positionVotes: 10,
         contestantVotes: 4,
@@ -155,7 +171,12 @@ describe("electionController", () => {
     });
 
     it("should call next on error", async () => {
-      req.body = { userId: '1', contestantId: '2', electionId: '3', position: "President" };
+      req.body = {
+        userId: "1",
+        contestantId: "2",
+        electionId: "3",
+        position: "President",
+      };
       (electionService.castVote as jest.Mock).mockRejectedValue(
         new Error("Vote fail"),
       );

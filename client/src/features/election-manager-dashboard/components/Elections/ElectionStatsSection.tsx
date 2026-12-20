@@ -31,7 +31,11 @@ export const ElectionStatsSection = ({
     votedCount: 0,
     startDate: election.startDate || "",
     endDate: election.endDate || "",
-    results: [] as Array<{ candidate: string; position: string; votes: number }>,
+    results: [] as Array<{
+      candidate: string;
+      position: string;
+      votes: number;
+    }>,
   });
   const { triggerRequest } = useAxios<{
     electionData: Array<{
@@ -45,7 +49,10 @@ export const ElectionStatsSection = ({
   useEffect(() => {
     const fetchStats = async () => {
       const response = await triggerRequest({
-        params: { method: "GET", url: "/api/v1/election/details" },
+        params: {
+          method: "GET",
+          url: `/api/v1/election/details?electionId=${encodeURIComponent(election.id)}`,
+        },
       });
       if (!response) return;
 
@@ -55,7 +62,9 @@ export const ElectionStatsSection = ({
       const results = showResults
         ? electionData
             .map((item) => ({
-              candidate: [item.firstname, item.surname].filter(Boolean).join(" "),
+              candidate: [item.firstname, item.surname]
+                .filter(Boolean)
+                .join(" "),
               position: item.position || "",
               votes: Array.isArray(item.votes) ? item.votes.length : 0,
             }))

@@ -48,6 +48,16 @@ describe("votesService", () => {
       expect(Votes.findAll).toHaveBeenCalledTimes(1);
       expect(result).toEqual([]);
     });
+
+    it("filters votes by election when an election ID is supplied", async () => {
+      Votes.findAll.mockResolvedValue([]);
+
+      await votesService.getAllVotes("election-1");
+
+      expect(Votes.findAll).toHaveBeenCalledWith({
+        where: { election_id: "election-1" },
+      });
+    });
   });
 
   describe("castVote", () => {
