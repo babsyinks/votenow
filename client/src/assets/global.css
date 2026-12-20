@@ -120,6 +120,10 @@ button:disabled {
   --palette-blueviolet-dark: #1e40af;
   --palette-blueviolet-firm: #1877f2;
   --palette-blueviolet-firm-lite: #60a5fa;
+  --palette-blue-gradient-start: rgb(29, 78, 216);
+  --palette-blue-gradient-end: rgb(37, 99, 235);
+  --palette-translucent-blue-gradient-start: rgba(29, 78, 216, 0.85);
+  --palette-translucent-blue-gradient-end: rgba(37, 99, 235, 0.85);
 
   --palette-translucent-blue-dark: rgba(59, 130, 246, 0.9);
   --palette-translucent-blue-lite: rgba(96, 165, 250, 0.9);
@@ -242,6 +246,14 @@ button:disabled {
   --color-background-blue-neo: var(--palette-blue-neo);
   --color-background-blue-neo-faded: var(--palette-blue-neo-faded);
   --color-background-blue-neo-faded-lite: var(--palette-blue-neo-faded-lite);
+  --color-background-blue-gradient-start: var(--palette-blue-gradient-start);
+  --color-background-blue-gradient-end: var(--palette-blue-gradient-end);
+  --color-background-translucent-blue-gradient-start: var(
+    --palette-translucent-blue-gradient-start
+  );
+  --color-background-translucent-blue-gradient-end: var(
+    --palette-translucent-blue-gradient-end
+  );
   --color-background-translucent-blue-dark: var(
     --palette-translucent-blue-dark
   );
@@ -779,19 +791,19 @@ button:disabled {
 }
 
 /* Background Linear Gradients */
-.bg-gradient-blueviolet {
+.bg-gradient-blue {
   background: linear-gradient(
     135deg,
-    var(--color-background-blueviolet-firm) 0%,
-    var(--color-background-blueviolet-firm-lite) 100%
+    var(--color-background-blue-gradient-start) 0%,
+    var(--color-background-blue-gradient-end) 100%
   );
 }
 
 .bg-gradient-translucent-blue {
   background: linear-gradient(
     135deg,
-    var(--color-background-translucent-blue-dark) 0%,
-    var(--color-background-translucent-blue-lite) 100%
+    var(--color-background-translucent-blue-gradient-start) 0%,
+    var(--color-background-translucent-blue-gradient-end) 100%
   );
 }
 

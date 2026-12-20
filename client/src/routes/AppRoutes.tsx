@@ -1,7 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 
 import Admin from "@/pages/Admin";
-import DashBoard from "@/pages/DashBoard";
+import ElectionManagerDashboard from "@/pages/ElectionManagerDashboard";
 import ElectionTimerSettings from "@/pages/ElectionTimerSettings";
 import ForgotPassword from "@/pages/ForgotPassword";
 import Help from "@/pages/Help";
@@ -32,7 +32,7 @@ export default function AppRoutes() {
         <Route path="/admin" element={<Admin />} />
         <Route path="/time" element={<ElectionTimerSettings />} />
         <Route path="/results" element={<Results />} />
-        <Route path="/dashboard" element={<DashBoard />} />
+        <Route path="/election-manager-dashboard" element={<ElectionManagerDashboard />} />
       </Route>
       <Route path="/vote" element={<VotingProcess />} />
       <Route path="/help" element={<Help />} />

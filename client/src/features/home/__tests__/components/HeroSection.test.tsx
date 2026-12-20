@@ -60,7 +60,7 @@ describe("HeroSection", () => {
     const section = screen.getByTestId("hero-section");
     expect(section).toHaveAttribute("data-type", "flex-vert");
     expect(section).toHaveClass(
-      "px-1p5r-py-4r bg-gradient-blueviolet text-white",
+      "px-1p5r-py-4r bg-gradient-blue text-white",
     );
 
     expect(screen.getByTestId("hero-message")).toBeInTheDocument();

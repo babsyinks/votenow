@@ -6,7 +6,7 @@ export default {
 
   content: [
     "./index.html",
-    "./src/features/dashboard/**/*.{js,jsx,ts,tsx,css}",
+    "./src/features/election-manager-dashboard/**/*.{js,jsx,ts,tsx,css}",
   ],
   prefix: "",
   theme: {

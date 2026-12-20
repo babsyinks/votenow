@@ -48,7 +48,7 @@ describe("OAuthSuccess", () => {
   });
 
   it("redirects if redirect path is returned", () => {
-    mockUseStatusOfElectionRedirect.mockReturnValue("/dashboard");
+    mockUseStatusOfElectionRedirect.mockReturnValue("/election-manager-dashboard");
 
     vi.spyOn(useAxiosHook, "useAxios").mockReturnValue({
       response: null,
@@ -59,7 +59,7 @@ describe("OAuthSuccess", () => {
 
     render(<OAuthSuccess />);
 
-    expect(mockNavigate).toHaveBeenCalledWith("/dashboard", { replace: true });
+    expect(mockNavigate).toHaveBeenCalledWith("/election-manager-dashboard", { replace: true });
   });
 
   it("dispatches setUserInfo and userAuthenticated if response contains user", async () => {

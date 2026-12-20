@@ -33,7 +33,7 @@ function ElectionTimerSettings() {
   }, [userAdminAccess, navigate]);
 
   return (
-    <Block type="flex-vert" className="w-full h-100vh bg-gradient-blueviolet">
+    <Block type="flex-vert" className="w-full h-100vh bg-gradient-blue">
       <Block
         type="flex-vert"
         className="w-80p h-70p border-rounded-10 border-1-grey bg-white"

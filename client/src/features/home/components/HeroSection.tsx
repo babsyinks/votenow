@@ -12,7 +12,7 @@ export default function HeroSection({ userIsAuthenticated }: UserAuthStatus) {
   return (
     <Section
       type={type}
-      className="px-1p5r-py-4r bg-gradient-blueviolet text-white"
+      className="px-1p5r-py-4r bg-gradient-blue text-white"
     >
       <Block className="flex-1 p-1r fadeInLeft">
         <HeroSectionMessage />

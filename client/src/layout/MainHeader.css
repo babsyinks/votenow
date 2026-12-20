@@ -2,8 +2,11 @@
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: var(--color-background-translucent-blue-dark);
-  background: linear-gradient(135deg, var(--color-background-translucent-blue-dark) 0%, var(--color-background-translucent-blue-lite) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--color-background-translucent-blue-gradient-start) 0%,
+    var(--color-background-translucent-blue-gradient-end) 100%
+  );
   padding: 10px 20px;
   display: flex;
   align-items: center;

@@ -37,9 +37,9 @@ export default function HeroSectionLink({
               className={btnState.class}
             >{`Go to ${btnState.msg} Page`}</Button>
           </Link>
-          <Link to="/dashboard">
+          <Link to="/election-manager-dashboard">
             <Button className="neutral-btn bg-blueviolet-cool fw-bold text-black">
-              {"Go to Dashboard"}
+              {"Go to Election Manager Dashboard"}
             </Button>
           </Link>
         </Block>
