@@ -7,9 +7,11 @@ import organizationRoutes from "./organizationRoutes";
 import oAuthRoutes from "./oauthRoutes";
 import refreshTokenRoute from "./refreshTokenRoute";
 import timerRoutes from "./timerRoutes";
+import userManagementRoutes from "./userManagementRoutes";
 
 const router: Router = express.Router();
 
+router.use("/admin/users", userManagementRoutes);
 router.use("/auth", authRoutes);
 router.use("/dashboard", dashboardRoutes);
 router.use("/oauth", oAuthRoutes);

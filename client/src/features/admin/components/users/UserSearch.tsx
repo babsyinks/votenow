@@ -1,0 +1,66 @@
+import { useState, type FormEvent } from "react";
+import { useAxios } from "hooks/useAxios";
+import type { ManagedUser } from "../../types/managedUserTypes";
+import UserCard from "./UserCard";
+import styles from "./AdminUsers.module.css";
+
+/** Finds users by email and shows a card for managing each one. */
+export default function UserSearch() {
+  const [email, setEmail] = useState("");
+  const [users, setUsers] = useState<ManagedUser[] | null>(null);
+  const { error, triggerRequest } = useAxios<ManagedUser[]>();
+
+  const search = async (event: FormEvent) => {
+    event.preventDefault();
+    const found = await triggerRequest({
+      params: {
+        method: "GET",
+        url: "/api/v1/admin/users/search",
+        params: { email: email.trim() },
+      },
+    });
+    setUsers(found);
+  };
+
+  const replaceUser = (updated: ManagedUser) =>
+    setUsers(
+      (current) =>
+        current?.map((user) =>
+          user.userId === updated.userId ? updated : user,
+        ) ?? null,
+    );
+
+  return (
+    <>
+      <form onSubmit={search} role="search" className={styles.search}>
+        <label className={styles.field}>
+          User&apos;s email
+          <input
+            type="search"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="All or part of an email"
+            className={styles.input}
+            required
+          />
+        </label>
+        <button type="submit" className={styles.primary}>
+          Search
+        </button>
+      </form>
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error.message}
+        </p>
+      )}
+      {users?.length === 0 && (
+        <p role="status" className={styles.hint}>
+          No users found with that email.
+        </p>
+      )}
+      {users?.map((user) => (
+        <UserCard key={user.userId} user={user} onUserChange={replaceUser} />
+      ))}
+    </>
+  );
+}

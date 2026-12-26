@@ -1,0 +1,59 @@
+import { ROLE_LABELS } from "../../helpers/managedUserLabels";
+import type {
+  ManagedUserOrganization,
+  SetOrganizationRole,
+} from "../../types/managedUserTypes";
+import styles from "./AdminUsers.module.css";
+
+interface UserOrganizationListProps {
+  organizations: ManagedUserOrganization[];
+  isSaving: boolean;
+  onSetRole: SetOrganizationRole;
+}
+
+/** Lists a user's organizations with a button to promote or demote them in each one. */
+export default function UserOrganizationList({
+  organizations,
+  isSaving,
+  onSetRole,
+}: UserOrganizationListProps) {
+  return (
+    <section>
+      <h3 className={styles.subtitle}>Organizations</h3>
+      {organizations.length === 0 && (
+        <p className={styles.hint}>Not part of any organization yet.</p>
+      )}
+      <ul className={styles.rows}>
+        {organizations.map((organization) => {
+          const { organizationId, name, role } = organization;
+          const isManager = role === "election-manager";
+          const action = isManager
+            ? "Demote to user"
+            : "Promote to election manager";
+          return (
+            <li key={organizationId} className={styles.row}>
+              <span className={styles.organization}>{name}</span>
+              <span className={isManager ? styles.managerTag : styles.tag}>
+                {ROLE_LABELS[role]}
+              </span>
+              <button
+                type="button"
+                className={styles.secondary}
+                aria-label={`${action} in ${name}`}
+                disabled={isSaving}
+                onClick={() =>
+                  void onSetRole(
+                    organization,
+                    isManager ? "user" : "election-manager",
+                  )
+                }
+              >
+                {action}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

@@ -108,6 +108,10 @@ describe("Admin Component", () => {
     expect(screen.getByText("AdminFormDetails")).toBeInTheDocument();
     expect(screen.getByText("AdminDataToolTipsBtnsList")).toBeInTheDocument();
     expect(screen.getByText(/ToastMessage/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Manage users" })).toHaveAttribute(
+      "href",
+      "/admin/users",
+    );
   });
 
   it("redirects to home when user is not admin", () => {

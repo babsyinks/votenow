@@ -10,7 +10,7 @@ import { useToastMessage } from "hooks/useToastMessage";
 import Container from "layout/Container";
 import { useState, useEffect, memo } from "react";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const Admin = () => {
   const [submitData, setSubmitData] = useState(false);
@@ -70,6 +70,12 @@ const Admin = () => {
   return (
     <Container backgroundImage={backgroundImage}>
       {toastDetailsSet() && <ToastMessage toast={toast} />}
+      <Link
+        to="/admin/users"
+        className="mb-2p bg-slateblue text-white border-rounded-5 p-10p"
+      >
+        Manage users
+      </Link>
       <AdminElectionDelete />
       <AdminElectionSetup onElectionSelected={setElectionId} />
       {electionId && (
