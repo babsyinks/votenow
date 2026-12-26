@@ -35,7 +35,6 @@ describe("electionService", () => {
     votesService = {
       getAllVotes: jest.fn(),
       castVote: jest.fn(),
-      clearVotes: jest.fn(),
     };
     contestantsService = {
       createContestant: jest.fn(),
@@ -43,7 +42,6 @@ describe("electionService", () => {
       getAllContestants: jest.fn(),
     };
     timerService = {
-      clearTimer: jest.fn(),
       findTimerByElectionId: jest.fn().mockResolvedValue({
         startDate: new Date(Date.now() - 60000),
         endDate: new Date(Date.now() + 60000),
@@ -213,46 +211,6 @@ describe("electionService", () => {
         positionVotes: "posVotes",
         contestantVotes: "contestantVotes",
       });
-    });
-  });
-
-  describe("clearElectionData", () => {
-    it("clears votes and timer", async () => {
-      await electionService.clearElectionData();
-
-      expect(votesService.clearVotes).toHaveBeenCalled();
-      expect(timerService.clearTimer).toHaveBeenCalled();
-    });
-
-    it("clears only votes and timers for elections in the organization", async () => {
-      ElectionModel.findAll.mockResolvedValue([
-        { election_id: "election-1" },
-        { election_id: "election-2" },
-      ]);
-
-      await electionService.clearElectionData("org-1");
-
-      expect(ElectionModel.findAll).toHaveBeenCalledWith({
-        where: { organization_id: "org-1" },
-        attributes: ["election_id"],
-      });
-      expect(votesService.clearVotes).toHaveBeenCalledWith([
-        "election-1",
-        "election-2",
-      ]);
-      expect(timerService.clearTimer).toHaveBeenCalledWith([
-        "election-1",
-        "election-2",
-      ]);
-    });
-
-    it("does not clear shared data when the organization has no elections", async () => {
-      ElectionModel.findAll.mockResolvedValue([]);
-
-      await electionService.clearElectionData("org-1");
-
-      expect(votesService.clearVotes).not.toHaveBeenCalled();
-      expect(timerService.clearTimer).not.toHaveBeenCalled();
     });
   });
 });

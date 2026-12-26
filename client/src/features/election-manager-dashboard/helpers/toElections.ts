@@ -21,7 +21,10 @@ export interface ElectionResponse {
   voterCount?: number;
 }
 
-const STATUSES: Record<ElectionResponse["status"], ElectionStatus> = {
+export const DISPLAY_STATUSES: Record<
+  ElectionResponse["status"],
+  ElectionStatus
+> = {
   inActive: "not-scheduled",
   active_preElectionCountdown: "upcoming",
   active_election_live: "live",
@@ -31,7 +34,7 @@ const STATUSES: Record<ElectionResponse["status"], ElectionStatus> = {
 const toElection = (election: ElectionResponse): Election => ({
   id: election.election_id,
   name: election.name,
-  status: STATUSES[election.status],
+  status: DISPLAY_STATUSES[election.status],
   url: election.short_link?.replace(/\/+$/, ""),
   startDate: election.startDate ?? undefined,
   endDate: election.endDate ?? undefined,

@@ -1,7 +1,6 @@
 import Block from "components/ui/Block";
 import ToastMessage from "components/ui/ToastMessage";
 import AdminDataToolTipsBtnsList from "features/admin/components/AdminDataToolTipsBtnsList";
-import AdminElectionDelete from "features/admin/components/AdminElectionDelete";
 import AdminFormDetails from "features/admin/components/AdminFormDetails";
 import AdminElectionSetup from "features/admin/components/AdminElectionSetup";
 import { userIsAdmin } from "features/auth/userAuthSlice";
@@ -70,13 +69,20 @@ const Admin = () => {
   return (
     <Container backgroundImage={backgroundImage}>
       {toastDetailsSet() && <ToastMessage toast={toast} />}
-      <Link
-        to="/admin/users"
-        className="mb-2p bg-slateblue text-white border-rounded-5 p-10p"
-      >
-        Manage users
-      </Link>
-      <AdminElectionDelete />
+      <Block type="flex-horz-fs" className="gap-1r mb-2p">
+        <Link
+          to="/admin/users"
+          className="bg-slateblue text-white border-rounded-5 p-10p"
+        >
+          Manage users
+        </Link>
+        <Link
+          to="/admin/elections"
+          className="bg-slateblue text-white border-rounded-5 p-10p"
+        >
+          Delete elections
+        </Link>
+      </Block>
       <AdminElectionSetup onElectionSelected={setElectionId} />
       {electionId && (
         <>

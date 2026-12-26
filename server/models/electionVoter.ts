@@ -17,7 +17,10 @@ export class ElectionVoter
   public email!: string;
 
   static associate(models: Models) {
-    ElectionVoter.belongsTo(models.Election, { foreignKey: "election_id" });
+    ElectionVoter.belongsTo(models.Election, {
+      foreignKey: "election_id",
+      onDelete: "CASCADE",
+    });
   }
 
   toJSON() {

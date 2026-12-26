@@ -82,24 +82,4 @@ describe("votesService", () => {
       expect(result).toBe(mockCreatedVote);
     });
   });
-
-  describe("clearVotes", () => {
-    it("deletes all votes using truncate", async () => {
-      Votes.destroy.mockResolvedValue(undefined);
-
-      await votesService.clearVotes();
-
-      expect(Votes.destroy).toHaveBeenCalledWith({ truncate: true });
-    });
-
-    it("deletes votes for the supplied elections only", async () => {
-      Votes.destroy.mockResolvedValue(1);
-
-      await votesService.clearVotes(["election-1"]);
-
-      expect(Votes.destroy).toHaveBeenCalledWith({
-        where: { election_id: { [Op.in]: ["election-1"] } },
-      });
-    });
-  });
 });

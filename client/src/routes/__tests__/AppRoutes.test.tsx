@@ -16,6 +16,7 @@ vi.mock("pages/OAuthSuccess", () => ({ default: () => <div>OAuth Success Page</d
 vi.mock("pages/ForgotPassword", () => ({ default: () => <div>Forgot Password Page</div> }));
 vi.mock("pages/ResetPassword", () => ({ default: () => <div>Reset Password Page</div> }));
 vi.mock("pages/Admin", () => ({ default: () => <div>Admin Page</div> }));
+vi.mock("pages/AdminElections", () => ({ default: () => <div>Admin Elections Page</div> }));
 vi.mock("pages/AdminUsers", () => ({ default: () => <div>Admin Users Page</div> }));
 vi.mock("pages/VotingProcess", () => ({ default: () => <div>Voting Process Page</div> }));
 vi.mock("pages/ElectionTimerSettings", () => ({
@@ -91,6 +92,11 @@ describe("AppRoutes", () => {
     renderWithRoute("/admin", true);
     expect(screen.getByText("Admin Page")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign Out" })).toBeInTheDocument();
+  });
+
+  it("renders the page for deleting elections at '/admin/elections'", () => {
+    renderWithRoute("/admin/elections", true);
+    expect(screen.getByText("Admin Elections Page")).toBeInTheDocument();
   });
 
   it("renders the user management page at '/admin/users'", () => {

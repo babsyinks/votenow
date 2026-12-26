@@ -19,9 +19,6 @@ vi.mock("react-router-dom", async () => ({
 }));
 vi.mock("hooks/useAxios");
 vi.mock("hooks/useToastMessage");
-vi.mock("features/admin/components/AdminElectionDelete", () => ({
-  default: () => <div>AdminElectionDelete</div>,
-}));
 vi.mock("features/admin/components/AdminElectionSetup", () => ({
   default: ({
     onElectionSelected,
@@ -104,10 +101,12 @@ describe("Admin Component", () => {
     render(<Admin />, { wrapper: MemoryRouter });
 
     fireEvent.click(screen.getByText("Select Election"));
-    expect(screen.getByText("AdminElectionDelete")).toBeInTheDocument();
     expect(screen.getByText("AdminFormDetails")).toBeInTheDocument();
     expect(screen.getByText("AdminDataToolTipsBtnsList")).toBeInTheDocument();
     expect(screen.getByText(/ToastMessage/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Delete elections" }),
+    ).toHaveAttribute("href", "/admin/elections");
     expect(screen.getByRole("link", { name: "Manage users" })).toHaveAttribute(
       "href",
       "/admin/users",

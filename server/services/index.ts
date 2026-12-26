@@ -17,6 +17,7 @@ import createTimerService from "./timerService";
 import createCodeService from "./codeService";
 import createUserService from "./userService";
 import createElectionService from "./electionService";
+import createElectionManagementService from "./electionManagementService";
 import createElectionVotersService from "./electionVotersService";
 import createOrganizationService from "./organizationService";
 import createDashboardService from "./dashboardService";
@@ -34,6 +35,12 @@ export const electionService = createElectionService({
   contestantsService,
   timerService,
   ElectionModel: Election,
+});
+export const electionManagementService = createElectionManagementService({
+  ElectionModel: Election,
+  OrganizationModel: Organization,
+  TimerModel: Timer,
+  VotesModel: Votes,
 });
 export const organizationService = createOrganizationService(
   Organization,
@@ -67,6 +74,7 @@ export default {
   userService,
   electionVotersService,
   electionService,
+  electionManagementService,
   organizationService,
   dashboardService,
   userManagementService,

@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate, useParams } from "react-router-dom";
 
 import Admin from "@/pages/Admin";
+import AdminElections from "@/pages/AdminElections";
 import AdminUsers from "@/pages/AdminUsers";
 import ElectionManagerDashboard from "@/pages/ElectionManagerDashboard";
 import ElectionTimerSettings from "@/pages/ElectionTimerSettings";
@@ -37,6 +38,7 @@ export default function AppRoutes() {
       <Route path="/reset-password/:resetCode" element={<ResetPassword />} />
       <Route element={<AuthenticatedPageLayout />}>
         <Route path="/admin" element={<Admin />} />
+        <Route path="/admin/elections" element={<AdminElections />} />
         <Route path="/admin/users" element={<AdminUsers />} />
         <Route path="/time" element={<ElectionTimerSettings />} />
         <Route path="/results" element={<Results />} />

@@ -2,6 +2,7 @@ import express, { Router } from "express";
 
 import authRoutes from "./authRoutes";
 import dashboardRoutes from "./dashboardRoutes";
+import electionManagementRoutes from "./electionManagementRoutes";
 import electionRoutes from "./electionRoutes";
 import organizationRoutes from "./organizationRoutes";
 import oAuthRoutes from "./oauthRoutes";
@@ -11,6 +12,7 @@ import userManagementRoutes from "./userManagementRoutes";
 
 const router: Router = express.Router();
 
+router.use("/admin/elections", electionManagementRoutes);
 router.use("/admin/users", userManagementRoutes);
 router.use("/auth", authRoutes);
 router.use("/dashboard", dashboardRoutes);

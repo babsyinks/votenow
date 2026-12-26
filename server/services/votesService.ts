@@ -72,22 +72,6 @@ export const createVotesService = (VotesModel: typeof Votes) => {
         election_id: electionId,
       } as VotesCreationAttributes);
     },
-
-    /**
-     * Delete all votes.
-     *
-     * @returns {Promise<void>}
-     */
-    async clearVotes(electionIds?: string[]): Promise<void> {
-      if (!electionIds) {
-        await VotesModel.destroy({ truncate: true });
-        return;
-      }
-      if (electionIds.length === 0) return;
-      await VotesModel.destroy({
-        where: { election_id: { [Op.in]: electionIds } },
-      });
-    },
   };
 };
 

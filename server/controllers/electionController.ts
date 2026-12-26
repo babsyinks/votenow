@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 
 import type { UserAttributesWithRoles } from "../models/user";
-import { electionService } from "../services";
+import { electionManagementService, electionService } from "../services";
 import generateCustomError from "../utils/generateCustomError";
 
 // Extend Express Request to include `user` (since you access req.user)
@@ -180,7 +180,7 @@ export const castVote = async (
 };
 
 /**
- * Deletes all election data (admin only).
+ * Deletes the election named in the request, with its votes. This can't be undone.
  */
 export const deleteElection = async (
   req: Request,
@@ -188,12 +188,12 @@ export const deleteElection = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const { organizationId } =
-      (req.body as { organizationId?: string } | undefined) || {};
-    if (organizationId) {
-      await electionService.clearElectionData(organizationId);
-    } else {
-      await electionService.clearElectionData();
+    // Without an election there must be nothing to delete, rather than everything.
+    if (!req.electionId) {
+      return generateCustomError("An election is required", 400);
+    }
+    if (!(await electionManagementService.deleteElection(req.electionId))) {
+      generateCustomError("Election not found", 404);
     }
     res.json({ message: "success" });
   } catch (error) {

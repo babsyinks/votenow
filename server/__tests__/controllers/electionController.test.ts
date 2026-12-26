@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import * as electionController from "../../controllers/electionController";
-import { electionService } from "../../services";
+import { electionManagementService, electionService } from "../../services";
 import type { AuthenticatedRequest } from "../../controllers/electionController";
 
 jest.mock("../../services", () => ({
@@ -9,8 +9,8 @@ jest.mock("../../services", () => ({
     getElectionSummary: jest.fn(),
     findElectionByShortLink: jest.fn(),
     castVote: jest.fn(),
-    clearElectionData: jest.fn(),
   },
+  electionManagementService: { deleteElection: jest.fn() },
 }));
 
 describe("electionController", () => {
@@ -235,43 +235,38 @@ describe("electionController", () => {
   });
 
   describe("deleteElection", () => {
-    it("should clear election data and return success", async () => {
-      req.body = undefined;
+    const deleteElection = electionManagementService.deleteElection as jest.Mock;
+    const run = () =>
+      electionController.deleteElection(req as Request, res as Response, next);
 
-      await electionController.deleteElection(
-        req as Request,
-        res as Response,
-        next,
-      );
+    it("deletes the election that was checked", async () => {
+      req.electionId = "election-1";
+      deleteElection.mockResolvedValue(true);
 
-      expect(electionService.clearElectionData).toHaveBeenCalledWith();
+      await run();
+
+      expect(deleteElection).toHaveBeenCalledWith("election-1");
       expect(res.json).toHaveBeenCalledWith({ message: "success" });
     });
 
-    it("should clear only election data for the requested organization", async () => {
-      req.body = { organizationId: "org-1" };
+    it("deletes nothing when no election is named", async () => {
+      await run();
 
-      await electionController.deleteElection(
-        req as Request,
-        res as Response,
-        next,
+      expect(deleteElection).not.toHaveBeenCalled();
+      expect(next).toHaveBeenCalledWith(
+        expect.objectContaining({ statusCode: 400 }),
       );
-
-      expect(electionService.clearElectionData).toHaveBeenCalledWith("org-1");
     });
 
-    it("should call next on error", async () => {
-      (electionService.clearElectionData as jest.Mock).mockRejectedValue(
-        new Error("Delete fail"),
-      );
+    it("says when there is no such election", async () => {
+      req.electionId = "election-1";
+      deleteElection.mockResolvedValue(false);
 
-      await electionController.deleteElection(
-        req as Request,
-        res as Response,
-        next,
-      );
+      await run();
 
-      expect(next).toHaveBeenCalledWith(expect.any(Error));
+      expect(next).toHaveBeenCalledWith(
+        expect.objectContaining({ statusCode: 404 }),
+      );
     });
   });
 });
