@@ -1,21 +1,28 @@
-import { Op, type Transaction } from "sequelize";
+import { Op, UniqueConstraintError, type Transaction } from "sequelize";
 
 import { sequelize } from "../models";
 import type { Election } from "../models/election";
 import type { Organization } from "../models/organization";
-import type { UserOrganization } from "../models/userOrganization";
+import type {
+  OrganizationRole,
+  UserOrganization,
+} from "../models/userOrganization";
+import generateCustomError from "../utils/generateCustomError";
 
 export interface CreateOrganizationParams {
   userId: string;
   name: string;
   description?: string;
-  role?: "user" | "election-manager";
+  role?: OrganizationRole;
 }
 
 export interface OrganizationService {
   createOrganization(params: CreateOrganizationParams): Promise<Organization>;
   searchOrganizationsByName(name: string): Promise<Organization[]>;
-  getOrganizationsForUser(userId: string): Promise<Organization[]>;
+  getOrganizationsForUser(
+    userId: string,
+    role?: OrganizationRole,
+  ): Promise<Organization[]>;
   getOrganizationById(organizationId: string): Promise<Organization | null>;
   updateOrganization(
     organizationId: string,
@@ -23,6 +30,17 @@ export interface OrganizationService {
   ): Promise<Organization | null>;
   deleteOrganization(organizationId: string): Promise<boolean>;
 }
+
+/** Explains a failed save when the cause is that the organization's name is taken. */
+const failIfNameTaken = (error: unknown): never => {
+  if (
+    error instanceof UniqueConstraintError &&
+    error.errors.some(({ path }) => path === "name")
+  ) {
+    generateCustomError("An organization with this name already exists", 409);
+  }
+  throw error;
+};
 
 /**
  * Organization service factory.
@@ -48,7 +66,7 @@ export const createOrganizationService = (
         const organization = await OrganizationModel.create(
           { name, description },
           { transaction: t },
-        );
+        ).catch(failIfNameTaken);
 
         await UserOrganizationModel.create(
           {
@@ -74,11 +92,14 @@ export const createOrganizationService = (
     },
 
     /**
-     * Get organizations that the user belongs to.
+     * Get organizations that the user belongs to, or only those where they have the given role.
      */
-    async getOrganizationsForUser(userId: string): Promise<Organization[]> {
+    async getOrganizationsForUser(
+      userId: string,
+      role?: OrganizationRole,
+    ): Promise<Organization[]> {
       const memberships = await UserOrganizationModel.findAll({
-        where: { user_id: userId },
+        where: { user_id: userId, ...(role && { role }) },
         attributes: ["organization_id"],
       });
       const organizationIds = memberships.map(
@@ -113,7 +134,7 @@ export const createOrganizationService = (
       const [count, rows] = await OrganizationModel.update(updates, {
         where: { organization_id: organizationId },
         returning: true,
-      });
+      }).catch(failIfNameTaken);
 
       if (count === 0) return null;
       return rows[0].toJSON() as Organization;

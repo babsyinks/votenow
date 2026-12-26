@@ -2,22 +2,28 @@ import express, { Router } from "express";
 
 import * as organizationController from "../controllers/organizationController";
 import {
+  checkAdminStatus,
   checkAuthenticationStatus,
   checkAuthorizationStatus,
+  checkPaidPlanStatus,
 } from "../middleware/auth";
 
 const router: Router = express.Router();
 router.use(express.json());
 
-router.post("/", organizationController.createOrganization);
+router.post(
+  "/",
+  checkPaidPlanStatus,
+  organizationController.createOrganization,
+);
 router.post(
   "/admin",
-  checkAuthorizationStatus,
+  checkAdminStatus,
   organizationController.createAdminOrganization,
 );
 router.get(
   "/search",
-  checkAuthorizationStatus,
+  checkAdminStatus,
   organizationController.searchOrganizations,
 );
 
@@ -35,7 +41,7 @@ router.get(
 
 router.patch(
   "/organization/:id",
-  checkAuthenticationStatus,
+  checkAuthorizationStatus,
   organizationController.updateOrganization,
 );
 

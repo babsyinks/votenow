@@ -1,9 +1,13 @@
 import { Model, DataTypes, Sequelize, Optional } from "sequelize";
 
+export const ORGANIZATION_ROLES = ["user", "election-manager"] as const;
+
+export type OrganizationRole = (typeof ORGANIZATION_ROLES)[number];
+
 export interface UserOrganizationAttributes {
   user_id: string;
   organization_id: string;
-  role: "user" | "election-manager";
+  role: OrganizationRole;
 }
 
 export type UserOrganizationCreationAttributes = Optional<
@@ -17,7 +21,7 @@ export class UserOrganization
 {
   public user_id!: string;
   public organization_id!: string;
-  public role!: "user" | "election-manager";
+  public role!: OrganizationRole;
 
   toJSON() {
     return this.get();
@@ -29,7 +33,7 @@ export class UserOrganization
         user_id: { type: DataTypes.UUID, allowNull: false },
         organization_id: { type: DataTypes.UUID, allowNull: false },
         role: {
-          type: DataTypes.ENUM("user", "election-manager"),
+          type: DataTypes.ENUM(...ORGANIZATION_ROLES),
           allowNull: false,
           defaultValue: "user",
         },

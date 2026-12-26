@@ -141,6 +141,17 @@ describe("organizationService", () => {
       expect(result).toEqual([{ organization_id: "1", name: "Org1" }]);
     });
 
+    it("can return only organizations where the user has a role", async () => {
+      (UserOrganizationModel.findAll as jest.Mock).mockResolvedValue([]);
+
+      await service.getOrganizationsForUser("user-1", "election-manager");
+
+      expect(UserOrganizationModel.findAll).toHaveBeenCalledWith({
+        where: { user_id: "user-1", role: "election-manager" },
+        attributes: ["organization_id"],
+      });
+    });
+
     it("does not query organizations when the user has no memberships", async () => {
       (UserOrganizationModel.findAll as jest.Mock).mockResolvedValue([]);
 

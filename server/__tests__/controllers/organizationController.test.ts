@@ -23,7 +23,7 @@ describe("organizationController", () => {
   let next: jest.Mock;
 
   beforeEach(() => {
-    req = { body: {}, params: {} };
+    req = { body: {}, params: {}, query: {} };
     res = {
       status: jest.fn().mockReturnThis(),
       json: jest.fn(),
@@ -33,25 +33,25 @@ describe("organizationController", () => {
   });
 
   describe("createOrganization", () => {
-    it("creates organization and returns 201", async () => {
-      const org = { organization_id: "1", name: "Test Org" };
-      req.body = {
-        name: "Test Org",
-        description: "Desc",
-        userId: "user-1",
-        role: "admin",
-      };
-      (organizationService.createOrganization as jest.Mock).mockResolvedValue(
-        org,
-      );
+    const org = { organization_id: "1", name: "Test Org" };
+    const create = organizationService.createOrganization as jest.Mock;
+
+    beforeEach(() => {
+      req.user = { user_id: "user-1", role: "user" };
+      req.body = { name: "Test Org", description: "Desc" };
+      create.mockResolvedValue(org);
+    });
+
+    it("makes the signed-in user the manager, ignoring any user or role sent", async () => {
+      req.body = { ...req.body, userId: "someone-else", role: "user" };
 
       await createOrganization(req, res, next);
 
-      expect(organizationService.createOrganization).toHaveBeenCalledWith({
+      expect(create).toHaveBeenCalledWith({
         name: "Test Org",
         description: "Desc",
         userId: "user-1",
-        role: "admin",
+        role: "election-manager",
       });
       expect(res.status).toHaveBeenCalledWith(201);
       expect(res.json).toHaveBeenCalledWith(org);
@@ -59,9 +59,7 @@ describe("organizationController", () => {
 
     it("calls next on error", async () => {
       const error = new Error("DB error");
-      (organizationService.createOrganization as jest.Mock).mockRejectedValue(
-        error,
-      );
+      create.mockRejectedValue(error);
 
       await createOrganization(req, res, next);
 
@@ -81,9 +79,23 @@ describe("organizationController", () => {
 
       expect(organizationService.getOrganizationsForUser).toHaveBeenCalledWith(
         "user-1",
+        undefined,
       );
       expect(res.status).toHaveBeenCalledWith(200);
       expect(res.json).toHaveBeenCalledWith(organizations);
+    });
+
+    it("filters by the role in the query, ignoring unknown roles", async () => {
+      const getForUser = organizationService.getOrganizationsForUser;
+      req.user = { user_id: "user-1" };
+
+      req.query = { role: "election-manager" };
+      await getOrganizations(req, res, next);
+      expect(getForUser).toHaveBeenLastCalledWith("user-1", "election-manager");
+
+      req.query = { role: "owner" };
+      await getOrganizations(req, res, next);
+      expect(getForUser).toHaveBeenLastCalledWith("user-1", undefined);
     });
 
     it("calls next on error", async () => {
@@ -141,10 +153,10 @@ describe("organizationController", () => {
   });
 
   describe("updateOrganization", () => {
-    it("returns 200 with updated org", async () => {
+    it("returns 200 with updated org and ignores other fields", async () => {
       const updated = { organization_id: "1", name: "Updated Org" };
       req.params.id = "1";
-      req.body = { name: "Updated Org" };
+      req.body = { name: "Updated Org", organization_id: "2" };
       (organizationService.updateOrganization as jest.Mock).mockResolvedValue(
         updated,
       );

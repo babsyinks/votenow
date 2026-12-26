@@ -29,6 +29,7 @@ describe("Auth Middleware", () => {
     req = { headers: {}, cookies: {} } as unknown as Request;
     req.params = {};
     req.body = {};
+    req.query = {};
     res = {
       status: jest.fn().mockReturnThis(),
       json: jest.fn(),

@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt, { JwtPayload } from "jsonwebtoken";
 
+import { canCreateOrganizations } from "../config/plans";
 import { Election, User, UserOrganization } from "../models";
 import type { UserAttributesWithRoles } from "../models/user";
 
@@ -10,6 +11,12 @@ interface AuthTokenPayload extends JwtPayload {
     user_id: string;
   };
 }
+
+type DenyIfUnauthorized = (context: {
+  req: Request;
+  res: Response;
+  user: UserAttributesWithRoles;
+}) => Promise<boolean>;
 
 /**
  * Middleware to check if the user is authenticated.
@@ -35,9 +42,42 @@ const checkAuthorizationStatus = async (
 };
 
 /**
- * Shared handler for both authentication and authorization checks.
+ * Middleware to check if the user is an admin.
  */
-function _handleAuth(statusType: "authentication" | "authorization") {
+const checkAdminStatus = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  await _handleAuth(
+    "authorization",
+    _denyAuthorizationUnless(({ role }) => role === "admin"),
+  )(req, res, next);
+};
+
+/**
+ * Middleware to check if the user is an admin or on a paid plan. It says nothing about which
+ * organizations they manage; use checkAuthorizationStatus for that.
+ */
+const checkPaidPlanStatus = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  await _handleAuth(
+    "authorization",
+    _denyAuthorizationUnless(({ plan }) => canCreateOrganizations(plan)),
+  )(req, res, next);
+};
+
+/**
+ * Shared handler for both authentication and authorization checks. For authorization,
+ * denyIfUnauthorized sends the error response and resolves to true when access is denied.
+ */
+function _handleAuth(
+  statusType: "authentication" | "authorization",
+  denyIfUnauthorized: DenyIfUnauthorized = _denyAuthorizationIfNotManager,
+) {
   return async (
     req: Request,
     res: Response,
@@ -56,7 +96,7 @@ function _handleAuth(statusType: "authentication" | "authorization") {
       }
 
       if (statusType === "authorization") {
-        const denied = await _denyAuthorizationIfNotManager({
+        const denied = await denyIfUnauthorized({
           req,
           res,
           user,
@@ -132,6 +172,16 @@ async function _denyAuthorizationIfNotManager({
   return false;
 }
 
+/**
+ * Restricts access using only the user's own details.
+ */
+function _denyAuthorizationUnless(
+  isAllowed: (user: UserAttributesWithRoles) => boolean,
+): DenyIfUnauthorized {
+  return async ({ res, user }) =>
+    isAllowed(user) ? false : _denyAuthorization({ res, user });
+}
+
 function _denyAuthorization({
   res,
   user,
@@ -184,4 +234,9 @@ async function _retrieveUser(
   return user ? user.toJSON() : null;
 }
 
-export { checkAuthenticationStatus, checkAuthorizationStatus };
+export {
+  checkAdminStatus,
+  checkAuthenticationStatus,
+  checkAuthorizationStatus,
+  checkPaidPlanStatus,
+};

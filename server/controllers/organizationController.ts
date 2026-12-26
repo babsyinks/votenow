@@ -2,15 +2,17 @@ import { Request, Response, NextFunction } from "express";
 
 import type { Organization } from "../models/organization";
 import type { UserAttributesWithRoles } from "../models/user";
+import { ORGANIZATION_ROLES } from "../models/userOrganization";
 import { organizationService, userService } from "../services";
 import type { CreateOrganizationParams } from "../services/organizationService";
+import generateCustomError from "../utils/generateCustomError";
 
 interface AuthenticatedRequest extends Request {
   user: UserAttributesWithRoles;
 }
 
 /**
- * Create a new organization and assign user to given role.
+ * Create a new organization managed by the signed-in user.
  */
 export const createOrganization = async (
   req: Request,
@@ -18,14 +20,17 @@ export const createOrganization = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const { name, description, userId, role } =
-      req.body as CreateOrganizationParams;
+    const { name, description } = req.body as Pick<
+      CreateOrganizationParams,
+      "name" | "description"
+    >;
+    const { user_id } = (req as AuthenticatedRequest).user;
 
     const org = await organizationService.createOrganization({
       name,
       description,
-      userId,
-      role,
+      userId: user_id,
+      role: "election-manager",
     });
 
     res.status(201).json(org);
@@ -45,25 +50,17 @@ export const createAdminOrganization = async (
       description?: string;
       managerEmail?: string;
     };
-    const user = (req as AuthenticatedRequest).user;
 
-    if (user.role !== "admin") {
-      res
-        .status(403)
-        .json({ error: "Only administrators can create organizations" });
-      return;
-    }
     if (!name?.trim() || !managerEmail?.trim()) {
-      res
-        .status(400)
-        .json({ error: "Organization name and manager email are required" });
-      return;
+      generateCustomError(
+        "Organization name and manager email are required",
+        400,
+      );
     }
 
     const manager = await userService.getUserByEmail(managerEmail.trim());
     if (!manager) {
-      res.status(404).json({ error: "No user found with that manager email" });
-      return;
+      generateCustomError("No user found with that manager email", 404);
     }
 
     const organization = await organizationService.createOrganization({
@@ -84,15 +81,8 @@ export const searchOrganizations = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const user = (req as AuthenticatedRequest).user;
     const name =
       typeof req.query.name === "string" ? req.query.name.trim() : "";
-    if (user.role !== "admin") {
-      res
-        .status(403)
-        .json({ error: "Only administrators can search organizations" });
-      return;
-    }
     if (!name) {
       res.status(200).json([]);
       return;
@@ -107,7 +97,8 @@ export const searchOrganizations = async (
 };
 
 /**
- * Retrieves all organizations for a given tenant.
+ * Retrieves the signed-in user's organizations. The optional role query parameter keeps only those
+ * where they have that role.
  */
 export const getOrganizations = async (
   req: Request,
@@ -116,8 +107,11 @@ export const getOrganizations = async (
 ): Promise<void> => {
   try {
     const { user_id } = (req as AuthenticatedRequest).user;
-    const organizations =
-      await organizationService.getOrganizationsForUser(user_id);
+    const role = ORGANIZATION_ROLES.find((r) => r === req.query.role);
+    const organizations = await organizationService.getOrganizationsForUser(
+      user_id,
+      role,
+    );
     res.status(200).json(organizations);
   } catch (error) {
     next(error);
@@ -149,7 +143,7 @@ export const getOrganization = async (
 };
 
 /**
- * Updates organization details.
+ * Updates an organization's name and description. Any other field sent is ignored.
  */
 export const updateOrganization = async (
   req: Request<{ id: string }>,
@@ -158,10 +152,13 @@ export const updateOrganization = async (
 ): Promise<void> => {
   try {
     const { id } = req.params;
-    const updates = req.body as Partial<Organization>;
+    const { name, description } = req.body as Partial<Organization>;
 
     const org: Organization | null =
-      await organizationService.updateOrganization(id, updates);
+      await organizationService.updateOrganization(id, {
+        name,
+        description,
+      });
 
     if (!org) {
       res.status(404).json({ error: "Organization not found" });

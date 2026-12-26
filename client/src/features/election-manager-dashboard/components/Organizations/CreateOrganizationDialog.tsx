@@ -11,10 +11,8 @@ import { Textarea } from "@/features/election-manager-dashboard/components/ui/Te
 import { Input } from "@/features/election-manager-dashboard/components/ui/Input";
 import { Label } from "@/features/election-manager-dashboard/components/ui/Label";
 import { toast } from "sonner";
-import { useSelector } from "react-redux";
 
 import { useAxios } from "hooks/useAxios";
-import { userInfo } from "features/user/userSlice";
 
 interface CreateOrganizationDialogProps {
   open: boolean;
@@ -34,7 +32,6 @@ export const CreateOrganizationDialog = ({
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { userId } = useSelector(userInfo);
   const { triggerRequest } = useAxios<{
     organization_id: string;
     name: string;
@@ -55,7 +52,7 @@ export const CreateOrganizationDialog = ({
       params: {
         method: "POST",
         url: "/api/v1/organization",
-        data: { name: name.trim(), description: description.trim(), userId, role: "election-manager" },
+        data: { name: name.trim(), description: description.trim() },
       },
     });
     if (created) {
