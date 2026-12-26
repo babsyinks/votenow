@@ -1,5 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { vi } from "vitest";
@@ -137,7 +137,7 @@ describe("ElectionManagerDashboard", () => {
     });
   });
 
-  it("lets free election managers in without offering a new organization", async () => {
+  it("lets free election managers in, and says that a new organization needs a paid plan", async () => {
     respondWith({ organizations: [{ organization_id: "o1", name: "Union" }] });
     renderPage({
       response: {
@@ -151,9 +151,41 @@ describe("ElectionManagerDashboard", () => {
     expect(
       screen.getByRole("button", { name: "Union", current: true }),
     ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Create organization" }),
+    );
     expect(
-      screen.queryByRole("button", { name: "Create organization" }),
+      await screen.findByRole("dialog", {
+        name: "Creating organizations needs a paid plan",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("Organization Name *"),
     ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+  });
+
+  it("opens the form for a new organization from the sidebar for paid users", async () => {
+    respondWith({ organizations: [{ organization_id: "o1", name: "Union" }] });
+    renderPage({
+      response: {
+        user,
+        canManageElections: true,
+        canCreateOrganizations: true,
+      },
+    });
+    await screen.findByRole("heading", { level: 1, name: "Elections" });
+    await openMenu();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Create organization" }),
+    );
+    expect(
+      await screen.findByLabelText("Organization Name *"),
+    ).toBeInTheDocument();
   });
 
   it("opens the first organization by name, and any other one on request", async () => {

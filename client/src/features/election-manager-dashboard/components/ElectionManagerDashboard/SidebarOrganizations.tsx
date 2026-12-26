@@ -6,7 +6,7 @@ interface SidebarOrganizationsProps {
   organizations: Organization[];
   selectedId?: string;
   onSelectOrganization: (organizationId: string) => void;
-  onCreateOrganization?: () => void;
+  onCreateOrganization: () => void;
 }
 
 const ITEM_CLASS_NAME =
@@ -45,21 +45,19 @@ export const SidebarOrganizations = ({
           </li>
         );
       })}
-      {onCreateOrganization && (
-        <li>
-          <button
-            type="button"
-            className={cn(
-              ITEM_CLASS_NAME,
-              "bg-transparent font-bold text-amber-400 hover:bg-white/10",
-            )}
-            onClick={onCreateOrganization}
-          >
-            <Plus className="size-5 shrink-0" aria-hidden="true" />
-            Create organization
-          </button>
-        </li>
-      )}
+      <li>
+        <button
+          type="button"
+          className={cn(
+            ITEM_CLASS_NAME,
+            "bg-transparent font-bold text-amber-400 hover:bg-white/10",
+          )}
+          onClick={onCreateOrganization}
+        >
+          <Plus className="size-5 shrink-0" aria-hidden="true" />
+          Create organization
+        </button>
+      </li>
     </ul>
   </nav>
 );

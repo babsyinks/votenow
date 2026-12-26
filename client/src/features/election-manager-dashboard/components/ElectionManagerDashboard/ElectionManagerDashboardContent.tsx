@@ -2,6 +2,7 @@ import { useState } from "react";
 import { CreateOrganizationDialog } from "features/election-manager-dashboard/components/Organizations/CreateOrganizationDialog";
 import { EmptyOrganizations } from "features/election-manager-dashboard/components/Organizations/EmptyOrganizations";
 import { OrganizationWorkspace } from "features/election-manager-dashboard/components/Organizations/OrganizationWorkspace";
+import { PaidPlanDialog } from "features/election-manager-dashboard/components/Organizations/PaidPlanDialog";
 import { useOrganizations } from "features/election-manager-dashboard/hooks/useOrganizations";
 import type { Manager } from "features/election-manager-dashboard/types/managementAccess.type";
 import type { Organization } from "features/election-manager-dashboard/types/organization.type";
@@ -24,9 +25,7 @@ export const ElectionManagerDashboardContent = ({
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const organization =
     organizations?.find(({ id }) => id === selectedId) ?? organizations?.[0];
-  const openCreateDialog = canCreateOrganizations
-    ? () => setIsCreateDialogOpen(true)
-    : undefined;
+  const openCreateDialog = () => setIsCreateDialogOpen(true);
 
   const handleCreateOrganization = (created: Organization) => {
     addOrganization(created);
@@ -59,13 +58,24 @@ export const ElectionManagerDashboardContent = ({
         />
       )}
       {organizations && !organization && (
-        <EmptyOrganizations onCreateOrganization={openCreateDialog} />
+        <EmptyOrganizations
+          onCreateOrganization={
+            canCreateOrganizations ? openCreateDialog : undefined
+          }
+        />
       )}
-      <CreateOrganizationDialog
-        open={isCreateDialogOpen}
-        onOpenChange={setIsCreateDialogOpen}
-        onCreateOrganization={handleCreateOrganization}
-      />
+      {canCreateOrganizations ? (
+        <CreateOrganizationDialog
+          open={isCreateDialogOpen}
+          onOpenChange={setIsCreateDialogOpen}
+          onCreateOrganization={handleCreateOrganization}
+        />
+      ) : (
+        <PaidPlanDialog
+          open={isCreateDialogOpen}
+          onOpenChange={setIsCreateDialogOpen}
+        />
+      )}
     </ElectionManagerDashboardLayout>
   );
 };

@@ -13,8 +13,7 @@ interface SidebarProps {
   organizations: Organization[];
   selectedId?: string;
   onSelectOrganization: (organizationId: string) => void;
-  /** Leave out when the user can't create organizations. */
-  onCreateOrganization?: () => void;
+  onCreateOrganization: () => void;
 }
 
 /** A side column on wide screens, and a top bar with a menu button on narrow ones. */
