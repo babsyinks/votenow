@@ -110,10 +110,7 @@ export const VotersSection = ({ electionId }: VotersSectionProps) => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Mail className="w-5 h-5 text-primary" />
-          Add Permitted Voters
-        </CardTitle>
+        <CardTitle>Voters</CardTitle>
         <CardDescription>Specify who can vote in this election</CardDescription>
       </CardHeader>
       <CardContent>
@@ -143,7 +140,7 @@ export const VotersSection = ({ electionId }: VotersSectionProps) => {
                 className="self-end"
                 variant="outline"
               >
-                <Plus className="w-4 h-4 mr-2" />
+                <Plus className="w-4 h-4" />
                 Add
               </Button>
             </div>
@@ -154,12 +151,8 @@ export const VotersSection = ({ electionId }: VotersSectionProps) => {
                   <h3 className="font-semibold text-sm text-muted-foreground">
                     Added Voters ({voters.length})
                   </h3>
-                  <Button
-                    onClick={handlePermitVoters}
-                    disabled={isSubmitting}
-                    className="bg-gradient-to-r from-primary to-primary/80"
-                  >
-                    <CheckCircle2 className="w-4 h-4 mr-2" />
+                  <Button onClick={handlePermitVoters} disabled={isSubmitting}>
+                    <CheckCircle2 className="w-4 h-4" />
                     {isSubmitting ? "Permitting..." : "Permit These Voters"}
                   </Button>
                 </div>
@@ -197,9 +190,9 @@ export const VotersSection = ({ electionId }: VotersSectionProps) => {
               <Button
                 type="submit"
                 disabled={isSubmitting || !file}
-                className="w-full bg-gradient-to-r from-primary to-primary/80"
+                className="w-full"
               >
-                <Upload className="w-4 h-4 mr-2" />
+                <Upload className="w-4 h-4" />
                 {isSubmitting ? "Uploading..." : "Upload and Process"}
               </Button>
             </form>

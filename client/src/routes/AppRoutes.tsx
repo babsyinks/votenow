@@ -40,7 +40,6 @@ export default function AppRoutes() {
         <Route path="/admin/users" element={<AdminUsers />} />
         <Route path="/time" element={<ElectionTimerSettings />} />
         <Route path="/results" element={<Results />} />
-        <Route path="/election-manager-dashboard" element={<ElectionManagerDashboard />} />
         <Route path="/:shortLink/results" element={<Results />} />
         <Route
           path="/:shortLink/statistics"
@@ -48,6 +47,10 @@ export default function AppRoutes() {
         />
       </Route>
       <Route path="/dashboard" element={<UserDashboard />} />
+      <Route
+        path="/election-manager-dashboard"
+        element={<ElectionManagerDashboard />}
+      />
       <Route path="/vote" element={<VotingProcess />} />
       <Route path="/:shortLink/vote" element={<VotingProcess />} />
       <Route path="/:shortLink" element={<ShortLinkRedirect />} />

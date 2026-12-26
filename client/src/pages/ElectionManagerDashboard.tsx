@@ -1,59 +1,43 @@
-import { useState } from "react";
-import { ElectionManagerDashboardLayout } from "features/election-manager-dashboard/components/ElectionManagerDashboard/ElectionManagerDashboardLayout";
-import { WelcomeSection } from "features/election-manager-dashboard/components/ElectionManagerDashboard/WelcomeSection";
-import { OrganizationList } from "features/election-manager-dashboard/components/Organizations/OrganizationList";
-import OrgDetailsAndElectionListWrapper from "features/election-manager-dashboard/components/Wrapper/OrgDetailsAndElectionListWrapper";
-import { ElectionDetail } from "features/election-manager-dashboard/components/Elections/ElectionDetail";
-import type { Organization } from "features/election-manager-dashboard/types/organization.type";
-import type { Election } from "features/election-manager-dashboard/types/election.type";
+import { useCallback, useEffect } from "react";
+import { useSelector } from "react-redux";
+import { Navigate, useLocation } from "react-router-dom";
+import FullScreenLoader from "components/loaders/FullScreenLoader";
+import { userAuth } from "features/auth/userAuthSlice";
+import DashboardError from "features/dashboard/components/DashboardError";
+import { ElectionManagerDashboardContent } from "features/election-manager-dashboard/components/ElectionManagerDashboard/ElectionManagerDashboardContent";
+import type { ManagementAccess } from "features/election-manager-dashboard/types/managementAccess.type";
+import { useAxios } from "hooks/useAxios";
 
-type View = "organizations" | "elections" | "election-detail";
-
+/**
+ * Opens the election manager dashboard for users on a paid plan and for election managers. Everyone
+ * else is sent to their own dashboard.
+ */
 const ElectionManagerDashboard = () => {
-  const [selectedOrganization, setSelectedOrganization] =
-    useState<Organization | null>(null);
-  const [selectedElection, setSelectedElection] = useState<Election | null>(
-    null,
-  );
-  const [currentView, setCurrentView] = useState<View>("organizations");
+  const isAuthenticated = useSelector(userAuth);
+  const { pathname } = useLocation();
+  const { response, error, triggerRequest } = useAxios<ManagementAccess>();
 
-  const handleSelectOrganization = (org: Organization) => {
-    setSelectedOrganization(org);
-    setCurrentView("elections");
-  };
+  const loadAccess = useCallback(() => {
+    void triggerRequest({
+      params: { method: "GET", url: "/api/v1/dashboard/management-access" },
+    });
+  }, [triggerRequest]);
 
-  const handleSelectElection = (election: Election) => {
-    setSelectedElection(election);
-    setCurrentView("election-detail");
-  };
+  useEffect(() => {
+    if (isAuthenticated) loadAccess();
+  }, [isAuthenticated, loadAccess]);
 
-  const handleBackToElections = () => {
-    setSelectedElection(null);
-    setCurrentView("elections");
-  };
-
+  if (!isAuthenticated) {
+    return <Navigate to="/signin" replace state={{ from: pathname }} />;
+  }
+  if (error) return <DashboardError onRetry={loadAccess} />;
+  if (!response) return <FullScreenLoader />;
+  if (!response.canManageElections) return <Navigate to="/dashboard" replace />;
   return (
-    <ElectionManagerDashboardLayout>
-      <WelcomeSection />
-
-      {currentView === "organizations" && (
-        <OrganizationList onSelectOrganization={handleSelectOrganization} />
-      )}
-
-      {currentView === "elections" && selectedOrganization && (
-        <OrgDetailsAndElectionListWrapper
-          selectedOrganization={selectedOrganization}
-          handleSelectElection={handleSelectElection}
-        />
-      )}
-
-      {currentView === "election-detail" && selectedElection && (
-        <ElectionDetail
-          election={selectedElection}
-          onBack={handleBackToElections}
-        />
-      )}
-    </ElectionManagerDashboardLayout>
+    <ElectionManagerDashboardContent
+      manager={response.user}
+      canCreateOrganizations={response.canCreateOrganizations}
+    />
   );
 };
 

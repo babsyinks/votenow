@@ -1,0 +1,71 @@
+import { useState } from "react";
+import { CreateOrganizationDialog } from "features/election-manager-dashboard/components/Organizations/CreateOrganizationDialog";
+import { EmptyOrganizations } from "features/election-manager-dashboard/components/Organizations/EmptyOrganizations";
+import { OrganizationWorkspace } from "features/election-manager-dashboard/components/Organizations/OrganizationWorkspace";
+import { useOrganizations } from "features/election-manager-dashboard/hooks/useOrganizations";
+import type { Manager } from "features/election-manager-dashboard/types/managementAccess.type";
+import type { Organization } from "features/election-manager-dashboard/types/organization.type";
+import { ElectionManagerDashboardLayout } from "./ElectionManagerDashboardLayout";
+import { LoadStatus } from "./LoadStatus";
+import { Sidebar } from "./Sidebar";
+
+interface ElectionManagerDashboardContentProps {
+  manager: Manager;
+  canCreateOrganizations: boolean;
+}
+
+export const ElectionManagerDashboardContent = ({
+  manager,
+  canCreateOrganizations,
+}: ElectionManagerDashboardContentProps) => {
+  const { organizations, hasError, reload, addOrganization } =
+    useOrganizations();
+  const [selectedId, setSelectedId] = useState<string>();
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const organization =
+    organizations?.find(({ id }) => id === selectedId) ?? organizations?.[0];
+  const openCreateDialog = canCreateOrganizations
+    ? () => setIsCreateDialogOpen(true)
+    : undefined;
+
+  const handleCreateOrganization = (created: Organization) => {
+    addOrganization(created);
+    setSelectedId(created.id);
+  };
+
+  return (
+    <ElectionManagerDashboardLayout
+      sidebar={
+        <Sidebar
+          manager={manager}
+          organizations={organizations ?? []}
+          selectedId={organization?.id}
+          onSelectOrganization={setSelectedId}
+          onCreateOrganization={openCreateDialog}
+        />
+      }
+    >
+      {organization && (
+        <OrganizationWorkspace
+          key={organization.id}
+          organization={organization}
+        />
+      )}
+      {!organizations && (
+        <LoadStatus
+          label="your organizations"
+          hasError={hasError}
+          onRetry={reload}
+        />
+      )}
+      {organizations && !organization && (
+        <EmptyOrganizations onCreateOrganization={openCreateDialog} />
+      )}
+      <CreateOrganizationDialog
+        open={isCreateDialogOpen}
+        onOpenChange={setIsCreateDialogOpen}
+        onCreateOrganization={handleCreateOrganization}
+      />
+    </ElectionManagerDashboardLayout>
+  );
+};

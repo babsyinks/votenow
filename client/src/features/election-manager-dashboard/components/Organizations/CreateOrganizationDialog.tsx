@@ -119,7 +119,7 @@ export const CreateOrganizationDialog = ({
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 bg-gradient-to-r from-primary to-primary/80"
+              className="flex-1"
             >
               {isSubmitting ? "Creating..." : "Create Organization"}
             </Button>

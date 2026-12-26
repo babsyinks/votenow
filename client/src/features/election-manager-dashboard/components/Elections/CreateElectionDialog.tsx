@@ -16,27 +16,18 @@ interface CreateElectionDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   organizationId?: string;
-  onCreateElection: (election: {
-    id: string;
-    name: string;
-    status: "upcoming" | "ongoing" | "concluded";
-    short_link?: string;
-  }) => void;
+  onCreated: () => void;
 }
 
 export const CreateElectionDialog = ({
   open,
   onOpenChange,
   organizationId,
-  onCreateElection,
+  onCreated,
 }: CreateElectionDialogProps) => {
   const [name, setName] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { triggerRequest } = useAxios<{
-    election_id: string;
-    name: string;
-    short_link?: string;
-  }>();
+  const { triggerRequest } = useAxios<{ election_id: string }>();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,12 +53,7 @@ export const CreateElectionDialog = ({
       },
     });
     if (created) {
-      onCreateElection({
-        id: created.election_id,
-        name: created.name,
-        status: "upcoming" as const,
-        short_link: created.short_link,
-      });
+      onCreated();
       toast.success("Election created successfully!");
       setName("");
       onOpenChange(false);
@@ -106,11 +92,7 @@ export const CreateElectionDialog = ({
             >
               Cancel
             </Button>
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="flex-1 bg-gradient-to-r from-primary to-primary/80"
-            >
+            <Button type="submit" disabled={isSubmitting} className="flex-1">
               {isSubmitting ? "Creating..." : "Create Election"}
             </Button>
           </div>

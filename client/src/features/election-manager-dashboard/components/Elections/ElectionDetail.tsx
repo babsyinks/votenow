@@ -1,109 +1,60 @@
-import { Button } from "@/features/election-manager-dashboard/components/ui/Button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/features/election-manager-dashboard/components/ui/Card";
-import { ArrowLeft, Calendar, Users, BarChart3 } from "lucide-react";
-import { useState } from "react";
-
-import { ContestantsSection } from "./ContestantsSection";
-import { ElectionScheduleSection } from "./ElectionScheduleSection";
-import { ElectionStatsSection } from "./ElectionStatsSection";
-import { PositionsSection } from "./PositionsSection";
-import { VotersSection } from "./VotersSection";
-import { ElectionVotingLinkActions } from "./ElectionVotingLinkActions";
-
-interface Election {
-  id: string;
-  name: string;
-  status: "upcoming" | "ongoing" | "concluded";
-  short_link?: string;
-  startDate?: string;
-  endDate?: string;
-}
+import { useEffect, useRef } from "react";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "features/election-manager-dashboard/components/ui/Button";
+import { describeSchedule } from "features/election-manager-dashboard/helpers/describeElection";
+import type { Election } from "features/election-manager-dashboard/types/election.type";
+import { ElectionLinks } from "./ElectionLinks";
+import { ElectionProgress } from "./ElectionProgress";
+import { ElectionResults } from "./ElectionResults";
+import { ElectionSetup } from "./ElectionSetup";
+import { ElectionStatusBadge } from "./ElectionStatusBadge";
 
 interface ElectionDetailProps {
   election: Election;
+  /** Called after something about the election is saved. */
+  onChange: () => void;
   onBack: () => void;
 }
 
-export const ElectionDetail = ({ election, onBack }: ElectionDetailProps) => {
-  const isUpcoming = election.status === "upcoming";
-  const isOngoing = election.status === "ongoing";
-  const isConcluded = election.status === "concluded";
-  const electionBaseUrl = election.short_link?.replace(/\/+$/, "");
+export const ElectionDetail = ({
+  election,
+  onChange,
+  onBack,
+}: ElectionDetailProps) => {
+  const { name, status, url } = election;
+  const headerRef = useRef<HTMLElement>(null);
 
-  // State for managing positions
-  const [positions, setPositions] = useState<string[]>([]);
+  // Brings the top of the page into view, and tells screen readers it changed.
+  useEffect(() => {
+    headerRef.current?.focus();
+  }, []);
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" onClick={onBack} className="gap-2">
-          <ArrowLeft className="w-4 h-4" />
-          Back
+    <div className="flex animate-fade-in flex-col gap-6">
+      <header
+        ref={headerRef}
+        tabIndex={-1}
+        aria-label={name}
+        className="flex flex-col items-start gap-1 focus:outline-none"
+      >
+        <Button variant="link" className="px-0" onClick={onBack}>
+          <ArrowLeft aria-hidden="true" />
+          All elections
         </Button>
-        <div>
-          <h1 className="text-3xl font-bold">{election.name}</h1>
-          <p className="text-muted-foreground capitalize">
-            {election.status} Election
-          </p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h1 className="min-w-0 break-words text-3xl font-bold tracking-tight">
+            {name}
+          </h1>
+          <ElectionStatusBadge status={status} />
         </div>
-      </div>
+        <p className="text-muted-foreground">{describeSchedule(election)}</p>
+      </header>
 
-      {electionBaseUrl && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Election links</CardTitle>
-            <CardDescription>
-              Share the appropriate link with voters and observers.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            <div>
-              <p className="text-sm text-muted-foreground mb-2">Voting Link</p>
-              <ElectionVotingLinkActions url={`${electionBaseUrl}/vote`} />
-            </div>
-            <a
-              href={`${electionBaseUrl}/results`}
-              target="_blank"
-              rel="noreferrer"
-              className="text-primary underline"
-            >
-              Results link: {electionBaseUrl}/results
-            </a>
-          </CardContent>
-        </Card>
-      )}
-
-      {isConcluded && (
-        <ElectionStatsSection election={election} showResults={true} />
-      )}
-
-      {isOngoing && (
-        <ElectionStatsSection election={election} showResults={false} />
-      )}
-
-      {isUpcoming && (
-        <div className="grid gap-6">
-          <ElectionScheduleSection
-            electionId={election.id}
-            shortLink={election.short_link}
-          />
-          <PositionsSection
-            electionId={election.id}
-            positions={positions}
-            onPositionsChange={setPositions}
-          />
-          <ContestantsSection
-            electionId={election.id}
-            availablePositions={positions}
-          />
-          <VotersSection electionId={election.id} />
-        </div>
+      {url && <ElectionLinks url={url} status={status} />}
+      {status === "live" && <ElectionProgress election={election} />}
+      {status === "concluded" && <ElectionResults election={election} />}
+      {(status === "upcoming" || status === "not-scheduled") && (
+        <ElectionSetup election={election} onChange={onChange} />
       )}
     </div>
   );

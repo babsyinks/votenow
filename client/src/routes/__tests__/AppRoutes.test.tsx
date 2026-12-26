@@ -131,17 +131,21 @@ describe("AppRoutes", () => {
     expect(screen.getByText("Statistics Page")).toBeInTheDocument();
   });
 
-  it("renders a Sign Out button on the election manager dashboard for authenticated users", () => {
+  it("leaves the election manager dashboard to show its own Sign Out button", () => {
     renderWithRoute("/election-manager-dashboard", true);
     expect(screen.getByText("Election Manager Dashboard Page")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Sign Out" })).not.toBeInTheDocument();
+  });
+
+  it("renders a Sign Out button on other protected pages for authenticated users", () => {
+    renderWithRoute("/admin", true);
     const signOutButton = screen.getByRole("button", { name: "Sign Out" });
     expect(screen.getByRole("banner")).toContainElement(signOutButton);
     expect(screen.getByRole("banner")).not.toHaveClass("fixed");
   });
 
   it("does not render a Sign Out button on protected routes when unauthenticated", () => {
-    renderWithRoute("/election-manager-dashboard");
-    expect(screen.getByText("Election Manager Dashboard Page")).toBeInTheDocument();
+    renderWithRoute("/admin");
     expect(screen.queryByRole("button", { name: "Sign Out" })).not.toBeInTheDocument();
   });
 
