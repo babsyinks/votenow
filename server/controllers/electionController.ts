@@ -18,9 +18,11 @@ export const addNewContestant = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const { surname, firstName, post, manifesto, election_id } = req.body;
+    const { surname, firstName, post, manifesto } = req.body;
+    // Not the form's own election id: it is read after the check, so it could name any election.
+    const { electionId } = req;
 
-    if (!election_id) {
+    if (!electionId) {
       generateCustomError(
         "An election is required to create a contestant",
         400,
@@ -34,7 +36,7 @@ export const addNewContestant = async (
       position: post,
       manifesto,
       picture: req.file?.path || "",
-      election_id,
+      election_id: electionId,
     });
 
     res.status(201).json({ message: "success", contestant: newContestant });

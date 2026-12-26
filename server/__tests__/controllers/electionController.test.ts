@@ -53,8 +53,9 @@ describe("electionController", () => {
         firstName: "John",
         post: "President",
         manifesto: "My vision...",
-        election_id: "election-1",
+        election_id: "unchecked-election",
       };
+      req.electionId = "election-1";
 
       const newContestant = { id: "1", surname: "Doe" };
       (electionService.createContestant as jest.Mock).mockResolvedValue(
