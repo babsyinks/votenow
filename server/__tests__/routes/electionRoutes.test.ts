@@ -21,6 +21,9 @@ jest.mock("../../controllers/electionController", () => ({
   getElectionDetails: jest.fn((_req, res) =>
     res.status(200).json({ details: true }),
   ),
+  createElection: jest.fn(),
+  getElections: jest.fn(),
+  getElectionByShortLink: jest.fn(),
   castVote: jest.fn((_req, res) => res.status(200).json({ vote: true })),
   deleteElection: jest.fn((_req, res) => res.status(204).send()),
 }));
