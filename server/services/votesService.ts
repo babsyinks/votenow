@@ -1,4 +1,4 @@
-import { Op } from "sequelize";
+import { col, fn, Op } from "sequelize";
 
 import type { Votes } from "../models/votes";
 import type { VotesAttributes, VotesCreationAttributes } from "../models/votes";
@@ -20,6 +20,27 @@ export const createVotesService = (VotesModel: typeof Votes) => {
         ? await VotesModel.findAll({ where: { election_id: electionId } })
         : await VotesModel.findAll();
       return votes.map((vote) => vote.toJSON());
+    },
+
+    /**
+     * Count how many people have voted in each election. Elections without votes are left out.
+     */
+    async countVotersByElection(
+      electionIds: string[],
+    ): Promise<Map<string, number>> {
+      const rows = (await VotesModel.findAll({
+        attributes: [
+          "election_id",
+          [fn("COUNT", fn("DISTINCT", col("user_id"))), "voters"],
+        ],
+        where: { election_id: { [Op.in]: electionIds } },
+        group: ["election_id"],
+        raw: true,
+      })) as unknown as { election_id: string; voters: number | string }[];
+      // Postgres returns counts as strings.
+      return new Map(
+        rows.map(({ election_id, voters }) => [election_id, Number(voters)]),
+      );
     },
 
     /**

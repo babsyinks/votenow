@@ -10,6 +10,8 @@ import {
   getAllContestantsElectionDetails,
 } from "../helpers/electionHelpers";
 import type { ElectionDetails } from "../helpers/electionHelpers";
+import { toElectionOverview } from "../helpers/electionOverview";
+import type { ElectionOverview } from "../helpers/electionOverview";
 import type {
   ContestantsAttributes,
   ContestantsCreationAttributes,
@@ -35,13 +37,25 @@ export const createElectionService = ({
       return ElectionModel.create(data);
     },
 
+    /**
+     * Returns an organization's elections, each with its schedule, ballot and number of voters.
+     */
     async getElectionsByOrganization(
       organizationId: string,
-    ): Promise<Election[]> {
+    ): Promise<ElectionOverview[]> {
       const elections = await ElectionModel.findAll({
         where: { organization_id: organizationId },
+        include: [{ association: "Timer" }, { association: "Contestants" }],
       });
-      return elections.map((election) => election);
+      const voterCounts = await votesService.countVotersByElection(
+        elections.map(({ election_id }) => election_id),
+      );
+      return elections.map((election) =>
+        toElectionOverview(
+          election,
+          voterCounts.get(election.election_id) ?? 0,
+        ),
+      );
     },
 
     async findElectionByShortLink(shortLink: string): Promise<Election | null> {

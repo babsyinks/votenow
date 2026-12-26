@@ -1,0 +1,56 @@
+import { getAllContestantsElectionDetails } from "./electionHelpers";
+import { getElectionStatus } from "./electionStatus";
+import type { ElectionStatus } from "./electionStatus";
+import type { Contestants, ContestantsAttributes } from "../models/contestants";
+import type { Election, ElectionAttributes } from "../models/election";
+import type { Timer } from "../models/timer";
+
+/** One position on the ballot and the people standing for it. */
+export interface BallotPosition {
+  position: string;
+  contestants: ContestantsAttributes[];
+}
+
+export interface ElectionOverview extends ElectionAttributes {
+  status: ElectionStatus;
+  startDate: Date | null;
+  endDate: Date | null;
+  /** Positions in the order voters see them. */
+  ballot: BallotPosition[];
+  /** How many people have voted, not who they are or how they voted. */
+  votedCount: number;
+}
+
+/** Summarizes an election that was loaded together with its Timer and Contestants. */
+export const toElectionOverview = (
+  election: Election,
+  votedCount: number,
+): ElectionOverview => {
+  const { election_id, organization_id, name, mode, slug, short_link } =
+    election;
+  const timer = election.get("Timer") as Timer | null;
+  const contestants = (election.get("Contestants") as Contestants[]).map(
+    (contestant) => contestant.toJSON(),
+  );
+
+  return {
+    election_id,
+    organization_id,
+    name,
+    mode,
+    slug,
+    short_link,
+    status: getElectionStatus(timer),
+    startDate: timer?.startDate ?? null,
+    endDate: timer?.endDate ?? null,
+    ballot: getAllContestantsElectionDetails({ contestants, votes: [] }).map(
+      ({ position, contestants: standing }) => ({
+        position,
+        contestants: standing.map(
+          ({ votes: _votes, ...contestant }) => contestant,
+        ),
+      }),
+    ),
+    votedCount,
+  };
+};

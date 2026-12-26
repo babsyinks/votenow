@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 
 import type { UserAttributesWithRoles } from "../models/user";
-import { electionService, timerService } from "../services";
+import { electionService } from "../services";
 import generateCustomError from "../utils/generateCustomError";
 
 // Extend Express Request to include `user` (since you access req.user)
@@ -143,34 +143,7 @@ export const getElections = async (
     const elections = await electionService.getElectionsByOrganization(
       req.params.organizationId,
     );
-    const timers = await timerService.getAllTimers();
-    const electionsWithStatus = elections.map((election) => {
-      const timer = timers.find(
-        (candidate) => candidate.election_id === election.election_id,
-      );
-      const startDate = timer?.startDate
-        ? new Date(timer.startDate).getTime()
-        : undefined;
-      const endDate = timer?.endDate
-        ? new Date(timer.endDate).getTime()
-        : undefined;
-      const status =
-        !timer || (!startDate && !endDate)
-          ? "inActive"
-          : startDate !== undefined && startDate > Date.now()
-            ? "active_preElectionCountdown"
-            : startDate !== undefined &&
-                endDate !== undefined &&
-                startDate <= Date.now() &&
-                endDate > Date.now()
-              ? "active_election_live"
-              : endDate !== undefined && endDate <= Date.now()
-                ? "active_election_ended"
-                : "inActive";
-
-      return { ...election.toJSON(), status };
-    });
-    res.status(200).json(electionsWithStatus);
+    res.status(200).json(elections);
   } catch (error) {
     next(error);
   }
