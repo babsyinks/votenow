@@ -17,6 +17,15 @@ describe("Database config", () => {
     });
   });
 
+  it("takes the development host from DB_HOST when it is set", () => {
+    process.env.DB_HOST = "postgres";
+    jest.isolateModules(() => {
+      const { default: config } = jest.requireActual("../../config/config");
+      expect(config.development.host).toBe("postgres");
+    });
+    delete process.env.DB_HOST;
+  });
+
   it("should have correct test config", () => {
     expect(databaseCredentials.test).toEqual({
       username: "root",

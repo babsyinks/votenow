@@ -32,7 +32,7 @@ const databaseCredentials: DBConfig = {
     username: "postgres",
     password: "postgres",
     database: "votingAppDB",
-    host: "127.0.0.1",
+    host: process.env.DB_HOST || "127.0.0.1",
     dialect: "postgres",
   },
   test: {

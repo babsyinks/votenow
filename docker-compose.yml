@@ -1,46 +1,50 @@
-version: '3.7'
-
 services:
   client:
     build:
       context: ./client
       dockerfile: Dockerfile.dev
-    image: demo-myapp-client
-    container_name: demo-myapp-react-client
-    command: npm start
+    environment:
+      - API_PROXY_TARGET=http://myserver:3001
+      # File changes on a Windows or macOS host are only seen by polling
+      - CHOKIDAR_USEPOLLING=true
     volumes:
-      - ./client/:/app
-      - /app/node_modules
-      # mydirectory:container directory
+      - ./client/src:/app/src
     depends_on:
       - myserver
     ports:
       - "3000:3000"
+
   postgres:
-    image: postgres
-    container_name: postgres
-    
-    hostname: postgres
-    ports:
-      - "5432:5432"
+    image: postgres:14-alpine
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
       - POSTGRES_DB=votingAppDB
-  myserver:
-    build: 
-      context: ./server
-    image: demo-myapp-server
-    container_name: myserver
-    hostname: myserver
-    environment:
-      - WAIT_HOSTS=postgres:5432
     volumes:
-      - .:/code
-      - /code/node_modules
+      - postgres-data:/var/lib/postgresql/data
+    # 5433 on the host, so it can run beside a PostgreSQL installed there
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U postgres -d votingAppDB
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  myserver:
+    build:
+      context: ./server
+    env_file: ./server/.env
+    # These win over env_file: always the Compose database, never DATABASE_URL
+    environment:
+      - NODE_ENV=development
+      - DB_HOST=postgres
+      - PORT=3001
+    depends_on:
+      postgres:
+        condition: service_healthy
     ports:
       - "3001:3001"
-    depends_on:
-      - postgres
-    env_file: ./.env
 
+volumes:
+  postgres-data:

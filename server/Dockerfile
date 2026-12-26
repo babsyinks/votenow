@@ -1,14 +1,12 @@
-FROM node:18.18.0
-WORKDIR '/code'
-ENV PORT 3001
-COPY package.json .
+FROM node:22-alpine
+WORKDIR /code
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
 COPY . .
-## Add the wait script to the image
-ADD https://github.com/ufoscout/docker-compose-wait/releases/download/2.9.0/wait /wait
-RUN chmod +x /wait
+RUN npm run build
 
-## Add myserver.sh to the docker image
-ADD myserver.sh /myserver.sh
+EXPOSE 3001
 
-## Launch the wait tool and then run myserver.sh
-CMD /wait && /myserver.sh
+CMD ["sh", "myserver.sh"]
