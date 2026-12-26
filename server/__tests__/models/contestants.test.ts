@@ -9,7 +9,7 @@ describe("Contestants Model", () => {
   let sequelize: Sequelize;
 
   beforeAll(() => {
-    sequelize = new Sequelize("sqlite::memory:", { logging: false });
+    sequelize = new Sequelize({ dialect: "sqlite", storage: ":memory:", logging: false });
 
     Election.init(
       { election_id: { type: DataTypes.UUID, primaryKey: true } },

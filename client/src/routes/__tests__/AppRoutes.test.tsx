@@ -1,8 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { configureStore } from "@reduxjs/toolkit";
 import { Provider } from "react-redux";
-import { InitialEntry } from "history";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, type InitialEntry } from "react-router-dom";
 import AppRoutes from "routes/AppRoutes";
 import userAuthReducer, { userAuthenticated } from "features/auth/userAuthSlice";
 import { vi } from "vitest";

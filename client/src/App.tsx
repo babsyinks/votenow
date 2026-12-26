@@ -5,7 +5,8 @@ import { Toaster } from "features/election-manager-dashboard/components/ui/Sonne
 function App() {
   return (
     <div className="app">
-      <BrowserRouter>
+      {/* Navigate at once, as React Router 6 did; version 7 defers it by default */}
+      <BrowserRouter useTransitions={false}>
         <AppRoutes />
       </BrowserRouter>
       <Toaster theme="light" />

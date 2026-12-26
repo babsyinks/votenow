@@ -6,7 +6,7 @@ import helmet from "helmet";
 import passport from "passport";
 import xss from "xss-clean";
 
-dotenv.config();
+dotenv.config({ quiet: true });
 import "./config/passport";
 import helmetConfig from "./config/helmet";
 import errorHandler from "./middleware/errorHandler";
@@ -32,7 +32,12 @@ app.use(
 );
 
 // Helmet security middleware
-app.use(helmet.contentSecurityPolicy(helmetConfig.contentSecurityPolicy));
+app.use(
+  helmet.contentSecurityPolicy({
+    useDefaults: false, // Send only the directives in config/helmet.ts
+    ...helmetConfig.contentSecurityPolicy,
+  }),
+);
 
 // XSS protection
 app.use(xss());

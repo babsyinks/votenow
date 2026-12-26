@@ -19,7 +19,11 @@ let sequelize: Sequelize;
 
 if (env === "test") {
   // Override Postgres with SQLite in-memory for tests
-  sequelize = new Sequelize("sqlite::memory:", { logging: false });
+  sequelize = new Sequelize({
+    dialect: "sqlite",
+    storage: ":memory:",
+    logging: false,
+  });
 } else {
   const config = configFile[env];
   if ("use_env_variable" in config) {

@@ -8,7 +8,7 @@ describe("Votes Model", () => {
   let sequelize: Sequelize;
 
   beforeAll(async () => {
-    sequelize = new Sequelize("sqlite::memory:", { logging: false });
+    sequelize = new Sequelize({ dialect: "sqlite", storage: ":memory:", logging: false });
     Votes.initModel(sequelize);
     User.initModel(sequelize);
     Contestants.initModel(sequelize);

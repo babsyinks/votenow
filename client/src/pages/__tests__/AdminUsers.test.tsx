@@ -1,6 +1,6 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import axios, { type AxiosRequestConfig } from "axios";
+import axios, { type InternalAxiosRequestConfig } from "axios";
 import { Provider } from "react-redux";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import type { ManagedUser } from "features/admin/types/managedUserTypes";
@@ -27,7 +27,7 @@ let replies: { status: number; data: unknown }[];
 const originalAdapter = axios.defaults.adapter;
 
 /** Answers each request with the next reply. */
-const adapter = async (config: AxiosRequestConfig) => {
+const adapter = async (config: InternalAxiosRequestConfig) => {
   const { method, url, params, data } = config;
   requests.push({ method, url, params, data: data && JSON.parse(data) });
   const { status, data: body } = replies.shift()!;

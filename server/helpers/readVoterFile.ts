@@ -1,4 +1,4 @@
-import readXlsxFile from "read-excel-file/node";
+import { readSheet } from "read-excel-file/node";
 import isEmail from "validator/lib/isEmail";
 
 import generateCustomError from "../utils/generateCustomError";
@@ -56,7 +56,7 @@ const readRows = async ({
     generateCustomError("Upload an Excel (.xlsx) or CSV file", 400);
   }
   try {
-    const rows = await readXlsxFile(buffer);
+    const rows = await readSheet(buffer);
     return rows.map((row) => row.map((cell) => String(cell ?? "")));
   } catch {
     return generateCustomError("This Excel file could not be read", 400);

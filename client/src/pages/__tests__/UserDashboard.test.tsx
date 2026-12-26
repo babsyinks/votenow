@@ -65,7 +65,7 @@ const renderDashboard = ({
   if (role) store.dispatch(userAuthenticated({ role }));
   render(
     <Provider store={store}>
-      <MemoryRouter initialEntries={["/dashboard"]}>
+      <MemoryRouter initialEntries={["/dashboard"]} useTransitions={false}>
         <Routes>
           <Route path="/dashboard" element={<UserDashboard />} />
           <Route path="*" element={<Location />} />

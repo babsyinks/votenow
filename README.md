@@ -45,8 +45,8 @@ The client proxies API requests to `http://localhost:3001`, or to the server con
 
 | Tool | Version | Source |
 |---|---|---|
-| Node.js | 22 | `source/server/Dockerfile`, `source/client/Dockerfile.dev` |
-| PostgreSQL | 14 | `source/docker-compose.yml` |
+| Node.js | 26 | `source/server/Dockerfile`, `source/client/Dockerfile.dev` |
+| PostgreSQL | 19 | `source/docker-compose.yml` |
 | npm | UNVERIFIED | `npm ci` is used in the Dockerfiles |
 | Docker | UNVERIFIED | `source/docker-compose.yml` |
 | Docker Compose | UNVERIFIED | `source/docker-compose.yml` |
@@ -102,9 +102,24 @@ Changes in `client/src` show up while the containers run. After changing the ser
 
 The Compose database is separate from a PostgreSQL installed on your computer. Reach it at `127.0.0.1:5433`. `docker compose down` keeps its data; `docker compose down -v` deletes it.
 
+#### Moving data from PostgreSQL 14
+
+The Compose database used PostgreSQL 14 before. PostgreSQL 19 cannot open its files, so it starts empty in a new volume, `postgres-19-data`. The old `postgres-data` volume is left alone. If you have data in it, copy it over in Bash (Git Bash on Windows), before starting the server for the first time:
+
+```bash
+cd source
+docker compose up -d --wait postgres
+docker run -d --name votingapp-pg14 -v votingapp_postgres-data:/var/lib/postgresql/data postgres:14-alpine
+until docker exec votingapp-pg14 pg_isready -h 127.0.0.1 -U postgres; do sleep 1; done
+docker exec votingapp-pg14 pg_dump -U postgres votingAppDB | docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres votingAppDB
+docker rm -f votingapp-pg14
+```
+
+`votingapp` is the Compose project name, taken from the folder name; `docker volume ls` shows yours. Keep the old volume until you have checked the copy.
+
 ### Manual setup
 
-1. Install and start PostgreSQL 14.
+1. Install and start PostgreSQL 19.
 2. Create the development database `votingAppDB` and use the configured development credentials in `source/server/config/config.ts`.
 3. Create `source/server/.env` with the required variables above.
 4. Install and run the application from the repository root:

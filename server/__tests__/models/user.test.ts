@@ -7,7 +7,7 @@ describe("User Model", () => {
   let sequelize: Sequelize;
 
   beforeAll(() => {
-    sequelize = new Sequelize("sqlite::memory:", { logging: false });
+    sequelize = new Sequelize({ dialect: "sqlite", storage: ":memory:", logging: false });
   });
 
   afterAll(async () => {

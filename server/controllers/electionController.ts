@@ -83,7 +83,7 @@ export const getElectionByShortLink = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const { shortLink } = req.params;
+    const shortLink = req.params.shortLink as string;
     if (!/^[A-Za-z0-9_-]{8}$/.test(shortLink)) {
       res.status(404).json({ message: "Election not found" });
       return;
