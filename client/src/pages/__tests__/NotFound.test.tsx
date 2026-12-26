@@ -66,7 +66,7 @@ describe("NotFound component", () => {
       "What Would You Like To Do?",
     );
     expect(screen.getByText("Go To Home Page")).toBeInTheDocument();
-    expect(screen.getByText("Go To Voting Page")).toBeInTheDocument();
+    expect(screen.getByText("Go To Dashboard")).toBeInTheDocument();
   });
 
   it("navigates to home page on first button click", () => {
@@ -75,9 +75,9 @@ describe("NotFound component", () => {
     expect(mockNavigate).toHaveBeenCalledWith("/");
   });
 
-  it("navigates to voting page on second button click", () => {
+  it("navigates to the dashboard on second button click", () => {
     render(<NotFound />);
-    fireEvent.click(screen.getByText("Go To Voting Page"));
-    expect(mockNavigate).toHaveBeenCalledWith("/vote");
+    fireEvent.click(screen.getByText("Go To Dashboard"));
+    expect(mockNavigate).toHaveBeenCalledWith("/dashboard");
   });
 });

@@ -24,9 +24,9 @@ const NotFound = () => {
         </Button>
         <Button
           className="secondary-btn mr-5p"
-          onClick={() => navigate("/vote")}
+          onClick={() => navigate("/dashboard")}
         >
-          Go To Voting Page
+          Go To Dashboard
         </Button>
       </Block>
     </Container>
