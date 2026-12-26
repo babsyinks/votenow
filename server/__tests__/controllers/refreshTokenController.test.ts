@@ -26,11 +26,11 @@ describe("refreshTokenController", () => {
   });
 
   it("should return 200 and set access token on cookie when refresh token is valid", () => {
-    const mockUser = { id: '1', username: "testuser" };
+    const mockUser = { user_id: "1" };
     const mockAccessToken = "newAccessToken";
 
     (req.cookies as any).refresh_token = "validRefreshToken";
-    (jwt.verify as jest.Mock).mockReturnValue(mockUser);
+    (jwt.verify as jest.Mock).mockReturnValue({ user: mockUser });
     (generateAccessToken as jest.Mock).mockReturnValue(mockAccessToken);
     (setAccessTokenOnCookie as jest.Mock).mockReturnValue(res);
 
@@ -93,7 +93,7 @@ describe("refreshTokenController", () => {
   it("should call next(err) if setAccessTokenOnCookie throws", () => {
     const mockError = new Error("Cookie set failed");
     (req.cookies as any).refresh_token = "validToken";
-    (jwt.verify as jest.Mock).mockReturnValue({ id: '1' });
+    (jwt.verify as jest.Mock).mockReturnValue({ user: { user_id: "1" } });
     (generateAccessToken as jest.Mock).mockReturnValue("accessToken");
     (setAccessTokenOnCookie as jest.Mock).mockImplementation(() => {
       throw mockError;

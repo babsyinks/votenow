@@ -1,10 +1,13 @@
 import { Request, Response, NextFunction } from "express";
-import jwt from "jsonwebtoken";
+import jwt, { JwtPayload } from "jsonwebtoken";
 
-import type { ValidUser } from "../helpers/types/validAuthUser";
 import generateCustomError from "../utils/generateCustomError";
 import { setAccessTokenOnCookie } from "../utils/setCookies";
 import { generateAccessToken } from "../utils/tokenGenerators";
+
+interface RefreshTokenPayload extends JwtPayload {
+  user?: { user_id?: string };
+}
 
 /**
  * Handles refresh token flow by verifying refresh_token cookie and
@@ -25,14 +28,16 @@ export const refreshToken = (
     const decoded = jwt.verify(
       refreshToken as string,
       process.env.REFRESH_TOKEN_SECRET as string,
-    ) as ValidUser | string;
+    ) as RefreshTokenPayload | null;
 
-    if (!decoded || typeof decoded === "string") {
+    const user_id = decoded?.user?.user_id;
+    if (!user_id) {
       generateCustomError("Token Refresh Unauthorized!", 403);
+      return;
     }
 
     // Generate a new access token for this user
-    const accessToken = generateAccessToken(decoded);
+    const accessToken = generateAccessToken({ user_id });
 
     // Set cookie and send response
     setAccessTokenOnCookie({ res: res.status(200), accessToken }).json({

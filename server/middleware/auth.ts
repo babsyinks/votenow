@@ -89,8 +89,9 @@ function _handleAuth(
       const token = req.cookies.access_token;
       const user = await _retrieveUser(token);
       if (!token || !user) {
+        // 401 even for authorization checks: it tells the client to refresh the session and retry.
         res
-          .status(statusObj.statusCode)
+          .status(401)
           .json({ [statusObj.type]: false, error: statusObj.message });
         return;
       }
@@ -202,12 +203,10 @@ function _denyAuthorization({
 function _getAuthStatusObject(statusType: "authentication" | "authorization") {
   const authObj = {
     authentication: {
-      statusCode: 401,
       message: "authentication failed!",
       type: "authenticated",
     },
     authorization: {
-      statusCode: 403,
       message: "authorization denied!",
       type: "authorized",
     },

@@ -68,7 +68,7 @@ describe("organizationRoutes", () => {
       .post("/")
       .send({ name: "Org", userId: "u1", role: "election-manager" });
 
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(401);
     expect(await Organization.count()).toBe(1);
   });
 

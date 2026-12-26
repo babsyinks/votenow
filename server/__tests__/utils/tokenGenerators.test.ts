@@ -27,7 +27,7 @@ describe("tokenGenerators", () => {
         { user: { user_id: '123' } },
         "access-secret",
         {
-          expiresIn: "1d",
+          expiresIn: 15 * 60,
         },
       );
       expect(token).toBe("mockAccessToken");
@@ -45,7 +45,7 @@ describe("tokenGenerators", () => {
         { user: { user_id: '456' } },
         "refresh-secret",
         {
-          expiresIn: "7d",
+          expiresIn: 7 * 24 * 60 * 60,
         },
       );
       expect(token).toBe("mockRefreshToken");
@@ -61,7 +61,7 @@ describe("tokenGenerators", () => {
         { user: { user_id: '789' } },
         "access-secret",
         {
-          expiresIn: "1d",
+          expiresIn: 15 * 60,
         },
       );
 
@@ -70,7 +70,7 @@ describe("tokenGenerators", () => {
         { user: { user_id: '789' } },
         "refresh-secret",
         {
-          expiresIn: "7d",
+          expiresIn: 7 * 24 * 60 * 60,
         },
       );
     });
