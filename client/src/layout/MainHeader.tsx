@@ -1,6 +1,6 @@
 import React from "react";
 import "./MainHeader.css";
-import logo from "assets/images/votenow-logo.png";
+import BrandLogo from "components/ui/BrandLogo";
 import SignOutButton from "features/auth/components/SignOutButton";
 
 interface MainHeaderProps {
@@ -18,9 +18,7 @@ const MainHeader: React.FC<MainHeaderProps> = ({
   return (
     <header className="header">
       <div className="header-content">
-        <div className="logo-badge">
-          <img src={logo} alt="VoteNow Logo" className="logo" />
-        </div>
+        <BrandLogo />
         <div className="contact-info">
           <a href="mailto:multac@proton.me" className="contact-item">
             <i className="fas fa-envelope icon" aria-hidden="true"></i>

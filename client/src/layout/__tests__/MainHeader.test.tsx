@@ -10,12 +10,10 @@ vi.mock("features/auth/components/SignOutButton", () => ({
 }));
 
 describe("MainHeader Component", () => {
-  test("renders logo with correct alt text", () => {
+  test("renders the logo", () => {
     render(<MainHeader />);
 
-    const logo = screen.getByAltText("VoteNow Logo");
-    expect(logo).toBeInTheDocument();
-    expect(logo.parentElement).toHaveClass("logo-badge");
+    expect(screen.getByRole("img", { name: "VoteNow" })).toBeInTheDocument();
   });
 
   test("renders email and phone text in the DOM (accessible to assistive tech)", () => {
