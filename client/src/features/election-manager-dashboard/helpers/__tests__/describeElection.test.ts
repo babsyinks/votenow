@@ -72,5 +72,10 @@ describe("describeElection", () => {
     expect(
       getVotedFigure(createElection({ status: "concluded", votedCount: 1 })),
     ).toEqual({ figure: "1", caption: "person voted" });
+    expect(
+      getVotedFigure(
+        createElection({ status: "live", votedCount: 1, voterCount: 1200 }),
+      ),
+    ).toEqual({ figure: "1", caption: "of 1,200 people voted so far" });
   });
 });

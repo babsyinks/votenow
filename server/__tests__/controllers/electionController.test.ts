@@ -210,7 +210,11 @@ describe("electionController", () => {
 
       await electionController.castVote(req as Request, res as Response, next);
 
-      expect(electionService.castVote).toHaveBeenCalledWith("1", "2", "3");
+      expect(electionService.castVote).toHaveBeenCalledWith(
+        req.user,
+        "2",
+        "3",
+      );
       expect(res.json).toHaveBeenCalledWith({
         positionVotes: 10,
         contestantVotes: 4,

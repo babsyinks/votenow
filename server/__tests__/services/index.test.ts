@@ -13,6 +13,7 @@
       Organization: jest.fn(),
       UserOrganization: jest.fn(),
       Election: jest.fn(),
+      ElectionVoter: jest.fn(),
     }));
 
     jest.mock("../../services/votesService", () => jest.fn(() => ({ votesService: true })));
@@ -23,6 +24,9 @@
     jest.mock("../../services/codeService", () => jest.fn(() => ({ codeService: true })));
     jest.mock("../../services/userService", () => jest.fn(() => ({ userService: true })));
     jest.mock("../../services/electionService", () => jest.fn(() => ({ electionService: true })));
+    jest.mock("../../services/electionVotersService", () =>
+      jest.fn(() => ({ electionVotersService: true })),
+    );
     jest.mock("../../services/organizationService", () => jest.fn(() => ({ organizationService: true })));
     jest.mock("../../services/dashboardService", () => jest.fn(() => ({ dashboardService: true })));
 
@@ -51,6 +55,12 @@
 
   it("should export userService", () => {
     expect(services.userService).toEqual({ userService: true });
+  });
+
+  it("should export electionVotersService", () => {
+    expect(services.electionVotersService).toEqual({
+      electionVotersService: true,
+    });
   });
 
   it("should export electionService", () => {

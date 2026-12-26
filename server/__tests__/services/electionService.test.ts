@@ -24,12 +24,14 @@ jest.mock("../../helpers/electionHelpers", () => ({
 
 describe("electionService", () => {
   let electionService: ReturnType<typeof createElectionService>;
+  let electionVotersService: any;
   let votesService: any;
   let contestantsService: any;
   let timerService: any;
   let ElectionModel: any;
 
   beforeEach(() => {
+    electionVotersService = { canVote: jest.fn().mockResolvedValue(true) };
     votesService = {
       getAllVotes: jest.fn(),
       castVote: jest.fn(),
@@ -55,6 +57,7 @@ describe("electionService", () => {
     jest.clearAllMocks();
 
     electionService = createElectionService({
+      electionVotersService,
       votesService,
       contestantsService,
       timerService,
@@ -153,6 +156,8 @@ describe("electionService", () => {
   });
 
   describe("castVote", () => {
+    const voter = { user_id: "user1", email: "voter@example.com" };
+
     beforeEach(() => {
       contestantsService.findContestantById.mockResolvedValue({
         contestant_id: "contestant1",
@@ -167,7 +172,7 @@ describe("electionService", () => {
       (userHasVoted as jest.Mock).mockReturnValue(true);
 
       await expect(
-        electionService.castVote("user1", "contestant1", "ele1"),
+        electionService.castVote(voter, "contestant1", "ele1"),
       ).rejects.toThrow("403: You have already voted for this position");
 
       expect(userHasVoted).toHaveBeenCalledWith(votes, "user1", "president");
@@ -191,7 +196,7 @@ describe("electionService", () => {
       (getVotesForAContestant as jest.Mock).mockReturnValue("contestantVotes");
 
       const result = await electionService.castVote(
-        "user1",
+        voter,
         "contestant1",
         "ele1",
       );

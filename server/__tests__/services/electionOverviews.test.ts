@@ -1,6 +1,7 @@
 import {
   Contestants,
   Election,
+  ElectionVoter,
   Organization,
   Timer,
   User,
@@ -97,6 +98,39 @@ describe("getElectionsByOrganization", () => {
     expect(overview.ballot[0].contestants).toEqual([
       expect.objectContaining({ firstname: "Ada", surname: "Obi" }),
     ]);
+  });
+
+  it("counts the people on an election's voter list, or those who voted if there are more", async () => {
+    const election = await createElection("exec", organization.organization_id);
+    const { election_id } = election;
+    const contestant = await addContestant(election, "Ada", "President");
+    const addListedVoter = (email: string) =>
+      ElectionVoter.create({ election_id, email });
+    const getOverview = async () =>
+      (
+        await electionService.getElectionsByOrganization(
+          organization.organization_id,
+        )
+      )[0];
+    for (const username of ["ada", "ben"]) {
+      await addVote(
+        await User.create({
+          username,
+          email: `${username}@example.com`,
+          password: "secret",
+          firstname: username,
+          lastname: "Obi",
+        }),
+        contestant,
+      );
+    }
+
+    expect((await getOverview()).voterCount).toBeUndefined();
+    await addListedVoter("ada@example.com");
+    expect(await getOverview()).toMatchObject({ votedCount: 2, voterCount: 2 });
+    await addListedVoter("ben@example.com");
+    await addListedVoter("chi@example.com");
+    expect(await getOverview()).toMatchObject({ votedCount: 2, voterCount: 3 });
   });
 
   it("never reveals who voted", async () => {

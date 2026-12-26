@@ -149,51 +149,6 @@ export const getElections = async (
   }
 };
 
-export const permitVoters = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): Promise<void> => {
-  try {
-    const { electionId, emails } = req.body as {
-      electionId?: string;
-      emails?: string[];
-    };
-
-    if (!electionId || !Array.isArray(emails) || emails.length === 0) {
-      generateCustomError(
-        "Election and at least one voter email are required",
-        400,
-      );
-      return;
-    }
-
-    res.status(200).json({ electionId, permittedCount: emails.length });
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const importVoters = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): Promise<void> => {
-  try {
-    if (!req.file) {
-      generateCustomError("No voter file uploaded", 400);
-      return;
-    }
-
-    res.status(200).json({
-      electionId: req.body.electionId,
-      fileName: req.file.originalname,
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
 /**
  * Handles casting of votes by the signed-in user.
  */
@@ -211,7 +166,7 @@ export const castVote = async (
     }
 
     const { positionVotes, contestantVotes } = await electionService.castVote(
-      (req as AuthenticatedRequest).user.user_id,
+      (req as AuthenticatedRequest).user,
       contestantId,
       electionId,
     );
@@ -249,8 +204,6 @@ export default {
   getElectionDetails,
   createElection,
   getElections,
-  permitVoters,
-  importVoters,
   castVote,
   deleteElection,
 };

@@ -24,7 +24,7 @@ export const BallotBox = ({ figure, caption }: BallotBoxProps) => (
       <span className="text-[40px] font-bold leading-none tracking-tighter md:text-5xl">
         {figure}
       </span>{" "}
-      <span className="text-[15px]">{caption}</span>
+      <span className="text-center text-[13px] md:text-[15px]">{caption}</span>
     </p>
   </div>
 );

@@ -1,6 +1,7 @@
 import {
   Contestants,
   Election,
+  ElectionVoter,
   Organization,
   Timer,
   User,
@@ -9,9 +10,11 @@ import {
   sequelize,
 } from "../../models";
 import createDashboardService from "../../services/dashboardService";
+import createElectionVotersService from "../../services/electionVotersService";
 
 const HOUR = 3600000;
 const service = createDashboardService({
+  electionVotersService: createElectionVotersService(ElectionVoter),
   ElectionModel: Election,
   OrganizationModel: Organization,
   TimerModel: Timer,
@@ -125,6 +128,33 @@ describe("dashboardService", () => {
       expect(overview.canManageElections).toBe(canManageElections);
     },
   );
+
+  it("shows only listed voters an election that has a voter list, until it has concluded", async () => {
+    await UserOrganization.create({
+      user_id: user.user_id,
+      organization_id: organization.organization_id,
+      role: "user",
+    });
+    const club = await Organization.create({ name: "Chess Club" });
+    const addToList = ({ election_id }: Election, email: string) =>
+      ElectionVoter.create({ election_id, email });
+    await createElection(organization, "open-to-all", [-1, 5]);
+    await addToList(
+      await createElection(organization, "for-others", [-1, 5]),
+      "ben@example.com",
+    );
+    await addToList(
+      await createElection(organization, "ended", [-2, -1]),
+      "ben@example.com",
+    );
+    await addToList(await createElection(club, "invited", [1, 2]), user.email);
+
+    const { elections } = await service.getDashboardForUser(user);
+
+    expect(names(elections.active)).toEqual(["open-to-all"]);
+    expect(names(elections.upcoming)).toEqual(["invited"]);
+    expect(names(elections.concluded)).toEqual(["ended"]);
+  });
 
   it("includes an election the user voted in without belonging to its organization", async () => {
     const election = await createElection(organization, "voted", [-2, -1]);

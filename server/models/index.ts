@@ -3,6 +3,7 @@ import { Sequelize } from "sequelize";
 import { Code } from "./code";
 import { Contestants } from "./contestants";
 import { Election } from "./election";
+import { ElectionVoter } from "./electionVoter";
 import { Organization } from "./organization";
 import { Timer } from "./timer";
 import type { Models } from "./types/models";
@@ -42,6 +43,7 @@ const models: Models = {
   Organization: Organization.initModel(sequelize),
   UserOrganization: UserOrganization.initModel(sequelize),
   Election: Election.initModel(sequelize),
+  ElectionVoter: ElectionVoter.initModel(sequelize),
   Contestants: Contestants.initModel(sequelize),
   Timer: Timer.initModel(sequelize),
   Votes: Votes.initModel(sequelize),
@@ -61,6 +63,7 @@ export {
   Organization,
   UserOrganization,
   Election,
+  ElectionVoter,
   Contestants,
   Timer,
   Votes,

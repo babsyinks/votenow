@@ -37,8 +37,16 @@ export const getCountdown = (date: string) => {
   return { figure, unit };
 };
 
-/** How many people voted, e.g. "23" and "people voted so far". */
-export const getVotedFigure = ({ status, votedCount }: Election) => ({
-  figure: votedCount.toLocaleString(),
-  caption: `${votedCount === 1 ? "person" : "people"} voted${status === "live" ? " so far" : ""}`,
-});
+/** How many people voted, e.g. "23" and "people voted so far" or "of 50 people voted so far". */
+export const getVotedFigure = ({
+  status,
+  votedCount,
+  voterCount,
+}: Election) => {
+  const total = voterCount ? `of ${voterCount.toLocaleString()} ` : "";
+  const people = (voterCount ?? votedCount) === 1 ? "person" : "people";
+  return {
+    figure: votedCount.toLocaleString(),
+    caption: `${total}${people} voted${status === "live" ? " so far" : ""}`,
+  };
+};

@@ -1,203 +1,84 @@
-import { useState } from "react";
-import { Mail, Plus, Upload, CheckCircle2 } from "lucide-react";
+import { LoadStatus } from "features/election-manager-dashboard/components/ElectionManagerDashboard/LoadStatus";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/features/election-manager-dashboard/components/ui/Card";
-import { Button } from "@/features/election-manager-dashboard/components/ui/Button";
-import { Input } from "@/features/election-manager-dashboard/components/ui/Input";
-import { Label } from "@/features/election-manager-dashboard/components/ui/Label";
+} from "features/election-manager-dashboard/components/ui/Card";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@/features/election-manager-dashboard/components/ui/Tabs";
-import { toast } from "sonner";
-import { useAxios } from "hooks/useAxios";
+} from "features/election-manager-dashboard/components/ui/Tabs";
+import {
+  useElectionVoters,
+  VOTERS_URL,
+} from "features/election-manager-dashboard/hooks/useElectionVoters";
+import { VoterEmailForm } from "./VoterEmailForm";
+import { VoterFileForm } from "./VoterFileForm";
+import { VoterList } from "./VoterList";
 
 interface VotersSectionProps {
   electionId: string;
+  /** Called after the voter list is changed. */
+  onVotersChanged: () => void;
 }
 
-export const VotersSection = ({ electionId }: VotersSectionProps) => {
-  const [voters, setVoters] = useState<string[]>([]);
-  const [email, setEmail] = useState("");
-  const [file, setFile] = useState<File | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const { triggerRequest } = useAxios<{ permittedCount?: number }>();
+export const VotersSection = ({
+  electionId,
+  onVotersChanged,
+}: VotersSectionProps) => {
+  const { emails, hasError, isSaving, reload, save } = useElectionVoters(
+    electionId,
+    onVotersChanged,
+  );
+  const formProps = { electionId, isSaving, onSave: save };
 
-  const handleAddEmail = () => {
-    if (!email.trim()) {
-      toast.error("Please enter an email address");
-      return;
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      toast.error("Please enter a valid email address");
-      return;
-    }
-
-    if (voters.includes(email)) {
-      toast.error("This email has already been added");
-      return;
-    }
-
-    setVoters([...voters, email]);
-    setEmail("");
-    toast.success("Email added to list");
-  };
-
-  const handlePermitVoters = async () => {
-    if (voters.length === 0) {
-      toast.error("Please add at least one voter email");
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    const response = await triggerRequest({
+  const removeVoter = (email: string) =>
+    save({
       params: {
-        method: "POST",
-        url: "/api/v1/election/voters",
-        data: { electionId, emails: voters },
+        method: "DELETE",
+        url: VOTERS_URL,
+        data: { electionId, email },
       },
     });
-    if (response) {
-      toast.success(
-        `${voters.length} voter${voters.length > 1 ? "s" : ""} permitted successfully!`,
-      );
-      setVoters([]);
-    } else {
-      toast.error("Could not permit voters");
-    }
-    setIsSubmitting(false);
-  };
-
-  const handleFileUpload = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!file) {
-      toast.error("Please select a file to upload");
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("electionId", electionId);
-    const response = await triggerRequest({
-      params: {
-        method: "POST",
-        url: "/api/v1/election/voters/import",
-        data: formData,
-      },
-      useDefaultJsonHeader: false,
-    });
-    if (response) {
-      toast.success("File uploaded and voters processed successfully!");
-      setFile(null);
-    } else {
-      toast.error("Could not upload voter file");
-    }
-    setIsSubmitting(false);
-  };
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Voters</CardTitle>
-        <CardDescription>Specify who can vote in this election</CardDescription>
+        <CardDescription>
+          Choose who can vote. They sign in with the email on this list.
+        </CardDescription>
       </CardHeader>
-      <CardContent>
-        <Tabs defaultValue="manual" className="w-full">
+      <CardContent className="flex flex-col gap-6">
+        <Tabs defaultValue="email">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="manual">Manual Entry</TabsTrigger>
-            <TabsTrigger value="import">Import File</TabsTrigger>
+            <TabsTrigger value="email">Add by email</TabsTrigger>
+            <TabsTrigger value="file">Import a file</TabsTrigger>
           </TabsList>
-
-          <TabsContent value="manual" className="space-y-4 mt-4">
-            <div className="flex gap-2">
-              <div className="flex-1 space-y-2">
-                <Label htmlFor="email">Voter Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter voter email"
-                  onKeyPress={(e) =>
-                    e.key === "Enter" && (e.preventDefault(), handleAddEmail())
-                  }
-                />
-              </div>
-              <Button
-                onClick={handleAddEmail}
-                className="self-end"
-                variant="outline"
-              >
-                <Plus className="w-4 h-4" />
-                Add
-              </Button>
-            </div>
-
-            {voters.length > 0 && (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-semibold text-sm text-muted-foreground">
-                    Added Voters ({voters.length})
-                  </h3>
-                  <Button onClick={handlePermitVoters} disabled={isSubmitting}>
-                    <CheckCircle2 className="w-4 h-4" />
-                    {isSubmitting ? "Permitting..." : "Permit These Voters"}
-                  </Button>
-                </div>
-
-                <div className="max-h-64 overflow-y-auto space-y-2 p-4 rounded-lg border border-border bg-muted/30">
-                  {voters.map((voterEmail, index) => (
-                    <div
-                      key={index}
-                      className="flex items-center gap-2 p-2 rounded bg-card"
-                    >
-                      <Mail className="w-4 h-4 text-muted-foreground" />
-                      <span className="text-sm">{voterEmail}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+          <TabsContent value="email" className="mt-4">
+            <VoterEmailForm {...formProps} />
           </TabsContent>
-
-          <TabsContent value="import" className="mt-4">
-            <form onSubmit={handleFileUpload} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="file">Import from Excel or Google Form</Label>
-                <Input
-                  id="file"
-                  type="file"
-                  accept=".xlsx,.xls,.csv"
-                  onChange={(e) => setFile(e.target.files?.[0] || null)}
-                />
-                <p className="text-xs text-muted-foreground">
-                  Accepted formats: Excel (.xlsx, .xls) or CSV files
-                </p>
-              </div>
-
-              <Button
-                type="submit"
-                disabled={isSubmitting || !file}
-                className="w-full"
-              >
-                <Upload className="w-4 h-4" />
-                {isSubmitting ? "Uploading..." : "Upload and Process"}
-              </Button>
-            </form>
+          <TabsContent value="file" className="mt-4">
+            <VoterFileForm {...formProps} />
           </TabsContent>
         </Tabs>
+        {emails ? (
+          <VoterList
+            emails={emails}
+            isSaving={isSaving}
+            onRemove={removeVoter}
+          />
+        ) : (
+          <LoadStatus
+            label="the voter list"
+            hasError={hasError}
+            onRetry={reload}
+          />
+        )}
       </CardContent>
     </Card>
   );

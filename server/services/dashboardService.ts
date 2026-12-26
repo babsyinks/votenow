@@ -1,5 +1,6 @@
 import { Op } from "sequelize";
 
+import type { ElectionVotersService } from "./electionVotersService";
 import { canCreateOrganizations } from "../config/plans";
 import { getElectionStatus } from "../helpers/electionStatus";
 import type { Election } from "../models/election";
@@ -36,8 +37,10 @@ export interface DashboardOverview {
 }
 
 type AccessUser = Pick<UserAttributes, "user_id" | "plan">;
+type DashboardUser = AccessUser & Pick<UserAttributes, "email">;
 
 interface DashboardServiceDependencies {
+  electionVotersService: ElectionVotersService;
   ElectionModel: typeof Election;
   OrganizationModel: typeof Organization;
   TimerModel: typeof Timer;
@@ -63,6 +66,7 @@ const toDashboardElection = (
 const time = (date?: Date): number => (date ? new Date(date).getTime() : 0);
 
 export const createDashboardService = ({
+  electionVotersService,
   ElectionModel,
   OrganizationModel,
   TimerModel,
@@ -85,29 +89,35 @@ export const createDashboardService = ({
 
     /**
      * Groups by status the elections of every organization the user belongs to, together with any
-     * other election they have voted in. Elections without a schedule are left out.
+     * other election they have voted in or are on the voter list of. Elections without a schedule
+     * are left out, and so are those that haven't concluded and won't let the user vote.
      */
-    async getDashboardForUser(user: AccessUser): Promise<DashboardOverview> {
+    async getDashboardForUser(user: DashboardUser): Promise<DashboardOverview> {
       const userId = user.user_id;
-      const [{ canManageElections }, memberships, votes] = await Promise.all([
-        this.getManagementAccess(user),
-        UserOrganizationModel.findAll({
-          where: { user_id: userId },
-          attributes: ["organization_id"],
-        }),
-        VotesModel.findAll({
-          where: { user_id: userId },
-          attributes: ["election_id"],
-        }),
-      ]);
+      const [access, memberships, votes, listedElectionIds] = await Promise.all(
+        [
+          this.getManagementAccess(user),
+          UserOrganizationModel.findAll({
+            where: { user_id: userId },
+            attributes: ["organization_id"],
+          }),
+          VotesModel.findAll({
+            where: { user_id: userId },
+            attributes: ["election_id"],
+          }),
+          electionVotersService.getElectionIdsForEmail(user.email),
+        ],
+      );
       const organizationIds = memberships.map((m) => m.organization_id);
-      const votedElectionIds = [...new Set(votes.map((v) => v.election_id))];
+      const ownElectionIds = [
+        ...new Set([...votes.map((v) => v.election_id), ...listedElectionIds]),
+      ];
 
       const elections = await ElectionModel.findAll({
         where: {
           [Op.or]: [
             { organization_id: { [Op.in]: organizationIds } },
-            { election_id: { [Op.in]: votedElectionIds } },
+            { election_id: { [Op.in]: ownElectionIds } },
           ],
         },
         include: [
@@ -115,6 +125,10 @@ export const createDashboardService = ({
           { model: TimerModel, attributes: ["startDate", "endDate"] },
         ],
       });
+
+      const voterCounts = await electionVotersService.countByElection(
+        elections.map(({ election_id }) => election_id),
+      );
 
       const groups: DashboardOverview["elections"] = {
         active: [],
@@ -126,9 +140,15 @@ export const createDashboardService = ({
         const status = getElectionStatus(timer);
         if (!timer || status === "inActive") return;
 
+        const isShutOut =
+          voterCounts.has(election.election_id) &&
+          !ownElectionIds.includes(election.election_id);
+        if (isShutOut && status !== "active_election_ended") return;
+
         const item = toDashboardElection(election, timer);
         if (status === "active_election_live") groups.active.push(item);
-        else if (status === "active_election_ended") groups.concluded.push(item);
+        else if (status === "active_election_ended")
+          groups.concluded.push(item);
         else groups.upcoming.push(item);
       });
 
@@ -137,7 +157,7 @@ export const createDashboardService = ({
       groups.concluded.sort((a, b) => time(b.endDate) - time(a.endDate));
 
       return {
-        canManageElections,
+        canManageElections: access.canManageElections,
         elections: groups,
       };
     },

@@ -29,6 +29,6 @@ export interface Election {
   /** Positions in the order voters see them. */
   ballot: BallotPosition[];
   votedCount: number;
-  /** How many people can vote. Unknown until the server stores each election's voters. */
+  /** How many people are on the voter list. Missing when everyone can vote. */
   voterCount?: number;
 }

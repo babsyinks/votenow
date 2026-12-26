@@ -19,12 +19,15 @@ export interface ElectionOverview extends ElectionAttributes {
   ballot: BallotPosition[];
   /** How many people have voted, not who they are or how they voted. */
   votedCount: number;
+  /** How many people are on the voter list. Missing when everyone can vote. */
+  voterCount?: number;
 }
 
 /** Summarizes an election that was loaded together with its Timer and Contestants. */
 export const toElectionOverview = (
   election: Election,
   votedCount: number,
+  voterCount?: number,
 ): ElectionOverview => {
   const { election_id, organization_id, name, mode, slug, short_link } =
     election;
@@ -52,5 +55,7 @@ export const toElectionOverview = (
       }),
     ),
     votedCount,
+    // People can vote before the list is saved, or be taken off it after voting.
+    voterCount: voterCount && Math.max(voterCount, votedCount),
   };
 };

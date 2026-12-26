@@ -15,6 +15,7 @@ export const getSetupSteps = (
   election: Election,
   positions: string[],
 ): SetupStep[] => {
+  const { voterCount } = election;
   const contestantCount = election.ballot.reduce(
     (count, { contestants }) => count + contestants.length,
     0,
@@ -43,9 +44,8 @@ export const getSetupSteps = (
     {
       key: "voters",
       title: "Voters",
-      details: "Choose who can vote",
-      // The server doesn't store an election's voters yet, so this can't be known.
-      isDone: false,
+      details: voterCount ? `${voterCount} added` : "Open to everyone",
+      isDone: Boolean(voterCount),
     },
   ];
 };

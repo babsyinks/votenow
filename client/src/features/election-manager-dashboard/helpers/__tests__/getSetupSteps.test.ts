@@ -21,5 +21,10 @@ describe("describeRemainingSetup", () => {
     expect(describeRemainingSetup(createElection({ ...dates, ballot }))).toBe(
       "Voters still to finish.",
     );
+    expect(
+      describeRemainingSetup(
+        createElection({ ...dates, ballot, voterCount: 3 }),
+      ),
+    ).toBe("Everything is ready.");
   });
 });

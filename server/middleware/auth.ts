@@ -126,19 +126,21 @@ async function _denyAuthorizationIfNotManager({
   res: Response;
   user: UserAttributesWithRoles;
 }): Promise<boolean> {
-  if (user.role === "admin") return false;
-
   const body = req.body as
     | { electionId?: string; election_id?: string; organizationId?: string }
     | undefined;
+  const queryElectionId =
+    typeof req.query.electionId === "string" ? req.query.electionId : undefined;
+  const targetElectionId =
+    body?.electionId || body?.election_id || queryElectionId;
+  // Controllers must act on this election: the request could name others that weren't checked.
+  req.electionId = targetElectionId;
+  if (user.role === "admin") return false;
+
   const organizationId =
     req.params.id || req.params.organizationId || body?.organizationId;
   let resourceOrganizationId = organizationId;
 
-  const electionId = body?.electionId || body?.election_id;
-  const queryElectionId =
-    typeof req.query.electionId === "string" ? req.query.electionId : undefined;
-  const targetElectionId = electionId || queryElectionId;
   if (targetElectionId) {
     const election = await Election.findByPk(targetElectionId);
     if (

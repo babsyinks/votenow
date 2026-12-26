@@ -8,6 +8,7 @@ import { ElectionProgress } from "./ElectionProgress";
 import { ElectionResults } from "./ElectionResults";
 import { ElectionSetup } from "./ElectionSetup";
 import { ElectionStatusBadge } from "./ElectionStatusBadge";
+import { VotersSection } from "./VotersSection";
 
 interface ElectionDetailProps {
   election: Election;
@@ -52,6 +53,9 @@ export const ElectionDetail = ({
 
       {url && <ElectionLinks url={url} status={status} />}
       {status === "live" && <ElectionProgress election={election} />}
+      {status === "live" && Boolean(election.voterCount) && (
+        <VotersSection electionId={election.id} onVotersChanged={onChange} />
+      )}
       {status === "concluded" && <ElectionResults election={election} />}
       {(status === "upcoming" || status === "not-scheduled") && (
         <ElectionSetup election={election} onChange={onChange} />

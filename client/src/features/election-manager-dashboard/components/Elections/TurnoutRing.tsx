@@ -1,6 +1,6 @@
 interface TurnoutRingProps {
   votedCount: number;
-  /** How many people can vote. Without it the ring stays empty and only shows the count. */
+  /** How many people are on the voter list. Without one the ring only shows the count. */
   voterCount?: number;
 }
 

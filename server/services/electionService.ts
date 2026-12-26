@@ -1,6 +1,7 @@
 import { Op } from "sequelize";
 
 import type { ContestantsService } from "./contestantsService";
+import type { ElectionVotersService } from "./electionVotersService";
 import type { TimerService } from "./timerService";
 import type { VotesService } from "./votesService";
 import {
@@ -21,13 +22,16 @@ import { Contestants } from "../models/contestants";
 import generateCustomError from "../utils/generateCustomError";
 import type { ElectionCreationAttributes } from "../models/election";
 import { Election } from "../models/election";
+import type { UserAttributes } from "../models/user";
 
 export const createElectionService = ({
+  electionVotersService,
   votesService,
   contestantsService,
   timerService,
   ElectionModel = Election,
 }: {
+  electionVotersService: ElectionVotersService;
   votesService: VotesService;
   contestantsService: ContestantsService;
   timerService: TimerService;
@@ -48,13 +52,16 @@ export const createElectionService = ({
         where: { organization_id: organizationId },
         include: [{ association: "Timer" }, { association: "Contestants" }],
       });
-      const voterCounts = await votesService.countVotersByElection(
-        elections.map(({ election_id }) => election_id),
-      );
+      const electionIds = elections.map(({ election_id }) => election_id);
+      const [votedCounts, voterCounts] = await Promise.all([
+        votesService.countVotersByElection(electionIds),
+        electionVotersService.countByElection(electionIds),
+      ]);
       return elections.map((election) =>
         toElectionOverview(
           election,
-          voterCounts.get(election.election_id) ?? 0,
+          votedCounts.get(election.election_id) ?? 0,
+          voterCounts.get(election.election_id),
         ),
       );
     },
@@ -111,16 +118,16 @@ export const createElectionService = ({
     },
 
     /**
-     * Casts a vote for a contestant if the election is open and the user hasn't already voted for
-     * the contestant's position.
+     * Casts a vote for a contestant if the election is open, the user may vote in it, and they
+     * haven't already voted for the contestant's position.
      *
-     * @param userId Id of the user
+     * @param voter The user who is voting
      * @param contestantId Id of the contestant
      * @param electionId Id of the ongoing election
      * @returns Object containing position and contestant vote counts
      */
     async castVote(
-      userId: string,
+      { user_id: userId, email }: Pick<UserAttributes, "user_id" | "email">,
       contestantId: string,
       electionId: string,
     ): Promise<{
@@ -139,6 +146,13 @@ export const createElectionService = ({
       const timer = await timerService.findTimerByElectionId(electionId);
       const refusal = VOTING_REFUSALS[getElectionStatus(timer)];
       if (refusal) generateCustomError(refusal, 403);
+
+      if (!(await electionVotersService.canVote(electionId, email))) {
+        generateCustomError(
+          "Your email is not on this election's voter list",
+          403,
+        );
+      }
 
       const { position } = contestant;
       let votes = await votesService.getAllVotes(electionId);

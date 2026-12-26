@@ -6,6 +6,7 @@ import { errorHandler } from "../../middleware/errorHandler";
 import {
   Contestants,
   Election,
+  ElectionVoter,
   Organization,
   Timer,
   User,
@@ -140,6 +141,22 @@ describe("voting", () => {
       expect(res.status).toBe(200);
       const votes = await Votes.findAll();
       expect(votes.map(({ user_id }) => user_id)).toEqual([ada.user_id]);
+    });
+
+    it("lets only the people on the voter list vote once there is one", async () => {
+      await ada.update({ email: "Ada@Example.com" });
+      await ElectionVoter.create({
+        election_id: election.election_id,
+        email: "ada@example.com",
+      });
+
+      expect((await vote(ada, president)).status).toBe(200);
+      const res = await vote(ben, president);
+      expect(res.status).toBe(403);
+      expect(res.body.error.message).toBe(
+        "Your email is not on this election's voter list",
+      );
+      expect(await Votes.count()).toBe(1);
     });
 
     it("refuses a contestant from another election", async () => {

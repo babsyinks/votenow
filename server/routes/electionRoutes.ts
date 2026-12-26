@@ -1,11 +1,13 @@
 import express, { Router } from "express";
 
 import * as electionController from "../controllers/electionController";
+import * as voterController from "../controllers/voterController";
 import {
   checkAuthenticationStatus,
   checkAuthorizationStatus,
 } from "../middleware/auth";
 import { upload } from "../middleware/uploadMedia";
+import { uploadVoterFile } from "../middleware/uploadVoterFile";
 
 const router: Router = express.Router();
 router.use(express.json());
@@ -27,17 +29,19 @@ router.get(
 
 router.get("/short-link/:shortLink", electionController.getElectionByShortLink);
 
-router.post(
-  "/voters",
-  checkAuthenticationStatus,
-  electionController.permitVoters,
-);
+router
+  .route("/voters")
+  .all(checkAuthorizationStatus)
+  .get(voterController.getVoters)
+  .post(voterController.permitVoters)
+  .delete(voterController.removeVoter);
 
+// The file is only read after the check, so the election's id goes in the query.
 router.post(
   "/voters/import",
-  checkAuthenticationStatus,
-  upload.single("file"),
-  electionController.importVoters,
+  checkAuthorizationStatus,
+  uploadVoterFile.single("file"),
+  voterController.importVoters,
 );
 
 router.get(
