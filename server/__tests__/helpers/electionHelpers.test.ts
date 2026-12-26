@@ -288,14 +288,22 @@ describe("electionControllerHelpers", () => {
   });
 
   describe("userHasVoted", () => {
-    it("should return true if user has voted", () => {
-      const result = userHasVoted(votes, "u1");
-      expect(result).toBe(true);
+    it("should return true if user has voted for the position", () => {
+      const { user_id, position } = votes[0];
+      expect(userHasVoted(votes, user_id, position)).toBe(true);
+      expect(userHasVoted(votes, user_id, position.toUpperCase())).toBe(true);
+    });
+
+    it("should return false if user has only voted for another position", () => {
+      expect(userHasVoted(votes, votes[0].user_id, "Another position")).toBe(
+        false,
+      );
     });
 
     it("should return false if user has not voted", () => {
-      const result = userHasVoted(votes, "non-existent");
-      expect(result).toBe(false);
+      expect(userHasVoted(votes, "non-existent", votes[0].position)).toBe(
+        false,
+      );
     });
   });
 });

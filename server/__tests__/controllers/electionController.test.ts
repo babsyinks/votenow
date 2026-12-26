@@ -192,7 +192,7 @@ describe("electionController", () => {
 
   describe("castVote", () => {
     it("should return 400 if request is malformed", async () => {
-      req.body = { userId: "1", contestantId: null, position: "President" };
+      req.body = { contestantId: null, electionId: "3" };
 
       await electionController.castVote(req as Request, res as Response, next);
 
@@ -200,13 +200,9 @@ describe("electionController", () => {
       expect(res.json).toHaveBeenCalledWith({ message: "malformed request" });
     });
 
-    it("should cast vote and return updated vote counts", async () => {
-      req.body = {
-        userId: "1",
-        contestantId: "2",
-        electionId: "3",
-        position: "President",
-      };
+    it("should cast the signed-in user's vote and return updated vote counts", async () => {
+      req.user = { user_id: "1" } as Request["user"];
+      req.body = { userId: "someone-else", contestantId: "2", electionId: "3" };
       (electionService.castVote as jest.Mock).mockResolvedValue({
         positionVotes: 10,
         contestantVotes: 4,
@@ -214,12 +210,7 @@ describe("electionController", () => {
 
       await electionController.castVote(req as Request, res as Response, next);
 
-      expect(electionService.castVote).toHaveBeenCalledWith(
-        "1",
-        "2",
-        "President",
-        "3",
-      );
+      expect(electionService.castVote).toHaveBeenCalledWith("1", "2", "3");
       expect(res.json).toHaveBeenCalledWith({
         positionVotes: 10,
         contestantVotes: 4,
@@ -227,12 +218,7 @@ describe("electionController", () => {
     });
 
     it("should call next on error", async () => {
-      req.body = {
-        userId: "1",
-        contestantId: "2",
-        electionId: "3",
-        position: "President",
-      };
+      req.body = { contestantId: "2", electionId: "3" };
       (electionService.castVote as jest.Mock).mockRejectedValue(
         new Error("Vote fail"),
       );

@@ -195,7 +195,7 @@ export const importVoters = async (
 };
 
 /**
- * Handles casting of votes by a user.
+ * Handles casting of votes by the signed-in user.
  */
 export const castVote = async (
   req: Request,
@@ -203,17 +203,16 @@ export const castVote = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const { userId, contestantId, electionId, position } = req.body;
+    const { contestantId, electionId } = req.body;
 
-    if (![userId, contestantId, electionId, position].every(Boolean)) {
+    if (!contestantId || !electionId) {
       res.status(400).json({ message: "malformed request" });
       return;
     }
 
     const { positionVotes, contestantVotes } = await electionService.castVote(
-      userId,
+      (req as AuthenticatedRequest).user.user_id,
       contestantId,
-      position,
       electionId,
     );
 

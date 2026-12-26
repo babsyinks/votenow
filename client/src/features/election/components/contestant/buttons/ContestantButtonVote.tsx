@@ -1,10 +1,9 @@
 import { useAxios } from "hooks/useAxios";
-import { useToastMessage } from "hooks/useToastMessage";
 import { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
+import { toast } from "sonner";
 import Button from "components/ui/Button";
 import { activeElectionId, updateVotes } from "features/election/electionSlice";
-import { userInfo } from "features/user/userSlice";
 
 export interface ContestantButtonVoteProps {
   /* The id of the contestant who this vote button appears under. */
@@ -23,10 +22,8 @@ const ContestantButtonVote = ({
 }: ContestantButtonVoteProps): JSX.Element => {
   const [disableVote, setDisableVote] = useState(false);
   const dispatch = useDispatch();
-  const { userId } = useSelector(userInfo);
   const electionId = useSelector(activeElectionId);
   const { response, error, triggerRequest } = useAxios();
-  const { triggerFailureToast } = useToastMessage();
 
   useEffect(() => {
     if (response) {
@@ -40,13 +37,14 @@ const ContestantButtonVote = ({
 
   useEffect(() => {
     if (error) {
-      triggerFailureToast("An error occured! Try again later.");
+      toast.error("Your vote was not counted", { description: error.message });
+      setDisableVote(false);
     }
-  }, [error, triggerFailureToast]);
+  }, [error]);
 
   const voteForContestant = async () => {
     if (!electionId) {
-      triggerFailureToast("Open this election using its election-specific link.");
+      toast.error("Open this election using its election-specific link.");
       return;
     }
 
@@ -57,7 +55,7 @@ const ContestantButtonVote = ({
         method: "POST",
         url: "/api/v1/election/vote",
         // "https://votingapp-pmev.onrender.com/api/v1/election/vote",
-        data: { userId, contestantId, position, electionId },
+        data: { contestantId, electionId },
       },
     });
   };

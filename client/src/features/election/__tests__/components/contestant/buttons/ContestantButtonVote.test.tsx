@@ -2,7 +2,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import ContestantButtonVote from "features/election/components/contestant/buttons/ContestantButtonVote";
 import { useSelector, useDispatch } from "react-redux";
 import { useAxios } from "hooks/useAxios";
-import { useToastMessage } from "hooks/useToastMessage";
+import { toast } from "sonner";
 import { activeElectionId, updateVotes } from "features/election/electionSlice";
 import { vi, type Mock } from "vitest";
 
@@ -13,9 +13,7 @@ vi.mock("react-redux", () => ({
 vi.mock("hooks/useAxios", () => ({
   useAxios: vi.fn(),
 }));
-vi.mock("hooks/useToastMessage", () => ({
-  useToastMessage: vi.fn(),
-}));
+vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 
 vi.mock("features/election/electionSlice", () => ({
   activeElectionId: vi.fn(),
@@ -25,41 +23,28 @@ vi.mock("features/election/electionSlice", () => ({
 describe("ContestantButtonVote", () => {
   let mockDispatch: Mock;
   let mockTriggerRequest: Mock;
-  let mockTriggerFailureToast: Mock;
-  let mockTriggerSuccessToast: Mock;
   let mockedUseDispatch = vi.mocked(useDispatch);
   let mockedUseSelector = vi.mocked(useSelector);
   let mockedUseAxios = vi.mocked(useAxios);
-  let mockedUseToastMessage = vi.mocked(useToastMessage);
 
   const defaultProps = {
     contestantId: "abc123",
     position: "president",
   };
 
-  const mockUserId = "user42";
-
   beforeEach(() => {
     mockDispatch = vi.fn();
     mockTriggerRequest = vi.fn();
-    mockTriggerFailureToast = vi.fn();
-    mockTriggerSuccessToast = vi.fn();
 
     mockedUseDispatch.mockReturnValue(mockDispatch);
     mockedUseSelector.mockImplementation((selector) =>
-      selector === activeElectionId ? "election-1" : { userId: mockUserId },
+      selector === activeElectionId ? "election-1" : undefined,
     );
     mockedUseAxios.mockReturnValue({
       response: null,
       error: null,
       triggerRequest: mockTriggerRequest,
       clearError: vi.fn(),
-    });
-    mockedUseToastMessage.mockReturnValue({
-      toast: { message: "Test toast", status: "success" },
-      triggerSuccessToast: mockTriggerSuccessToast,
-      triggerFailureToast: mockTriggerFailureToast,
-      toastDetailsSet: () => true,
     });
   });
 
@@ -87,9 +72,7 @@ describe("ContestantButtonVote", () => {
           method: "POST",
           url: "/api/v1/election/vote",
           data: {
-            userId: mockUserId,
             contestantId: defaultProps.contestantId,
-            position: defaultProps.position,
             electionId: "election-1",
           },
         },
@@ -98,9 +81,7 @@ describe("ContestantButtonVote", () => {
   });
 
   it("disables voting when there is no election context", () => {
-    mockedUseSelector.mockImplementation((selector) =>
-      selector === activeElectionId ? null : { userId: mockUserId },
-    );
+    mockedUseSelector.mockReturnValue(null);
 
     render(<ContestantButtonVote {...defaultProps} />);
 
@@ -134,10 +115,10 @@ describe("ContestantButtonVote", () => {
     });
   });
 
-  it("triggers toast error when error is present", async () => {
+  it("says why a vote was refused and lets the voter try again", async () => {
     mockedUseAxios.mockReturnValue({
       response: null,
-      error: {message: "Some error" },
+      error: { message: "Voting has closed" },
       triggerRequest: mockTriggerRequest,
       clearError: vi.fn(),
     });
@@ -145,9 +126,10 @@ describe("ContestantButtonVote", () => {
     render(<ContestantButtonVote {...defaultProps} />);
 
     await waitFor(() => {
-      expect(mockTriggerFailureToast).toHaveBeenCalledWith(
-        "An error occured! Try again later.",
-      );
+      expect(toast.error).toHaveBeenCalledWith("Your vote was not counted", {
+        description: "Voting has closed",
+      });
     });
+    expect(screen.getByRole("button", { name: /vote/i })).toBeEnabled();
   });
 });

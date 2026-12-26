@@ -42,6 +42,10 @@ describe("electionService", () => {
     };
     timerService = {
       clearTimer: jest.fn(),
+      findTimerByElectionId: jest.fn().mockResolvedValue({
+        startDate: new Date(Date.now() - 60000),
+        endDate: new Date(Date.now() + 60000),
+      }),
     };
     ElectionModel = {
       findAll: jest.fn(),
@@ -96,8 +100,7 @@ describe("electionService", () => {
       const election = { election_id: "election-1" };
       ElectionModel.findOne.mockResolvedValue(election);
 
-      const result =
-        await electionService.findElectionByShortLink("_wZCZdux");
+      const result = await electionService.findElectionByShortLink("_wZCZdux");
 
       expect(ElectionModel.findOne).toHaveBeenCalledWith({
         where: { short_link: { [Op.endsWith]: "/_wZCZdux" } },
@@ -150,15 +153,26 @@ describe("electionService", () => {
   });
 
   describe("castVote", () => {
-    it("throws an error if user already voted", async () => {
+    beforeEach(() => {
+      contestantsService.findContestantById.mockResolvedValue({
+        contestant_id: "contestant1",
+        election_id: "ele1",
+        position: "president",
+      });
+    });
+
+    it("throws an error if user already voted for the position", async () => {
+      const votes = [{ id: 1 }];
+      votesService.getAllVotes.mockResolvedValue(votes);
       (userHasVoted as jest.Mock).mockReturnValue(true);
 
       await expect(
-        electionService.castVote("user1", "contestant1", "president", "ele1"),
-      ).rejects.toThrow("403: User has already voted");
+        electionService.castVote("user1", "contestant1", "ele1"),
+      ).rejects.toThrow("403: You have already voted for this position");
 
+      expect(userHasVoted).toHaveBeenCalledWith(votes, "user1", "president");
       expect(generateCustomError).toHaveBeenCalledWith(
-        "User has already voted",
+        "You have already voted for this position",
         403,
       );
       expect(votesService.castVote).not.toHaveBeenCalled();
@@ -179,7 +193,6 @@ describe("electionService", () => {
       const result = await electionService.castVote(
         "user1",
         "contestant1",
-        "president",
         "ele1",
       );
 

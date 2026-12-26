@@ -6,6 +6,13 @@ export type ElectionStatus =
   | "active_election_live"
   | "active_election_ended";
 
+/** Why an election isn't taking votes, for every status in which it isn't. */
+export const VOTING_REFUSALS: Partial<Record<ElectionStatus, string>> = {
+  inActive: "This election has no voting dates yet",
+  active_preElectionCountdown: "Voting has not opened yet",
+  active_election_ended: "Voting has closed",
+};
+
 /**
  * Derives an election's current status from its timer. An election without a usable schedule is
  * "inActive".

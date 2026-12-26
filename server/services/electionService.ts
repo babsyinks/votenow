@@ -12,6 +12,7 @@ import {
 import type { ElectionDetails } from "../helpers/electionHelpers";
 import { toElectionOverview } from "../helpers/electionOverview";
 import type { ElectionOverview } from "../helpers/electionOverview";
+import { getElectionStatus, VOTING_REFUSALS } from "../helpers/electionStatus";
 import type {
   ContestantsAttributes,
   ContestantsCreationAttributes,
@@ -110,27 +111,39 @@ export const createElectionService = ({
     },
 
     /**
-     * Casts a vote for a contestant if the user hasn't already voted.
+     * Casts a vote for a contestant if the election is open and the user hasn't already voted for
+     * the contestant's position.
      *
      * @param userId Id of the user
      * @param contestantId Id of the contestant
-     * @param position Position being contested
      * @param electionId Id of the ongoing election
      * @returns Object containing position and contestant vote counts
      */
     async castVote(
       userId: string,
       contestantId: string,
-      position: string,
       electionId: string,
     ): Promise<{
       positionVotes: string[]; // array of user ids that voted for contestants vying for a position
       contestantVotes: string[]; // array of user ids that voted for a contestant
     }> {
-      let votes = await votesService.getAllVotes(electionId);
+      const contestant =
+        await contestantsService.findContestantById(contestantId);
+      if (!contestant || contestant.election_id !== electionId) {
+        return generateCustomError(
+          "This contestant is not standing in this election",
+          404,
+        );
+      }
 
-      if (userHasVoted(votes, userId)) {
-        generateCustomError("User has already voted", 403);
+      const timer = await timerService.findTimerByElectionId(electionId);
+      const refusal = VOTING_REFUSALS[getElectionStatus(timer)];
+      if (refusal) generateCustomError(refusal, 403);
+
+      const { position } = contestant;
+      let votes = await votesService.getAllVotes(electionId);
+      if (userHasVoted(votes, userId, position)) {
+        generateCustomError("You have already voted for this position", 403);
       }
 
       await votesService.castVote({

@@ -202,11 +202,17 @@ export const getAllContestantsElectionDetails = ({
 };
 
 /**
- * Checks if a user has already voted.
+ * Checks if a user has already voted for a position. Letter case is ignored, as it is when
+ * contestants are grouped by position on the ballot.
  */
 export const userHasVoted = (
   votes: VotesAttributes[],
   userId: string,
+  position: string,
 ): boolean => {
-  return votes.some((voteDetails) => voteDetails.user_id === userId);
+  return votes.some(
+    (vote) =>
+      vote.user_id === userId &&
+      vote.position.toLowerCase() === position.toLowerCase(),
+  );
 };
