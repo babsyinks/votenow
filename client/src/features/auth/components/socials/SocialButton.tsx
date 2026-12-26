@@ -17,7 +17,9 @@ const icons: Record<SocialProvider, JSX.Element> = {
 
 export default function SocialButton({ type }: SocialButtonProps): JSX.Element {
   const socialLogin = (): void => {
-    window.location.href = `http://localhost:3001/api/v1/oauth/${type.toLowerCase()}`;
+    // The providers know the development server by its own port
+    const origin = import.meta.env.DEV ? "http://localhost:3001" : "";
+    window.location.href = `${origin}/api/v1/oauth/${type.toLowerCase()}`;
   };
 
   const { width } = useWindowSize();

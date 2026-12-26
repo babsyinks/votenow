@@ -5,7 +5,9 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
-RUN npm run build
+RUN npm run build && mkdir -p dist/logs && chown node:node dist/logs
+
+USER node
 
 EXPOSE 3001
 

@@ -1,0 +1,14 @@
+# With an https:// address Caddy gets and renews the certificate itself.
+{$CLIENT_URL} {
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy myserver:3001
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -87,4 +87,15 @@ it("redirects to the correct OAuth URL on click", () => {
   });
 });
 
+  it("stays on the site's own address in production", () => {
+    vi.stubEnv("DEV", false);
+    vi.stubGlobal("location", { href: "" });
+
+    render(<SocialButton type="Google" />);
+    fireEvent.click(screen.getByRole("button"));
+
+    expect(window.location.href).toBe("/api/v1/oauth/google");
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
 });

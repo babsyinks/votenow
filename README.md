@@ -12,7 +12,7 @@ VoteNow Voting App is a React and Express voting application for managing organi
 | Authentication | Email/password flows, OAuth, access/refresh tokens | `source/server/routes/authRoutes.ts`, `source/server/routes/oauthRoutes.ts` |
 | Media and email | Cloudinary and Brevo | `source/server/middleware/uploadMedia.ts`, `source/server/config/brevo.ts` |
 | Tests | Jest and React Testing Library | `source/server/package.json`, `source/client/package.json` |
-| Containers | Docker Compose, Dockerfiles, Nginx | `source/docker-compose.yml`, `source/client/Dockerfile`, `source/server/Dockerfile` |
+| Containers | Docker Compose, Dockerfiles, Caddy | `source/docker-compose.yml`, `source/client/Dockerfile`, `source/server/Dockerfile` |
 
 ## Architecture / folder overview
 
@@ -27,7 +27,7 @@ source/
 │   │   ├── features/        # Auth, election, timer, and result features
 │   │   ├── components/      # Shared UI components
 │   │   └── hooks/           # Axios and application hooks
-│   └── nginx/default.conf   # Static client serving configuration
+│   └── Caddyfile            # Serves the client and proxies /api in production
 └── server/
     ├── server.ts            # Express startup and /api/v1 mounting
     ├── routes/              # Auth, OAuth, election, timer, and token routes
@@ -145,9 +145,27 @@ The server test environment uses in-memory SQLite; the client suite uses React T
 
 ## Deployment notes
 
-`source/.travis.yml` defines a CI pipeline that builds a server image, runs server tests in Docker, builds client and Nginx images, logs in to Docker Hub, and pushes the three images. It requires `DOCKER_ID` and `DOCKER_PASSWORD`.
+### Production with Docker
 
-The server package also contains `render-postbuild`, which installs and builds the client before a Render-style deployment. Production hosting details and the final live hosting provider are UNVERIFIED. The Docker Compose setup is for local use; deploying with Docker is UNVERIFIED.
+You need a computer with Docker that is reachable on ports 80 and 443, a domain name pointing to it, and a hosted PostgreSQL database that accepts SSL connections.
+
+1. Copy `source/server/.env.production.example` to `source/server/.env.production` and fill it in.
+2. Start the site:
+
+```bash
+cd source
+docker compose -f docker-compose.prod.yml --env-file server/.env.production up -d --build
+```
+
+Caddy serves the client, passes `/api` on to the server, and gets the HTTPS certificate for `CLIENT_URL`. The server is not reachable from outside. It applies the migrations to `DATABASE_URL` each time it starts.
+
+To try it on your own computer, set `CLIENT_URL=https://localhost` and accept the browser's certificate warning. If port 80 is taken, add `HTTP_PORT=8080` to the same file.
+
+### Other notes
+
+`source/.travis.yml` defines a CI pipeline that builds a server image, runs server tests in Docker, builds the client image, logs in to Docker Hub, and pushes both images. It requires `DOCKER_ID` and `DOCKER_PASSWORD`.
+
+The server package also contains `render-postbuild`, which installs and builds the client before a Render-style deployment. Production hosting details and the final live hosting provider are UNVERIFIED.
 
 ## Known limitations
 

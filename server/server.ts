@@ -17,13 +17,16 @@ import logger from "./utils/logger";
 const port = Number(process.env.PORT) || 3001;
 const app: Application = express();
 
+// In production one proxy (Caddy) handles HTTPS; OAuth callback URLs need to know
+app.set("trust proxy", 1);
+
 // Initialize Passport
 app.use(passport.initialize());
 
 // CORS configuration
 app.use(
   cors({
-    origin: "http://localhost:3000", // https://demovotingapp.onrender.com/
+    origin: process.env.CLIENT_URL || "http://localhost:3000",
     credentials: true,
   }),
 );

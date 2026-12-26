@@ -1,0 +1,31 @@
+# Production: serves the site over HTTPS and uses the hosted database in DATABASE_URL.
+# See "Production with Docker" in README.md.
+services:
+  client:
+    build: ./client
+    restart: unless-stopped
+    environment:
+      CLIENT_URL: ${CLIENT_URL:?set it in server/.env.production}
+    depends_on:
+      - myserver
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "443:443"
+    volumes:
+      # Certificates, so they are not requested again on every start
+      - caddy-data:/data
+
+  myserver:
+    build: ./server
+    restart: unless-stopped
+    env_file: ./server/.env.production
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      CLIENT_URL: ${CLIENT_URL}
+      DATABASE_URL: ${DATABASE_URL:?set it in server/.env.production}
+      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET:?set it in server/.env.production}
+      REFRESH_TOKEN_SECRET: ${REFRESH_TOKEN_SECRET:?set it in server/.env.production}
+
+volumes:
+  caddy-data:
