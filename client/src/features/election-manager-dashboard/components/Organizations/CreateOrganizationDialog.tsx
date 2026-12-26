@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -32,11 +32,19 @@ export const CreateOrganizationDialog = ({
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { triggerRequest } = useAxios<{
+  const { error, triggerRequest } = useAxios<{
     organization_id: string;
     name: string;
     description?: string;
   }>();
+
+  useEffect(() => {
+    if (error) {
+      toast.error("Could not create organization", {
+        description: error.message,
+      });
+    }
+  }, [error]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,8 +73,6 @@ export const CreateOrganizationDialog = ({
       setName("");
       setDescription("");
       onOpenChange(false);
-    } else {
-      toast.error("Could not create organization");
     }
     setIsSubmitting(false);
   };

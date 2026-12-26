@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/features/election-manager-dashboard/components/ui/Button";
@@ -35,9 +35,18 @@ export default function AdminElectionSetup({
   const [managerEmail, setManagerEmail] = useState("");
   const [electionName, setElectionName] = useState("");
   const { triggerRequest: searchOrganizations } = useAxios<Organization[]>();
-  const { triggerRequest: createOrganization } = useAxios<Organization>();
+  const { triggerRequest: createOrganization, error: organizationError } =
+    useAxios<Organization>();
   const { triggerRequest: getElections } = useAxios<Election[]>();
   const { triggerRequest: createElection } = useAxios<Election>();
+
+  useEffect(() => {
+    if (organizationError) {
+      toast.error("Could not create organization", {
+        description: organizationError.message,
+      });
+    }
+  }, [organizationError]);
 
   const search = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -87,10 +96,7 @@ export default function AdminElectionSetup({
         },
       },
     });
-    if (!created) {
-      toast.error("Could not create organization. Verify the manager email.");
-      return;
-    }
+    if (!created) return;
     toast.success("Organization created and election manager assigned.");
     setOrganizationName("");
     setDescription("");
