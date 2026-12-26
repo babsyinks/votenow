@@ -3,6 +3,7 @@ import type { Response } from "express";
 
 import type { MiniFiedUser } from "./types/minifiedUser.type";
 import type { ValidUser } from "./types/validAuthUser";
+import { isAdminPlan } from "../config/plans";
 import {
   setAccessTokenOnCookie,
   setRefreshTokenOnCookie,
@@ -76,10 +77,10 @@ function _sendResponseForAuthenticatedUser({
 }
 
 function _getStrippedDownUser(user: ValidUser) {
-  const { username, user_id, isAdmin } = user;
+  const { username, user_id, plan } = user;
   return {
     username,
     userId: user_id,
-    role: isAdmin ? "admin" : "user",
+    role: isAdminPlan(plan) ? "admin" : "user",
   } as MiniFiedUser;
 }

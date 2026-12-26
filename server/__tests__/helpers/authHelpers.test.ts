@@ -79,7 +79,7 @@ describe("authHelpers", () => {
         lastname: "Bill",
         user_id: "1",
         email: "email@mail.com",
-        isAdmin: true,
+        plan: "admin",
         password: "hidden",
       };
     });
@@ -100,7 +100,7 @@ describe("authHelpers", () => {
     });
 
     test("should generate tokens, set cookies, and send response for user", () => {
-      user.isAdmin = false;
+      user.plan = "free";
       generateTokensAndSendResponse({ res, user });
 
       expect(mockedGenerateAccessToken).toHaveBeenCalledWith(user);
@@ -149,7 +149,7 @@ describe("authHelpers", () => {
         lastname: "Marr",
         user_id: "2",
         email: "janet@mail.com",
-        isAdmin: false,
+        plan: "free",
         password: "hidden",
       };
 

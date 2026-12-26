@@ -80,7 +80,7 @@ export const createUserService = (UserModel: typeof User): UserService => {
         firstname,
         lastname,
         password: hashedPassword,
-        isAdmin: false,
+        plan: "free",
       });
     },
 

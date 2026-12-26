@@ -166,7 +166,7 @@ describe("userService", () => {
         firstname: "User",
         lastname: "A",
         password: "hashed-pass",
-        isAdmin: false,
+        plan: "free",
       });
       expect(result).toBe(mockCreatedUser);
     });

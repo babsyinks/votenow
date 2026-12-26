@@ -30,7 +30,7 @@ describe("User Model", () => {
         "email",
         "firstname",
         "lastname",
-        "isAdmin",
+        "plan",
       ])
     );
 
@@ -57,7 +57,7 @@ describe("User Model", () => {
       email: "john@example.com",
       firstname: "John",
       lastname: "Doe",
-      isAdmin: true,
+      plan: "admin",
     });
 
     expect(user.user_id).toBe("user-123");
@@ -66,7 +66,7 @@ describe("User Model", () => {
     expect(user.email).toBe("john@example.com");
     expect(user.firstname).toBe("John");
     expect(user.lastname).toBe("Doe");
-    expect(user.isAdmin).toBe(true);
+    expect(user.plan).toBe("admin");
   });
 
   test("toJSON returns attributes with role field", () => {
@@ -78,7 +78,7 @@ describe("User Model", () => {
       email: "jane@example.com",
       firstname: "Jane",
       lastname: "Doe",
-      isAdmin: false,
+      plan: "free",
     });
 
     const json = user.toJSON();
@@ -91,7 +91,7 @@ describe("User Model", () => {
       email: "admin@example.com",
       firstname: "Alice",
       lastname: "Admin",
-      isAdmin: true,
+      plan: "admin",
     });
 
     expect(admin.toJSON().role).toBe("admin");

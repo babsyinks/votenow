@@ -88,7 +88,7 @@ describe("oAuthCallbackHandler", () => {
       const user = {
         user_id: "1",
         username: "doe",
-        isAdmin: false,
+        plan: "free",
       } as unknown as User;
 
       handler(req, res)(null, user);
@@ -107,7 +107,7 @@ describe("oAuthCallbackHandler", () => {
       const user = {
         user_id: "456",
         username: "doe",
-        isAdmin: false,
+        plan: "free",
       } as unknown as User;
 
       handler(req, res)(null, user);

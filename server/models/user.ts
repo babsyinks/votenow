@@ -1,6 +1,7 @@
 import { Model, DataTypes, Sequelize, Optional } from "sequelize";
 
 import type { Models } from "./types/models";
+import { PLANS, isAdminPlan, type Plan } from "../config/plans";
 
 export interface UserAttributes {
   user_id: string;
@@ -9,12 +10,12 @@ export interface UserAttributes {
   email: string;
   firstname: string;
   lastname: string;
-  isAdmin: boolean;
+  plan: Plan;
 }
 
 export type UserCreationAttributes = Optional<
   UserAttributes,
-  "user_id" | "isAdmin"
+  "user_id" | "plan"
 >;
 
 export type UserAttributesWithRoles = UserAttributes & {
@@ -31,7 +32,7 @@ export class User
   public email!: string;
   public firstname!: string;
   public lastname!: string;
-  public isAdmin!: boolean;
+  public plan!: Plan;
 
   static associate(models: Models) {
     User.belongsToMany(models.Organization, {
@@ -50,7 +51,7 @@ export class User
       // role is set to admin or user initially. When user wants to access an organization resource,
       // the role of the user is determined at the organization level using the userOrganization
       // model to determine if the user is a member (if so what role do they have there) or not.
-      role: this.isAdmin ? "admin" : "user",
+      role: isAdminPlan(this.plan) ? "admin" : "user",
     };
   }
 
@@ -67,10 +68,10 @@ export class User
         email: { type: DataTypes.STRING, allowNull: false, unique: true },
         firstname: { type: DataTypes.STRING, allowNull: false },
         lastname: { type: DataTypes.STRING, allowNull: false },
-        isAdmin: {
-          type: DataTypes.BOOLEAN,
+        plan: {
+          type: DataTypes.ENUM(...PLANS),
           allowNull: false,
-          defaultValue: false,
+          defaultValue: "free",
         },
       },
       {

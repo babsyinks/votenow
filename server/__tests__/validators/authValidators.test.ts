@@ -30,7 +30,7 @@ describe("authValidators", () => {
     lastname: "doe",
     email: "user@mail.com",
     password: "pw",
-    isAdmin: false,
+    plan: "free",
     role: "user",
   };
 
