@@ -5,16 +5,16 @@ import useBreakpoint from "hooks/useBreakpoint";
 import { IProps } from "components/ui/I";
 import { vi, type Mock } from "vitest";
 
-vi.mock("components/ui/I", () => ({ className, onClick }: IProps) => (
+vi.mock("components/ui/I", () => ({ default: ({ className, onClick }: IProps) => (
   <i data-testid="home-icon" className={className} onClick={onClick} />
-));
+) }));
 
 const mockNavigate = vi.fn();
 vi.mock("react-router-dom", () => ({
   useNavigate: () => mockNavigate,
 }));
 
-vi.mock("hooks/useBreakpoint", () => vi.fn());
+vi.mock("hooks/useBreakpoint", () => ({ default: vi.fn() }));
 
 describe("ElectionDetailsHeaderHomeIcon", () => {
   const mockUseBreakpoint = useBreakpoint as Mock;

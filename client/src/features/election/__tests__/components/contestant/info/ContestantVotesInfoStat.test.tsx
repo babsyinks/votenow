@@ -6,17 +6,20 @@ import { vi } from "vitest";
 
 vi.mock(
   "features/election/components/contestant/info/ContestantVotesInfo",
-  () =>
-    ({ type, showInfo, children }: ContestantVotesInfoProps) => (
+  () => ({
+    default: ({ type, showInfo, children }: ContestantVotesInfoProps) => (
       <div data-testid="votes-info">
         {type}:{showInfo ? children : null}
       </div>
     ),
+  }),
 );
 
-vi.mock("components/ui/Span", () => ({ children, ...props }: SpanProps) => (
-  <span {...props}>{children}</span>
-));
+vi.mock("components/ui/Span", () => ({
+  default: ({ children, ...props }: SpanProps) => (
+    <span {...props}>{children}</span>
+  ),
+}));
 
 describe("ContestantVotesInfoStat", () => {
   const defaultProps = {
@@ -89,6 +92,6 @@ describe("ContestantVotesInfoStat", () => {
     render(<ContestantVotesInfoStat {...defaultProps} />);
 
     const span = screen.getByText("50%");
-    expect(span).toHaveStyle("color: green");
+    expect(span).toHaveStyle("color: rgb(0, 128, 0)");
   });
 });

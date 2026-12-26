@@ -3,10 +3,14 @@ import InputTime from "components/ui/InputTime";
 import { BaseInputProps } from "components/ui/BaseInput";
 import { vi } from "vitest";
 
-vi.mock("components/ui/BaseInput", () => (props: BaseInputProps) => {
-  const { className, ...rest } = props;
-  return <input data-testid="mock-baseinput" className={className} {...rest} />;
-});
+vi.mock("components/ui/BaseInput", () => ({
+  default: (props: BaseInputProps) => {
+    const { className, ...rest } = props;
+    return (
+      <input data-testid="mock-baseinput" className={className} {...rest} />
+    );
+  },
+}));
 
 describe("<InputTime />", () => {
   const baseProps = {

@@ -4,21 +4,23 @@ import { ContestantMainViewProps } from "features/election/components/contestant
 import { ContestantManifestoViewProps } from "features/election/components/contestant/ContestantManifestoView";
 import { vi } from "vitest";
 
-vi.mock(
-  "features/election/components/contestant/ContestantMainView",
-  () => (props: ContestantMainViewProps) => (
+vi.mock("features/election/components/contestant/ContestantMainView", () => ({
+  default: (props: ContestantMainViewProps) => (
     <div data-testid="contestant-main-view">
       <button onClick={() => props.manifestoControl.setShowManifesto(true)}>
         Show Manifesto
       </button>
     </div>
   ),
-);
+}));
 
 vi.mock(
   "features/election/components/contestant/ContestantManifestoView",
-  () =>
-    ({ manifestoControl, manifesto }: ContestantManifestoViewProps) => (
+  () => ({
+    default: ({
+      manifestoControl,
+      manifesto,
+    }: ContestantManifestoViewProps) => (
       <div data-testid="contestant-manifesto-view">
         <button onClick={() => manifestoControl.setShowManifesto(false)}>
           Close Manifesto
@@ -26,6 +28,7 @@ vi.mock(
         <p>{manifesto}</p>
       </div>
     ),
+  }),
 );
 
 describe("ContestantView component", () => {

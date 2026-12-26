@@ -1,14 +1,14 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import VerifyCode from "pages/VerifyCode";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import * as reactRouterDom from "react-router-dom";
 import { useDispatch } from "react-redux";
+import { setUserJustVerified } from "features/auth/verificationSlice";
 import { useAxios } from "hooks/useAxios";
 import { useToastMessage } from "hooks/useToastMessage";
 import { vi } from "vitest";
 
-vi.mock("react-router-dom", () => ({
-  ...reactRouterDom,
+vi.mock("react-router-dom", async () => ({
+  ...(await vi.importActual("react-router-dom")),
   useSearchParams: vi.fn(),
   useNavigate: vi.fn(),
 }));
@@ -129,8 +129,6 @@ describe("VerifyCode component", () => {
   });
 
   it("dispatches setUserJustVerified and navigates to /register on success", () => {
-    const { setUserJustVerified } = require("features/auth/verificationSlice");
-
     mockUseAxios.mockReturnValue({
       response: { success: true },
       error: null,

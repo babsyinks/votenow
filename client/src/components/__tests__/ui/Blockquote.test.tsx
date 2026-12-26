@@ -19,7 +19,7 @@ describe("Blockquote Component", () => {
       <Blockquote style={{ color: "red" }}>Styled quote</Blockquote>
     );
     const element = screen.getByText("Styled quote");
-    expect(element).toHaveStyle({ color: "red" });
+    expect(element).toHaveStyle({ color: "rgb(255, 0, 0)" });
   });
 
   it("sets role attribute when provided", () => {

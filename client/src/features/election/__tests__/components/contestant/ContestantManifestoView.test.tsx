@@ -5,26 +5,25 @@ import { ContestantManifestoInfoProps } from "features/election/components/conte
 import { ContestantButtonManifestoProps } from "features/election/components/contestant/buttons/ContestantButtonManifesto";
 import { vi } from "vitest";
 
-vi.mock(
-  "features/election/components/contestant/ContestantFrame",
-  () =>
-    ({ children }: ContestantFrameProps) => (
-      <div data-testid="contestant-frame">{children}</div>
-    ),
-);
+vi.mock("features/election/components/contestant/ContestantFrame", () => ({
+  default: ({ children }: ContestantFrameProps) => (
+    <div data-testid="contestant-frame">{children}</div>
+  ),
+}));
 
 vi.mock(
   "features/election/components/contestant/info/ContestantManifestoInfo",
-  () =>
-    ({ manifesto }: ContestantManifestoInfoProps) => (
+  () => ({
+    default: ({ manifesto }: ContestantManifestoInfoProps) => (
       <div data-testid="manifesto-info">{manifesto}</div>
     ),
+  }),
 );
 
 vi.mock(
   "features/election/components/contestant/buttons/ContestantButtonManifesto",
-  () =>
-    ({ manifestoControl }: ContestantButtonManifestoProps) => (
+  () => ({
+    default: ({ manifestoControl }: ContestantButtonManifestoProps) => (
       <button
         data-testid="manifesto-button"
         onClick={() => manifestoControl.setShowManifesto((prev) => !prev)}
@@ -32,6 +31,7 @@ vi.mock(
         Toggle Manifesto
       </button>
     ),
+  }),
 );
 
 describe("ContestantManifestoView", () => {

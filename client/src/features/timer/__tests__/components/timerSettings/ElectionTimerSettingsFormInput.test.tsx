@@ -10,7 +10,7 @@ vi.mock("react-redux", () => ({
   useSelector: vi.fn(),
 }));
 
-vi.mock("features/timer/hooks/useResponsiveFontSize", () => vi.fn());
+vi.mock("features/timer/hooks/useResponsiveFontSize", () => ({ default: vi.fn() }));
 
 describe("ElectionTimerSettingsFormInput", () => {
   const mockUseResponsiveFontSize = vi.mocked(useResponsiveFontSize);

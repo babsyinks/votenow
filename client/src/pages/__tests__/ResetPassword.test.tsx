@@ -5,28 +5,24 @@ import type { AuthHeadingProps } from "features/auth/components/AuthHeading";
 import type { ForgotPasswordResetPasswordProps } from "features/auth/components/forgotPassword/ForgotPasswordResetPassword";
 import { vi } from "vitest";
 
-vi.mock(
-  "features/auth/components/AuthFrame",
-  () =>
-    ({ children, className }: AuthFrameProps) => (
-      <div data-testid="auth-frame" className={className}>
-        {children}
-      </div>
-    ),
-);
+vi.mock("features/auth/components/AuthFrame", () => ({
+  default: ({ children, className }: AuthFrameProps) => (
+    <div data-testid="auth-frame" className={className}>
+      {children}
+    </div>
+  ),
+}));
 
-vi.mock(
-  "features/auth/components/AuthHeading",
-  () =>
-    ({ children }: AuthHeadingProps) => (
-      <h1 data-testid="auth-heading">{children}</h1>
-    ),
-);
+vi.mock("features/auth/components/AuthHeading", () => ({
+  default: ({ children }: AuthHeadingProps) => (
+    <h1 data-testid="auth-heading">{children}</h1>
+  ),
+}));
 
 vi.mock(
   "features/auth/components/forgotPassword/ForgotPasswordResetPassword",
-  () =>
-    ({ setBottomSpacingClass }: ForgotPasswordResetPasswordProps) => {
+  () => ({
+    default: ({ setBottomSpacingClass }: ForgotPasswordResetPasswordProps) => {
       const { useEffect } = require("react");
       useEffect(() => {
         setBottomSpacingClass("mb-1p5r");
@@ -34,6 +30,7 @@ vi.mock(
 
       return <div data-testid="reset-password-form">ResetForm</div>;
     },
+  }),
 );
 
 describe("ForgotPassword", () => {

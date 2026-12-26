@@ -4,11 +4,13 @@ import type { BlockProps } from "components/ui/Block";
 import { vi } from "vitest";
 
 vi.mock("components/ui/Block", () => {
-  return ({ children, className }: BlockProps) => (
-    <div data-testid="block" className={className}>
-      {children}
-    </div>
-  );
+  return {
+    default: ({ children, className }: BlockProps) => (
+      <div data-testid="block" className={className}>
+        {children}
+      </div>
+    ),
+  };
 });
 
 describe("PreElectionCountDownTimerValue", () => {

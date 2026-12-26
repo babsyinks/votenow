@@ -6,17 +6,20 @@ import { vi } from "vitest";
 
 vi.mock(
   "features/election/components/contestant/info/ContestantVotesInfo",
-  () =>
-    ({ type, showInfo, children }: ContestantVotesInfoProps) => (
+  () => ({
+    default: ({ type, showInfo, children }: ContestantVotesInfoProps) => (
       <div data-testid="votes-info-mock">
         {type}:{showInfo ? children : null}
       </div>
     ),
+  }),
 );
 
-vi.mock("components/ui/Span", () => ({ children, ...props }: SpanProps) => (
-  <span {...props}>{children}</span>
-));
+vi.mock("components/ui/Span", () => ({
+  default: ({ children, ...props }: SpanProps) => (
+    <span {...props}>{children}</span>
+  ),
+}));
 
 describe("ContestantVotesInfoSummary", () => {
   const defaultProps = {

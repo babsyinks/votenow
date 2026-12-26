@@ -15,42 +15,42 @@ vi.mock("react-redux", () => ({
 vi.mock(
   "features/election/components/contestant/ContestantFrame",
   () =>
-    ({ children }: ContestantFrameProps) => (
+    ({ default: ({ children }: ContestantFrameProps) => (
       <div data-testid="contestant-frame">{children}</div>
-    ),
+    ) }),
 );
 
 vi.mock(
   "features/election/components/contestant/info/ContestantMainInfo",
-  () => (props: ContestantMainInfoProps) => (
+  () => ({ default: (props: ContestantMainInfoProps) => (
     <div data-testid="main-info">{JSON.stringify(props)}</div>
-  ),
+  ) }),
 );
 
 vi.mock(
   "features/election/components/contestant/buttons/ContestantButtonManifesto",
   () =>
-    ({ manifestoControl }: ContestantButtonManifestoProps) => (
+    ({ default: ({ manifestoControl }: ContestantButtonManifestoProps) => (
       <button data-testid="button-manifesto">Manifesto</button>
-    ),
+    ) }),
 );
 
 vi.mock(
   "features/election/components/contestant/buttons/ContestantButtonVote",
   () =>
-    ({ contestantId, position }: ContestantButtonVoteProps) => (
+    ({ default: ({ contestantId, position }: ContestantButtonVoteProps) => (
       <button data-testid="button-vote">{`Vote for ${contestantId} as ${position}`}</button>
-    ),
+    ) }),
 );
 
 vi.mock(
   "features/election/components/contestant/buttons/ContestantButtonVoteCompleted",
   () =>
-    ({ votedFor }: ContestantButtonVoteCompletedProps) => (
+    ({ default: ({ votedFor }: ContestantButtonVoteCompletedProps) => (
       <span data-testid="button-vote-completed">
         {votedFor ? "You voted" : "You didn't vote"}
       </span>
-    ),
+    ) }),
 );
 
 describe("ContestantMainView", () => {

@@ -7,17 +7,17 @@ import { vi } from "vitest";
 vi.mock(
   "layout/MultiLayerWrapper",
   () =>
-    ({ children }: MultiLayerWrapperProps) => (
+    ({ default: ({ children }: MultiLayerWrapperProps) => (
       <div data-testid="multi-layer-wrapper">{children}</div>
-    ),
+    ) }),
 );
 
 vi.mock(
   "features/timer/components/preElectionTimer/PreElectionCountDownTimer",
   () =>
-    ({ endTime }: { endTime: number }) => (
+    ({ default: ({ endTime }: { endTime: number }) => (
       <div data-testid="pre-election-timer">Timer: {endTime}</div>
-    ),
+    ) }),
 );
 
 describe("PreElectionCountDown", () => {

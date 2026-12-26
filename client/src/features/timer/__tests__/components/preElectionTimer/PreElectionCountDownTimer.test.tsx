@@ -11,23 +11,23 @@ import { vi } from "vitest";
 vi.mock(
   "features/timer/components/preElectionTimer/PreElectionCountDownTimerPart",
   () =>
-    ({ remainingTime, type }: PreElectionCountDownTimerPartProps) => (
+    ({ default: ({ remainingTime, type }: PreElectionCountDownTimerPartProps) => (
       <div data-testid="timer-part">
         {type}-{remainingTime}
       </div>
-    ),
+    ) }),
 );
 
 vi.mock(
   "components/ui/Block",
   () =>
-    ({ type, className, children }: BlockProps) => {
+    ({ default: ({ type, className, children }: BlockProps) => {
       return (
         <div data-testid="pre-election-root" className={`${type} ${className}`}>
           {children}
         </div>
       );
-    },
+    } }),
 );
 
 describe("PreElectionCountDownTimer", () => {

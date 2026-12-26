@@ -4,25 +4,21 @@ import { HeadingProps } from "components/ui/Heading";
 import { ParagraphProps } from "components/ui/Paragraph";
 import { vi } from "vitest";
 
-vi.mock(
-  "components/ui/Heading",
-  () =>
-    ({ children, type, className }: HeadingProps) => (
-      <h1 data-testid="heading" className={className}>
-        {children}
-      </h1>
-    ),
-);
+vi.mock("components/ui/Heading", () => ({
+  default: ({ children, type, className }: HeadingProps) => (
+    <h1 data-testid="heading" className={className}>
+      {children}
+    </h1>
+  ),
+}));
 
-vi.mock(
-  "components/ui/Paragraph",
-  () =>
-    ({ children, className }: ParagraphProps) => (
-      <p data-testid="paragraph" className={className}>
-        {children}
-      </p>
-    ),
-);
+vi.mock("components/ui/Paragraph", () => ({
+  default: ({ children, className }: ParagraphProps) => (
+    <p data-testid="paragraph" className={className}>
+      {children}
+    </p>
+  ),
+}));
 
 describe("HeroSectionMessage", () => {
   it("renders the heading with correct text and class", () => {

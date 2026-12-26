@@ -4,37 +4,37 @@ import { AuthFieldWithIconProps } from "features/auth/components/AuthFieldWithIc
 import { IProps } from "components/ui/I";
 import { vi } from "vitest";
 
-vi.mock("components/ui/I", () => ({ className, onClick, role }: IProps) => (
-  <i
-    className={className}
-    onClick={onClick}
-    role={role}
-    data-testid="eye-icon"
-  />
-));
+vi.mock("components/ui/I", () => ({
+  default: ({ className, onClick, role }: IProps) => (
+    <i
+      className={className}
+      onClick={onClick}
+      role={role}
+      data-testid="eye-icon"
+    />
+  ),
+}));
 
-vi.mock(
-  "features/auth/components/AuthFieldWithIcon",
-  () =>
-    ({
-      type,
-      onChange,
-      placeholder,
-      iconClass,
-      rightIcon,
-    }: AuthFieldWithIconProps) => (
-      <div>
-        <input
-          type={type}
-          onChange={onChange}
-          placeholder={placeholder}
-          className={iconClass}
-          data-testid="auth-password-input"
-        />
-        {rightIcon}
-      </div>
-    ),
-);
+vi.mock("features/auth/components/AuthFieldWithIcon", () => ({
+  default: ({
+    type,
+    onChange,
+    placeholder,
+    iconClass,
+    rightIcon,
+  }: AuthFieldWithIconProps) => (
+    <div>
+      <input
+        type={type}
+        onChange={onChange}
+        placeholder={placeholder}
+        className={iconClass}
+        data-testid="auth-password-input"
+      />
+      {rightIcon}
+    </div>
+  ),
+}));
 
 describe("AuthFieldPassword", () => {
   const defaultProps = {

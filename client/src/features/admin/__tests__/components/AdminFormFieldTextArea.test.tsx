@@ -9,34 +9,34 @@ import { vi } from "vitest";
 vi.mock(
   "components/ui/Label",
   () =>
-    ({ name, className, children }: LabelProps) => (
+    ({ default: ({ name, className, children }: LabelProps) => (
       <label data-testid="label" data-name={name} className={className}>
         {children}
       </label>
-    ),
+    ) }),
 );
 
 vi.mock(
   "components/ui/Block",
   () =>
-    ({ children, type, className }: BlockProps) => (
+    ({ default: ({ children, type, className }: BlockProps) => (
       <div data-testid="block" data-type={type} className={className}>
         {children}
       </div>
-    ),
+    ) }),
 );
 
 vi.mock(
   "components/ui/TextArea",
   () =>
-    ({ name, value, onChange }: TextAreaProps) => (
+    ({ default: ({ name, value, onChange }: TextAreaProps) => (
       <textarea
         data-testid="textarea"
         name={name}
         value={value}
         onChange={onChange}
       />
-    ),
+    ) }),
 );
 
 describe("AdminFormFieldTextArea", () => {

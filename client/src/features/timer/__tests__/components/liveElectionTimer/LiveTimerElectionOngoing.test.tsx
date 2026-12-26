@@ -4,11 +4,11 @@ import type { SpanProps } from "components/ui/Span";
 import { vi } from "vitest";
 
 vi.mock("components/ui/Span", () => {
-  return ({ children, className }: SpanProps) => (
+  return ({ default: ({ children, className }: SpanProps) => (
     <span data-testid="custom-span" className={className}>
       {children}
     </span>
-  );
+  ) });
 });
 
 describe("LiveTimerElectionOngoing", () => {

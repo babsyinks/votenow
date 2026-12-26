@@ -4,22 +4,20 @@ import { AuthFieldBaseProps } from "features/auth/types/authFieldTypes";
 import { ForgotPasswordCommonFormProps } from "features/auth/components/forgotPassword/ForgotPasswordCommonForm";
 import { vi } from "vitest";
 
-vi.mock(
-  "features/auth/components/AuthFieldEmail",
-  () =>
-    ({ value, onChange }: AuthFieldBaseProps) => (
-      <input
-        type="email"
-        value={value}
-        onChange={onChange}
-        data-testid="email-input"
-      />
-    ),
-);
+vi.mock("features/auth/components/AuthFieldEmail", () => ({
+  default: ({ value, onChange }: AuthFieldBaseProps) => (
+    <input
+      type="email"
+      value={value}
+      onChange={onChange}
+      data-testid="email-input"
+    />
+  ),
+}));
 vi.mock(
   "features/auth/components/forgotPassword/ForgotPasswordCommonForm",
-  () =>
-    ({
+  () => ({
+    default: ({
       path,
       data,
       buttonLabel,
@@ -36,6 +34,7 @@ vi.mock(
         </div>
       </div>
     ),
+  }),
 );
 
 describe("ForgotPasswordStartForm", () => {

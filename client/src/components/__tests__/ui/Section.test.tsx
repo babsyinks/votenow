@@ -4,8 +4,10 @@ import getCompClasses from "util/getCompClasses";
 import { vi } from "vitest";
 
 vi.mock("components/ui/Base.module.css", () => ({
-  section: "base-section",
-  "flex-vert": "base-flex-vert",
+  default: {
+    section: "base-section",
+    "flex-vert": "base-flex-vert",
+  },
 }));
 
 vi.mock("util/getCompClasses");

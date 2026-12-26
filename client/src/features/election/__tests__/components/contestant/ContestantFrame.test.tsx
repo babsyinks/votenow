@@ -3,11 +3,11 @@ import ContestantFrame from "features/election/components/contestant/ContestantF
 import { BlockProps } from "components/ui/Block";
 import { vi } from "vitest";
 
-vi.mock("components/ui/Block", () => ({ children, className }: BlockProps) => (
+vi.mock("components/ui/Block", () => ({ default: ({ children, className }: BlockProps) => (
   <div data-testid="mock-block" className={className}>
     {children}
   </div>
-));
+) }));
 
 describe("ContestantFrame", () => {
   it("renders children inside the Block", () => {

@@ -5,9 +5,9 @@ import type { SpanProps } from 'components/ui/Span';
 import type { IProps } from 'components/ui/I';
 import { vi } from 'vitest';
 
-vi.mock('components/ui/Block', () => (props: BlockProps) => <div data-testid="block" {...props} />);
-vi.mock('components/ui/Span', () => (props: SpanProps) => <span data-testid="span" {...props} />);
-vi.mock('components/ui/I', () => (props: IProps) => <i data-testid="icon" {...props} />);
+vi.mock('components/ui/Block', () => ({ default: (props: BlockProps) => <div data-testid="block" {...props} /> }));
+vi.mock('components/ui/Span', () => ({ default: (props: SpanProps) => <span data-testid="span" {...props} /> }));
+vi.mock('components/ui/I', () => ({ default: (props: IProps) => <i data-testid="icon" {...props} /> }));
 
 describe('ResultStatusIndicator', () => {
   it('renders the message text in a Span component', () => {

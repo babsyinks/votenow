@@ -1,15 +1,11 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { useToastMessage } from "hooks/useToastMessage";
 import { useSelector, useDispatch } from "react-redux";
 import ElectionTimerSettings from "pages/ElectionTimerSettings";
 import { fetchThenSetCurrentTimerStatus } from "features/timer/timerSlice";
 import type { UseToastMessageReturn } from "hooks/useToastMessage";
 import { vi, type Mock } from "vitest";
-
-vi.mock("features/timer/timerSlice", () => ({
-  fetchThenSetCurrentTimerStatus: vi.fn(),
-}));
 
 const mockNavigate = vi.fn();
 const mockDispatch = vi.fn();
@@ -34,25 +30,34 @@ vi.mock("features/timer/timerSlice", () => ({
   fetchThenSetCurrentTimerStatus: vi.fn(() => ({
     type: "mock/fetchThenSetCurrentTimerStatus",
   })),
+  setTimerData: vi.fn((data) => ({ type: "mock/setTimerData", payload: data })),
+}));
+
+vi.mock("features/admin/components/AdminElectionSetup", () => ({
+  default: ({ onElectionSelected }: { onElectionSelected: (id: string) => void }) => (
+    <button onClick={() => onElectionSelected("election-1")}>
+      Choose election
+    </button>
+  ),
 }));
 
 vi.mock(
   "features/timer/components/timerSettings/ElectionTimerSettingsForm",
-  () => () => <div data-testid="mock-timer-form">Timer Settings Form</div>,
+  () => ({ default: () => <div data-testid="mock-timer-form">Timer Settings Form</div> }),
 );
 
 vi.mock(
   "features/timer/components/timerSettings/ElectionTimerSettingsButtons",
-  () => () => (
+  () => ({ default: () => (
     <div data-testid="mock-timer-buttons">Timer Settings Buttons</div>
-  ),
+  ) }),
 );
 
 vi.mock(
   "components/ui/ToastMessage",
-  () => (props: UseToastMessageReturn) => (
+  () => ({ default: (props: UseToastMessageReturn) => (
     <div data-testid="mock-toast">Toast: {props.toast?.message}</div>
-  ),
+  ) }),
 );
 
 const mockedFetchThenSetCurrentTimerStatus = vi.mocked(
@@ -79,8 +84,18 @@ describe("ElectionTimerSettings Component", () => {
     vi.clearAllMocks();
   });
 
-  it("renders timer settings layout", () => {
+  it("asks for an election before showing the timer settings", () => {
     render(<ElectionTimerSettings />);
+
+    expect(screen.getByText("Choose election")).toBeInTheDocument();
+    expect(screen.queryByTestId("mock-timer-form")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("mock-timer-buttons")).not.toBeInTheDocument();
+    expect(mockedFetchThenSetCurrentTimerStatus).not.toHaveBeenCalled();
+  });
+
+  it("renders timer settings layout for the chosen election", () => {
+    render(<ElectionTimerSettings />);
+    fireEvent.click(screen.getByText("Choose election"));
 
     expect(screen.getByTestId("mock-timer-form")).toBeInTheDocument();
     expect(screen.getByTestId("mock-timer-buttons")).toBeInTheDocument();
@@ -89,11 +104,16 @@ describe("ElectionTimerSettings Component", () => {
     );
   });
 
-  it("dispatches fetchThenSetCurrentTimerStatus on mount", () => {
+  it("fetches the timer of the chosen election", () => {
     const mockAction = { type: "mock/fetchThenSetCurrentTimerStatus" } as any;
     mockedFetchThenSetCurrentTimerStatus.mockReturnValue(mockAction);
 
     render(<ElectionTimerSettings />);
+    fireEvent.click(screen.getByText("Choose election"));
+
+    expect(mockedFetchThenSetCurrentTimerStatus).toHaveBeenCalledWith(
+      "election-1",
+    );
     expect(mockDispatch).toHaveBeenCalledWith(mockAction);
   });
 

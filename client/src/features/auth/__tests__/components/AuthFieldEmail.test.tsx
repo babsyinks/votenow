@@ -6,7 +6,7 @@ import { vi } from "vitest";
 vi.mock(
   "features/auth/components/AuthFieldWithIcon",
   () =>
-    ({
+    ({ default: ({
       type,
       name,
       onChange,
@@ -23,7 +23,7 @@ vi.mock(
         className={iconClass}
         data-testid="auth-field-with-icon"
       />
-    ),
+    ) }),
 );
 
 describe("AuthFieldEmail", () => {

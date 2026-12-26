@@ -9,23 +9,23 @@ import { vi } from "vitest";
 vi.mock(
   "features/election/components/contestant/info/ContestantPicture",
   () =>
-    ({ picture, showFullPicture }: ContestantPictureProps) => (
+    ({ default: ({ picture, showFullPicture }: ContestantPictureProps) => (
       <div data-testid="mock-picture">{`${picture} - ${showFullPicture}`}</div>
-    ),
+    ) }),
 );
 
 vi.mock(
   "features/election/components/contestant/info/ContestantBasicInfo",
   () =>
-    ({ type, value }: ContestantBasicInfoProps) => (
+    ({ default: ({ type, value }: ContestantBasicInfoProps) => (
       <div data-testid="mock-basic-info">{`${type}: ${value}`}</div>
-    ),
+    ) }),
 );
 
 vi.mock(
   "features/election/components/contestant/info/ContestantVotesInfoSummary",
   () =>
-    ({
+    ({ default: ({
       showInfo,
       contestantVotes,
       totalVotes,
@@ -33,13 +33,13 @@ vi.mock(
       <div data-testid="mock-summary">
         {showInfo ? `${contestantVotes} out of ${totalVotes}` : "Hidden"}
       </div>
-    ),
+    ) }),
 );
 
 vi.mock(
   "features/election/components/contestant/info/ContestantVotesInfoStat",
   () =>
-    ({
+    ({ default: ({
       showInfo,
       contestantVotes,
       totalVotes,
@@ -50,7 +50,7 @@ vi.mock(
           ? `${contestantVotes}/${totalVotes} % - ${contestantElectionStatusColor}`
           : ""}
       </div>
-    ),
+    ) }),
 );
 
 describe("ContestantMainInfo", () => {

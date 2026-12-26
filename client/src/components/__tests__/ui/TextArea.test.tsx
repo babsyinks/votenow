@@ -1,16 +1,19 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import TextArea from "components/ui/TextArea";
+import useOrientation from "hooks/useOrientation";
 import getCompClasses from "util/getCompClasses";
 import { TextAreaProps } from "components/ui/TextArea";
 import { vi } from "vitest";
 
-vi.mock("util/getCompClasses", () => vi.fn());
+vi.mock("util/getCompClasses", () => ({ default: vi.fn() }));
 vi.mock("components/ui/TextArea.module.css", () => ({
-  "txt-area": "default-textarea-class",
+  default: {
+    "txt-area": "default-textarea-class",
+  },
 }));
-vi.mock("hooks/useOrientation", () => vi.fn());
+vi.mock("hooks/useOrientation", () => ({ default: vi.fn() }));
 
-const mockUseOrientation = require("hooks/useOrientation");
+const mockUseOrientation = vi.mocked(useOrientation);
 
 const mockedGetCompClasses = vi.mocked(getCompClasses);
 
@@ -103,7 +106,7 @@ describe("<TextArea />", () => {
 
     expect(textarea).toHaveClass("default-textarea-class resolved-class");
     expect(textarea).toHaveStyle({
-      backgroundColor: "lightgray",
+      backgroundColor: "rgb(211, 211, 211)",
       resize: "none",
     });
   });

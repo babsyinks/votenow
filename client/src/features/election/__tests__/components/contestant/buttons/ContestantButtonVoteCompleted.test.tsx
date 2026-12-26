@@ -7,13 +7,13 @@ import { vi } from "vitest";
 vi.mock(
   "components/ui/Button",
   () =>
-    ({ children, ...props }: ButtonProps) => (
+    ({ default: ({ children, ...props }: ButtonProps) => (
       <button {...props}>{children}</button>
-    ),
+    ) }),
 );
-vi.mock("components/ui/I", () => (props: IProps) => (
+vi.mock("components/ui/I", () => ({ default: (props: IProps) => (
   <i data-testid="vote-icon" {...props} />
-));
+) }));
 
 describe("ContestantButtonVoteCompleted", () => {
   it("renders a green check icon when votedFor is true", () => {

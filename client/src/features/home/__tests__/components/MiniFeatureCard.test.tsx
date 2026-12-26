@@ -1,6 +1,7 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import MiniFeatureCard from "features/home/components/MiniFeatureCard";
+import { vi } from "vitest";
 import type { MiniFeatureCardProps } from "features/home/components/MiniFeatureCard";
 import { LucideIcon } from "lucide-react";
 
@@ -11,6 +12,11 @@ const MockIcon = ({ className, size }: { className: string; size: number }) => (
     width={size}
     height={size}
   />
+);
+
+vi.mock(
+  "framer-motion",
+  () => import("features/home/components/__mocks__/framer-motion"),
 );
 
 describe("MiniFeatureCard Component", () => {

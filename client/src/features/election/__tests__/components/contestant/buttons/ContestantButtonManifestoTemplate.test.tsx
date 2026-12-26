@@ -48,6 +48,6 @@ describe('ContestantButtonManifestoTemplate', () => {
     );
 
     const button = screen.getByRole('button', { name: /styled/i });
-    expect(button).toHaveStyle('background-color: red');
+    expect(button).toHaveStyle('background-color: rgb(255, 0, 0)');
   });
 });

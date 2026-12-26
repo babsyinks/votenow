@@ -66,7 +66,7 @@ describe("List component", () => {
     const style = { backgroundColor: "lightblue" };
     render(<List items={["Styled"]} style={style} />);
     const list = screen.getByRole("list");
-    expect(list).toHaveStyle("background-color: lightblue");
+    expect(list).toHaveStyle("background-color: rgb(173, 216, 230)");
   });
 
   it("renders list items with custom object format", () => {

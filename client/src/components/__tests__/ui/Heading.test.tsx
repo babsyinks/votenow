@@ -24,7 +24,7 @@ describe("<Heading />", () => {
     );
     const el = screen.getByText("Styled Heading");
     expect(el).toHaveClass("my-heading");
-    expect(el).toHaveStyle({ color: "red" });
+    expect(el).toHaveStyle({ color: "rgb(255, 0, 0)" });
   });
 
   it("sets accessibility attributes correctly", () => {

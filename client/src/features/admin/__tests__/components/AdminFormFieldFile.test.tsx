@@ -5,39 +5,33 @@ import { LabelProps } from "components/ui/Label";
 import { BlockProps } from "components/ui/Block";
 import { vi } from "vitest";
 
-vi.mock(
-  "components/ui/Input",
-  () =>
-    ({ type, name, resetKey, onChange }: InputFileProps) => (
-      <input
-        data-testid="file-input"
-        type={type}
-        name={name}
-        data-reset-key={resetKey}
-        onChange={onChange}
-      />
-    ),
-);
+vi.mock("components/ui/Input", () => ({
+  default: ({ type, name, resetKey, onChange }: InputFileProps) => (
+    <input
+      data-testid="file-input"
+      type={type}
+      name={name}
+      data-reset-key={resetKey}
+      onChange={onChange}
+    />
+  ),
+}));
 
-vi.mock(
-  "components/ui/Label",
-  () =>
-    ({ name, className, children }: LabelProps) => (
-      <label data-testid="label" data-name={name} className={className}>
-        {children}
-      </label>
-    ),
-);
+vi.mock("components/ui/Label", () => ({
+  default: ({ name, className, children }: LabelProps) => (
+    <label data-testid="label" data-name={name} className={className}>
+      {children}
+    </label>
+  ),
+}));
 
-vi.mock(
-  "components/ui/Block",
-  () =>
-    ({ children, type, className }: BlockProps) => (
-      <div data-testid="block" data-type={type} className={className}>
-        {children}
-      </div>
-    ),
-);
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, type, className }: BlockProps) => (
+    <div data-testid="block" data-type={type} className={className}>
+      {children}
+    </div>
+  ),
+}));
 
 describe("AdminFormFieldFile", () => {
   const mockOnChange = vi.fn();

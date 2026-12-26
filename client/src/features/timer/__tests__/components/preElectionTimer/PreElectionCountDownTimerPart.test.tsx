@@ -6,13 +6,14 @@ import { vi } from "vitest";
 
 vi.mock(
   "features/timer/components/preElectionTimer/PreElectionCountDownTimerValue",
-  () =>
-    ({ dimension, time }: PreElectionCountDownTimerValueProps) => (
+  () => ({
+    default: ({ dimension, time }: PreElectionCountDownTimerValueProps) => (
       <div data-testid="value">
         <div>dimension - {dimension}</div>
         <div>time - {time}</div>
       </div>
     ),
+  }),
 );
 
 interface CountdownCircleTimerProps {

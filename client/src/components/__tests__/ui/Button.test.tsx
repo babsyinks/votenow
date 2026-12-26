@@ -58,7 +58,7 @@ describe("<Button />", () => {
   it("applies inline styles", () => {
     render(<Button {...defaultProps}>{children}</Button>);
     const btn = screen.getByRole("button");
-    expect(btn).toHaveStyle("background-color: red");
+    expect(btn).toHaveStyle("background-color: rgb(255, 0, 0)");
   });
 
   it("calls onClick when clicked", () => {

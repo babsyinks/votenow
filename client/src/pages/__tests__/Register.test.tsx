@@ -2,6 +2,7 @@
 import { render, screen } from "@testing-library/react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
+import useStatusOfElectionRedirect from "features/auth/hooks/useStatusOfElectionRedirect";
 import useWindowSize from "hooks/useWindowSize";
 import Register from "pages/Register";
 import type { AuthFrameProps } from "features/auth/components/AuthFrame";
@@ -9,8 +10,8 @@ import type { AuthHeadingProps } from "features/auth/components/AuthHeading";
 import type { SignUpRegistrationFormProps } from "features/auth/components/signup/SignUpRegistrationForm";
 import { vi } from "vitest";
 
-vi.mock("react-router-dom", () => ({
-  ...vi.importActual("react-router-dom"),
+vi.mock("react-router-dom", async () => ({
+  ...(await vi.importActual("react-router-dom")),
   useNavigate: vi.fn(),
   useSearchParams: vi.fn(),
 }));
@@ -26,29 +27,23 @@ vi.mock("features/auth/hooks/useStatusOfElectionRedirect", () => ({
   default: vi.fn(),
 }));
 
-vi.mock(
-  "features/auth/components/AuthFrame",
-  () =>
-    ({ children, className }: AuthFrameProps) => (
-      <div data-testid="auth-frame" className={className}>
-        {children}
-      </div>
-    ),
-);
+vi.mock("features/auth/components/AuthFrame", () => ({
+  default: ({ children, className }: AuthFrameProps) => (
+    <div data-testid="auth-frame" className={className}>
+      {children}
+    </div>
+  ),
+}));
 
-vi.mock(
-  "features/auth/components/AuthHeading",
-  () =>
-    ({ children }: AuthHeadingProps) => <h1>{children}</h1>,
-);
+vi.mock("features/auth/components/AuthHeading", () => ({
+  default: ({ children }: AuthHeadingProps) => <h1>{children}</h1>,
+}));
 
-vi.mock(
-  "features/auth/components/signup/SignUpRegistrationForm",
-  () =>
-    ({ email }: SignUpRegistrationFormProps) => (
-      <div data-testid="signup-form">Form for: {email}</div>
-    ),
-);
+vi.mock("features/auth/components/signup/SignUpRegistrationForm", () => ({
+  default: ({ email }: SignUpRegistrationFormProps) => (
+    <div data-testid="signup-form">Form for: {email}</div>
+  ),
+}));
 
 describe("Register component", () => {
   const mockNavigate = vi.fn();
@@ -56,6 +51,7 @@ describe("Register component", () => {
   const mockUseSearchParams = vi.mocked(useSearchParams);
   const mockUseSelector = vi.mocked(useSelector);
   const mockUseWindowSize = vi.mocked(useWindowSize);
+  const mockUseRedirect = vi.mocked(useStatusOfElectionRedirect);
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -64,9 +60,7 @@ describe("Register component", () => {
   });
 
   it("redirects when redirect is present", () => {
-    require("features/auth/hooks/useStatusOfElectionRedirect").default.mockReturnValue(
-      "/vote",
-    );
+    mockUseRedirect.mockReturnValue("/vote");
 
     mockUseSearchParams.mockReturnValue([
       new URLSearchParams("?email=test@example.com"),
@@ -81,9 +75,7 @@ describe("Register component", () => {
 
   describe("redirect not present", () => {
     beforeEach(() => {
-      require("features/auth/hooks/useStatusOfElectionRedirect").default.mockReturnValue(
-        "",
-      );
+      mockUseRedirect.mockReturnValue("");
       mockUseSearchParams.mockReturnValue([
         new URLSearchParams("?email=test@example.com"),
         vi.fn(),

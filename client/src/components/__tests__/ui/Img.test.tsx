@@ -4,7 +4,9 @@ import getCompClasses from "util/getCompClasses";
 import { vi } from "vitest";
 
 vi.mock("components/ui/Img.module.css", () => ({
-  img: "default-img-class",
+  default: {
+    img: "default-img-class",
+  },
 }));
 
 vi.mock("util/getCompClasses");

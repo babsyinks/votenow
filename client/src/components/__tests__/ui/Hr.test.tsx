@@ -3,7 +3,7 @@ import Hr from "components/ui/Hr";
 import getCompClasses from "util/getCompClasses";
 import { vi } from "vitest";
 
-vi.mock("util/getCompClasses", () => vi.fn());
+vi.mock("util/getCompClasses", () => ({ default: vi.fn() }));
 
 const mockedGetCompClasses = vi.mocked(getCompClasses);
 
@@ -34,8 +34,10 @@ describe("<Hr />", () => {
   });
 
   it("calls getCompClasses with correct arguments", () => {
-    const getCompClasses = require("util/getCompClasses");
     render(<Hr className="my-hr" />);
-    expect(getCompClasses).toHaveBeenCalledWith(expect.any(Object), "my-hr");
+    expect(mockedGetCompClasses).toHaveBeenCalledWith(
+      expect.any(Object),
+      "my-hr",
+    );
   });
 });

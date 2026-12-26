@@ -5,19 +5,19 @@ import { BlockProps } from "components/ui/Block";
 import { InputTextProps } from "components/ui/InputText";
 import { vi } from "vitest";
 
-vi.mock("components/ui/Label", () => ({ name, className, children }: LabelProps) => (
+vi.mock("components/ui/Label", () => ({ default: ({ name, className, children }: LabelProps) => (
   <label data-testid="label" data-name={name} className={className}>
     {children}
   </label>
-));
+) }));
 
-vi.mock("components/ui/Block", () => ({ children, type, className }: BlockProps) => (
+vi.mock("components/ui/Block", () => ({ default: ({ children, type, className }: BlockProps) => (
   <div data-testid="block" data-type={type} className={className}>
     {children}
   </div>
-));
+) }));
 
-vi.mock("components/ui/Input", () => ({ name, value, onChange, className }: InputTextProps) => (
+vi.mock("components/ui/Input", () => ({ default: ({ name, value, onChange, className }: InputTextProps) => (
   <input
     data-testid="input"
     type="text"
@@ -26,7 +26,7 @@ vi.mock("components/ui/Input", () => ({ name, value, onChange, className }: Inpu
     onChange={onChange}
     className={className}
   />
-));
+) }));
 
 describe("AdminFormFieldText", () => {
   const mockOnChange = vi.fn();

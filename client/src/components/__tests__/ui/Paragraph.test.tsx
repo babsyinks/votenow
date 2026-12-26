@@ -53,6 +53,8 @@ describe("<Paragraph />", () => {
 
   it("applies inline styles", () => {
     render(<Paragraph style={{ color: "red" }}>Styled Text</Paragraph>);
-    expect(screen.getByText("Styled Text")).toHaveStyle("color: red");
+    expect(screen.getByText("Styled Text")).toHaveStyle(
+      "color: rgb(255, 0, 0)",
+    );
   });
 });

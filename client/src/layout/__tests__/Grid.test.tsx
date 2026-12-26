@@ -8,11 +8,11 @@ import { vi } from "vitest";
 vi.mock("util/getCompClasses");
 const mockedGetCompClasses = vi.mocked(getCompClasses);
 
-vi.mock("components/ui/Block", () => ({ children, ...rest }: BlockProps) => (
+vi.mock("components/ui/Block", () => ({ default: ({ children, ...rest }: BlockProps) => (
   <div data-testid="grid-container" {...rest}>
     {children}
   </div>
-));
+) }));
 
 describe("Grid component", () => {
   beforeEach(() => {
@@ -66,6 +66,6 @@ describe("Grid component", () => {
       </Grid>
     );
     const grid = screen.getByTestId("grid-container");
-    expect(grid).toHaveStyle({ backgroundColor: "red", padding: "1rem" });
+    expect(grid).toHaveStyle({ backgroundColor: "rgb(255, 0, 0)", padding: "1rem" });
   });
 });

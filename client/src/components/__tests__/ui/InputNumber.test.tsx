@@ -1,11 +1,12 @@
+import { useState } from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import InputNumber from "components/ui/InputNumber";
 import { vi } from "vitest";
 vi.mock("components/ui/BaseInput");
 
-vi.mock("components/ui/BaseInput", () => (props: any) => (
-  <input data-testid="mock-baseinput" {...props} />
-));
+vi.mock("components/ui/BaseInput", () => ({
+  default: (props: any) => <input data-testid="mock-baseinput" {...props} />,
+}));
 
 describe("<InputNumber />", () => {
   const baseProps = {
@@ -14,6 +15,19 @@ describe("<InputNumber />", () => {
     onChange: vi.fn(),
     placeholder: "Enter number",
     className: "extra-class",
+  };
+
+  /** Keeps the typed value, as the pages that use the input do. */
+  const ControlledInputNumber = () => {
+    const [value, setValue] = useState("1234");
+    return (
+      <InputNumber
+        {...baseProps}
+        maxLength={4}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+      />
+    );
   };
 
   afterEach(() => {
@@ -48,27 +62,27 @@ describe("<InputNumber />", () => {
   });
 
   it("sets max attribute and restricts value based on maxLength", () => {
-    render(<InputNumber {...baseProps} maxLength={4} />);
+    render(<ControlledInputNumber />);
     const input = screen.getByTestId("mock-baseinput");
 
     expect(input).toHaveAttribute("max", "9999");
 
     // Try valid value
     fireEvent.input(input, { target: { value: "8888" } });
-    expect(input).toHaveAttribute("value", "8888");
+    expect(input).toHaveValue(8888);
     // Try value exceeding max
     fireEvent.input(input, { target: { value: "12345" } });
     // should be cleared by onInput
-    expect(input).toHaveAttribute("value", "");
+    expect(input).toHaveValue(null);
   });
 
   it("clears value if it starts with 0", () => {
-    render(<InputNumber {...baseProps} maxLength={4} />);
+    render(<ControlledInputNumber />);
     const input = screen.getByTestId("mock-baseinput");
 
     fireEvent.input(input, { target: { value: "0123" } });
     // cleared due to leading zero
-    expect(input).toHaveAttribute("value", "");
+    expect(input).toHaveValue(null);
   });
 
   it("renders with default styles even if className is empty", () => {

@@ -9,7 +9,7 @@ import { vi, type Mock } from "vitest";
 vi.mock(
   "components/ui/Section",
   () =>
-    ({ children, type, className }: SectionProps) => (
+    ({ default: ({ children, type, className }: SectionProps) => (
       <section
         data-testid="hero-section"
         data-type={type}
@@ -17,32 +17,32 @@ vi.mock(
       >
         {children}
       </section>
-    ),
+    ) }),
 );
 vi.mock(
   "components/ui/Block",
   () =>
-    ({ children, className, type }: BlockProps) => (
+    ({ default: ({ children, className, type }: BlockProps) => (
       <div data-testid="block" data-type={type} className={className}>
         {children}
       </div>
-    ),
+    ) }),
 );
-vi.mock("features/home/components/HeroSectionMessage", () => () => (
+vi.mock("features/home/components/HeroSectionMessage", () => ({ default: () => (
   <div data-testid="hero-message" />
-));
+) }));
 vi.mock(
   "features/home/components/HeroSectionLink",
   () =>
-    ({ userIsAuthenticated }: UserAuthStatus) => (
+    ({ default: ({ userIsAuthenticated }: UserAuthStatus) => (
       <div data-testid="hero-link">
         {userIsAuthenticated ? "Authenticated" : "Guest"}
       </div>
-    ),
+    ) }),
 );
-vi.mock("features/home/components/HeroSectionImage", () => () => (
+vi.mock("features/home/components/HeroSectionImage", () => ({ default: () => (
   <div data-testid="hero-image" />
-));
+) }));
 
 vi.mock("hooks/useWindowSize");
 

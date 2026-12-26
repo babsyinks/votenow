@@ -16,26 +16,24 @@ vi.mock("../../helpers/assignVoteStatusColor", () => ({
   default: vi.fn(),
 }));
 
-vi.mock(
-  "features/election/components/contestant/ContestantView",
-  () =>
-    ({
-      contestant,
-      totalVotes,
-      isButtonDisabled,
-      votePercentColor,
-      position,
-    }: ContestantViewProps) => (
-      <div data-testid={`mock-contestant-${contestant.contestant_id}`}>
-        {contestant.firstname}
-        {`totalVotes - ${totalVotes}`}
-        {`position - ${position}`}
-        {`isButtonDisabled - ${isButtonDisabled}`}
-        {`votePercentColor - ${JSON.stringify(votePercentColor)}`}
-        {`key - ${contestant.contestant_id}`}
-      </div>
-    ),
-);
+vi.mock("features/election/components/contestant/ContestantView", () => ({
+  default: ({
+    contestant,
+    totalVotes,
+    isButtonDisabled,
+    votePercentColor,
+    position,
+  }: ContestantViewProps) => (
+    <div data-testid={`mock-contestant-${contestant.contestant_id}`}>
+      {contestant.firstname}
+      {`totalVotes - ${totalVotes}`}
+      {`position - ${position}`}
+      {`isButtonDisabled - ${isButtonDisabled}`}
+      {`votePercentColor - ${JSON.stringify(votePercentColor)}`}
+      {`key - ${contestant.contestant_id}`}
+    </div>
+  ),
+}));
 
 describe("ElectivePositionDetailsContestants", () => {
   let votes: string[];

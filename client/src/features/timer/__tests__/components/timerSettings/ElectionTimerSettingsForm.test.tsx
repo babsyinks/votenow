@@ -5,7 +5,7 @@ import { vi } from "vitest";
 
 vi.mock(
   "features/timer/components/timerSettings/ElectionTimerSettingsFormInput",
-  () => () => <input type="date" data-testid="mock-input" />,
+  () => ({ default: () => <input type="date" data-testid="mock-input" /> }),
 );
 
 describe("ElectionTimerSettingsForm", () => {
@@ -66,7 +66,7 @@ describe("ElectionTimerSettingsForm", () => {
     vi.useRealTimers();
   });
 
-  it("schedules election period properly when correctly set (startDate after now and startDate before endDate)", async () => {
+  it("schedules election period properly when correctly set (startDate after now and startDate before endDate)", () => {
     render(
       <ElectionTimerSettingsForm
         triggerFailureToast={triggerFailureToast}
@@ -74,18 +74,18 @@ describe("ElectionTimerSettingsForm", () => {
         setEnableDone={setEnableDone}
       />,
     );
-    const inputs = await screen.findAllByTestId("mock-input");
+    const inputs = screen.getAllByTestId("mock-input");
     fireEvent.change(inputs[0]);
 
     expect(triggerFailureToast).not.toHaveBeenCalled();
     expect(setElectionSchedule).toHaveBeenCalledWith({
-      startDate: 1754816400000,
-      endDate: 1754902800000,
+      startDate: new Date(startDate).getTime(),
+      endDate: new Date(endDate).getTime(),
     });
     expect(setEnableDone).toHaveBeenCalledWith(true);
   });
 
-  it("calls triggerFailureToast if end date is before start date", async () => {
+  it("calls triggerFailureToast if end date is before start date", () => {
     startDate = "2025-08-12T10:00";
     spyOnTimerSchedule(startDate, endDate);
     render(
@@ -95,7 +95,7 @@ describe("ElectionTimerSettingsForm", () => {
         setEnableDone={setEnableDone}
       />,
     );
-    const inputs = await screen.findAllByTestId("mock-input");
+    const inputs = screen.getAllByTestId("mock-input");
     fireEvent.change(inputs[0]);
 
     expect(triggerFailureToast).toHaveBeenCalledWith(
@@ -105,7 +105,7 @@ describe("ElectionTimerSettingsForm", () => {
     expect(setEnableDone).not.toHaveBeenCalled();
   });
 
-  it("calls triggerFailureToast if start date is before now", async () => {
+  it("calls triggerFailureToast if start date is before now", () => {
     startDate = "2025-08-05T10:00";
 
     spyOnTimerSchedule(startDate, endDate);
@@ -118,7 +118,7 @@ describe("ElectionTimerSettingsForm", () => {
       />,
     );
 
-    const inputs = await screen.findAllByTestId("mock-input");
+    const inputs = screen.getAllByTestId("mock-input");
     fireEvent.change(inputs[0]);
 
     expect(triggerFailureToast).toHaveBeenCalledWith(
@@ -128,7 +128,7 @@ describe("ElectionTimerSettingsForm", () => {
     expect(setEnableDone).not.toHaveBeenCalled();
   });
 
-  it("time-setting functions and status triggers are not run when any date or time value is unset", async () => {
+  it("time-setting functions and status triggers are not run when any date or time value is unset", () => {
     endDate = "";
 
     vi.spyOn(useTimerSchedule, "default").mockReturnValue({
@@ -162,7 +162,7 @@ describe("ElectionTimerSettingsForm", () => {
       />,
     );
 
-    const inputs = await screen.findAllByTestId("mock-input");
+    const inputs = screen.getAllByTestId("mock-input");
     fireEvent.change(inputs[0]);
 
     expect(triggerFailureToast).not.toHaveBeenCalled();

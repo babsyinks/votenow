@@ -5,7 +5,9 @@ import { vi } from "vitest";
 
 vi.mock("util/getCompClasses");
 vi.mock("components/ui/Tab.module.css", () => ({
-  tb: "default-tab-class",
+  default: {
+    tb: "default-tab-class",
+  },
 }));
 
 const mockedGetCompClasses = vi.mocked(getCompClasses);
@@ -69,7 +71,7 @@ describe("<Tab />", () => {
 
     tabs.forEach((tab) => {
       expect(tab).toHaveClass("default-tab-class resolved-class");
-      expect(tab).toHaveStyle({ color: "blue" });
+      expect(tab).toHaveStyle({ color: "rgb(0, 0, 255)" });
     });
   });
 

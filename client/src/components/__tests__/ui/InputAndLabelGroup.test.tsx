@@ -7,19 +7,25 @@ import { BaseInputProps } from "components/ui/BaseInput";
 import { LabelProps } from "components/ui/Label";
 import { vi } from "vitest";
 
-vi.mock("components/ui/Label", () => (props: LabelProps) => (
-  <label data-testid="mock-label" htmlFor={props.name}>
-    {props.children}
-  </label>
-));
+vi.mock("components/ui/Label", () => ({
+  default: (props: LabelProps) => (
+    <label data-testid="mock-label" htmlFor={props.name}>
+      {props.children}
+    </label>
+  ),
+}));
 
-vi.mock("components/ui/Input", () => (props: BaseInputProps) => (
-  <input data-testid="mock-input" {...props} />
-));
+vi.mock("components/ui/Input", () => ({
+  default: (props: BaseInputProps) => (
+    <input data-testid="mock-input" {...props} />
+  ),
+}));
 
-vi.mock("components/ui/Block", () => (props: BlockProps) => (
-  <div data-testid="mock-block">{props.children}</div>
-));
+vi.mock("components/ui/Block", () => ({
+  default: (props: BlockProps) => (
+    <div data-testid="mock-block">{props.children}</div>
+  ),
+}));
 
 describe("<InputAndLabelGroup />", () => {
   const baseProps: InputAndLabelGroupProps = {
@@ -53,7 +59,7 @@ describe("<InputAndLabelGroup />", () => {
     expect(input).toHaveAttribute("value", "test@example.com");
     expect(input).toHaveAttribute("placeholder", "Enter your email");
     expect(input).toHaveClass("email-class");
-    expect(input).toHaveStyle("color: blue");
+    expect(input).toHaveStyle("color: rgb(0, 0, 255)");
   });
 
   it("renders Label with empty htmlFor if name is not provided", () => {

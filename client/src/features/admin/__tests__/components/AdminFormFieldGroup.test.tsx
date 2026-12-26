@@ -4,21 +4,21 @@ import { BlockProps } from "components/ui/Block";
 import { LabelProps } from "components/ui/Label";
 import { vi } from "vitest";
 
-vi.mock("components/ui/Block", () => ({ children, ...props }: BlockProps) => (
-  <div data-testid="block" {...props}>
-    {children}
-  </div>
-));
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, ...props }: BlockProps) => (
+    <div data-testid="block" {...props}>
+      {children}
+    </div>
+  ),
+}));
 
-vi.mock(
-  "components/ui/Label",
-  () =>
-    ({ name, className, children }: LabelProps) => (
-      <label data-testid="label" data-name={name} className={className}>
-        {children}
-      </label>
-    ),
-);
+vi.mock("components/ui/Label", () => ({
+  default: ({ name, className, children }: LabelProps) => (
+    <label data-testid="label" data-name={name} className={className}>
+      {children}
+    </label>
+  ),
+}));
 
 describe("AdminFormFieldGroup", () => {
   it("renders Block and Label with correct props and label text", () => {

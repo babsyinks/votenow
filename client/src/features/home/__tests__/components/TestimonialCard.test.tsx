@@ -9,29 +9,29 @@ import { vi } from "vitest";
 vi.mock(
   "components/ui/Blockquote",
   () =>
-    ({ children, ...props }: BlockquoteProps) => (
+    ({ default: ({ children, ...props }: BlockquoteProps) => (
       <blockquote data-testid="blockquote" {...props}>
         {children}
       </blockquote>
-    ),
+    ) }),
 );
 vi.mock(
   "components/ui/Paragraph",
   () =>
-    ({ children, ...props }: ParagraphProps) => (
+    ({ default: ({ children, ...props }: ParagraphProps) => (
       <p data-testid="paragraph" {...props}>
         {children}
       </p>
-    ),
+    ) }),
 );
 vi.mock(
   "components/ui/Footer",
   () =>
-    ({ children, ...props }: FooterProps) => (
+    ({ default: ({ children, ...props }: FooterProps) => (
       <footer data-testid="footer" {...props}>
         {children}
       </footer>
-    ),
+    ) }),
 );
 
 describe("TestimonialCard Component", () => {

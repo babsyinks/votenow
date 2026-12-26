@@ -3,11 +3,11 @@ import ElectivePositionDetailsSummaryPart from "features/election/components/Ele
 import { BlockProps } from "components/ui/Block";
 import { vi } from "vitest";
 
-vi.mock("components/ui/Block", () => ({ children, ...props }: BlockProps) => (
+vi.mock("components/ui/Block", () => ({ default: ({ children, ...props }: BlockProps) => (
   <div data-testid="mock-block" {...props}>
     {children}
   </div>
-));
+) }));
 
 describe("ElectivePositionDetailsSummaryPart", () => {
   it('renders an <h2> when label is "Position"', () => {

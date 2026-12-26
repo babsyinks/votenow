@@ -3,13 +3,11 @@ import ElectionDetailsNoData from "features/election/components/ElectionDetailsN
 import { ElectionDetailsHeaderProps } from "features/election/components/ElectionDetailsHeader";
 import { vi } from "vitest";
 
-vi.mock(
-  "features/election/components/ElectionDetailsHeader",
-  () =>
-    ({ message }: ElectionDetailsHeaderProps) => (
-      <div data-testid="election-header">{message}</div>
-    ),
-);
+vi.mock("features/election/components/ElectionDetailsHeader", () => ({
+  default: ({ message }: ElectionDetailsHeaderProps) => (
+    <div data-testid="election-header">{message}</div>
+  ),
+}));
 
 describe("ElectionDetailsNoData", () => {
   it("renders ElectionDetailsHeader with correct message", () => {

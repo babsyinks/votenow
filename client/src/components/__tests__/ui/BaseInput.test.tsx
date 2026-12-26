@@ -67,7 +67,7 @@ describe("<BaseInput />", () => {
     const input = screen.getByRole("textbox");
     expect(input).toBeDisabled();
     expect(input).toHaveClass("custom-class");
-    expect(input).toHaveStyle({ backgroundColor: "red" });
+    expect(input).toHaveStyle({ backgroundColor: "rgb(255, 0, 0)" });
   });
 
   test("supports max for number types", () => {

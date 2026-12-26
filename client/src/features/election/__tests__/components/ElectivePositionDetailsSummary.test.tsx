@@ -4,20 +4,20 @@ import { BlockProps } from "components/ui/Block";
 import { ElectivePositionDetailsSummaryPartProps } from "features/election/components/ElectivePositionDetailsSummaryPart";
 import { vi } from "vitest";
 
-vi.mock("components/ui/Block", () => ({ children, ...props }: BlockProps) => (
+vi.mock("components/ui/Block", () => ({ default: ({ children, ...props }: BlockProps) => (
   <div data-testid="mock-block" {...props}>
     {children}
   </div>
-));
+) }));
 
 vi.mock(
   "features/election/components/ElectivePositionDetailsSummaryPart",
   () =>
-    ({ label, value }: ElectivePositionDetailsSummaryPartProps) => (
+    ({ default: ({ label, value }: ElectivePositionDetailsSummaryPartProps) => (
       <div data-testid="summary-part">
         {label}: {value}
       </div>
-    ),
+    ) }),
 );
 
 describe("ElectivePositionDetailsSummary", () => {

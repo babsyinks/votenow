@@ -3,11 +3,13 @@ import ElectionDetailsHeaderMessage from "features/election/components/ElectionD
 import type { BlockProps } from "components/ui/Block";
 import { vi } from "vitest";
 
-vi.mock("components/ui/Block", () => ({ children, ...props }: BlockProps) => (
-  <div data-testid="mock-block" {...props}>
-    {children}
-  </div>
-));
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, ...props }: BlockProps) => (
+    <div data-testid="mock-block" {...props}>
+      {children}
+    </div>
+  ),
+}));
 
 describe("ElectionDetailsHeaderMessage", () => {
   const baseProps = {

@@ -19,31 +19,31 @@ vi.mock("features/election/hooks/useParticles", () => ({
   }),
 }));
 
-vi.mock("react-tsparticles", () => () => <div data-testid="particles" />);
+vi.mock("react-tsparticles", () => ({ default: () => <div data-testid="particles" /> }));
 
-vi.mock("components/ui/Block", () => ({ children, ...rest }: BlockProps) => (
+vi.mock("components/ui/Block", () => ({ default: ({ children, ...rest }: BlockProps) => (
   <div data-testid="block" {...rest}>
     {children}
   </div>
-));
+) }));
 
-vi.mock("features/election/components/ElectionDetailsHeader", () => ({ message }: ElectionDetailsHeaderProps) => (
+vi.mock("features/election/components/ElectionDetailsHeader", () => ({ default: ({ message }: ElectionDetailsHeaderProps) => (
   <div data-testid="header">{message}</div>
-));
+) }));
 
 vi.mock(
   "features/election/components/ElectivePositionDetails",
-  () => ({ contestantsDetailsByPosition }: ElectivePositionDetailsProps) =>
+  () => ({ default: ({ contestantsDetailsByPosition }: ElectivePositionDetailsProps) =>
     (
       <div data-testid="position-details">
         {`position: ${contestantsDetailsByPosition.position}`}
       </div>
-    ),
+    ) }),
 );
 
-vi.mock("features/timer/components/liveElectionTimer/LiveTimer", () => ({ electionEndTime }: {electionEndTime: number}) => (
+vi.mock("features/timer/components/liveElectionTimer/LiveTimer", () => ({ default: ({ electionEndTime }: {electionEndTime: number}) => (
   <div data-testid="live-timer">{`EndTime: ${electionEndTime}`}</div>
-));
+) }));
 
 vi.mock("features/timer/timerSlice", () => ({
   timerData: vi.fn(),

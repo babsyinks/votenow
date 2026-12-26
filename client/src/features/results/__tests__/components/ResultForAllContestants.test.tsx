@@ -6,17 +6,19 @@ import type { ResultForContestantProps } from "features/results/components/Resul
 import { vi } from "vitest";
 
 vi.mock("features/results/components/ResultForContestant", () => {
-  return function MockResultForContestant({
-    contestant,
-    isTie,
-    index,
-  }: ResultForContestantProps) {
-    return (
-      <div data-testid="result-contestant">
-        {contestant.surname}, votes: {contestant.votes.length}, tie:{" "}
-        {isTie ? "yes" : "no"}, index: {index}
-      </div>
-    );
+  return {
+    default: function MockResultForContestant({
+      contestant,
+      isTie,
+      index,
+    }: ResultForContestantProps) {
+      return (
+        <div data-testid="result-contestant">
+          {contestant.surname}, votes: {contestant.votes.length}, tie:{" "}
+          {isTie ? "yes" : "no"}, index: {index}
+        </div>
+      );
+    },
   };
 });
 

@@ -2,15 +2,15 @@ import { render, screen } from "@testing-library/react";
 import ResultStatusIndicatorChooser from "features/results/components/ResultStatusIndicatorChooser";
 import { vi } from "vitest";
 
-vi.mock("features/results/components/ResultStatusIndicatorWinner", () => () => (
+vi.mock("features/results/components/ResultStatusIndicatorWinner", () => ({ default: () => (
   <div data-testid="winner">Winner</div>
-));
-vi.mock("features/results/components/ResultStatusIndicatorTie", () => () => (
+) }));
+vi.mock("features/results/components/ResultStatusIndicatorTie", () => ({ default: () => (
   <div data-testid="tie">Tie</div>
-));
-vi.mock("features/results/components/ResultStatusIndicatorLoser", () => () => (
+) }));
+vi.mock("features/results/components/ResultStatusIndicatorLoser", () => ({ default: () => (
   <div data-testid="loser">Loser</div>
-));
+) }));
 
 describe("ResultStatusIndicatorChooser", () => {
   it("renders Winner when index is 0, isTie is false, and votes > 0", () => {

@@ -17,7 +17,7 @@ vi.mock("hooks/useWindowSize");
 vi.mock(
   "features/auth/components/forgotPassword/ForgotPasswordCommonForm",
   () =>
-    ({
+    ({ default: ({
       path,
       data,
       buttonLabel,
@@ -35,30 +35,30 @@ vi.mock(
           Disabled: {buttonDisabled?.toString()}
         </div>
       </div>
-    ),
+    ) }),
 );
 vi.mock(
   "components/ui/Block",
   () =>
-    ({ children, className }: BlockProps) => (
+    ({ default: ({ children, className }: BlockProps) => (
       <div className={className} data-testid="block">
         {children}
       </div>
-    ),
+    ) }),
 );
 vi.mock(
   "features/auth/components/AuthFrame",
   () =>
-    ({ children, className }: AuthFrameProps) => (
+    ({ default: ({ children, className }: AuthFrameProps) => (
       <div className={className} data-testid="auth-frame">
         {children}
       </div>
-    ),
+    ) }),
 );
 vi.mock(
   "features/auth/components/AuthFieldPassword",
   () =>
-    ({ value, onChange, placeholder }: AuthFieldBaseProps) => (
+    ({ default: ({ value, onChange, placeholder }: AuthFieldBaseProps) => (
       <input
         type="password"
         value={value}
@@ -70,12 +70,12 @@ vi.mock(
             : "password-dup-input"
         }
       />
-    ),
+    ) }),
 );
 vi.mock(
   "features/auth/components/AuthPasswordValidator",
   () =>
-    ({ password, setPasswordValid }: AuthPasswordValidatorProps) => {
+    ({ default: ({ password, setPasswordValid }: AuthPasswordValidatorProps) => {
       const { useEffect } = require("react");
       // Simulate password validation logic
       useEffect(() => {
@@ -83,16 +83,16 @@ vi.mock(
       }, [setPasswordValid, password]);
 
       return <div data-testid="auth-password-validator">Validator</div>;
-    },
+    } }),
 );
 vi.mock(
   "features/auth/components/AuthValidationIndicator",
   () =>
-    ({ label, isValid }: AuthValidationIndicatorProps) => (
+    ({ default: ({ label, isValid }: AuthValidationIndicatorProps) => (
       <div data-testid="auth-validation-indicator">
         {label} (Valid: {isValid.toString()})
       </div>
-    ),
+    ) }),
 );
 
 describe("ForgotPasswordResetPassword", () => {

@@ -7,38 +7,34 @@ import { BlockProps } from "components/ui/Block";
 import { TestimonialCardProps } from "features/home/components/TestimonialCard";
 import { vi } from "vitest";
 
-vi.mock(
-  "components/ui/Section",
-  () =>
-    ({ children, ...props }: SectionProps) => (
-      <section data-testid="section" {...props}>
-        {children}
-      </section>
-    ),
-);
-vi.mock(
-  "components/ui/Heading",
-  () =>
-    ({ children, ...props }: HeadingProps) => (
-      <h2 data-testid="heading" {...props}>
-        {children}
-      </h2>
-    ),
-);
-vi.mock("components/ui/Block", () => ({ children, ...props }: BlockProps) => (
-  <div data-testid="block" {...props}>
-    {children}
-  </div>
-));
-vi.mock(
-  "features/home/components/TestimonialCard",
-  () =>
-    ({ quote, author }: TestimonialCardProps) => (
-      <div data-testid="testimonial-card">
-        {quote} — {author}
-      </div>
-    ),
-);
+vi.mock("components/ui/Section", () => ({
+  default: ({ children, ...props }: SectionProps) => (
+    <section data-testid="section" {...props}>
+      {children}
+    </section>
+  ),
+}));
+vi.mock("components/ui/Heading", () => ({
+  default: ({ children, ...props }: HeadingProps) => (
+    <h2 data-testid="heading" {...props}>
+      {children}
+    </h2>
+  ),
+}));
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, ...props }: BlockProps) => (
+    <div data-testid="block" {...props}>
+      {children}
+    </div>
+  ),
+}));
+vi.mock("features/home/components/TestimonialCard", () => ({
+  default: ({ quote, author }: TestimonialCardProps) => (
+    <div data-testid="testimonial-card">
+      {quote} — {author}
+    </div>
+  ),
+}));
 
 describe("TestimonialList Component", () => {
   it("renders the Section wrapper with correct classes", () => {

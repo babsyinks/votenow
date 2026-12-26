@@ -1,5 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import IndustryCard from "features/home/components/IndustryCard";
+import { vi } from "vitest";
+
+vi.mock(
+  "framer-motion",
+  () => import("features/home/components/__mocks__/framer-motion"),
+);
 
 describe("IndustryCard component", () => {
   const mockName = "Corporate Bodies";

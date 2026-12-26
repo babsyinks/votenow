@@ -3,19 +3,13 @@ import ElectionDetailsHeaderButton from "features/election/components/ElectionDe
 import { ButtonProps } from "components/ui/Button";
 import { vi } from "vitest";
 
-vi.mock(
-  "components/ui/Button",
-  () =>
-    ({ onClick, className, children }: ButtonProps) => (
-      <button
-        onClick={onClick}
-        className={className}
-        data-testid="custom-button"
-      >
-        {children}
-      </button>
-    ),
-);
+vi.mock("components/ui/Button", () => ({
+  default: ({ onClick, className, children }: ButtonProps) => (
+    <button onClick={onClick} className={className} data-testid="custom-button">
+      {children}
+    </button>
+  ),
+}));
 
 describe("ElectionDetailsHeaderButton", () => {
   it("renders the button with the correct label", () => {

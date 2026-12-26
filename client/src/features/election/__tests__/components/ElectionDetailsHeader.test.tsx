@@ -15,31 +15,25 @@ vi.mock("react-redux", () => ({
   useSelector: vi.fn(),
 }));
 
-vi.mock(
-  "components/ui/Block",
-  () =>
-    ({ children, type, ...props }: BlockProps) => (
-      <div data-testid={`mock-block-${type}`} {...props}>
-        {children}
-      </div>
-    ),
-);
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, type, ...props }: BlockProps) => (
+    <div data-testid={`mock-block-${type}`} {...props}>
+      {children}
+    </div>
+  ),
+}));
 
-vi.mock(
-  "features/election/components/ElectionDetailsHeaderButtons",
-  () => () => <div data-testid="buttons" />,
-);
-vi.mock(
-  "features/election/components/ElectionDetailsHeaderHomeIcon",
-  () => () => <div data-testid="home-icon" />,
-);
-vi.mock(
-  "features/election/components/ElectionDetailsHeaderMessage",
-  () =>
-    ({ message, username }: ElectionDetailsHeaderMessageProps) => (
-      <div data-testid="message">{`${message} ${username}`}</div>
-    ),
-);
+vi.mock("features/election/components/ElectionDetailsHeaderButtons", () => ({
+  default: () => <div data-testid="buttons" />,
+}));
+vi.mock("features/election/components/ElectionDetailsHeaderHomeIcon", () => ({
+  default: () => <div data-testid="home-icon" />,
+}));
+vi.mock("features/election/components/ElectionDetailsHeaderMessage", () => ({
+  default: ({ message, username }: ElectionDetailsHeaderMessageProps) => (
+    <div data-testid="message">{`${message} ${username}`}</div>
+  ),
+}));
 
 describe("ElectionDetailsHeader", () => {
   let useSelectorMock = useSelector as Mock;

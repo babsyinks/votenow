@@ -31,6 +31,6 @@ describe("<Label />", () => {
     const style = { color: "red" };
     render(<Label name="styled" style={style}>Styled</Label>);
     const label = screen.getByText("Styled");
-    expect(label).toHaveStyle("color: red");
+    expect(label).toHaveStyle("color: rgb(255, 0, 0)");
   });
 });

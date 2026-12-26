@@ -6,41 +6,41 @@ import type { ContestantMainInfoProps } from "features/election/components/conte
 import type { ResultStatusIndicatorChooserProps } from "features/results/components/ResultStatusIndicatorChooser";
 import { vi } from "vitest";
 
-vi.mock(
-  "features/election/components/contestant/ContestantFrame",
-  () =>
-    ({ children, className }: ContestantFrameProps) => (
-      <div data-testid="contestant-frame" className={className}>
-        {children}
-      </div>
-    ),
-);
+vi.mock("features/election/components/contestant/ContestantFrame", () => ({
+  default: ({ children, className }: ContestantFrameProps) => (
+    <div data-testid="contestant-frame" className={className}>
+      {children}
+    </div>
+  ),
+}));
 
 vi.mock(
   "features/election/components/contestant/info/ContestantMainInfo",
-  () =>
-    ({ contestant, showInfo, showExpandedStats }: ContestantMainInfoProps) => (
+  () => ({
+    default: ({
+      contestant,
+      showInfo,
+      showExpandedStats,
+    }: ContestantMainInfoProps) => (
       <div data-testid="contestant-main-info">
         {contestant.surname} - info: {showInfo ? "yes" : "no"}, stats:{" "}
         {showExpandedStats ? "yes" : "no"}
       </div>
     ),
+  }),
 );
 
-vi.mock(
-  "features/results/components/ResultStatusIndicatorChooser",
-  () =>
-    ({
-      contestantTotalVotes,
-      isTie,
-      index,
-    }: ResultStatusIndicatorChooserProps) => (
-      <div data-testid="status-indicator">
-        votes: {contestantTotalVotes}, tie: {isTie ? "yes" : "no"}, index:{" "}
-        {index}
-      </div>
-    ),
-);
+vi.mock("features/results/components/ResultStatusIndicatorChooser", () => ({
+  default: ({
+    contestantTotalVotes,
+    isTie,
+    index,
+  }: ResultStatusIndicatorChooserProps) => (
+    <div data-testid="status-indicator">
+      votes: {contestantTotalVotes}, tie: {isTie ? "yes" : "no"}, index: {index}
+    </div>
+  ),
+}));
 
 describe("ResultForContestant", () => {
   const mockContestant = result[0].contestants[0];

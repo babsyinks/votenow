@@ -13,14 +13,14 @@ vi.mock("react-router-dom", () => ({
 vi.mock(
   "components/ui/Button",
   () =>
-    ({ children, ...props }: ButtonProps) => (
+    ({ default: ({ children, ...props }: ButtonProps) => (
       <button {...props}>{children}</button>
-    ),
+    ) }),
 );
 vi.mock(
   "components/ui/Paragraph",
   () =>
-    ({ children, ...props }: ParagraphProps) => <p {...props}>{children}</p>,
+    ({ default: ({ children, ...props }: ParagraphProps) => <p {...props}>{children}</p> }),
 );
 
 describe("SignUpStartAccountExists", () => {

@@ -7,29 +7,25 @@ import { AuthFrameProps } from "features/auth/components/AuthFrame";
 import { AuthValidationIndicatorProps } from "features/auth/components/AuthValidationIndicator";
 import { vi } from "vitest";
 
-vi.mock("components/ui/Heading", () => ({ children }: HeadingProps) => (
-  <h4>{children}</h4>
-));
-vi.mock("components/ui/List", () => ({ children }: ListProps) => (
-  <ul>{children}</ul>
-));
-vi.mock("components/ui/Li", () => ({ children, ...props }: LiProps) => (
-  <li {...props}>{children}</li>
-));
-vi.mock(
-  "features/auth/components/AuthFrame",
-  () =>
-    ({ children }: AuthFrameProps) => <div>{children}</div>,
-);
-vi.mock(
-  "features/auth/components/AuthValidationIndicator",
-  () =>
-    ({ label, isValid }: AuthValidationIndicatorProps) => (
-      <span data-testid="validation-indicator">
-        {label} - {isValid ? "valid" : "invalid"}
-      </span>
-    ),
-);
+vi.mock("components/ui/Heading", () => ({
+  default: ({ children }: HeadingProps) => <h4>{children}</h4>,
+}));
+vi.mock("components/ui/List", () => ({
+  default: ({ children }: ListProps) => <ul>{children}</ul>,
+}));
+vi.mock("components/ui/Li", () => ({
+  default: ({ children, ...props }: LiProps) => <li {...props}>{children}</li>,
+}));
+vi.mock("features/auth/components/AuthFrame", () => ({
+  default: ({ children }: AuthFrameProps) => <div>{children}</div>,
+}));
+vi.mock("features/auth/components/AuthValidationIndicator", () => ({
+  default: ({ label, isValid }: AuthValidationIndicatorProps) => (
+    <span data-testid="validation-indicator">
+      {label} - {isValid ? "valid" : "invalid"}
+    </span>
+  ),
+}));
 
 describe("AuthPasswordValidator", () => {
   it("renders heading and all validation indicators", () => {

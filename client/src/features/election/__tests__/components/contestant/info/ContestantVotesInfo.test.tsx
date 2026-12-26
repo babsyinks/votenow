@@ -6,7 +6,7 @@ import { vi } from "vitest";
 vi.mock(
   "features/election/components/contestant/info/ContestantTextInfoWrapper",
   () =>
-    ({ children }: ContestantTextInfoWrapperProps) => <div data-testid="wrapper">{children}</div>,
+    ({ default: ({ children }: ContestantTextInfoWrapperProps) => <div data-testid="wrapper">{children}</div> }),
 );
 
 describe("ContestantVotesInfo", () => {

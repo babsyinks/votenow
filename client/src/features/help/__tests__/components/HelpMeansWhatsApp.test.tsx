@@ -5,21 +5,21 @@ import { AProps } from "components/ui/A";
 import { IProps } from "components/ui/I";
 import { vi } from "vitest";
 
-vi.mock("components/ui/Block", () => ({ children, className }: BlockProps) => (
+vi.mock("components/ui/Block", () => ({ default: ({ children, className }: BlockProps) => (
   <div data-testid="block" className={className}>
     {children}
   </div>
-));
+) }));
 
-vi.mock("components/ui/A", () => ({ children, ...props }: AProps) => (
+vi.mock("components/ui/A", () => ({ default: ({ children, ...props }: AProps) => (
   <a data-testid="link" {...props}>
     {children}
   </a>
-));
+) }));
 
-vi.mock("components/ui/I", () => ({ className }: IProps) => (
+vi.mock("components/ui/I", () => ({ default: ({ className }: IProps) => (
   <i data-testid="icon" className={className}></i>
-));
+) }));
 
 describe("HelpMeansWhatsApp component", () => {
   const phoneNumber = "2348051750010";

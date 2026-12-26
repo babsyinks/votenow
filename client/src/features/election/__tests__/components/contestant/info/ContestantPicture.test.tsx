@@ -4,14 +4,18 @@ import { BlockProps } from "components/ui/Block";
 import { vi } from "vitest";
 
 vi.mock("../ContestantPicture.module.css", () => ({
-  "contestant-picture-wrapper": "contestant-picture-wrapper",
-  "contestant-picture": "contestant-picture",
-  "contestant-picture-full": "contestant-picture-full",
+  default: {
+    "contestant-picture-wrapper": "contestant-picture-wrapper",
+    "contestant-picture": "contestant-picture",
+    "contestant-picture-full": "contestant-picture-full",
+  },
 }));
 
-vi.mock("components/ui/Block", () => (props: BlockProps) => (
-  <div data-testid="contestant-picture-wrapper" {...props}></div>
-));
+vi.mock("components/ui/Block", () => ({
+  default: (props: BlockProps) => (
+    <div data-testid="contestant-picture-wrapper" {...props}></div>
+  ),
+}));
 
 describe("ContestantPicture", () => {
   const pictureUrl = "https://example.com/image.jpg";

@@ -5,25 +5,35 @@ import type { LiveTimerElectionOngoingProps } from "features/timer/components/li
 import { vi } from "vitest";
 
 vi.mock("components/ui/Span", () => {
-  return ({ children, className }: SpanProps) => (
-    <span data-testid="mock-span" className={className}>
-      {children}
-    </span>
-  );
+  return {
+    default: ({ children, className }: SpanProps) => (
+      <span data-testid="mock-span" className={className}>
+        {children}
+      </span>
+    ),
+  };
 });
 
 vi.mock(
   "features/timer/components/liveElectionTimer/LiveTimerElectionOver",
-  () => () => <div data-testid="election-over">Election is now over</div>,
+  () => ({
+    default: () => <div data-testid="election-over">Election is now over</div>,
+  }),
 );
 vi.mock(
   "features/timer/components/liveElectionTimer/LiveTimerElectionOngoing",
-  () =>
-    ({ days, hours, minutes, seconds }: LiveTimerElectionOngoingProps) => (
+  () => ({
+    default: ({
+      days,
+      hours,
+      minutes,
+      seconds,
+    }: LiveTimerElectionOngoingProps) => (
       <div data-testid="election-ongoing">
         Ends in: {days}d {hours}h {minutes}m {seconds}s
       </div>
     ),
+  }),
 );
 
 describe("LiveTimerRenderer", () => {

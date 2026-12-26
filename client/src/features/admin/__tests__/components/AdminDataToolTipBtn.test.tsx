@@ -3,20 +3,18 @@ import AdminDataToolTipBtn from "features/admin/components/AdminDataToolTipBtn";
 import { ButtonProps } from "components/ui/Button";
 import { vi } from "vitest";
 
-vi.mock(
-  "components/ui/Button",
-  () =>
-    ({ children, onClick, disabled, className }: ButtonProps) => (
-      <button
-        onClick={onClick}
-        disabled={disabled}
-        className={className}
-        data-testid="button"
-      >
-        {children}
-      </button>
-    ),
-);
+vi.mock("components/ui/Button", () => ({
+  default: ({ children, onClick, disabled, className }: ButtonProps) => (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={className}
+      data-testid="button"
+    >
+      {children}
+    </button>
+  ),
+}));
 
 describe("AdminDataToolTipBtn", () => {
   it("renders the button with provided children and data tooltip", () => {

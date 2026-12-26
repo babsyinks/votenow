@@ -7,9 +7,9 @@ import { vi } from "vitest";
 vi.mock(
   "components/ui/Button",
   () =>
-    ({ children, ...props }: ButtonProps) => (
+    ({ default: ({ children, ...props }: ButtonProps) => (
       <button {...props}>{children}</button>
-    ),
+    ) }),
 );
 
 describe("Modal", () => {

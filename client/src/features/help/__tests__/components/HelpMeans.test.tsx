@@ -5,36 +5,31 @@ import { BlockProps } from "components/ui/Block";
 import { HelpMeansWhatsAppProps } from "features/help/components/HelpMeansWhatsApp";
 import { vi, type Mock } from "vitest";
 
-vi.mock("features/help/data/helpNums", () => [
-  "2348051750010",
-  "2349154549010",
-]);
+vi.mock("features/help/data/helpNums", () => ({
+  default: ["2348051750010", "2349154549010"],
+}));
 
-vi.mock("hooks/useBreakpoint", () => vi.fn());
+vi.mock("hooks/useBreakpoint", () => ({ default: vi.fn() }));
 
-vi.mock(
-  "components/ui/Block",
-  () =>
-    ({ children, type, className }: BlockProps) => (
-      <div data-testid="block" data-type={type} className={className}>
-        {children}
-      </div>
-    ),
-);
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, type, className }: BlockProps) => (
+    <div data-testid="block" data-type={type} className={className}>
+      {children}
+    </div>
+  ),
+}));
 
-vi.mock(
-  "features/help/components/HelpMeansWhatsApp",
-  () =>
-    ({ phoneNumber, helpDeskSlot }: HelpMeansWhatsAppProps) => (
-      <div
-        data-testid={`whatsapp-${helpDeskSlot}`}
-      >{`WhatsApp ${helpDeskSlot}: ${phoneNumber}`}</div>
-    ),
-);
+vi.mock("features/help/components/HelpMeansWhatsApp", () => ({
+  default: ({ phoneNumber, helpDeskSlot }: HelpMeansWhatsAppProps) => (
+    <div
+      data-testid={`whatsapp-${helpDeskSlot}`}
+    >{`WhatsApp ${helpDeskSlot}: ${phoneNumber}`}</div>
+  ),
+}));
 
-vi.mock("features/help/components/HelpMeansEmail", () => () => (
-  <div data-testid="email">Email Section</div>
-));
+vi.mock("features/help/components/HelpMeansEmail", () => ({
+  default: () => <div data-testid="email">Email Section</div>,
+}));
 
 describe("HelpMeans component", () => {
   const mockUseBreakpoint = useBreakpoint as Mock;

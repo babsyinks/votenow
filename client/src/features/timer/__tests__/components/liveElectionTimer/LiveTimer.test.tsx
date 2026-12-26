@@ -13,9 +13,9 @@ vi.mock("react-redux", () => ({
 vi.mock(
   "features/timer/components/liveElectionTimer/LiveTimerRenderer",
   () => {
-    return function MockRenderer() {
+    return ({ default: function MockRenderer() {
       return <div>LiveTimerRendererMock</div>;
-    };
+    } });
   },
 );
 
@@ -24,7 +24,7 @@ vi.mock("features/election/electionSlice", () => ({
 }));
 
 vi.mock("react-countdown", () => {
-  return ({
+  return ({ default: ({
     date,
     renderer: Renderer,
     onComplete,
@@ -40,7 +40,7 @@ vi.mock("react-countdown", () => {
     return (
       <Renderer days={1} hours={2} minutes={10} seconds={30} completed={true} />
     );
-  };
+  } });
 });
 
 describe("LiveTimer", () => {

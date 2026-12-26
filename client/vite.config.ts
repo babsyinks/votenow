@@ -36,7 +36,11 @@ export default defineConfig({
     globals: true,
     environment: "jsdom",
     setupFiles: "./src/setupTests.ts",
-    css: true,
+    css: {
+      include: /.+/,
+      // Keep class names as written, so tests can look for them
+      modules: { classNameStrategy: "non-scoped" },
+    },
     include: ["src/**/*.{test,spec}.{js,jsx,ts,tsx}"],
     coverage: {
       reporter: ["text", "lcov"],

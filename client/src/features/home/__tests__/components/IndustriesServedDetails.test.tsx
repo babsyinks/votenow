@@ -8,31 +8,31 @@ import { ParagraphProps } from "components/ui/Paragraph";
 import useWindowSize from "hooks/useWindowSize";
 import { vi } from "vitest";
 
-vi.mock("features/home/components/IndustryList", () => () => (
+vi.mock("features/home/components/IndustryList", () => ({ default: () => (
   <div data-testid="industry-list">IndustryList</div>
-));
-vi.mock("components/ui/Section", () => ({ children, ...props }: SectionProps) => (
+) }));
+vi.mock("components/ui/Section", () => ({ default: ({ children, ...props }: SectionProps) => (
   <div data-testid="section" {...props}>
     {children}
   </div>
-));
-vi.mock("components/ui/Block", () => ({ children, ...props }: BlockProps) => (
+) }));
+vi.mock("components/ui/Block", () => ({ default: ({ children, ...props }: BlockProps) => (
   <div data-testid="block" {...props}>
     {children}
   </div>
-));
-vi.mock("components/ui/Heading", () => ({ children, ...props }: HeadingProps) => (
+) }));
+vi.mock("components/ui/Heading", () => ({ default: ({ children, ...props }: HeadingProps) => (
   <h2 data-testid="heading" {...props}>
     {children}
   </h2>
-));
-vi.mock("components/ui/Paragraph", () => ({ children, ...props }: ParagraphProps) => (
+) }));
+vi.mock("components/ui/Paragraph", () => ({ default: ({ children, ...props }: ParagraphProps) => (
   <p data-testid="paragraph" {...props}>
     {children}
   </p>
-));
+) }));
 
-vi.mock("hooks/useWindowSize", () => vi.fn());
+vi.mock("hooks/useWindowSize", () => ({ default: vi.fn() }));
 
 describe("IndustriesServedDetails component", () => {
   const mockUseWindowSize = vi.mocked(useWindowSize);

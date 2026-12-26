@@ -20,7 +20,8 @@ describe("useAxios hook", () => {
   let useResponseMock: Mock;
 
   beforeEach(() => {
-    vi.clearAllMocks();
+    // Also drops one-time results that an earlier test did not use up
+    vi.resetAllMocks();
     dispatchMock = vi.fn();
     (useDispatch as Mock).mockReturnValue(dispatchMock);
 

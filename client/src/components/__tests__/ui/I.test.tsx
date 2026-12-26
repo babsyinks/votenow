@@ -17,7 +17,7 @@ describe("<I />", () => {
     );
     const el = screen.getByText("Styled Icon");
     expect(el).toHaveClass("my-icon");
-    expect(el).toHaveStyle("color: red");
+    expect(el).toHaveStyle("color: rgb(255, 0, 0)");
   });
 
   it("handles onClick events", () => {

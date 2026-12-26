@@ -20,40 +20,40 @@ vi.mock("hooks/useWindowSize");
 vi.mock(
   "components/ui/ToastMessage",
   () =>
-    ({ toast }: ToastMessageProps) => (
+    ({ default: ({ toast }: ToastMessageProps) => (
       <div data-testid="toast">{toast?.message || "Mock Toast"}</div>
-    ),
+    ) }),
 );
-vi.mock("components/ui/Hr", () => (props: HrProps) => (
+vi.mock("components/ui/Hr", () => ({ default: (props: HrProps) => (
   <div data-testid="hr" {...props}>
     Mock Hr
   </div>
-));
+) }));
 vi.mock(
   "features/auth/components/AuthFrame",
   () =>
-    ({ children, className }: AuthFrameProps) => (
+    ({ default: ({ children, className }: AuthFrameProps) => (
       <div data-testid="auth-frame" className={className}>
         {children}
       </div>
-    ),
+    ) }),
 );
 vi.mock(
   "features/auth/components/AuthHeading",
   () =>
-    ({ children }: AuthHeadingProps) => (
+    ({ default: ({ children }: AuthHeadingProps) => (
       <div data-testid="auth-heading">{children}</div>
-    ),
+    ) }),
 );
-vi.mock("features/auth/components/signIn/SignInForm", () => () => (
+vi.mock("features/auth/components/signIn/SignInForm", () => ({ default: () => (
   <div data-testid="sign-in-form">SignInForm</div>
-));
-vi.mock("features/auth/components/socials/SocialButtons", () => () => (
+) }));
+vi.mock("features/auth/components/socials/SocialButtons", () => ({ default: () => (
   <div data-testid="social-buttons">SocialButtons</div>
-));
+) }));
 vi.mock(
   "features/auth/components/signIn/SignInAccountDoesNotExist",
-  () => () => <div data-testid="account-does-not-exist">No Account</div>,
+  () => ({ default: () => <div data-testid="account-does-not-exist">No Account</div> }),
 );
 
 describe("SignIn component", () => {
@@ -75,8 +75,7 @@ describe("SignIn component", () => {
     });
     mockUseWindowSize.mockReturnValue({ height: 700, width: 1024 });
 
-    const url = new URL("http://localhost/");
-    window.history.pushState({}, "", url);
+    window.history.pushState({}, "", "/");
   });
 
   it("renders all expected children", () => {
@@ -90,8 +89,7 @@ describe("SignIn component", () => {
   });
 
   it("dispatches userNotAuthenticated and triggers toast if error param is present", () => {
-    const url = new URL("http://localhost/?error=Session+expired");
-    window.history.pushState({}, "", url);
+    window.history.pushState({}, "", "/?error=Session+expired");
 
     render(<SignIn />);
 

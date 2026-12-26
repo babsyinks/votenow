@@ -7,17 +7,19 @@ import { IProps } from "components/ui/I";
 import "@testing-library/jest-dom";
 import { vi } from "vitest";
 
-vi.mock("../../ui/Input", () => (props: BaseInputProps) => (
-  <input data-testid="mock-input" {...props} />
-));
+vi.mock("../../ui/Input", () => ({
+  default: (props: BaseInputProps) => (
+    <input data-testid="mock-input" {...props} />
+  ),
+}));
 
-vi.mock("../../ui/Block", () => (props: BlockProps) => (
-  <div data-testid="mock-block" {...props} />
-));
+vi.mock("../../ui/Block", () => ({
+  default: (props: BlockProps) => <div data-testid="mock-block" {...props} />,
+}));
 
-vi.mock("../../ui/I", () => (props: IProps) => (
-  <i data-testid="mock-icon" {...props} />
-));
+vi.mock("../../ui/I", () => ({
+  default: (props: IProps) => <i data-testid="mock-icon" {...props} />,
+}));
 
 vi.mock("util/getCompClasses");
 

@@ -4,7 +4,7 @@ import styles from "features/election/components/contestant/info/ContestantTextI
 import { BlockProps } from "components/ui/Block";
 import { vi } from "vitest";
 
-vi.mock("components/ui/Block", () => (props: BlockProps) => <div data-testid="contestant-info-wrapper" {...props}></div>);
+vi.mock("components/ui/Block", () => ({ default: (props: BlockProps) => <div data-testid="contestant-info-wrapper" {...props}></div> }));
 
 describe("ContestantTextInfoWrapper", () => {
   it("renders children correctly", () => {

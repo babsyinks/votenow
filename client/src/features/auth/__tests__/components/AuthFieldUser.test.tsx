@@ -6,14 +6,14 @@ import { vi } from "vitest";
 vi.mock(
   "features/auth/components/AuthFieldWithIcon",
   () =>
-    ({ onChange, placeholder, iconClass }: AuthFieldWithIconProps) => (
+    ({ default: ({ onChange, placeholder, iconClass }: AuthFieldWithIconProps) => (
       <input
         onChange={onChange}
         placeholder={placeholder}
         className={iconClass}
         data-testid="auth-user-input"
       />
-    )
+    ) })
 );
 
 describe("AuthFieldUser", () => {

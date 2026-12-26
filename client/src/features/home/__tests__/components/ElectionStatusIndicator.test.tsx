@@ -8,7 +8,7 @@ vi.mock('react-redux', () => ({
   useSelector: vi.fn(),
 }));
 
-vi.mock('hooks/useCountdownStatus', () => vi.fn());
+vi.mock('hooks/useCountdownStatus', () => ({ default: vi.fn() }));
 
 describe('ElectionStatusIndicator', () => {
   let mockUseSelector = vi.mocked(useSelector);

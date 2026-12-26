@@ -20,7 +20,7 @@ describe("footer Component", () => {
     const style = { backgroundColor: "black" };
     render(<Footer style={style}>{currentYear}</Footer>);
     const footer = screen.getByText(currentYear);
-    expect(footer).toHaveStyle("background-color: black");
+    expect(footer).toHaveStyle("background-color: rgb(0, 0, 0)");
   });
 
   test("sets role attribute when provided", () => {

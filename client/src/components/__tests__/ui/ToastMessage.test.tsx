@@ -4,9 +4,11 @@ import { Toast } from "components/ui/ToastMessage";
 import { vi } from "vitest";
 
 vi.mock("components/ui/ToastMessage.module.css", () => ({
-  display: "toast-display",
-  success: "toast-success",
-  failure: "toast-failure",
+  default: {
+    display: "toast-display",
+    success: "toast-success",
+    failure: "toast-failure",
+  },
 }));
 
 describe("<ToastMessage />", () => {

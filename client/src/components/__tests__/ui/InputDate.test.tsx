@@ -3,9 +3,11 @@ import InputDate from "components/ui/InputDate";
 import { BaseInputProps } from "components/ui/BaseInput";
 import { vi } from "vitest";
 
-vi.mock("components/ui/BaseInput", () => (props: BaseInputProps) => (
-  <input data-testid="mock-baseinput" {...props} />
-));
+vi.mock("components/ui/BaseInput", () => ({
+  default: (props: BaseInputProps) => (
+    <input data-testid="mock-baseinput" {...props} />
+  ),
+}));
 
 describe("<InputDate />", () => {
   const baseProps = {
@@ -32,7 +34,7 @@ describe("<InputDate />", () => {
     expect(input).toHaveAttribute("placeholder", "Enter your birth date");
     expect(input).not.toBeDisabled();
     expect(input).toHaveClass("custom-date-input");
-    expect(input).toHaveStyle("border-color: blue");
+    expect(input).toHaveStyle("border-color: rgb(0, 0, 255)");
   });
 
   it("handles missing className without error", () => {

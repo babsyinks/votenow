@@ -7,44 +7,33 @@ import { SelectProps } from "components/ui/Select";
 import getOptions from "features/admin/helpers/options";
 import { vi } from "vitest";
 
-vi.mock(
-  "components/ui/Label",
-  () =>
-    ({ name, className, children }: LabelProps) => (
-      <label data-testid="label" data-name={name} className={className}>
-        {children}
-      </label>
-    ),
-);
+vi.mock("components/ui/Label", () => ({
+  default: ({ name, className, children }: LabelProps) => (
+    <label data-testid="label" data-name={name} className={className}>
+      {children}
+    </label>
+  ),
+}));
 
-vi.mock(
-  "components/ui/Block",
-  () =>
-    ({ children, type, className }: BlockProps) => (
-      <div data-testid="block" data-type={type} className={className}>
-        {children}
-      </div>
-    ),
-);
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, type, className }: BlockProps) => (
+    <div data-testid="block" data-type={type} className={className}>
+      {children}
+    </div>
+  ),
+}));
 
-vi.mock(
-  "components/ui/Select",
-  () =>
-    ({ name, value, onChange, selectOptions }: SelectProps) => (
-      <select
-        data-testid="select"
-        name={name}
-        value={value}
-        onChange={onChange}
-      >
-        {selectOptions.map((opt) => (
-          <option key={opt.optionValue} value={opt.optionValue}>
-            {opt.optionLabel}
-          </option>
-        ))}
-      </select>
-    ),
-);
+vi.mock("components/ui/Select", () => ({
+  default: ({ name, value, onChange, selectOptions }: SelectProps) => (
+    <select data-testid="select" name={name} value={value} onChange={onChange}>
+      {selectOptions.map((opt) => (
+        <option key={opt.optionValue} value={opt.optionValue}>
+          {opt.optionLabel}
+        </option>
+      ))}
+    </select>
+  ),
+}));
 
 describe("AdminFormFieldSelect", () => {
   const mockOnChange = vi.fn();

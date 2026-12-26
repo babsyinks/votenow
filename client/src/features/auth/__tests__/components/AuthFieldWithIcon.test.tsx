@@ -4,41 +4,36 @@ import { InputWithIconProps } from "components/ui/InputWithIcon";
 import { AuthFieldWithIconProps } from "features/auth/components/AuthFieldWithIcon";
 import { vi } from "vitest";
 
-vi.mock(
-  "components/ui/InputWithIcon",
-  () =>
-    ({
-      iconClass,
-      rightIcon,
-      type,
-      value,
-      onChange,
-      placeholder,
-      className,
-    }: InputWithIconProps) => (
-      <div data-testid="input-icon-wrapper" className="input-icon-wrapper">
-        {iconClass && (
-          <i
-            data-testid="left-icon"
-            className={`fas ${iconClass} input-icon`}
-          />
-        )}
-        <input
-          data-testid="input-element"
-          type={type}
-          value={value}
-          onChange={onChange}
-          placeholder={placeholder}
-          className={`input-with-icon ${className}`}
-        />
-        {rightIcon && (
-          <div data-testid="right-icon-wrapper" className="input-icon-right">
-            {rightIcon}
-          </div>
-        )}
-      </div>
-    ),
-);
+vi.mock("components/ui/InputWithIcon", () => ({
+  default: ({
+    iconClass,
+    rightIcon,
+    type,
+    value,
+    onChange,
+    placeholder,
+    className,
+  }: InputWithIconProps) => (
+    <div data-testid="input-icon-wrapper" className="input-icon-wrapper">
+      {iconClass && (
+        <i data-testid="left-icon" className={`fas ${iconClass} input-icon`} />
+      )}
+      <input
+        data-testid="input-element"
+        type={type}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        className={`input-with-icon ${className}`}
+      />
+      {rightIcon && (
+        <div data-testid="right-icon-wrapper" className="input-icon-right">
+          {rightIcon}
+        </div>
+      )}
+    </div>
+  ),
+}));
 
 describe("AuthFieldWithIcon", () => {
   const defaultProps: AuthFieldWithIconProps = {

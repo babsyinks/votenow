@@ -4,12 +4,14 @@ import useTimerSchedule from "../../hooks/useTimerSchedule";
 import timerLabelsWithTypes from "../../data/timerLabelsWithTypes";
 import { vi } from "vitest";
 
-vi.mock("../../data/timerLabelsWithTypes", () => [
-  { label: "Election Start Day", type: "date" },
-  { label: "Election Start Time", type: "time" },
-  { label: "Election End Day", type: "date" },
-  { label: "Election End Time", type: "time" },
-]);
+vi.mock("../../data/timerLabelsWithTypes", () => ({
+  default: [
+    { label: "Election Start Day", type: "date" },
+    { label: "Election Start Time", type: "time" },
+    { label: "Election End Day", type: "date" },
+    { label: "Election End Time", type: "time" },
+  ],
+}));
 
 describe("useTimerSchedule", () => {
   test("should initialize all values as empty strings", () => {

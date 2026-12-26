@@ -18,7 +18,7 @@ describe("Header Component", () => {
     const style = { backgroundColor: "red" };
     render(<Header style={style}>Styled Header</Header>);
     const header = screen.getByText("Styled Header");
-    expect(header).toHaveStyle("background-color: red");
+    expect(header).toHaveStyle("background-color: rgb(255, 0, 0)");
   });
 
   test("sets role attribute when provided", () => {

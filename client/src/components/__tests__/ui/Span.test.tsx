@@ -4,8 +4,10 @@ import getCompClasses from "util/getCompClasses";
 import { vi } from "vitest";
 
 vi.mock("components/ui/Base.module.css", () => ({
-  inline: "base-inline",
-  "inline-block": "base-inline-block",
+  default: {
+    inline: "base-inline",
+    "inline-block": "base-inline-block",
+  },
 }));
 
 vi.mock("util/getCompClasses");
@@ -42,7 +44,7 @@ describe("<Span />", () => {
     render(<Span style={{ color: "blue" }}>Styled Span</Span>);
     const span = screen.getByText("Styled Span");
 
-    expect(span).toHaveStyle({ color: "blue" });
+    expect(span).toHaveStyle({ color: "rgb(0, 0, 255)" });
   });
 
   test("calls onClick when clicked", () => {

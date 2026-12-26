@@ -23,7 +23,7 @@ vi.mock("../../electionSlice", () => ({
 vi.mock(
   "features/election/components/ElectivePositionDetailsSummary",
   () =>
-    ({
+    ({ default: ({
       position,
       totalContestants,
       totalVotes,
@@ -33,13 +33,13 @@ vi.mock(
         {`totalContestants - ${totalContestants}`}
         {`totalVotes - ${totalVotes}`}
       </div>
-    ),
+    ) }),
 );
 
 vi.mock(
   "features/election/components/ElectivePositionDetailsContestants",
   () =>
-    ({
+    ({ default: ({
       contestantsList,
       position,
       listOfVotesCastInCategory,
@@ -49,7 +49,7 @@ vi.mock(
         {`position - ${position}`}
         {`listOfVotesCastInCategory - ${JSON.stringify(listOfVotesCastInCategory)}`}
       </div>
-    ),
+    ) }),
 );
 
 describe("ElectivePositionDetails", () => {

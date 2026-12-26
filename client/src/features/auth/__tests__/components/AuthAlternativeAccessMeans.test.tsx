@@ -8,24 +8,20 @@ import { vi } from "vitest";
 vi.mock("react-router-dom", () => ({
   useNavigate: vi.fn(),
 }));
-vi.mock(
-  "components/ui/Paragraph",
-  () =>
-    ({ children, className }: ParagraphProps) => (
-      <p className={className} data-testid="paragraph">
-        {children}
-      </p>
-    ),
-);
-vi.mock(
-  "components/ui/Button",
-  () =>
-    ({ children, className, onClick }: ButtonProps) => (
-      <button className={className} onClick={onClick} data-testid="button">
-        {children}
-      </button>
-    ),
-);
+vi.mock("components/ui/Paragraph", () => ({
+  default: ({ children, className }: ParagraphProps) => (
+    <p className={className} data-testid="paragraph">
+      {children}
+    </p>
+  ),
+}));
+vi.mock("components/ui/Button", () => ({
+  default: ({ children, className, onClick }: ButtonProps) => (
+    <button className={className} onClick={onClick} data-testid="button">
+      {children}
+    </button>
+  ),
+}));
 
 describe("AuthAlternativeAccessMeans", () => {
   const mockNavigate = vi.fn();

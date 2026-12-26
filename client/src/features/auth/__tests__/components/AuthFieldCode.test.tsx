@@ -3,28 +3,26 @@ import AuthFieldCode from "features/auth/components/AuthFieldCode";
 import { AuthFieldWithIconProps } from "features/auth/components/AuthFieldWithIcon";
 import { vi } from "vitest";
 
-vi.mock(
-  "features/auth/components/AuthFieldWithIcon",
-  () =>
-    ({
-      type,
-      name,
-      onChange,
-      placeholder,
-      maxLength,
-      iconClass,
-    }: AuthFieldWithIconProps) => (
-      <input
-        type={type}
-        name={name}
-        onChange={onChange}
-        placeholder={placeholder}
-        maxLength={maxLength}
-        className={iconClass}
-        data-testid="auth-field-with-icon"
-      />
-    ),
-);
+vi.mock("features/auth/components/AuthFieldWithIcon", () => ({
+  default: ({
+    type,
+    name,
+    onChange,
+    placeholder,
+    maxLength,
+    iconClass,
+  }: AuthFieldWithIconProps) => (
+    <input
+      type={type}
+      name={name}
+      onChange={onChange}
+      placeholder={placeholder}
+      maxLength={maxLength}
+      className={iconClass}
+      data-testid="auth-field-with-icon"
+    />
+  ),
+}));
 
 describe("AuthFieldCode", () => {
   const defaultProps = {

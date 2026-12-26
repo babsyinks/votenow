@@ -11,30 +11,34 @@ vi.mock("../../helpers/getSortedResults");
 const getSortedResultsMock = vi.mocked(getSortedResults);
 
 vi.mock("features/results/components/ResultsPositionsTabs", () => {
-  return function MockResultsPositionsTabs({
-    currentIndex,
-    setCurrentIndex,
-  }: ResultsPositionsTabsProps) {
-    return (
-      <div data-testid="results-tabs">
-        Tab Index: {currentIndex}
-        <button onClick={() => setCurrentIndex(1)}>Switch to 1</button>
-      </div>
-    );
+  return {
+    default: function MockResultsPositionsTabs({
+      currentIndex,
+      setCurrentIndex,
+    }: ResultsPositionsTabsProps) {
+      return (
+        <div data-testid="results-tabs">
+          Tab Index: {currentIndex}
+          <button onClick={() => setCurrentIndex(1)}>Switch to 1</button>
+        </div>
+      );
+    },
   };
 });
 
 vi.mock("features/results/components/ResultForAllContestants", () => {
-  return function MockResultForAllContestants({
-    sortedResults,
-  }: {
-    sortedResults: ContestantType[];
-  }) {
-    return (
-      <div data-testid="result-for-all">
-        {sortedResults.map((c) => c.surname).join(", ")}
-      </div>
-    );
+  return {
+    default: function MockResultForAllContestants({
+      sortedResults,
+    }: {
+      sortedResults: ContestantType[];
+    }) {
+      return (
+        <div data-testid="result-for-all">
+          {sortedResults.map((c) => c.surname).join(", ")}
+        </div>
+      );
+    },
   };
 });
 

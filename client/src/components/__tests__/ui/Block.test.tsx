@@ -3,10 +3,10 @@ import Block from "components/ui/Block";
 import getCompClasses from "util/getCompClasses";
 import { vi } from "vitest";
 
-vi.mock("components/ui/Base.module.css", () => ({
+vi.mock("components/ui/Base.module.css", () => ({ default: {
   block: "base-block",
   "flex-vert": "base-flex-vert",
-}));
+} }));
 
 vi.mock("util/getCompClasses");
 
@@ -43,7 +43,7 @@ describe("<Block />", () => {
     render(<Block style={{ backgroundColor: "red" }}>Styled Block</Block>);
 
     const block = screen.getByText("Styled Block");
-    expect(block).toHaveStyle({ backgroundColor: "red" });
+    expect(block).toHaveStyle({ backgroundColor: "rgb(255, 0, 0)" });
   });
 
   test("wraps with accessibility", () => {

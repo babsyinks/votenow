@@ -3,18 +3,20 @@ import InputFile from "components/ui/InputFile";
 import { BaseInputProps } from "components/ui/BaseInput";
 import { vi } from "vitest";
 
-vi.mock("components/ui/BaseInput", () => (props: BaseInputProps) => {
-  const { onChange, resetKey, ...rest } = props;
+vi.mock("components/ui/BaseInput", () => ({
+  default: (props: BaseInputProps) => {
+    const { onChange, resetKey, ...rest } = props;
 
-  return (
-    <input
-      data-testid="mock-baseinput"
-      onChange={onChange}
-      key={resetKey}
-      {...rest}
-    />
-  );
-});
+    return (
+      <input
+        data-testid="mock-baseinput"
+        onChange={onChange}
+        key={resetKey}
+        {...rest}
+      />
+    );
+  },
+}));
 
 describe("<InputFile />", () => {
   const onChangeMock = vi.fn();
@@ -47,7 +49,7 @@ describe("<InputFile />", () => {
     expect(input).toHaveAttribute("accept", ".png,.jpg");
     expect(input).not.toBeDisabled();
     expect(input).toHaveClass("custom-file-input");
-    expect(input).toHaveStyle("border-color: green");
+    expect(input).toHaveStyle("border-color: rgb(0, 128, 0)");
   });
 
   it("handles missing className safely", () => {

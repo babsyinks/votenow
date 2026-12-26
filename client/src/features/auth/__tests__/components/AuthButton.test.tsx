@@ -3,20 +3,18 @@ import AuthButton from "features/auth/components/AuthButton";
 import { ButtonProps } from "components/ui/Button";
 import { vi } from "vitest";
 
-vi.mock(
-  "components/ui/Button",
-  () =>
-    ({ children, className, onClick, disabled }: ButtonProps) => (
-      <button
-        className={className}
-        onClick={onClick}
-        disabled={disabled}
-        data-testid="button"
-      >
-        {children}
-      </button>
-    ),
-);
+vi.mock("components/ui/Button", () => ({
+  default: ({ children, className, onClick, disabled }: ButtonProps) => (
+    <button
+      className={className}
+      onClick={onClick}
+      disabled={disabled}
+      data-testid="button"
+    >
+      {children}
+    </button>
+  ),
+}));
 
 describe("AuthButton", () => {
   const defaultProps = {

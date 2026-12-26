@@ -4,12 +4,12 @@ import { SpanProps } from "components/ui/Span";
 import { IProps } from "components/ui/I";
 import { vi } from "vitest";
 
-vi.mock("components/ui/Span", () => ({ children, className, ...props }: SpanProps) => (
+vi.mock("components/ui/Span", () => ({ default: ({ children, className, ...props }: SpanProps) => (
   <span data-testid="span" className={className} {...props}>{children}</span>
-));
-vi.mock("components/ui/I", () => ({ className }: IProps) => (
+) }));
+vi.mock("components/ui/I", () => ({ default: ({ className }: IProps) => (
   <i data-testid="icon" className={className}></i>
-));
+) }));
 
 describe("AuthValidationIndicator", () => {
   it("renders label and check icon when isValid is true", () => {

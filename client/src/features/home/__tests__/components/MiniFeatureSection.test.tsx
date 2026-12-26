@@ -8,13 +8,13 @@ import { vi } from "vitest";
 vi.mock(
   "features/home/components/MiniFeatureCard",
   () =>
-    ({ title, description, icon: Icon }: MiniFeatureCardProps) => (
+    ({ default: ({ title, description, icon: Icon }: MiniFeatureCardProps) => (
       <div data-testid="framer-id">
         {Icon && <span data-testid="icon">{Icon.name}</span>}
         <h3>{title}</h3>
         <p>{description}</p>
       </div>
-    ),
+    ) }),
 );
 
 describe("MiniFeatureSection Component", () => {

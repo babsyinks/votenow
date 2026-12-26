@@ -13,41 +13,41 @@ vi.mock("hooks/useToastMessage");
 vi.mock(
   "components/ui/Block",
   () =>
-    ({ children, className }: BlockProps) => (
+    ({ default: ({ children, className }: BlockProps) => (
       <div className={className}>{children}</div>
-    ),
+    ) }),
 );
 vi.mock(
   "components/ui/Paragraph",
   () =>
-    ({ children, className }: ParagraphProps) => (
+    ({ default: ({ children, className }: ParagraphProps) => (
       <p className={className}>{children}</p>
-    ),
+    ) }),
 );
 vi.mock(
   "components/ui/ToastMessage",
   () =>
-    ({ toast }: ToastMessageProps) => (
+    ({ default: ({ toast }: ToastMessageProps) => (
       <div data-testid="toast-message">{toast.message}</div>
-    ),
+    ) }),
 );
 vi.mock(
   "features/auth/components/AuthButton",
   () =>
-    ({ children, onClick, disabled }: AuthButtonProps) => (
+    ({ default: ({ children, onClick, disabled }: AuthButtonProps) => (
       <button onClick={onClick} disabled={disabled}>
         {children}
       </button>
-    ),
+    ) }),
 );
 vi.mock(
   "features/auth/components/AuthAlternativeAccessMeans",
   () =>
-    ({ btnLabel, route }: AuthAlternativeAccessMeansProps) => (
+    ({ default: ({ btnLabel, route }: AuthAlternativeAccessMeansProps) => (
       <div data-testid="auth-alternative" data-route={route}>
         {btnLabel}
       </div>
-    ),
+    ) }),
 );
 
 const mockUseAxios: UseAxiosReturn = {

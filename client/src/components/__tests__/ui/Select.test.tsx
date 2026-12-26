@@ -4,9 +4,9 @@ import getCompClasses from "util/getCompClasses";
 import { vi } from "vitest";
 
 vi.mock("util/getCompClasses");
-vi.mock("./Select.module.css", () => ({
+vi.mock("components/ui/Select.module.css", () => ({ default: {
   sel: "default-sel-class",
-}));
+} }));
 
 const mockedGetCompClasses = vi.mocked(getCompClasses);
 
@@ -72,7 +72,7 @@ describe("<Select />", () => {
     );
     const select = screen.getByRole("combobox");
 
-    expect(select).toHaveStyle({ color: "red" });
+    expect(select).toHaveStyle({ color: "rgb(255, 0, 0)" });
     expect(select).toHaveClass("default-sel-class resolved-class");
   });
 

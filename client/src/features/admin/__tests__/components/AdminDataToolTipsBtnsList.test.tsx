@@ -18,7 +18,7 @@ vi.mock("react-router-dom", () => ({
 vi.mock(
   "features/admin/components/AdminDataToolTipBtn",
   () =>
-    ({ data, disabled, className, onClick, children }: AdminDataToolTipBtnProps) => (
+    ({ default: ({ data, disabled, className, onClick, children }: AdminDataToolTipBtnProps) => (
       <button
         data-testid={`tooltip-btn-${data}`}
         disabled={disabled}
@@ -27,14 +27,14 @@ vi.mock(
       >
         {children}
       </button>
-    ),
+    ) }),
 );
 
-vi.mock("components/ui/I", () => ({ className }: IProps) => (
+vi.mock("components/ui/I", () => ({ default: ({ className }: IProps) => (
   <i data-testid="icon" className={className}></i>
-));
+) }));
 
-vi.mock("features/admin/helpers/tooltipBtnDetails", () => () => [
+vi.mock("features/admin/helpers/tooltipBtnDetails", () => ({ default: () => [
   {
     data: "Add A New Contestant",
     compClass: "shd-grn",
@@ -47,7 +47,7 @@ vi.mock("features/admin/helpers/tooltipBtnDetails", () => () => [
     route: "/",
     iClasses: "fa-home",
   },
-]);
+] }));
 
 describe("AdminDataToolTipsBtnsList", () => {
   const mockNavigate = vi.fn();

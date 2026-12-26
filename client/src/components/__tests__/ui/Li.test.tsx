@@ -16,7 +16,7 @@ describe("Li component", () => {
     const style = { color: "red", fontWeight: "bold" };
     render(<Li style={style}>Styled Item</Li>);
     const li = screen.getByText("Styled Item");
-    expect(li).toHaveStyle("color: red");
+    expect(li).toHaveStyle("color: rgb(255, 0, 0)");
     expect(li).toHaveStyle("font-weight: bold");
   });
 
