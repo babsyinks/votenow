@@ -26,7 +26,7 @@ jest.mock("../../routes/electionRoutes", () => ({
   __esModule: true,
   default: mockElectionRoutes,
 }));
-jest.mock("../../routes/oAuthRoutes", () => ({
+jest.mock("../../routes/oauthRoutes", () => ({
   __esModule: true,
   default: mockOAuthRoutes,
 }));
