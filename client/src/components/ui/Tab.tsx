@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import defaultStyle from "Tab.module.css";
+import defaultStyle from "./Tab.module.css";
 
 import getCompClasses from "../../util/getCompClasses";
 
