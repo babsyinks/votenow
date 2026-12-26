@@ -24,6 +24,7 @@
     jest.mock("../../services/userService", () => jest.fn(() => ({ userService: true })));
     jest.mock("../../services/electionService", () => jest.fn(() => ({ electionService: true })));
     jest.mock("../../services/organizationService", () => jest.fn(() => ({ organizationService: true })));
+    jest.mock("../../services/dashboardService", () => jest.fn(() => ({ dashboardService: true })));
 
     services = require("../../services");
   });
@@ -54,6 +55,10 @@
 
     it("should export organizationService", () => {
     expect(services.organizationService).toEqual({ organizationService: true });
+  });
+
+  it("should export dashboardService", () => {
+    expect(services.dashboardService).toEqual({ dashboardService: true });
   });
 
   it("should export authService merging userService and codeService", () => {

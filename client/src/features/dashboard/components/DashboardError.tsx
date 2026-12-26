@@ -1,0 +1,29 @@
+import { useDispatch } from "react-redux";
+import Button from "components/ui/Button";
+import { userNotAuthenticated } from "features/auth/userAuthSlice";
+import styles from "./DashboardError.module.css";
+
+/** Shown when the dashboard can't load, which includes an expired session. */
+export default function DashboardError({ onRetry }: { onRetry: () => void }) {
+  const dispatch = useDispatch();
+
+  return (
+    <main className={styles.error}>
+      <p role="alert">
+        We couldn&apos;t load your dashboard. Try again, or sign in again if
+        your session has expired.
+      </p>
+      <div className={styles.actions}>
+        <Button className="primary-btn" onClick={onRetry}>
+          Try again
+        </Button>
+        <Button
+          className="secondary-btn"
+          onClick={() => dispatch(userNotAuthenticated())}
+        >
+          Sign in again
+        </Button>
+      </div>
+    </main>
+  );
+}

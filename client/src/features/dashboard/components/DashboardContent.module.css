@@ -1,0 +1,50 @@
+.page {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #edf3ff 0%, #e2ecfd 100%);
+  color: #0f172a;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 24px 8px;
+}
+
+.title {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.hint {
+  margin: 0;
+  color: #475569;
+  font-size: 0.9375rem;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 24px 40px;
+  color: #475569;
+  font-size: 0.875rem;
+}
+
+.footer a {
+  color: #1d4ed8;
+  font-weight: 500;
+}

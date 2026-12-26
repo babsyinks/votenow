@@ -1,3 +1,4 @@
+import { LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import Button from "components/ui/Button";
@@ -6,7 +7,7 @@ import { useAxios } from "hooks/useAxios";
 import styles from "./SignOutButton.module.css";
 
 interface SignOutButtonProps {
-  variant?: "default" | "on-dark" | "election";
+  variant?: "default" | "on-dark" | "election" | "dashboard";
 }
 
 export default function SignOutButton({
@@ -27,13 +28,16 @@ export default function SignOutButton({
     navigate("/", { replace: true });
   };
 
-  const className =
-    variant === "election"
-      ? "bg-slateblue text-white border-rounded-5 p-10p"
-      : `${styles.button} ${variant === "on-dark" ? styles.onDark : ""}`;
+  const classNames = {
+    default: styles.button,
+    "on-dark": `${styles.button} ${styles.onDark}`,
+    election: "bg-slateblue text-white border-rounded-5 p-10p",
+    dashboard: `${styles.button} ${styles.onDark} ${styles.pill}`,
+  };
 
   return (
-    <Button onClick={signOut} className={className}>
+    <Button onClick={signOut} className={classNames[variant]}>
+      {variant === "dashboard" && <LogOut size={18} aria-hidden="true" />}
       Sign Out
     </Button>
   );

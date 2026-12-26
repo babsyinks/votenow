@@ -26,6 +26,7 @@ vi.mock("pages/Results", () => ({
     <div>{view === "statistics" ? "Statistics Page" : "Results Page"}</div>
   ),
 }));
+vi.mock("pages/UserDashboard", () => ({ default: () => <div>User Dashboard Page</div> }));
 vi.mock("pages/NotFound", () => ({ default: () => <div>404 Not Found</div> }));
 vi.mock("pages/ElectionManagerDashboard", () => ({ default: () => <div>Election Manager Dashboard Page</div> }));
 
@@ -111,6 +112,11 @@ describe("AppRoutes", () => {
     renderWithRoute("/results", true);
     expect(screen.getByText("Results Page")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign Out" })).toBeInTheDocument();
+  });
+
+  it("renders the user dashboard at '/dashboard'", () => {
+    renderWithRoute("/dashboard", true);
+    expect(screen.getByText("User Dashboard Page")).toBeInTheDocument();
   });
 
   it("renders an election's statistics at '/:shortLink/statistics'", () => {

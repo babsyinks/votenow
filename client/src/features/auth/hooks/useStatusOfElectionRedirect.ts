@@ -1,23 +1,16 @@
-import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import { electionStatus } from "features/election/electionSlice";
-import { userAuth } from "../userAuthSlice";
+import { userAuth, userIsAdmin } from "../userAuthSlice";
 
-const useStatusOfElectionRedirect = () => {
+/**
+ * Returns where to send a user once they are signed in: the admin page for admins and the
+ * dashboard for everyone else. Returns an empty string while the user is signed out.
+ */
+const useStatusOfElectionRedirect = (): string => {
   const userIsAuthenticated = useSelector(userAuth);
-  const statusOfElection = useSelector(electionStatus);
-  const [redirect, setRedirect] = useState("");
-  const navigate = useNavigate();
+  const isAdmin = useSelector(userIsAdmin);
 
-  useEffect(() => {
-    if (userIsAuthenticated) {
-      const navLink =
-        statusOfElection === "active_election_ended" ? "/results" : "/vote";
-      setRedirect(navLink);
-    }
-  }, [navigate, userIsAuthenticated, statusOfElection]);
-  return redirect;
+  if (!userIsAuthenticated) return "";
+  return isAdmin ? "/admin" : "/dashboard";
 };
 
 export default useStatusOfElectionRedirect;

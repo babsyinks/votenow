@@ -13,6 +13,7 @@ import ResetPassword from "@/pages/ResetPassword";
 import Results from "@/pages/Results";
 import SignIn from "@/pages/SignIn";
 import SignUpStart from "@/pages/SignUpStart";
+import UserDashboard from "@/pages/UserDashboard";
 import VerifyCode from "@/pages/VerifyCode";
 import VotingProcess from "@/pages/VotingProcess";
 import AuthenticatedPageLayout from "@/layout/AuthenticatedPageLayout";
@@ -44,6 +45,7 @@ export default function AppRoutes() {
           element={<Results view="statistics" />}
         />
       </Route>
+      <Route path="/dashboard" element={<UserDashboard />} />
       <Route path="/vote" element={<VotingProcess />} />
       <Route path="/:shortLink/vote" element={<VotingProcess />} />
       <Route path="/:shortLink" element={<ShortLinkRedirect />} />

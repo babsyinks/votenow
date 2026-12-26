@@ -1,16 +1,11 @@
 
 import { render, screen } from '@testing-library/react';
 import HeroSectionLink from 'features/home/components/HeroSectionLink';
-import { useSelector } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { BlockProps } from 'components/ui/Block';
 import { ButtonProps } from 'components/ui/Button';
-import { vi, type Mock } from 'vitest';
+import { vi } from 'vitest';
 
-
-vi.mock('react-redux', () => ({
-  useSelector: vi.fn(),
-}));
 
 vi.mock('components/ui/Block', () => ({
   default: ({ children, ...props }: BlockProps) => (
@@ -29,7 +24,6 @@ vi.mock('components/ui/Button', () => ({
 }));
 
 describe('HeroSectionLink', () => {
-  const mockUseSelector = useSelector as Mock;
   const renderComponent = (props = { userIsAuthenticated: true }) =>
     render(
       <MemoryRouter>
@@ -37,40 +31,15 @@ describe('HeroSectionLink', () => {
       </MemoryRouter>
     );
 
-  afterEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it('renders vote button for authenticated users when election is ongoing', () => {
-    mockUseSelector.mockReturnValue('active_election_live');
-
+  it('renders only a dashboard button for authenticated users', () => {
     renderComponent({ userIsAuthenticated: true });
 
-    const button = screen.getAllByTestId('button')[0];
-    expect(button).toHaveTextContent('Go to Voting Page');
-    expect(button.className).toContain('secondary-btn');
-
-    const link = screen.getAllByRole('link')[0];
-    expect(link).toHaveAttribute('href', '/vote');
-  });
-
-  it('renders results button for authenticated users when election ended', () => {
-    mockUseSelector.mockReturnValue('active_election_ended');
-
-    renderComponent({ userIsAuthenticated: true });
-
-    const button = screen.getAllByTestId('button')[0];
-    expect(button).toHaveTextContent('Go to Results Page');
-    expect(button.className).toContain('neutral-btn');
-    expect(button.className).toContain('bg-grey-mute');
-
-    const link = screen.getAllByRole('link')[0];
-    expect(link).toHaveAttribute('href', '/results');
+    expect(screen.getAllByTestId('button')).toHaveLength(1);
+    expect(screen.getByTestId('button')).toHaveTextContent('Go to Dashboard');
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/dashboard');
   });
 
   it('renders sign in and sign up buttons for unauthenticated users', () => {
-    mockUseSelector.mockReturnValue('active_preElectionCountdown');
-
     renderComponent({ userIsAuthenticated: false });
 
     const buttons = screen.getAllByTestId('button');
