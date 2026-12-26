@@ -37,5 +37,9 @@ module.exports = {
   },
   async down(queryInterface: QueryInterface) {
     await queryInterface.dropTable("users");
+    // Left behind by undoing the migration that removes users.role.
+    await queryInterface.sequelize.query(
+      "DROP TYPE IF EXISTS enum_users_role;",
+    );
   },
 };

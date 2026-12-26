@@ -8,6 +8,7 @@
     "dev": "nodemon --watch './**/*.ts' --exec ts-node --files server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
+    "migrate": "npm run build && sequelize-cli db:migrate",
     "render-postbuild": "NPM_CONFIG_PRODUCTION=false npm install --prefix client && npm run build --prefix client"
   },
   "author": "Babawarun Yinka",

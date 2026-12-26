@@ -1,0 +1,7 @@
+const path = require("path");
+
+// Migrations are written in TypeScript and run from the compiled files in dist.
+module.exports = {
+  config: path.resolve(__dirname, "config", "sequelizeCli.js"),
+  "migrations-path": path.resolve(__dirname, "dist", "migrations"),
+};

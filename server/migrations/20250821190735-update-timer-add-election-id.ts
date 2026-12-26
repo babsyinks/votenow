@@ -28,17 +28,9 @@ module.exports = {
     });
   },
 
-  async down(queryInterface: QueryInterface, Sequelize: SequelizeType) {
+  async down(queryInterface: QueryInterface) {
     await queryInterface.removeIndex("timers", "uq_timer_per_election");
     await queryInterface.removeConstraint("timers", "fk_timer_election");
     await queryInterface.removeColumn("timers", "election_id");
-    await queryInterface.removeColumn("timers", "timer_id");
-
-    await queryInterface.addColumn("timers", "id", {
-      type: Sequelize.INTEGER,
-      allowNull: false,
-      autoIncrement: true,
-      primaryKey: true,
-    });
   },
 };

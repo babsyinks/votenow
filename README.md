@@ -118,7 +118,7 @@ To apply migrations separately, use the server startup command sequence:
 
 ```bash
 cd source/server
-npx sequelize-cli db:migrate
+npm run migrate
 npm start
 ```
 

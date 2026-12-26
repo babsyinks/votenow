@@ -2,6 +2,7 @@
 import { QueryInterface } from "sequelize";
 
 module.exports = {
+  /** The link to users is added once users.user_id becomes the primary key. */
   async up(
     queryInterface: QueryInterface,
     Sequelize: typeof import("sequelize"),
@@ -10,12 +11,6 @@ module.exports = {
       user_id: {
         type: Sequelize.UUID,
         allowNull: false,
-        references: {
-          model: "users",
-          key: "user_id",
-        },
-        onUpdate: "CASCADE",
-        onDelete: "CASCADE",
       },
       organization_id: {
         type: Sequelize.UUID,
@@ -54,5 +49,8 @@ module.exports = {
 
   async down(queryInterface: QueryInterface) {
     await queryInterface.dropTable("user_organizations");
+    await queryInterface.sequelize.query(
+      "DROP TYPE IF EXISTS enum_user_organizations_role;",
+    );
   },
 };

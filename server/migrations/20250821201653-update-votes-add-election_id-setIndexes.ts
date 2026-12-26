@@ -26,7 +26,7 @@ module.exports = {
     });
   },
 
-  async down(queryInterface: QueryInterface, Sequelize: SequelizeType) {
+  async down(queryInterface: QueryInterface) {
     await queryInterface.removeConstraint(
       "votes",
       "uq_vote_once_per_position_per_election",
@@ -37,18 +37,5 @@ module.exports = {
     await queryInterface.removeIndex("votes", "votes_contestant_id_idx");
 
     await queryInterface.removeColumn("votes", "election_id");
-
-    await queryInterface.changeColumn("votes", "vote_id", {
-      type: Sequelize.UUID,
-      allowNull: true,
-      defaultValue: Sequelize.literal("uuid_generate_v4()"),
-    });
-
-    await queryInterface.addColumn("votes", "id", {
-      type: Sequelize.INTEGER,
-      primaryKey: true,
-      autoIncrement: true,
-      allowNull: false,
-    });
   },
 };

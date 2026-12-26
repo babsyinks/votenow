@@ -3,7 +3,7 @@ import { QueryInterface } from "sequelize";
 type SequelizeType = typeof import("sequelize");
 module.exports = {
   async up(queryInterface: QueryInterface, Sequelize: SequelizeType) {
-    // await queryInterface.removeColumn("timers", "id");
+    await queryInterface.removeColumn("timers", "id");
 
     await queryInterface.addColumn("timers", "timer_id", {
       type: Sequelize.UUID,

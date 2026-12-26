@@ -9,15 +9,22 @@ module.exports = {
       defaultValue: false,
     });
 
-    await queryInterface.sequelize.query(`
-      UPDATE users
-      SET "isAdmin" = CASE
-        WHEN role = 'admin' THEN true
-        ELSE false
-      END
-    `);
+    // No earlier migration creates role, so only older databases have it.
+    const columns = await queryInterface.describeTable("users");
+    if (columns.role) {
+      await queryInterface.sequelize.query(`
+        UPDATE users
+        SET "isAdmin" = CASE
+          WHEN role = 'admin' THEN true
+          ELSE false
+        END
+      `);
 
-    await queryInterface.removeColumn("users", "role");
+      await queryInterface.removeColumn("users", "role");
+      await queryInterface.sequelize.query(
+        "DROP TYPE IF EXISTS enum_users_role;",
+      );
+    }
 
     await queryInterface.addIndex("users", ["username"], {
       unique: true,
@@ -43,8 +50,8 @@ module.exports = {
     await queryInterface.sequelize.query(`
       UPDATE users
       SET role = CASE
-        WHEN "isAdmin" = true THEN 'admin'
-        ELSE 'user'
+        WHEN "isAdmin" = true THEN 'admin'::enum_users_role
+        ELSE 'user'::enum_users_role
       END
     `);
 
