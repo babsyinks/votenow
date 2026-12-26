@@ -1,6 +1,6 @@
 import { useEffect, useState, memo } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAxios } from "hooks/useAxios";
 import {
   userAuth,
@@ -10,6 +10,7 @@ import {
 import { setUserInfo } from "features/user/userSlice";
 import {
   allElectionData,
+  activeElectionId,
   setAllElectionData,
 } from "features/election/electionSlice";
 import ElectionDetailsAllData from "features/election/components/ElectionDetailsAllData";
@@ -26,30 +27,44 @@ interface ElectionResponse {
 const ElectionDetails = () => {
   const [failedFetch, setFailedFetch] = useState<boolean>(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
 
   const userIsAuthenticated: boolean = useSelector(userAuth);
   const listOfElectionData = useSelector(allElectionData);
+  const electionId = useSelector(activeElectionId);
 
   const { response, error, triggerRequest } = useAxios<ElectionResponse>();
 
   useEffect(() => {
     if (!userIsAuthenticated) {
-      navigate("/");
+      navigate("/signin", {
+        replace: true,
+        state: { from: location.pathname },
+      });
     }
-  }, [navigate, userIsAuthenticated]);
+  }, [location.pathname, navigate, userIsAuthenticated]);
 
   useEffect(() => {
+    if (!userIsAuthenticated) return;
+
+    dispatch(setAllElectionData([]));
+    if (!electionId) {
+      setFailedFetch(true);
+      return;
+    }
+
+    setFailedFetch(false);
     const fetch = async () => {
       await triggerRequest({
         params: {
           method: "GET",
-          url: "/api/v1/election/details",
+          url: `/api/v1/election/details?electionId=${encodeURIComponent(electionId)}`,
         },
       });
     };
-    fetch();
-  }, [triggerRequest]);
+    void fetch();
+  }, [dispatch, electionId, triggerRequest, userIsAuthenticated]);
 
   useEffect(() => {
     if (response) {
@@ -68,9 +83,12 @@ const ElectionDetails = () => {
   useEffect(() => {
     if (error) {
       dispatch(userNotAuthenticated());
-      navigate("/");
+      navigate("/signin", {
+        replace: true,
+        state: { from: location.pathname },
+      });
     }
-  }, [error, dispatch, navigate]);
+  }, [error, dispatch, location.pathname, navigate]);
 
   if (failedFetch) {
     return <ElectionDetailsNoData />;

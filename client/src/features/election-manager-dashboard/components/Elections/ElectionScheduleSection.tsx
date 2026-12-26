@@ -13,12 +13,16 @@ import { Label } from "@/features/election-manager-dashboard/components/ui/Label
 import { toast } from "sonner";
 import { useAxios } from "hooks/useAxios";
 
+import { ElectionVotingLinkActions } from "./ElectionVotingLinkActions";
+
 interface ElectionScheduleSectionProps {
   electionId: string;
+  shortLink?: string;
 }
 
 export const ElectionScheduleSection = ({
   electionId,
+  shortLink,
 }: ElectionScheduleSectionProps) => {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -28,6 +32,9 @@ export const ElectionScheduleSection = ({
   } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { triggerRequest } = useAxios<{ startDate: string; endDate: string }>();
+  const votingLink = shortLink
+    ? `${shortLink.replace(/\/+$/, "")}/vote`
+    : undefined;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,6 +98,16 @@ export const ElectionScheduleSection = ({
                   {new Date(schedule.endDate).toLocaleString()}
                 </p>
               </div>
+            </div>
+            <div className="mt-4 border-t border-border pt-4">
+              <p className="text-sm text-muted-foreground mb-2">Voting Link</p>
+              {votingLink ? (
+                <ElectionVotingLinkActions url={votingLink} />
+              ) : (
+                <p role="alert" className="text-sm text-destructive">
+                  The voting link is unavailable for this election.
+                </p>
+              )}
             </div>
           </div>
         ) : (

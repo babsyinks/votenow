@@ -19,6 +19,7 @@ describe("electionSlice", () => {
   const initialState: ElectionState = {
     contestantsData: [],
     electionStatus: "inActive",
+    activeElectionId: null,
   };
 
       const presidentPositionVotes = [
@@ -128,6 +129,7 @@ describe("electionSlice", () => {
         },
       ],
       electionStatus: "inActive",
+      activeElectionId: null,
     };
 
     const actionPayload = {
@@ -157,6 +159,7 @@ describe("electionSlice", () => {
         },
       ],
       electionStatus: "inActive",
+      activeElectionId: null,
     };
 
     const newState = reducer(
@@ -250,6 +253,7 @@ describe("electionSlice", () => {
           },
         ],
         electionStatus: "active_election_live",
+        activeElectionId: null,
       },
     };
 
@@ -317,6 +321,7 @@ describe("electionSlice", () => {
         },
       ],
       electionStatus: "inActive",
+      activeElectionId: null,
     };
 
     const newState = reducer(
@@ -361,6 +366,7 @@ describe("electionSlice", () => {
           },
         ],
         electionStatus: "active_election_live",
+        activeElectionId: null,
       },
     };
 
@@ -373,6 +379,7 @@ describe("electionSlice", () => {
       election: {
         contestantsData: [],
         electionStatus: "active_preElectionCountdown",
+        activeElectionId: null,
       },
     };
 

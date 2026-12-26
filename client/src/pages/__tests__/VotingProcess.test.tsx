@@ -1,18 +1,18 @@
 import { render, screen } from "@testing-library/react";
 import { useSelector, useDispatch } from "react-redux";
-import { fetchThenSetCurrentTimerStatus, timerData } from "features/timer/timerSlice";
+import { timerData } from "features/timer/timerSlice";
 import useCountdownStatus from "hooks/useCountdownStatus";
 import VotingProcess from "pages/VotingProcess";
 import { vi } from "vitest";
 
 vi.useFakeTimers().setSystemTime(1753795664000);
 
-vi.mock("features/election/components/ElectionDetails", () => () => (
-  <div data-testid="election-details">ElectionDetails Component</div>
-));
-vi.mock("features/timer/components/preElectionTimer/PreElectionCountDown", () => () => (
-  <div data-testid="pre-election-countdown">PreElectionCountDown Component</div>
-));
+vi.mock("features/election/components/ElectionDetails", () => ({
+  default: () => <div data-testid="election-details">ElectionDetails Component</div>,
+}));
+vi.mock("features/timer/components/preElectionTimer/PreElectionCountDown", () => ({
+  default: () => <div data-testid="pre-election-countdown">PreElectionCountDown Component</div>,
+}));
 
 vi.mock("react-redux", () => ({
   useSelector: vi.fn(),
@@ -20,11 +20,26 @@ vi.mock("react-redux", () => ({
 }));
 
 vi.mock("features/timer/timerSlice", () => ({
-  fetchThenSetCurrentTimerStatus: vi.fn(() => ({ type: "MOCK_DISPATCH" })),
   timerData: vi.fn(),
 }));
 
-vi.mock("hooks/useCountdownStatus", () => vi.fn());
+vi.mock("features/election/electionSlice", () => ({
+  activeElectionId: vi.fn(() => null),
+  setActiveElectionId: vi.fn((id) => ({ type: "SET_ACTIVE_ELECTION", payload: id })),
+  setAllElectionData: vi.fn((data) => ({ type: "SET_ELECTION_DATA", payload: data })),
+}));
+
+vi.mock("features/election/hooks/useElectionShortLink", () => ({
+  __esModule: true,
+  default: () => ({
+    shortLink: undefined,
+    electionId: null,
+    isLoading: false,
+    error: null,
+  }),
+}));
+
+vi.mock("hooks/useCountdownStatus", () => ({ default: vi.fn() }));
 
 describe("VotingProcess", () => {
   const NOW = Date.now();
@@ -38,14 +53,16 @@ describe("VotingProcess", () => {
     mockUseDispatch.mockReturnValue(mockDispatch);
   });
 
-  it("dispatches fetchThenSetCurrentTimerStatus on mount", () => {
+  it("requires an election-specific link instead of loading all contestants", () => {
     mockUseSelector.mockImplementation((selector) =>
       selector({ timer: { startDate: NOW } })
     );
     mockTimerData.mockReturnValue({ startDate: NOW });
 
     render(<VotingProcess />);
-    expect(mockDispatch).toHaveBeenCalledWith(fetchThenSetCurrentTimerStatus());
+    expect(
+      screen.getByText("Open this election using its election-specific voting link."),
+    ).toBeInTheDocument();
   });
 
   it("calls useCountdownStatus with timer.startDate", () => {
@@ -68,27 +85,15 @@ describe("VotingProcess", () => {
     expect(useCountdownStatus).toHaveBeenCalledWith(NOW);
   });
 
-  it("renders PreElectionCountDown if timer is in the future", () => {
-    const futureTime = NOW + 10000;
+  it("does not render election data without an election-specific link", () => {
     mockUseSelector.mockImplementation((selector) =>
-      selector({ timer: { startDate: futureTime } })
+      selector({ timer: { startDate: NOW + 10000 } })
     );
-    mockTimerData.mockReturnValue({ startDate: futureTime });
+    mockTimerData.mockReturnValue({ startDate: NOW + 10000 });
 
     render(<VotingProcess />);
-    expect(screen.getByTestId("pre-election-countdown")).toBeInTheDocument();
+    expect(screen.getByText(/election-specific voting link/i)).toBeInTheDocument();
     expect(screen.queryByTestId("election-details")).not.toBeInTheDocument();
-  });
-
-  it("renders ElectionDetails if timer is in the past", () => {
-    const pastTime = NOW - 10000;
-    mockUseSelector.mockImplementation((selector) =>
-      selector({ timer: { startDate: pastTime } })
-    );
-    mockTimerData.mockReturnValue({ startDate: pastTime });
-
-    render(<VotingProcess />);
-    expect(screen.getByTestId("election-details")).toBeInTheDocument();
     expect(screen.queryByTestId("pre-election-countdown")).not.toBeInTheDocument();
   });
 });

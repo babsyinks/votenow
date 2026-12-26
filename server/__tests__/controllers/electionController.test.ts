@@ -7,6 +7,7 @@ jest.mock("../../services", () => ({
   electionService: {
     createContestant: jest.fn(),
     getElectionSummary: jest.fn(),
+    findElectionByShortLink: jest.fn(),
     castVote: jest.fn(),
     clearElectionData: jest.fn(),
   },
@@ -100,6 +101,7 @@ describe("electionController", () => {
   describe("getElectionDetails", () => {
     it("should return election summary with user info", async () => {
       req.user = { user_id: "5", username: "john", role: "voter" } as any;
+      req.query = { electionId: "election-1" };
       (electionService.getElectionSummary as jest.Mock).mockResolvedValue({
         totalVotes: 100,
       });
@@ -110,7 +112,9 @@ describe("electionController", () => {
         next,
       );
 
-      expect(electionService.getElectionSummary).toHaveBeenCalled();
+      expect(electionService.getElectionSummary).toHaveBeenCalledWith(
+        "election-1",
+      );
       expect(res.json).toHaveBeenCalledWith({
         electionData: { totalVotes: 100 },
         userId: "5",
@@ -119,7 +123,22 @@ describe("electionController", () => {
       });
     });
 
+    it("requires an election id to avoid returning cross-election data", async () => {
+      await electionController.getElectionDetails(
+        req as AuthenticatedRequest,
+        res as Response,
+        next,
+      );
+
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(res.json).toHaveBeenCalledWith({
+        message: "An election is required",
+      });
+      expect(electionService.getElectionSummary).not.toHaveBeenCalled();
+    });
+
     it("should call next on error", async () => {
+      req.query = { electionId: "election-1" };
       (electionService.getElectionSummary as jest.Mock).mockRejectedValue(
         new Error("DB fail"),
       );
@@ -131,6 +150,43 @@ describe("electionController", () => {
       );
 
       expect(next).toHaveBeenCalledWith(expect.any(Error));
+    });
+  });
+
+  describe("getElectionByShortLink", () => {
+    it("returns the election id resolved from its short-link token", async () => {
+      req.params = { shortLink: "_wZCZdux" };
+      (electionService.findElectionByShortLink as jest.Mock).mockResolvedValue({
+        election_id: "election-1",
+        name: "Election A",
+      });
+
+      await electionController.getElectionByShortLink(
+        req as Request,
+        res as Response,
+        next,
+      );
+
+      expect(electionService.findElectionByShortLink).toHaveBeenCalledWith(
+        "_wZCZdux",
+      );
+      expect(res.json).toHaveBeenCalledWith({
+        election_id: "election-1",
+        name: "Election A",
+      });
+    });
+
+    it("returns 404 for invalid tokens", async () => {
+      req.params = { shortLink: "bad" };
+
+      await electionController.getElectionByShortLink(
+        req as Request,
+        res as Response,
+        next,
+      );
+
+      expect(res.status).toHaveBeenCalledWith(404);
+      expect(electionService.findElectionByShortLink).not.toHaveBeenCalled();
     });
   });
 

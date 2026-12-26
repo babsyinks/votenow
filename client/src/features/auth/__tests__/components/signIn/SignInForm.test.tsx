@@ -20,6 +20,7 @@ vi.mock("react-redux", () => ({
 const mockNavigate = vi.fn();
 vi.mock("react-router-dom", () => ({
   useNavigate: () => mockNavigate,
+  useLocation: () => ({ state: null }),
 }));
 
 const mockTriggerRequest = vi.fn();
@@ -54,20 +55,22 @@ vi.mock("features/auth/hooks/useStatusOfElectionRedirect", () => ({
 
 vi.mock(
   "components/ui/ToastMessage",
-  () =>
-    ({ toast }: ToastMessageProps) => <div>Toast: {toast.message}</div>,
+  () => ({
+    default: ({ toast }: ToastMessageProps) => <div>Toast: {toast.message}</div>,
+  }),
 );
 vi.mock(
   "features/auth/components/AuthFieldUser",
-  () =>
-    ({ value, onChange, placeholder }: AuthFieldBaseProps) => (
+  () => ({
+    default: ({ value, onChange, placeholder }: AuthFieldBaseProps) => (
       <input value={value} onChange={onChange} placeholder={placeholder} />
     ),
+  }),
 );
 vi.mock(
   "features/auth/components/AuthFieldPassword",
-  () =>
-    ({ value, onChange }: AuthFieldBaseProps) => (
+  () => ({
+    default: ({ value, onChange }: AuthFieldBaseProps) => (
       <input
         type="password"
         value={value}
@@ -75,22 +78,25 @@ vi.mock(
         placeholder="Password"
       />
     ),
+  }),
 );
 vi.mock(
   "features/auth/components/AuthButton",
-  () =>
-    ({ onClick, disabled, children }: AuthButtonProps) => (
+  () => ({
+    default: ({ onClick, disabled, children }: AuthButtonProps) => (
       <button onClick={onClick} disabled={disabled}>
         {children}
       </button>
     ),
+  }),
 );
 vi.mock(
   "features/auth/components/AuthAlternativeAccessMeans",
-  () =>
-    ({ btnLabel }: AuthAlternativeAccessMeansProps) => (
+  () => ({
+    default: ({ btnLabel }: AuthAlternativeAccessMeansProps) => (
       <button>{btnLabel}</button>
     ),
+  }),
 );
 
 describe("SignInForm", () => {

@@ -3,7 +3,7 @@ import { useToastMessage } from "hooks/useToastMessage";
 import { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import Button from "components/ui/Button";
-import { updateVotes } from "features/election/electionSlice";
+import { activeElectionId, updateVotes } from "features/election/electionSlice";
 import { userInfo } from "features/user/userSlice";
 
 export interface ContestantButtonVoteProps {
@@ -24,6 +24,7 @@ const ContestantButtonVote = ({
   const [disableVote, setDisableVote] = useState(false);
   const dispatch = useDispatch();
   const { userId } = useSelector(userInfo);
+  const electionId = useSelector(activeElectionId);
   const { response, error, triggerRequest } = useAxios();
   const { triggerFailureToast } = useToastMessage();
 
@@ -44,6 +45,11 @@ const ContestantButtonVote = ({
   }, [error, triggerFailureToast]);
 
   const voteForContestant = async () => {
+    if (!electionId) {
+      triggerFailureToast("Open this election using its election-specific link.");
+      return;
+    }
+
     setDisableVote(true);
 
     await triggerRequest({
@@ -51,7 +57,7 @@ const ContestantButtonVote = ({
         method: "POST",
         url: "/api/v1/election/vote",
         // "https://votingapp-pmev.onrender.com/api/v1/election/vote",
-        data: { userId, contestantId, position },
+        data: { userId, contestantId, position, electionId },
       },
     });
   };
@@ -59,7 +65,7 @@ const ContestantButtonVote = ({
     <Button
       onClick={voteForContestant}
       className="rnd-corner-btn rnd-corner-btn-sized swp-col-lime"
-      disabled={disableVote}
+      disabled={disableVote || !electionId}
     >
       Vote
     </Button>

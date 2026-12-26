@@ -20,6 +20,7 @@ interface CreateElectionDialogProps {
     id: string;
     name: string;
     status: "upcoming" | "ongoing" | "concluded";
+    short_link?: string;
   }) => void;
 }
 
@@ -34,6 +35,7 @@ export const CreateElectionDialog = ({
   const { triggerRequest } = useAxios<{
     election_id: string;
     name: string;
+    short_link?: string;
   }>();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -64,6 +66,7 @@ export const CreateElectionDialog = ({
         id: created.election_id,
         name: created.name,
         status: "upcoming" as const,
+        short_link: created.short_link,
       });
       toast.success("Election created successfully!");
       setName("");

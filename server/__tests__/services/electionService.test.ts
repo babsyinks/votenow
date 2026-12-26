@@ -1,3 +1,4 @@
+import { Op } from "sequelize";
 import generateCustomError from "../../utils/generateCustomError";
 import {
   userHasVoted,
@@ -44,6 +45,7 @@ describe("electionService", () => {
     };
     ElectionModel = {
       findAll: jest.fn(),
+      findOne: jest.fn(),
     };
 
     jest.clearAllMocks();
@@ -86,6 +88,21 @@ describe("electionService", () => {
 
       expect(contestantsService.findContestantById).toHaveBeenCalledWith("123");
       expect(result).toEqual(contestant);
+    });
+  });
+
+  describe("findElectionByShortLink", () => {
+    it("finds the election by the token at the end of its full short link", async () => {
+      const election = { election_id: "election-1" };
+      ElectionModel.findOne.mockResolvedValue(election);
+
+      const result =
+        await electionService.findElectionByShortLink("_wZCZdux");
+
+      expect(ElectionModel.findOne).toHaveBeenCalledWith({
+        where: { short_link: { [Op.endsWith]: "/_wZCZdux" } },
+      });
+      expect(result).toBe(election);
     });
   });
 
@@ -172,6 +189,8 @@ describe("electionService", () => {
         position: "president",
         electionId: "ele1",
       });
+      expect(votesService.getAllVotes).toHaveBeenNthCalledWith(1, "ele1");
+      expect(votesService.getAllVotes).toHaveBeenNthCalledWith(2, "ele1");
       expect(result).toEqual({
         positionVotes: "posVotes",
         contestantVotes: "contestantVotes",

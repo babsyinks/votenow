@@ -57,6 +57,11 @@ export const getElectionDetails = async (
       typeof req.query?.electionId === "string"
         ? req.query.electionId
         : undefined;
+    if (!electionId) {
+      res.status(400).json({ message: "An election is required" });
+      return;
+    }
+
     const summary = await electionService.getElectionSummary(electionId);
 
     res.json({
@@ -64,6 +69,33 @@ export const getElectionDetails = async (
       userId: user.user_id,
       username: user.username,
       role: user.role,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getElectionByShortLink = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const { shortLink } = req.params;
+    if (!/^[A-Za-z0-9_-]{8}$/.test(shortLink)) {
+      res.status(404).json({ message: "Election not found" });
+      return;
+    }
+
+    const election = await electionService.findElectionByShortLink(shortLink);
+    if (!election) {
+      res.status(404).json({ message: "Election not found" });
+      return;
+    }
+
+    res.json({
+      election_id: election.election_id,
+      name: election.name,
     });
   } catch (error) {
     next(error);

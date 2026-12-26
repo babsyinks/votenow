@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate, useParams } from "react-router-dom";
 
 import Admin from "@/pages/Admin";
 import ElectionManagerDashboard from "@/pages/ElectionManagerDashboard";
@@ -17,6 +17,11 @@ import VerifyCode from "@/pages/VerifyCode";
 import VotingProcess from "@/pages/VotingProcess";
 import AuthenticatedPageLayout from "@/layout/AuthenticatedPageLayout";
 
+function ShortLinkRedirect() {
+  const { shortLink } = useParams<{ shortLink: string }>();
+  return <Navigate to={`/${shortLink}/vote`} replace />;
+}
+
 export default function AppRoutes() {
   return (
     <Routes>
@@ -32,9 +37,12 @@ export default function AppRoutes() {
         <Route path="/admin" element={<Admin />} />
         <Route path="/time" element={<ElectionTimerSettings />} />
         <Route path="/results" element={<Results />} />
+        <Route path="/:shortLink/results" element={<Results />} />
         <Route path="/election-manager-dashboard" element={<ElectionManagerDashboard />} />
       </Route>
       <Route path="/vote" element={<VotingProcess />} />
+      <Route path="/:shortLink/vote" element={<VotingProcess />} />
+      <Route path="/:shortLink" element={<ShortLinkRedirect />} />
       <Route path="/help" element={<Help />} />
       <Route path="*" element={<NotFound />} />
     </Routes>

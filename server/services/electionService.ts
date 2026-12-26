@@ -1,3 +1,5 @@
+import { Op } from "sequelize";
+
 import type { ContestantsService } from "./contestantsService";
 import type { TimerService } from "./timerService";
 import type { VotesService } from "./votesService";
@@ -40,6 +42,12 @@ export const createElectionService = ({
         where: { organization_id: organizationId },
       });
       return elections.map((election) => election);
+    },
+
+    async findElectionByShortLink(shortLink: string): Promise<Election | null> {
+      return ElectionModel.findOne({
+        where: { short_link: { [Op.endsWith]: `/${shortLink}` } },
+      });
     },
     /**
      * Create a new contestant.
@@ -105,7 +113,7 @@ export const createElectionService = ({
       positionVotes: string[]; // array of user ids that voted for contestants vying for a position
       contestantVotes: string[]; // array of user ids that voted for a contestant
     }> {
-      let votes = await votesService.getAllVotes();
+      let votes = await votesService.getAllVotes(electionId);
 
       if (userHasVoted(votes, userId)) {
         generateCustomError("User has already voted", 403);
@@ -118,7 +126,7 @@ export const createElectionService = ({
         electionId,
       });
 
-      votes = await votesService.getAllVotes();
+      votes = await votesService.getAllVotes(electionId);
 
       return {
         positionVotes: getAllVotesForAPosition({ votes, position }),

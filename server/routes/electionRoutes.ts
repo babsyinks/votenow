@@ -25,6 +25,8 @@ router.get(
   electionController.getElections,
 );
 
+router.get("/short-link/:shortLink", electionController.getElectionByShortLink);
+
 router.post(
   "/voters",
   checkAuthenticationStatus,

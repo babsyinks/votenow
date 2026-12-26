@@ -3,7 +3,7 @@ import ContestantButtonVote from "features/election/components/contestant/button
 import { useSelector, useDispatch } from "react-redux";
 import { useAxios } from "hooks/useAxios";
 import { useToastMessage } from "hooks/useToastMessage";
-import { updateVotes } from "features/election/electionSlice";
+import { activeElectionId, updateVotes } from "features/election/electionSlice";
 import { vi, type Mock } from "vitest";
 
 vi.mock("react-redux", () => ({
@@ -18,6 +18,7 @@ vi.mock("hooks/useToastMessage", () => ({
 }));
 
 vi.mock("features/election/electionSlice", () => ({
+  activeElectionId: vi.fn(),
   updateVotes: vi.fn(),
 }));
 
@@ -46,9 +47,7 @@ describe("ContestantButtonVote", () => {
 
     mockedUseDispatch.mockReturnValue(mockDispatch);
     mockedUseSelector.mockImplementation((selector) =>
-      selector === expect.any(Function)
-        ? selector({ user: { userId: mockUserId } })
-        : { userId: mockUserId },
+      selector === activeElectionId ? "election-1" : { userId: mockUserId },
     );
     mockedUseAxios.mockReturnValue({
       response: null,
@@ -91,10 +90,21 @@ describe("ContestantButtonVote", () => {
             userId: mockUserId,
             contestantId: defaultProps.contestantId,
             position: defaultProps.position,
+            electionId: "election-1",
           },
         },
       });
     });
+  });
+
+  it("disables voting when there is no election context", () => {
+    mockedUseSelector.mockImplementation((selector) =>
+      selector === activeElectionId ? null : { userId: mockUserId },
+    );
+
+    render(<ContestantButtonVote {...defaultProps} />);
+
+    expect(screen.getByRole("button", { name: /vote/i })).toBeDisabled();
   });
 
   it("dispatches updateVotes when response is present", async () => {

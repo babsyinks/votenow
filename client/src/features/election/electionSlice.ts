@@ -11,11 +11,13 @@ import { RootState } from "app/rootReducer";
 export interface ElectionState {
   contestantsData: ElectionCategory[];
   electionStatus: ElectionStatus;
+  activeElectionId: string | null;
 }
 
 const initialState: ElectionState = {
   contestantsData: [],
   electionStatus: "inActive",
+  activeElectionId: null,
 };
 
 /**
@@ -29,6 +31,9 @@ const electionSlice = createSlice({
   reducers: {
     setAllElectionData(state, action: PayloadAction<ElectionCategory[]>) {
       state.contestantsData = action.payload;
+    },
+    setActiveElectionId(state, action: PayloadAction<string | null>) {
+      state.activeElectionId = action.payload;
     },
     updateVotes(
       state,
@@ -90,6 +95,7 @@ const getByPosition = (data: ElectionCategory[], targetPosition: string) =>
 
 export const {
   setAllElectionData,
+  setActiveElectionId,
   updateVotes,
   updateElectionStatusFromTimer,
 } = electionSlice.actions;
@@ -99,6 +105,9 @@ export const allElectionData = (state: Pick<RootState, 'election'>) =>
 
 export const electionStatus = (state: Pick<RootState, 'election'>) =>
   state.election.electionStatus;
+
+export const activeElectionId = (state: Pick<RootState, "election">) =>
+  state.election.activeElectionId;
 
 export const getAllVotesInACategory =
   (targetPosition: string) => (state: Pick<RootState, 'election'>) =>

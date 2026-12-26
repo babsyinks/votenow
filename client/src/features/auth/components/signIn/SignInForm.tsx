@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { useToastMessage } from "hooks/useToastMessage";
 import { useAxios } from "hooks/useAxios";
@@ -21,15 +21,17 @@ export default function SignInForm() {
   const [password, setPassword] = useState("");
   const { triggerRequest, response, error } = useAxios();
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
   const { toast, triggerFailureToast, toastDetailsSet } = useToastMessage();
   const redirect = useStatusOfElectionRedirect();
+  const returnTo = (location.state as { from?: string } | null)?.from;
 
   useEffect(() => {
     if (redirect.length > 0) {
-      navigate(redirect, { replace: true });
+      navigate(returnTo || redirect, { replace: true });
     }
-  }, [redirect, navigate]);
+  }, [redirect, navigate, returnTo]);
 
   useEffect(() => {
     if (response?.user) {

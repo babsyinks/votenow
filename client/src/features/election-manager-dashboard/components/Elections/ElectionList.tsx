@@ -25,6 +25,7 @@ interface Election {
   id: string;
   name: string;
   status: "upcoming" | "ongoing" | "concluded";
+  short_link?: string;
   startDate?: string;
   endDate?: string;
 }
@@ -45,6 +46,7 @@ export const ElectionList = ({
     election_id: string;
     name: string;
     mode: "demo" | "live";
+    short_link?: string;
   }>>();
 
   useEffect(() => {
@@ -60,6 +62,7 @@ export const ElectionList = ({
           id: election.election_id,
           name: election.name,
           status: "upcoming",
+          short_link: election.short_link,
         })),
       );
       setIsLoading(false);

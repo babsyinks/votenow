@@ -11,6 +11,7 @@ import {
   userNotAuthenticated,
 } from "features/auth/userAuthSlice";
 import {
+  activeElectionId,
   allElectionData,
   setAllElectionData,
 } from "features/election/electionSlice";
@@ -25,6 +26,7 @@ vi.mock("react-redux", () => ({
 
 vi.mock("react-router-dom", () => ({
   useNavigate: vi.fn(),
+  useLocation: () => ({ pathname: "/_wZCZdux/vote" }),
 }));
 
 vi.mock("hooks/useAxios", () => ({
@@ -74,7 +76,7 @@ describe("ElectionDetails", () => {
     return triggerRequest;
   };
 
-  it("redirects to home if user is not authenticated", () => {
+  it("redirects to sign-in while preserving the election path", () => {
     mockUseSelector.mockImplementation((selectorFn) => {
       if (selectorFn === userAuth) return false;
       if (selectorFn === allElectionData) return [];
@@ -83,13 +85,17 @@ describe("ElectionDetails", () => {
     mockUseAxios({});
 
     render(<ElectionDetails />);
-    expect(mockNavigate).toHaveBeenCalledWith("/");
+    expect(mockNavigate).toHaveBeenCalledWith("/signin", {
+      replace: true,
+      state: { from: "/_wZCZdux/vote" },
+    });
   });
 
   it("renders ElectionDetailsNoData if election data is empty", async () => {
     mockUseSelector.mockImplementation((selectorFn) => {
       if (selectorFn === userAuth) return true;
       if (selectorFn === allElectionData) return [];
+      if (selectorFn === activeElectionId) return "election-1";
     });
 
     const mockResponse = {
@@ -121,6 +127,7 @@ describe("ElectionDetails", () => {
     mockUseSelector.mockImplementation((selectorFn) => {
       if (selectorFn === userAuth) return true;
       if (selectorFn === allElectionData) return electionData;
+      if (selectorFn === activeElectionId) return "election-1";
     });
 
     const mockResponse = {
@@ -138,10 +145,31 @@ describe("ElectionDetails", () => {
     expect(screen.getByTestId("all-data")).toHaveTextContent("President");
   });
 
-  it("dispatches userNotAuthenticated and navigates to home on error", async () => {
+  it("requests only the contestants for the active election", async () => {
     mockUseSelector.mockImplementation((selectorFn) => {
       if (selectorFn === userAuth) return true;
       if (selectorFn === allElectionData) return [];
+      if (selectorFn === activeElectionId) return "election-1";
+    });
+
+    const triggerRequest = mockUseAxios({});
+    render(<ElectionDetails />);
+
+    await waitFor(() => {
+      expect(triggerRequest).toHaveBeenCalledWith({
+        params: {
+          method: "GET",
+          url: "/api/v1/election/details?electionId=election-1",
+        },
+      });
+    });
+  });
+
+  it("dispatches userNotAuthenticated and preserves election path on error", async () => {
+    mockUseSelector.mockImplementation((selectorFn) => {
+      if (selectorFn === userAuth) return true;
+      if (selectorFn === allElectionData) return [];
+      if (selectorFn === activeElectionId) return "election-1";
     });
 
     const triggerRequest = mockUseAxios({ error: "Some error" });
@@ -150,6 +178,9 @@ describe("ElectionDetails", () => {
     await waitFor(() => expect(triggerRequest).toHaveBeenCalled());
 
     expect(mockDispatch).toHaveBeenCalledWith(userNotAuthenticated());
-    expect(mockNavigate).toHaveBeenCalledWith("/");
+    expect(mockNavigate).toHaveBeenCalledWith("/signin", {
+      replace: true,
+      state: { from: "/_wZCZdux/vote" },
+    });
   });
 });
