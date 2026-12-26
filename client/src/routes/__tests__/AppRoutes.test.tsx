@@ -21,7 +21,11 @@ vi.mock("pages/ElectionTimerSettings", () => ({
   default: () => <div>Election Timer Settings Page</div>,
 }));
 vi.mock("pages/Help", () => ({ default: () => <div>Help Page</div> }));
-vi.mock("pages/Results", () => ({ default: () => <div>Results Page</div> }));
+vi.mock("pages/Results", () => ({
+  default: ({ view }: { view?: string }) => (
+    <div>{view === "statistics" ? "Statistics Page" : "Results Page"}</div>
+  ),
+}));
 vi.mock("pages/NotFound", () => ({ default: () => <div>404 Not Found</div> }));
 vi.mock("pages/ElectionManagerDashboard", () => ({ default: () => <div>Election Manager Dashboard Page</div> }));
 
@@ -107,6 +111,11 @@ describe("AppRoutes", () => {
     renderWithRoute("/results", true);
     expect(screen.getByText("Results Page")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign Out" })).toBeInTheDocument();
+  });
+
+  it("renders an election's statistics at '/:shortLink/statistics'", () => {
+    renderWithRoute("/abc12345/statistics", true);
+    expect(screen.getByText("Statistics Page")).toBeInTheDocument();
   });
 
   it("renders a Sign Out button on the election manager dashboard for authenticated users", () => {

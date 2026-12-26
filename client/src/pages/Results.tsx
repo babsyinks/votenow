@@ -10,6 +10,7 @@ import {
 } from "features/election/electionSlice";
 import { userAuth, userNotAuthenticated } from "features/auth/userAuthSlice";
 import useElectionShortLink from "features/election/hooks/useElectionShortLink";
+import ElectionStatistics from "features/results/components/ElectionStatistics";
 import ResultsAll from "features/results/components/ResultsAll";
 import ResultsRemoved from "features/results/components/ResultsRemoved";
 import ResultsNotAvailable from "features/results/components/ResultsNotAvailable";
@@ -20,7 +21,12 @@ interface ElectionDetailsResponse {
   electionData: ElectionCategory[];
 }
 
-function Results() {
+interface ResultsProps {
+  /** Which view of the concluded election to show. */
+  view?: "results" | "statistics";
+}
+
+function Results({ view = "results" }: ResultsProps) {
   const [result, setResult] = useState<ElectionCategory[]>([]);
   const [resultsLoaded, setResultsLoaded] = useState(false);
   const [timerLoadedForElection, setTimerLoadedForElection] = useState<
@@ -137,10 +143,11 @@ function Results() {
   }
 
   if (statusOfElection === "active_election_ended") {
-    return result.length > 0 ? (
-      <ResultsAll result={result} />
+    if (result.length === 0) return <ResultsRemoved />;
+    return view === "statistics" ? (
+      <ElectionStatistics result={result} />
     ) : (
-      <ResultsRemoved />
+      <ResultsAll result={result} />
     );
   }
 
