@@ -9,6 +9,29 @@ import pluginPrettier from "eslint-plugin-prettier";
 import pluginJest from "eslint-plugin-jest";
 import css from "@eslint/css";
 
+/** A leading underscore, or taking a property out of the rest, says something is unused on purpose. */
+const unusedVars = [
+  "warn",
+  {
+    argsIgnorePattern: "^_",
+    varsIgnorePattern: "^_",
+    destructuredArrayIgnorePattern: "^_",
+    ignoreRestSiblings: true,
+  },
+];
+
+/** Prettier can't break up text, so lines that are long because of it are fine. */
+const maxLen = [
+  "error",
+  {
+    code: 100,
+    ignoreUrls: true,
+    ignoreRegExpLiterals: true,
+    ignoreStrings: true,
+    ignoreTemplateLiterals: true,
+  },
+];
+
 export default defineConfig([
   // --- Generated output ---
   { ignores: ["**/dist/**", "**/coverage/**"] },
@@ -42,12 +65,9 @@ export default defineConfig([
       semi: ["error", "always"],
       quotes: ["error", "double", { avoidEscape: true }],
       "no-unused-vars": "off",
-      "@typescript-eslint/no-unused-vars": ["warn"],
+      "@typescript-eslint/no-unused-vars": unusedVars,
       "no-console": "off",
-      "max-len": [
-        "error",
-        { code: 100, ignoreUrls: true, ignoreRegExpLiterals: true },
-      ],
+      "max-len": maxLen,
       "react/jsx-uses-react": "error",
       "react/jsx-uses-vars": "error",
       "react-hooks/rules-of-hooks": "error",
@@ -102,17 +122,9 @@ export default defineConfig([
       semi: ["error", "always"],
       quotes: ["error", "double", { avoidEscape: true }],
       "no-unused-vars": "off",
-      "@typescript-eslint/no-unused-vars": ["warn"],
+      "@typescript-eslint/no-unused-vars": unusedVars,
       "no-console": "off",
-      "max-len": [
-        "error",
-        {
-          code: 100,
-          ignoreUrls: true,
-          ignoreRegExpLiterals: true,
-          ignoreStrings: true,
-        },
-      ],
+      "max-len": maxLen,
       "import/order": [
         "warn",
         {
