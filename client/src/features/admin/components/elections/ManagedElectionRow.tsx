@@ -1,3 +1,4 @@
+import { Trash2 } from "lucide-react";
 import { ElectionStatusBadge } from "features/election-manager-dashboard/components/Elections/ElectionStatusBadge";
 import { DISPLAY_STATUSES } from "features/election-manager-dashboard/helpers/toElections";
 import type { ManagedElection } from "../../types/managedElectionTypes";
@@ -36,6 +37,7 @@ export default function ManagedElectionRow({
               disabled={isDeleting}
               aria-label={`Delete ${name}`}
             >
+              <Trash2 size={18} aria-hidden="true" />
               Delete
             </button>
           }

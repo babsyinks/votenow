@@ -1,3 +1,4 @@
+import { Vote } from "lucide-react";
 import { useAxios } from "hooks/useAxios";
 import { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
@@ -62,9 +63,10 @@ const ContestantButtonVote = ({
   return (
     <Button
       onClick={voteForContestant}
-      className="rnd-corner-btn rnd-corner-btn-sized swp-col-lime"
+      className="contestant-btn swp-col-lime"
       disabled={disableVote || !electionId}
     >
+      <Vote aria-hidden="true" />
       Vote
     </Button>
   );

@@ -1,4 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/react";
+import { ShieldCheck } from "lucide-react";
 import ElectionDetailsHeaderButton from "features/election/components/ElectionDetailsHeaderButton";
 import { ButtonProps } from "components/ui/Button";
 import { vi } from "vitest";
@@ -12,13 +13,18 @@ vi.mock("components/ui/Button", () => ({
 }));
 
 describe("ElectionDetailsHeaderButton", () => {
-  it("renders the button with the correct label", () => {
+  it("renders the button with the correct label and icon", () => {
     render(
-      <ElectionDetailsHeaderButton onClick={() => {}} btnLabel="Click Me" />,
+      <ElectionDetailsHeaderButton
+        onClick={() => {}}
+        btnLabel="Click Me"
+        icon={ShieldCheck}
+      />,
     );
     const button = screen.getByTestId("custom-button");
     expect(button).toBeInTheDocument();
     expect(button).toHaveTextContent("Click Me");
+    expect(button.querySelector("svg")).toBeInTheDocument();
   });
 
   it("applies the default and custom class names", () => {
@@ -26,22 +32,23 @@ describe("ElectionDetailsHeaderButton", () => {
       <ElectionDetailsHeaderButton
         onClick={() => {}}
         btnLabel="Test"
+        icon={ShieldCheck}
         className="custom-class"
       />,
     );
     const button = screen.getByTestId("custom-button");
-    expect(button).toHaveClass(
-      "bg-slateblue",
-      "text-white",
-      "border-rounded-5",
-      "p-10p",
-      "custom-class",
-    );
+    expect(button).toHaveClass("bg-slateblue", "text-white", "custom-class");
   });
 
   it("calls onClick when clicked", () => {
     const mockClick = vi.fn();
-    render(<ElectionDetailsHeaderButton onClick={mockClick} btnLabel="Vote" />);
+    render(
+      <ElectionDetailsHeaderButton
+        onClick={mockClick}
+        btnLabel="Vote"
+        icon={ShieldCheck}
+      />,
+    );
     const button = screen.getByTestId("custom-button");
     fireEvent.click(button);
     expect(mockClick).toHaveBeenCalledTimes(1);

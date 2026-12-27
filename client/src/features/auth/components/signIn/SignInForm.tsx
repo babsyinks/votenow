@@ -1,3 +1,4 @@
+import { LogIn } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
@@ -84,6 +85,7 @@ export default function SignInForm() {
         onClick={signIn}
         disabled={!(usernameOrEmail.length > 0 && password.length > 0)}
       >
+        <LogIn aria-hidden="true" />
         Sign In
       </AuthButton>
       <AuthAlternativeAccessMeans

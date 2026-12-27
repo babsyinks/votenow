@@ -1,3 +1,4 @@
+import { Trash2 } from "lucide-react";
 import userStyles from "../users/AdminUsers.module.css";
 import DeleteDialog from "./DeleteDialog";
 import styles from "./ManagedElections.module.css";
@@ -25,6 +26,7 @@ export default function DeleteAllElections({
       <DeleteDialog
         trigger={
           <button type="button" className={styles.danger} disabled={isDeleting}>
+            <Trash2 size={18} aria-hidden="true" />
             Delete all elections
           </button>
         }

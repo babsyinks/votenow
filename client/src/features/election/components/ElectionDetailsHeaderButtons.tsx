@@ -1,3 +1,4 @@
+import { ShieldCheck } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import useOrientation from "hooks/useOrientation";
 import Block from "components/ui/Block";
@@ -24,6 +25,7 @@ const ElectionDetailsHeaderButtons: React.FC<
       {role === "admin" && (
         <ElectionDetailsHeaderButton
           btnLabel="Admin In"
+          icon={ShieldCheck}
           onClick={() => navigate("/admin")}
           className={styleToApply.class}
         />

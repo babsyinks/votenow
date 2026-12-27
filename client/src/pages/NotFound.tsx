@@ -2,6 +2,7 @@ import Block from "components/ui/Block";
 import Button from "components/ui/Button";
 import Heading from "components/ui/Heading";
 import Container from "layout/Container";
+import { House, LayoutDashboard } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 const NotFound = () => {
@@ -20,12 +21,14 @@ const NotFound = () => {
           className="primary-btn m-20p ml-5p"
           onClick={() => navigate("/")}
         >
+          <House aria-hidden="true" />
           Go To Home Page
         </Button>
         <Button
           className="secondary-btn mr-5p"
           onClick={() => navigate("/dashboard")}
         >
+          <LayoutDashboard aria-hidden="true" />
           Go To Dashboard
         </Button>
       </Block>

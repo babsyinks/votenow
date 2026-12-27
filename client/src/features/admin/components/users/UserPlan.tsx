@@ -1,3 +1,4 @@
+import { Save } from "lucide-react";
 import { useState } from "react";
 import { ASSIGNABLE_PLANS, getPlanLabel } from "../../helpers/managedUserLabels";
 import styles from "./AdminUsers.module.css";
@@ -47,6 +48,7 @@ export default function UserPlan({
         disabled={isSaving || selected === plan}
         onClick={() => onChangePlan(selected)}
       >
+        <Save size={18} aria-hidden="true" />
         Save plan
       </button>
     </div>

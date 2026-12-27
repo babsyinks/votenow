@@ -35,13 +35,8 @@
     font-family: 'Roboto', sans-serif;
 }
 .modal-positive,.modal-negative{
-   padding: 5px 10px;
    margin:5px 10px;
    color: white;
-   border:none;
-   outline: none;
-   font-family: 'Roboto', sans-serif;
-   cursor: pointer;
 }
 .modal-positive{
    background-color: green;

@@ -41,8 +41,7 @@ describe("ContestantButtonVoteCompleted", () => {
     const button = screen.getByRole("button");
     const icon = screen.getByTestId("vote-icon");
 
-    expect(button).toHaveClass("rnd-corner-btn");
-    expect(button).toHaveClass("rnd-corner-btn-sized");
+    expect(button).toHaveClass("contestant-btn");
     expect(button).toHaveClass("bg-black");
     expect(button).toHaveClass("cs-not-allowed");
 

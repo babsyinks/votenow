@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
 import { useAxios } from "hooks/useAxios";
 import styles from "./AdminUsers.module.css";
@@ -51,6 +52,7 @@ export default function OrganizationPicker({
           />
         </label>
         <button type="submit" className={styles.secondary}>
+          <Search size={18} aria-hidden="true" />
           Find organization
         </button>
       </form>

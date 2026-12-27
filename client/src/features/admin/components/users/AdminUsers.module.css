@@ -82,6 +82,10 @@
 
 .primary,
 .secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   height: 44px;
   padding: 0 20px;
   border: 2px solid #1d4ed8;

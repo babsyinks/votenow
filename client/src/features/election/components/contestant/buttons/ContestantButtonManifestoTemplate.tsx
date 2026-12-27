@@ -24,7 +24,7 @@ const ContestantButtonManifestoTemplate: React.FC<
     <Block>
       <Button
         onClick={handler}
-        className={`rnd-corner-btn rnd-corner-btn-sized ${className}`}
+        className={`contestant-btn ${className}`}
         style={style}
       >
         {children}

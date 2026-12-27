@@ -1,4 +1,4 @@
-import { Rocket } from "lucide-react";
+import { ArrowRight, CalendarDays, Rocket } from "lucide-react";
 import DashboardCallout from "./DashboardCallout";
 import styles from "./DashboardCallout.module.css";
 
@@ -14,10 +14,12 @@ export default function DashboardPromotion() {
       message="Bring secure online voting to your school, club or organization with VoteNow."
     >
       <button type="button" className={styles.primary}>
+        <CalendarDays size={20} aria-hidden="true" />
         Book a demo
       </button>
       <button type="button" className={styles.secondary}>
         See pricing
+        <ArrowRight size={20} aria-hidden="true" />
       </button>
     </DashboardCallout>
   );

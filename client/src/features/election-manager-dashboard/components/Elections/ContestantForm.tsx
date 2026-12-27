@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { Input } from "features/election-manager-dashboard/components/ui/Input";
@@ -105,9 +106,11 @@ export const ContestantForm = ({
       </div>
       <div className="flex flex-wrap gap-3 lg:col-span-2">
         <Button type="submit" disabled={isSubmitting}>
+          <UserPlus aria-hidden="true" />
           {isSubmitting ? "Adding..." : "Add contestant"}
         </Button>
         <Button type="button" variant="outline" onClick={onClose}>
+          <X aria-hidden="true" />
           Close
         </Button>
       </div>

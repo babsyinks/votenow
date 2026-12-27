@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Clock, UserPlus } from "lucide-react";
+import { Clock, Plus, UserPlus } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
   Card,
@@ -38,7 +38,10 @@ export const ContestantsSection = ({
         <p className="text-muted-foreground">
           Add the positions people can stand for first.
         </p>
-        <Button onClick={onAddPositions}>Add positions</Button>
+        <Button onClick={onAddPositions}>
+          <Plus aria-hidden="true" />
+          Add positions
+        </Button>
       </Card>
     );
   }

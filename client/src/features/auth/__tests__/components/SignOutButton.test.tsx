@@ -55,11 +55,20 @@ describe("SignOutButton", () => {
     expect(screen.getByRole("button", { name: "Sign Out" })).toHaveClass(
       "bg-slateblue",
       "text-white",
-      "border-rounded-5",
-      "p-10p",
     );
     expect(screen.getByRole("button", { name: "Sign Out" })).not.toHaveClass(
       styles.button,
     );
   });
+
+  it.each(["default", "on-dark", "election"] as const)(
+    "shows the sign-out icon in the %s variant",
+    (variant) => {
+      render(<SignOutButton variant={variant} />);
+
+      expect(
+        screen.getByRole("button", { name: "Sign Out" }).querySelector("svg"),
+      ).toBeInTheDocument();
+    },
+  );
 });

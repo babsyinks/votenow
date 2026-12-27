@@ -1,3 +1,4 @@
+import { UserPlus } from "lucide-react";
 import { useState, useEffect, ChangeEvent } from "react";
 import { useDispatch } from "react-redux";
 import { useToastMessage } from "hooks/useToastMessage";
@@ -86,6 +87,7 @@ export default function SignUpRegistrationForm({
       />
       <AuthFieldPassword value={password} onChange={handleChange(setPassword)} />
       <AuthButton onClick={register} disabled={!passwordValid}>
+        <UserPlus aria-hidden="true" />
         Register
       </AuthButton>
       <AuthPasswordValidator

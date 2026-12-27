@@ -35,7 +35,7 @@ export default function DashboardBanner({
       <div className={styles.inner}>
         <div className={styles.topBar}>
           <BrandLogo />
-          <SignOutButton variant="dashboard" />
+          <SignOutButton variant="on-dark" />
         </div>
 
         <div className={styles.intro}>

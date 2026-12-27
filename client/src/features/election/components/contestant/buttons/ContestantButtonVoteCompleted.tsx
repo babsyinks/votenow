@@ -21,7 +21,7 @@ const ContestantButtonVoteCompleted: React.FC<
 
   return (
     <Button
-      className={`rnd-corner-btn rnd-corner-btn-sized bg-black cs-not-allowed ${iTagDetails.color}`}
+      className={`contestant-btn bg-black cs-not-allowed ${iTagDetails.color}`}
     >
       <I className={`far ${iTagDetails.class} fa-lg cs-not-allowed`} />
     </Button>

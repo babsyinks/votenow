@@ -1,4 +1,4 @@
-import { Share2 } from "lucide-react";
+import { Activity, Share2 } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { describeSchedule } from "features/election-manager-dashboard/helpers/describeElection";
 import { useVotingLink } from "features/election-manager-dashboard/hooks/useVotingLink";
@@ -25,6 +25,7 @@ export const LivePreview = ({ election, onOpen }: ElectionPreviewProps) => {
       <p className="text-[17px] text-blue-50">{describeSchedule(election)}</p>
       <div className="mt-2 flex flex-wrap gap-3">
         <Button variant="highlight" onClick={() => onOpen(election)}>
+          <Activity aria-hidden="true" />
           View progress
         </Button>
         {url && (

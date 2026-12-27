@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
   Dialog,
@@ -25,6 +26,7 @@ export const PaidPlanDialog = ({ open, onOpenChange }: PaidPlanDialogProps) => (
         </DialogDescription>
       </DialogHeader>
       <Button className="mt-4" onClick={() => onOpenChange(false)}>
+        <Check aria-hidden="true" />
         Got it
       </Button>
     </DialogContent>

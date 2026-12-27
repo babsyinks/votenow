@@ -1,3 +1,4 @@
+import { ShieldCheck } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import Paragraph from "components/ui/Paragraph";
@@ -58,6 +59,7 @@ export default function VerifyCode() {
       {email && <Paragraph className="text-2xl-r fw-600 fs-italic">{email}</Paragraph>}
       <AuthFieldCode value={code} onChange={(e) => setCode(e.target.value)} />
       <AuthButton onClick={verify} disabled={code.length !== 6}>
+        <ShieldCheck aria-hidden="true" />
         Verify
       </AuthButton>
     </AuthFrame>

@@ -1,8 +1,8 @@
+import { Timer, TimerOff } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { useDispatch } from "react-redux";
 import { setTimerData } from "features/timer/timerSlice";
 import { useAxios } from "hooks/useAxios";
-import useResponsiveFontSize from "features/timer/hooks/useResponsiveFontSize";
 import Button from "components/ui/Button";
 import type { UseToastMessageReturn } from "hooks/useToastMessage";
 
@@ -37,7 +37,7 @@ function ElectionTimerSettingsButton({
 
   const isSetTimer = label === "Set Timer";
   const msg = useMemo(() => (isSetTimer ? "Set!" : "Cancelled!"), [isSetTimer]);
-  const fontSize = useResponsiveFontSize();
+  const Icon = isSetTimer ? Timer : TimerOff;
 
   useEffect(() => {
     if (response) {
@@ -78,10 +78,8 @@ function ElectionTimerSettingsButton({
   const clickHandler = isSetTimer ? setTimer : cancelTimer;
 
   return (
-    <Button
-      className={`rect-btn m-10p ${fontSize} ${className}`}
-      onClick={clickHandler}
-    >
+    <Button className={`m-10p ${className}`} onClick={clickHandler}>
+      <Icon aria-hidden="true" />
       {label}
     </Button>
   );

@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import { useState, useEffect, ChangeEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import Block from "components/ui/Block";
@@ -48,7 +49,10 @@ export default function SignUpStartAccountDoesNotExist(): JSX.Element {
     <Block className="mt-1r">
       {toastDetailsSet() && <ToastMessage toast={toast} />}
       <AuthFieldEmail value={email} onChange={handleEmailChange} />
-      <AuthButton onClick={requestSignUpCode}>Next</AuthButton>
+      <AuthButton onClick={requestSignUpCode}>
+        Next
+        <ArrowRight aria-hidden="true" />
+      </AuthButton>
     </Block>
   );
 }

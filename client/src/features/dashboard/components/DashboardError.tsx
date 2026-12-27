@@ -1,3 +1,4 @@
+import { LogIn, RotateCw } from "lucide-react";
 import { useDispatch } from "react-redux";
 import Button from "components/ui/Button";
 import { userNotAuthenticated } from "features/auth/userAuthSlice";
@@ -15,12 +16,14 @@ export default function DashboardError({ onRetry }: { onRetry: () => void }) {
       </p>
       <div className={styles.actions}>
         <Button className="primary-btn" onClick={onRetry}>
+          <RotateCw aria-hidden="true" />
           Try again
         </Button>
         <Button
           className="secondary-btn"
           onClick={() => dispatch(userNotAuthenticated())}
         >
+          <LogIn aria-hidden="true" />
           Sign in again
         </Button>
       </div>

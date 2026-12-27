@@ -1,3 +1,4 @@
+import { Building2, Plus, Search, Vote } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -145,6 +146,7 @@ export default function AdminElectionSetup({
           variant={mode === "search" ? "default" : "outline"}
           onClick={() => setMode("search")}
         >
+          <Search aria-hidden="true" />
           Find organization
         </Button>
         <Button
@@ -152,6 +154,7 @@ export default function AdminElectionSetup({
           variant={mode === "create" ? "default" : "outline"}
           onClick={() => setMode("create")}
         >
+          <Plus aria-hidden="true" />
           Create organization
         </Button>
       </div>
@@ -168,7 +171,10 @@ export default function AdminElectionSetup({
                 required
               />
             </div>
-            <Button type="submit">Search</Button>
+            <Button type="submit">
+              <Search aria-hidden="true" />
+              Search
+            </Button>
           </form>
           <div className="space-y-2">
             {organizations.map((item) => (
@@ -182,6 +188,7 @@ export default function AdminElectionSetup({
                 }
                 onClick={() => void selectOrganization(item)}
               >
+                <Building2 aria-hidden="true" />
                 {item.name}
               </Button>
             ))}
@@ -216,7 +223,10 @@ export default function AdminElectionSetup({
               required
             />
           </div>
-          <Button type="submit">Create organization</Button>
+          <Button type="submit">
+            <Plus aria-hidden="true" />
+            Create organization
+          </Button>
         </form>
       )}
 
@@ -230,6 +240,7 @@ export default function AdminElectionSetup({
               variant="outline"
               onClick={() => onElectionSelected(election.election_id)}
             >
+              <Vote aria-hidden="true" />
               {election.name}
               {election.status === "active_election_ended"
                 ? " (concluded)"
@@ -252,7 +263,10 @@ export default function AdminElectionSetup({
                 required
               />
             </div>
-            <Button type="submit">Create election</Button>
+            <Button type="submit">
+              <Plus aria-hidden="true" />
+              Create election
+            </Button>
           </form>
         </div>
       )}

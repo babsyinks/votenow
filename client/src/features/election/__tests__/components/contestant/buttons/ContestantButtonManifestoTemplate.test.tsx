@@ -35,7 +35,7 @@ describe('ContestantButtonManifestoTemplate', () => {
 
     const button = screen.getByRole('button', { name: /custom/i });
     expect(button.className).toMatch(/custom-class/);
-    expect(button.className).toMatch(/rnd-corner-btn/);
+    expect(button.className).toMatch(/contestant-btn/);
   });
 
   it('applies inline styles to button', () => {

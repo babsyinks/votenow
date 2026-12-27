@@ -6,7 +6,9 @@ import AdminElectionSetup from "features/admin/components/AdminElectionSetup";
 import { userIsAdmin } from "features/auth/userAuthSlice";
 import { useAxios } from "hooks/useAxios";
 import { useToastMessage } from "hooks/useToastMessage";
+import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import Container from "layout/Container";
+import { Trash2, Users } from "lucide-react";
 import { useState, useEffect, memo } from "react";
 import { useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
@@ -70,18 +72,18 @@ const Admin = () => {
     <Container backgroundImage={backgroundImage}>
       {toastDetailsSet() && <ToastMessage toast={toast} />}
       <Block type="flex-horz-fs" className="gap-1r mb-2p">
-        <Link
-          to="/admin/users"
-          className="bg-slateblue text-white border-rounded-5 p-10p"
-        >
-          Manage users
-        </Link>
-        <Link
-          to="/admin/elections"
-          className="bg-slateblue text-white border-rounded-5 p-10p"
-        >
-          Delete elections
-        </Link>
+        <Button asChild>
+          <Link to="/admin/users">
+            <Users aria-hidden="true" />
+            Manage users
+          </Link>
+        </Button>
+        <Button asChild>
+          <Link to="/admin/elections">
+            <Trash2 aria-hidden="true" />
+            Delete elections
+          </Link>
+        </Button>
       </Block>
       <AdminElectionSetup onElectionSelected={setElectionId} />
       {electionId && (

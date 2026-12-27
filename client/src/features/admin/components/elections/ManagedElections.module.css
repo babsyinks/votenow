@@ -5,6 +5,10 @@
 }
 
 .danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   height: 44px;
   padding: 0 20px;
   border: 2px solid #b91c1c;

@@ -27,7 +27,7 @@ export const SidebarAccount = ({ manager }: { manager: Manager }) => {
         My dashboard
       </Link>
       <div className="px-3">
-        <SignOutButton variant="dashboard" />
+        <SignOutButton variant="on-dark" />
       </div>
     </div>
   );

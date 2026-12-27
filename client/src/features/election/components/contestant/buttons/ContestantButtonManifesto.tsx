@@ -1,3 +1,4 @@
+import { BookOpen, X } from "lucide-react";
 import React from "react";
 import ContestantButtonManifestoTemplate from "./ContestantButtonManifestoTemplate";
 import { ManifestoControl } from "features/election/types/manifestoControlType";
@@ -21,6 +22,7 @@ const ContestantButtonManifesto: React.FC<ContestantButtonManifestoProps> = ({
         handler={() => setShowManifesto(true)}
         className="swp-col-blv"
       >
+        <BookOpen aria-hidden="true" />
         Read Manifesto
       </ContestantButtonManifestoTemplate>
     );
@@ -31,6 +33,7 @@ const ContestantButtonManifesto: React.FC<ContestantButtonManifestoProps> = ({
         className="swp-col-crm"
         style={{ marginTop: "5px" }}
       >
+        <X aria-hidden="true" />
         Close Manifesto
       </ContestantButtonManifestoTemplate>
     );

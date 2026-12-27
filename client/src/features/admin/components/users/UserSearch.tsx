@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useAxios } from "hooks/useAxios";
 import type { ManagedUser } from "../../types/managedUserTypes";
@@ -45,6 +46,7 @@ export default function UserSearch() {
           />
         </label>
         <button type="submit" className={styles.primary}>
+          <Search size={18} aria-hidden="true" />
           Search
         </button>
       </form>

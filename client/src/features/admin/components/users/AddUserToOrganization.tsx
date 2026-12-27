@@ -1,3 +1,4 @@
+import { UserPlus, X } from "lucide-react";
 import { useState } from "react";
 import { ROLE_LABELS } from "../../helpers/managedUserLabels";
 import type {
@@ -40,6 +41,7 @@ export default function AddUserToOrganization({
         className={`${styles.secondary} ${styles.start}`}
         onClick={() => setIsOpen(true)}
       >
+        <UserPlus size={18} aria-hidden="true" />
         Add to an organization
       </button>
     );
@@ -73,9 +75,11 @@ export default function AddUserToOrganization({
           disabled={!picked || isSaving}
           onClick={() => void add()}
         >
+          <UserPlus size={18} aria-hidden="true" />
           Add to organization
         </button>
         <button type="button" className={styles.secondary} onClick={close}>
+          <X size={18} aria-hidden="true" />
           Cancel
         </button>
       </div>

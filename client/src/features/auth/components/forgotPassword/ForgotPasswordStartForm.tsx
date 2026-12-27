@@ -1,3 +1,4 @@
+import { Mail } from "lucide-react";
 import { useState, ChangeEvent } from "react";
 import AuthFieldEmail from "../AuthFieldEmail";
 import ForgotPasswordCommonForm from "./ForgotPasswordCommonForm";
@@ -14,6 +15,7 @@ export default function ForgotPasswordStartForm(): JSX.Element {
       path="/forgot-password"
       data={{ email }}
       buttonLabel="Send Reset Link"
+      buttonIcon={Mail}
       clearField={() => setEmail("")}
     >
       <AuthFieldEmail value={email} onChange={handleEmailChange} />

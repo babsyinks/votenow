@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { format } from "date-fns";
+import { Save } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
@@ -97,6 +98,7 @@ export const ElectionScheduleSection = ({
             </div>
           </div>
           <Button type="submit" disabled={isSubmitting} className="self-start">
+            <Save aria-hidden="true" />
             {isSubmitting ? "Saving..." : "Save schedule"}
           </Button>
         </form>

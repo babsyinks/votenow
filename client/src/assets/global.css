@@ -765,21 +765,16 @@ button:disabled {
 .bg-blueviolet-cool:hover {
   background: var(--palette-blueviolet-firm-lite);
 }
-.hero-sign-up-btn,
-.hero-sign-in-btn {
-  display: inline-flex;
-  padding: 0.75rem 2rem;
-  font-size: 1.1rem;
-  font-weight: 700;
-  border-radius: 0.75rem;
-  transition: background-color 0.3s ease;
+.hero-sign-up-btn:focus-visible,
+.hero-sign-in-btn:focus-visible {
+  outline-color: var(--palette-white);
 }
 .hero-sign-up-btn {
   background-color: var(--palette-white);
   color: var(--palette-royal-blue);
 }
 .hero-sign-in-btn {
-  border: 1.5px solid var(--palette-white);
+  border-color: var(--palette-white);
   background-color: transparent;
   color: var(--palette-white);
 }

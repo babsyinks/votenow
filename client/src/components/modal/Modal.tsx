@@ -1,3 +1,4 @@
+import { Check, X } from "lucide-react";
 import { FC } from "react";
 
 import defaultStyle from "./Modal.module.css";
@@ -63,10 +64,16 @@ const Modal: FC<ModalProps> = ({
         </div>
         <span>
           {positiveBtnTxt && (
-            <Button {...positiveBtnProp}>{positiveBtnTxt}</Button>
+            <Button {...positiveBtnProp}>
+              <Check aria-hidden="true" />
+              {positiveBtnTxt}
+            </Button>
           )}
           {negativeBtnTxt && (
-            <Button {...negativeBtnProp}>{negativeBtnTxt}</Button>
+            <Button {...negativeBtnProp}>
+              <X aria-hidden="true" />
+              {negativeBtnTxt}
+            </Button>
           )}
         </span>
       </div>

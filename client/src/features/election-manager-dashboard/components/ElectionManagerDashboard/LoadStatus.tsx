@@ -1,3 +1,4 @@
+import { RotateCw } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { Skeleton } from "features/election-manager-dashboard/components/ui/Skeleton";
 
@@ -19,7 +20,10 @@ export const LoadStatus = ({ label, hasError, onRetry }: LoadStatusProps) => {
         <p>
           We couldn&apos;t load {label}. Check your connection and try again.
         </p>
-        <Button onClick={onRetry}>Try again</Button>
+        <Button onClick={onRetry}>
+          <RotateCw aria-hidden="true" />
+          Try again
+        </Button>
       </div>
     );
   }

@@ -7,7 +7,8 @@ import { useAxios } from "hooks/useAxios";
 import styles from "./SignOutButton.module.css";
 
 interface SignOutButtonProps {
-  variant?: "default" | "on-dark" | "election" | "dashboard";
+  /** The colors to use, depending on what is behind the button. */
+  variant?: "default" | "on-dark" | "election";
 }
 
 export default function SignOutButton({
@@ -31,13 +32,12 @@ export default function SignOutButton({
   const classNames = {
     default: styles.button,
     "on-dark": `${styles.button} ${styles.onDark}`,
-    election: "bg-slateblue text-white border-rounded-5 p-10p",
-    dashboard: `${styles.button} ${styles.onDark} ${styles.pill}`,
+    election: "bg-slateblue text-white",
   };
 
   return (
     <Button onClick={signOut} className={classNames[variant]}>
-      {variant === "dashboard" && <LogOut size={18} aria-hidden="true" />}
+      <LogOut aria-hidden="true" />
       Sign Out
     </Button>
   );

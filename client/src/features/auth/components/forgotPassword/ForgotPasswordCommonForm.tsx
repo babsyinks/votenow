@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import { useState, useEffect, ReactNode } from "react";
 import Block from "components/ui/Block";
 import Paragraph from "components/ui/Paragraph";
@@ -11,6 +12,7 @@ export interface ForgotPasswordCommonFormProps {
   path: string;
   data: Record<string, any>;
   buttonLabel: string;
+  buttonIcon: LucideIcon;
   buttonDisabled?: boolean;
   clearField: () => void;
   children: ReactNode;
@@ -20,6 +22,7 @@ export default function ForgotPasswordCommonForm({
   path,
   data,
   buttonLabel,
+  buttonIcon: ButtonIcon,
   buttonDisabled = false,
   clearField,
   children,
@@ -69,6 +72,7 @@ export default function ForgotPasswordCommonForm({
       {toastDetailsSet() && <ToastMessage toast={toast} />}
       {children}
       <AuthButton onClick={forgotPasswordHandler} disabled={buttonDisabled}>
+        <ButtonIcon aria-hidden="true" />
         {buttonLabel}
       </AuthButton>
       {message &&

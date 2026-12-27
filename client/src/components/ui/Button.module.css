@@ -1,32 +1,60 @@
-.btn{
-    outline: none;
-    border: none;
-    text-decoration: none;
+/* The structure every button shares. The classes below only set colors, or
+   opt out of the pill shape where a button has to look different. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 20px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+
+.btn svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.btn:focus-visible {
+  outline: 3px solid #0f172a;
+  outline-offset: 2px;
+}
+
+/* A button that reads as a link inside a sentence. */
+.link-btn {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  font-size: inherit;
+  white-space: normal;
 }
 
 .rnd-btn{
-    width: 3.5em;
-    height: 3.5em;
+    width: 48px;
+    height: 48px;
     margin: 5px;
-    border-radius: 100%;
+    padding: 0;
 }
 
-.rnd-corner-btn{
-    border-radius: 5px;
-}
-
-.rnd-corner-btn-sized{
-    padding: 10px;
+.contestant-btn {
     width: 70%;
+    min-width: min(100%, 12rem);
     margin-bottom: 5px;
 }
 
-.rnd-corner-btn-sized:hover{
-    border:1px solid var(--color-button-grey-rnd-corner);
-}
-
-.rect-btn {
-    padding: 5px 20px;
+.contestant-btn:hover {
+    border-color: var(--color-button-grey-rnd-corner);
 }
 
 .shd-grn{
@@ -131,18 +159,7 @@
 .primary-btn-2,
 .secondary-btn,
 .neutral-btn {
-  display: inline-flex;
   color: var(--color-text-white);
-}
-
-.primary-btn,
-.secondary-btn,
-.neutral-btn
- {
-  padding: 0.75rem 2rem;
-  font-size: 1.1rem;
-  border-radius: 0.75rem;
-  transition: background 0.3s ease;
 }
 
 .primary-btn {
@@ -162,12 +179,7 @@
 }
 
 .primary-btn-2 {
-  align-items: center;
-  gap: 0.5rem;
   background-color: var(--color-primary-btn2);
-  padding: 0.75rem 1.25rem;
-  font-size: 1rem;
-  border-radius: 8px;
   transition: transform 0.25s ease, background-color 0.3s ease;
 }
 
@@ -178,11 +190,6 @@
 
 .neumorphic-button {
   background: var(--color-background-blue-faded);
-  border: none;
-  border-radius: 2rem;
-  padding: 0.75rem 1.25rem;
-  font-weight: 600;
-  cursor: pointer;
   box-shadow:
     6px 6px 12px var(--color-background-blue-faded-mild),
     -6px -6px 12px var(--color-background-white);
@@ -197,11 +204,7 @@
 }
 
 .btn-social {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   font-weight: 500;
-  font-size: 0.95rem;
 }
 
 .btn-social:active {

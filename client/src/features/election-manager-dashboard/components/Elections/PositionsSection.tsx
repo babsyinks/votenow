@@ -99,7 +99,10 @@ export const PositionsSection = ({
               value={newPosition}
               onChange={(e) => setNewPosition(e.target.value)}
             />
-            <Button type="submit">Add</Button>
+            <Button type="submit">
+              <Plus aria-hidden="true" />
+              Add
+            </Button>
           </div>
         </form>
         <div className="flex flex-col gap-3">

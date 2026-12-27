@@ -1,4 +1,5 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { Mail } from "lucide-react";
 import ForgotPasswordCommonForm from "features/auth/components/forgotPassword/ForgotPasswordCommonForm";
 import { BlockProps } from "components/ui/Block";
 import { ParagraphProps } from "components/ui/Paragraph";
@@ -75,6 +76,7 @@ describe("ForgotPasswordCommonForm", () => {
     path: "/forgot-password",
     data: { email: "test@example.com" },
     buttonLabel: "Send Reset Link",
+    buttonIcon: Mail,
     clearField: vi.fn(),
     children: <div>Test Child</div>,
   };

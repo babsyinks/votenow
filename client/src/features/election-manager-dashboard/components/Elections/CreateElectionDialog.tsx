@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Plus, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -90,9 +91,11 @@ export const CreateElectionDialog = ({
               onClick={() => onOpenChange(false)}
               className="flex-1"
             >
+              <X aria-hidden="true" />
               Cancel
             </Button>
             <Button type="submit" disabled={isSubmitting} className="flex-1">
+              <Plus aria-hidden="true" />
               {isSubmitting ? "Creating..." : "Create Election"}
             </Button>
           </div>

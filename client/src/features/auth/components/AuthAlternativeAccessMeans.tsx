@@ -31,7 +31,7 @@ export default function AuthAlternativeAccessMeans({
     <Paragraph className="text-sm-r ta-center">
       {question}{" "}
       <Button
-        className="text-blueviolet-mute td-none-with-hover fw-500 bg-transparent"
+        className="link-btn text-blueviolet-mute td-none-with-hover fw-500 bg-transparent"
         onClick={() => navigate(route)}
       >
         {btnLabel}

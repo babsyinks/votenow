@@ -1,3 +1,4 @@
+import { ChartColumn } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
   describeSchedule,
@@ -28,6 +29,7 @@ export const ConcludedPreview = ({
       className="mt-2"
       onClick={() => onOpen(election)}
     >
+      <ChartColumn aria-hidden="true" />
       View results
     </Button>
   </ElectionPreviewCard>

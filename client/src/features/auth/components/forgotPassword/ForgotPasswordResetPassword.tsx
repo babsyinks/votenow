@@ -1,3 +1,4 @@
+import { KeyRound } from "lucide-react";
 import { useState, useEffect, ChangeEvent } from "react";
 import { useParams } from "react-router-dom";
 import useWindowSize from "hooks/useWindowSize";
@@ -43,6 +44,7 @@ export default function ForgotPasswordResetPassword({
         path="/reset-password"
         data={{ resetCode, password }}
         buttonLabel="Update Password"
+        buttonIcon={KeyRound}
         clearField={() => {
           setPassword("");
           setPasswordDup("");

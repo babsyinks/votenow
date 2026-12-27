@@ -3,7 +3,6 @@ import ElectionTimerSettingsButton from "features/timer/components/timerSettings
 import { useDispatch } from "react-redux";
 import { setTimerData } from "features/timer/timerSlice";
 import { useAxios } from "hooks/useAxios";
-import useResponsiveFontSize from "features/timer/hooks/useResponsiveFontSize";
 import { vi, type Mock } from "vitest";
 
 vi.mock("react-redux", () => ({
@@ -12,10 +11,6 @@ vi.mock("react-redux", () => ({
 
 vi.mock("hooks/useAxios", () => ({
   useAxios: vi.fn(),
-}));
-
-vi.mock("features/timer/hooks/useResponsiveFontSize", () => ({
-  default: vi.fn(),
 }));
 
 vi.mock("features/timer/timerSlice", () => ({
@@ -43,7 +38,6 @@ describe("ElectionTimerSettingsButton", () => {
       error: null,
       triggerRequest: mockTriggerRequest,
     });
-    (useResponsiveFontSize as Mock).mockReturnValue("text-lg-r");
 
     triggerSuccessToast = vi.fn();
     triggerFailureToast = vi.fn();

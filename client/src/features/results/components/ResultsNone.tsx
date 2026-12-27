@@ -1,3 +1,4 @@
+import { CircleQuestionMark, House } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Block from "components/ui/Block";
 import Heading from "components/ui/Heading";
@@ -23,12 +24,14 @@ export default function ResultsNone({ heading, content }: ResultsNoneProps) {
       </Heading>
       <Block type="flex-horz-sb">
         <Button className="primary-btn m-20p ml-5p" onClick={() => navigate("/")}>
+          <House aria-hidden="true" />
           Go To Home Page
         </Button>
         <Button
           className="secondary-btn mr-5p"
           onClick={() => navigate("/help")}
         >
+          <CircleQuestionMark aria-hidden="true" />
           Go To Help Page
         </Button>
       </Block>

@@ -1,3 +1,4 @@
+import { Trash2, X } from "lucide-react";
 import type { ReactNode } from "react";
 import {
   AlertDialog,
@@ -39,11 +40,15 @@ export default function DeleteDialog({
           <AlertDialogDescription>{details}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>
+            <X aria-hidden="true" />
+            Cancel
+          </AlertDialogCancel>
           <AlertDialogAction
             className={buttonVariants({ variant: "destructive" })}
             onClick={onConfirm}
           >
+            <Trash2 aria-hidden="true" />
             {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

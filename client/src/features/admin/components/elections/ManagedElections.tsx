@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useManagedElections } from "../../hooks/useManagedElections";
 import styles from "../users/AdminUsers.module.css";
@@ -29,6 +30,7 @@ export default function ManagedElections() {
           />
         </label>
         <button type="submit" className={styles.primary}>
+          <Search size={18} aria-hidden="true" />
           Search
         </button>
       </form>

@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp } from "lucide-react";
 import { ROLE_LABELS } from "../../helpers/managedUserLabels";
 import type {
   ManagedUserOrganization,
@@ -30,6 +31,7 @@ export default function UserOrganizationList({
           const action = isManager
             ? "Demote to user"
             : "Promote to election manager";
+          const ActionIcon = isManager ? ArrowDown : ArrowUp;
           return (
             <li key={organizationId} className={styles.row}>
               <span className={styles.organization}>{name}</span>
@@ -48,6 +50,7 @@ export default function UserOrganizationList({
                   )
                 }
               >
+                <ActionIcon size={18} aria-hidden="true" />
                 {action}
               </button>
             </li>
