@@ -156,7 +156,7 @@ cd source/client
 npm test -- --run
 ```
 
-Check the client's types, which `npm run build` doesn't do:
+Check the client's types. `npm run build` does this first and stops if there are errors:
 
 ```bash
 cd source/client
