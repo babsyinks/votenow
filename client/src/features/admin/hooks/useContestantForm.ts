@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useAxios } from "hooks/useAxios";
-import getOptions from "../helpers/options";
 
 interface NewContestant {
   surname: string;
@@ -13,22 +12,37 @@ interface NewContestant {
 const EMPTY_CONTESTANT: NewContestant = {
   surname: "",
   firstName: "",
-  post: getOptions()[0].optionValue,
+  post: "",
   manifesto: "",
   picture: null,
 };
 
+interface ContestantFormOptions {
+  electionId?: string;
+  /** The positions the contestant can stand for. */
+  positions: string[];
+  /** Called with the position of every contestant that was added. */
+  onAdded: (position: string) => void;
+}
+
 /** Holds the details of a new contestant and adds them to an election. */
-export const useContestantForm = (electionId = "") => {
-  const [contestant, setContestant] = useState(EMPTY_CONTESTANT);
+export const useContestantForm = ({
+  electionId = "",
+  positions,
+  onAdded,
+}: ContestantFormOptions) => {
+  const [details, setDetails] = useState(EMPTY_CONTESTANT);
   const [isSaving, setIsSaving] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const { error, triggerRequest } = useAxios();
+  // The chosen position may have been renamed or removed since, or belong to another election.
+  const post = positions.includes(details.post) ? details.post : "";
+  const contestant: NewContestant = { ...details, post };
   const fullName = `${contestant.firstName} ${contestant.surname}`.trim();
 
   const change = (changes: Partial<NewContestant>) => {
     setSuccessMessage("");
-    setContestant((current) => ({ ...current, ...changes }));
+    setDetails((current) => ({ ...current, ...changes }));
   };
 
   const submit = async () => {
@@ -48,12 +62,14 @@ export const useContestantForm = (electionId = "") => {
     });
     setIsSaving(false);
     if (!added) return;
-    setContestant(EMPTY_CONTESTANT);
+    onAdded(post);
+    setDetails(EMPTY_CONTESTANT);
     setSuccessMessage(`${fullName} was added.`);
   };
 
   return {
     contestant,
+    positions,
     fullName,
     isComplete: Boolean(electionId) && Object.values(contestant).every(Boolean),
     isSaving,

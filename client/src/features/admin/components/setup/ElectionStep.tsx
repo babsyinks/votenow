@@ -1,9 +1,10 @@
-import { ArrowLeft, ArrowRight, Vote } from "lucide-react";
+import { Vote } from "lucide-react";
 import type { ElectionSetup } from "../../hooks/useElectionSetup";
 import adminStyles from "../users/AdminUsers.module.css";
 import CreateElection from "./CreateElection";
 import PickButton from "./PickButton";
 import styles from "./Setup.module.css";
+import StepActions from "./StepActions";
 
 interface ElectionStepProps {
   setup: ElectionSetup;
@@ -44,25 +45,11 @@ export default function ElectionStep({
       </div>
       <hr className={adminStyles.groove} />
       <CreateElection setup={setup} onCreated={onContinue} />
-      <div className={styles.actions}>
-        <button
-          type="button"
-          className={`${adminStyles.secondary} ${adminStyles.back}`}
-          onClick={onBack}
-        >
-          <ArrowLeft size={18} aria-hidden="true" />
-          Back
-        </button>
-        <button
-          type="button"
-          className={`${adminStyles.secondary} ${styles.next}`}
-          disabled={!election}
-          onClick={onContinue}
-        >
-          Continue
-          <ArrowRight size={18} aria-hidden="true" />
-        </button>
-      </div>
+      <StepActions
+        onBack={onBack}
+        onContinue={onContinue}
+        canContinue={Boolean(election)}
+      />
     </div>
   );
 }

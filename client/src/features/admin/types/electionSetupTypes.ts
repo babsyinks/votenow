@@ -8,7 +8,7 @@ export interface SetupOrganization {
 /** An election that contestants can be added to. */
 export type SetupElection = Pick<
   ElectionResponse,
-  "election_id" | "name" | "status"
+  "election_id" | "name" | "status" | "ballot"
 >;
 
 export interface NewOrganization {

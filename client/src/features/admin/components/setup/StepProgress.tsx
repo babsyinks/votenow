@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import type { CSSProperties } from "react";
 import styles from "./Setup.module.css";
 
 export interface Step {
@@ -22,10 +23,11 @@ export default function StepProgress({
   current,
   onSelect,
 }: StepProgressProps) {
+  const stepCount = { "--step-count": steps.length } as CSSProperties;
   const progress = ((current - 1) / (steps.length - 1)) * 100;
 
   return (
-    <div className={styles.progress}>
+    <div className={styles.progress} style={stepCount}>
       <div className={styles.track} aria-hidden="true">
         <div className={styles.trackFill} style={{ width: `${progress}%` }} />
       </div>

@@ -8,10 +8,11 @@ const renderForm = (changes: Partial<ContestantForm> = {}) => {
     contestant: {
       surname: "Obi",
       firstName: "Ada",
-      post: "president",
+      post: "President",
       manifesto: "",
       picture: null,
     },
+    positions: ["President", "Time Keeper"],
     fullName: "Ada Obi",
     isComplete: false,
     isSaving: false,
@@ -31,10 +32,10 @@ describe("AdminFormDetails", () => {
     expect(screen.getByLabelText("Surname")).toHaveValue("Obi");
     expect(screen.getByLabelText("First name")).toHaveValue("Ada");
 
-    fireEvent.change(screen.getByLabelText("Post"), {
-      target: { value: "chief whip" },
+    fireEvent.change(screen.getByLabelText("Position"), {
+      target: { value: "Time Keeper" },
     });
-    expect(change).toHaveBeenCalledWith({ post: "chief whip" });
+    expect(change).toHaveBeenCalledWith({ post: "Time Keeper" });
     fireEvent.change(screen.getByLabelText("Manifesto"), {
       target: { value: "Open budgets" },
     });

@@ -1,28 +1,42 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { vi } from "vitest";
 import AdminFormFieldSelect from "features/admin/components/AdminFormFieldSelect";
-import getOptions from "features/admin/helpers/options";
+
+const renderSelect = (value: string) => {
+  const onChange = vi.fn();
+  render(
+    <AdminFormFieldSelect
+      label="Position"
+      name="post"
+      value={value}
+      onChange={onChange}
+      options={["President", "Time Keeper"]}
+      placeholder="Select a position"
+    />,
+  );
+  return onChange;
+};
 
 describe("AdminFormFieldSelect", () => {
-  it("offers every post and passes on the chosen one", () => {
-    const onChange = vi.fn();
-    render(
-      <AdminFormFieldSelect
-        label="Post"
-        name="post"
-        value="president"
-        onChange={onChange}
-      />,
-    );
-    const select = screen.getByLabelText("Post");
-    expect(select).toHaveValue("president");
-    getOptions().forEach(({ optionLabel }) => {
-      expect(
-        screen.getByRole("option", { name: optionLabel }),
-      ).toBeInTheDocument();
-    });
+  it("offers every option and passes on the chosen one", () => {
+    const onChange = renderSelect("President");
+    const select = screen.getByLabelText("Position");
+    expect(select).toHaveValue("President");
+    expect(
+      screen.getAllByRole("option").map(({ textContent }) => textContent),
+    ).toEqual(["Select a position", "President", "Time Keeper"]);
 
-    fireEvent.change(select, { target: { value: "chief whip" } });
+    fireEvent.change(select, { target: { value: "Time Keeper" } });
     expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the placeholder until something is chosen", () => {
+    renderSelect("");
+    expect(screen.getByLabelText("Position")).toHaveDisplayValue(
+      "Select a position",
+    );
+    expect(
+      screen.getByRole("option", { name: "Select a position" }),
+    ).toBeDisabled();
   });
 });

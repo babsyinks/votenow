@@ -14,7 +14,7 @@ export interface AdminFormDetailsProps {
 
 /** The form for adding a contestant to the chosen election. */
 export default function AdminFormDetails({ form }: AdminFormDetailsProps) {
-  const { contestant, isComplete, isSaving, change } = form;
+  const { contestant, positions, isComplete, isSaving, change } = form;
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -38,8 +38,10 @@ export default function AdminFormDetails({ form }: AdminFormDetailsProps) {
             onChange={(event) => change({ firstName: event.target.value })}
           />
           <AdminFormFieldSelect
-            label="Post"
+            label="Position"
             name="post"
+            options={positions}
+            placeholder="Select a position"
             value={contestant.post}
             onChange={(event) => change({ post: event.target.value })}
           />

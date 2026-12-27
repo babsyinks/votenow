@@ -1,5 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import axios, { type InternalAxiosRequestConfig } from "axios";
 import { Provider } from "react-redux";
 import { vi } from "vitest";
@@ -13,13 +13,24 @@ const ORGANIZATIONS = [
   { organization_id: "o2", name: "Chess Club" },
 ];
 const ELECTIONS = [
-  { election_id: "e1", name: "Executive Council", status: "inActive" },
+  {
+    election_id: "e1",
+    name: "Executive Council",
+    status: "inActive",
+    ballot: [{ position: "president", contestants: [] }],
+  },
   {
     election_id: "e2",
     name: "Sports Captains",
     status: "active_election_ended",
+    ballot: [],
   },
-  { election_id: "e3", name: "Board", status: "active_election_live" },
+  {
+    election_id: "e3",
+    name: "Board",
+    status: "active_election_live",
+    ballot: [],
+  },
 ];
 
 let requests: {
@@ -77,17 +88,28 @@ const chooseOrganization = async () => {
   await click("Continue");
 };
 
-const openContestantForm = async () => {
+const openPositions = async (election = /^Executive Council/) => {
   await chooseOrganization();
-  await click(/^Executive Council/);
+  await click(election);
   await click("Continue");
 };
 
-const fillContestantForm = ({ keepPost = false } = {}) => {
+const openContestantForm = async () => {
+  await openPositions();
+  await click("Add Vice President");
+  await click("Continue");
+};
+
+const listedPositions = () =>
+  within(screen.getByRole("list", { name: "Positions" }))
+    .getAllByRole("listitem")
+    .map(({ textContent }) => textContent);
+
+const fillContestantForm = () => {
   const picture = new File(["face"], "ada.png", { type: "image/png" });
   type("Surname", "Obi");
   type("First name", "Ada");
-  if (!keepPost) type("Post", "vice president");
+  type("Position", "Vice President");
   type("Manifesto", "Open budgets");
   fireEvent.change(screen.getByLabelText("Choose a picture"), {
     target: { files: [picture] },
@@ -160,7 +182,7 @@ describe("Admin", () => {
     expect(Object.fromEntries(data as FormData)).toEqual({
       surname: "Obi",
       firstName: "Ada",
-      post: "vice president",
+      post: "Vice President",
       manifesto: "Open budgets",
       picture,
       election_id: "e1",
@@ -169,23 +191,86 @@ describe("Admin", () => {
     expect(screen.getByText("Choose a picture")).toBeInTheDocument();
   });
 
-  it("saves an untouched post the same way as one picked from the list", async () => {
-    await openContestantForm();
-    const post = screen.getByLabelText<HTMLSelectElement>("Post");
-    const shownPost = post.value;
-    fillContestantForm();
-    type("Post", shownPost);
-    await click("Add contestant");
-    await screen.findByText("Ada Obi was added.");
+  it("asks for a position before contestants can be added", async () => {
+    await openPositions(/^Sports Captains/);
+    expect(
+      screen.getByRole("heading", { name: "Add the positions" }),
+    ).toHaveFocus();
+    expect(screen.getByRole("button", { name: /^Contestant/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
 
-    // The form is cleared by now, so this post is the default one.
-    fillContestantForm({ keepPost: true });
+    type("New position", " Time Keeper ");
+    await click("Add");
+    await click("Add Treasurer");
+    expect(listedPositions()).toEqual(["Time Keeper", "Treasurer"]);
+    expect(
+      screen.queryByRole("button", { name: "Add Treasurer" }),
+    ).not.toBeInTheDocument();
+
+    await click("Continue");
+    expect(
+      within(screen.getByLabelText("Position"))
+        .getAllByRole("option")
+        .map(({ textContent }) => textContent),
+    ).toEqual(["Select a position", "Time Keeper", "Treasurer"]);
+  });
+
+  it("renames and removes positions, except those with contestants", async () => {
+    await openPositions();
+    expect(listedPositions()).toEqual(["presidentHas contestants"]);
+    expect(
+      screen.queryByRole("button", { name: "Remove president" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Add President" }),
+    ).not.toBeInTheDocument();
+
+    await click("Add Treasurer");
+    await click("Rename Treasurer");
+    type("New name for Treasurer", "President");
+    await click("Save name");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "This position already exists",
+    );
+    type("New name for Treasurer", "Bursar");
+    await click("Save name");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(listedPositions()).toEqual(["presidentHas contestants", "Bursar"]);
+
+    await click("Remove Bursar");
+    expect(listedPositions()).toEqual(["presidentHas contestants"]);
+  });
+
+  it("locks a position once a contestant was added to it", async () => {
+    await openContestantForm();
+    fillContestantForm();
     await click("Add contestant");
     await screen.findByText("Ada Obi was added.");
-    const savedPosts = requests
-      .filter(({ data }) => data instanceof FormData)
-      .map(({ data }) => (data as FormData).get("post"));
-    expect(savedPosts).toEqual(["president", "president"]);
+    expect(screen.getByLabelText("Position")).toHaveValue("");
+
+    await click(/^Positions/);
+    expect(
+      screen.queryByRole("button", { name: "Rename Vice President" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps each election's positions apart", async () => {
+    await openContestantForm();
+    type("Position", "Vice President");
+
+    await click(/^Election/);
+    await click(/^Sports Captains/);
+    expect(screen.getByRole("button", { name: /^Contestant/ })).toBeDisabled();
+    await click("Continue");
+    await click("Add Vice Chairman");
+    await click("Continue");
+    expect(screen.getByLabelText("Position")).toHaveValue("");
+
+    await click(/^Election/);
+    await click(/^Executive Council/);
+    await click("Continue");
+    expect(listedPositions()).toHaveLength(2);
+    expect(screen.getByText("Vice President")).toBeInTheDocument();
   });
 
   it("keeps the contestant's details when they could not be added", async () => {
@@ -211,7 +296,15 @@ describe("Admin", () => {
     type("New election name", "Treasurer Vote");
     await click("Create election");
     expect(
-      await screen.findByRole("heading", { name: "Add a contestant" }),
+      await screen.findByRole("heading", { name: "Add the positions" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("list", { name: "Positions" }),
+    ).not.toBeInTheDocument();
+    await click("Add Treasurer");
+    await click("Continue");
+    expect(
+      screen.getByRole("heading", { name: "Add a contestant" }),
     ).toBeInTheDocument();
     expect(requests.filter(({ method }) => method === "post")).toEqual([
       expect.objectContaining({

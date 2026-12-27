@@ -1,0 +1,60 @@
+import { vi } from "vitest";
+import { createPositionEditor } from "../positionEditor";
+
+const createEditor = (positions: string[]) => {
+  const onChange = vi.fn();
+  const onProblem = vi.fn();
+  const editor = createPositionEditor({ positions, onChange, onProblem });
+  return { ...editor, onChange, onProblem };
+};
+
+describe("createPositionEditor", () => {
+  it("adds, renames and removes positions without moving the others", () => {
+    const editor = createEditor(["President", "Time Keeper", "Treasurer"]);
+    expect(editor.add("Librarian")).toBe(true);
+    expect(editor.onChange).toHaveBeenLastCalledWith([
+      "President",
+      "Time Keeper",
+      "Treasurer",
+      "Librarian",
+    ]);
+    expect(editor.rename("Time Keeper", "Timekeeper")).toBe(true);
+    expect(editor.onChange).toHaveBeenLastCalledWith([
+      "President",
+      "Timekeeper",
+      "Treasurer",
+    ]);
+    editor.remove("Time Keeper");
+    expect(editor.onChange).toHaveBeenLastCalledWith([
+      "President",
+      "Treasurer",
+    ]);
+    expect(editor.onProblem).not.toHaveBeenCalled();
+  });
+
+  it("refuses names that are empty or taken, however they are capitalized", () => {
+    const editor = createEditor(["President", "Treasurer"]);
+    expect(editor.add("")).toBe(false);
+    expect(editor.onProblem).toHaveBeenLastCalledWith(
+      "Position name cannot be empty",
+    );
+    expect(editor.add("PRESIDENT")).toBe(false);
+    expect(editor.rename("Treasurer", "president")).toBe(false);
+    expect(editor.onProblem).toHaveBeenLastCalledWith(
+      "This position already exists",
+    );
+    expect(editor.onChange).not.toHaveBeenCalled();
+  });
+
+  it("lets a position's own capitalization be changed", () => {
+    const editor = createEditor(["time keeper"]);
+    expect(editor.rename("time keeper", "Time Keeper")).toBe(true);
+    expect(editor.onChange).toHaveBeenCalledWith(["Time Keeper"]);
+  });
+
+  it("offers only the common positions that aren't listed yet", () => {
+    const { commonPositions } = createEditor(["vice president"]);
+    expect(commonPositions).toContain("President");
+    expect(commonPositions).not.toContain("Vice President");
+  });
+});

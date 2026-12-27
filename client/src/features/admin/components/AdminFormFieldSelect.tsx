@@ -1,17 +1,21 @@
 import AdminFormFieldGroup from "./AdminFormFieldGroup";
 import styles from "./users/AdminUsers.module.css";
-import getOptions from "../helpers/options";
 import type { AdminFormFieldBaseProps } from "../types/adminFormFieldTypes";
 
-export type AdminFormFieldSelectProps =
-  AdminFormFieldBaseProps<HTMLSelectElement>;
+export interface AdminFormFieldSelectProps extends AdminFormFieldBaseProps<HTMLSelectElement> {
+  options: string[];
+  /** What to show until something is chosen. */
+  placeholder: string;
+}
 
-/** Renders the list of posts to choose from, with its label. */
+/** Renders a list of options to choose from, with its label. */
 export default function AdminFormFieldSelect({
   label,
   name,
   value,
   onChange,
+  options,
+  placeholder,
 }: AdminFormFieldSelectProps) {
   return (
     <AdminFormFieldGroup label={label} name={name}>
@@ -22,9 +26,12 @@ export default function AdminFormFieldSelect({
         onChange={onChange}
         className={styles.input}
       >
-        {getOptions().map(({ optionLabel, optionValue }) => (
-          <option key={optionValue} value={optionValue}>
-            {optionLabel}
+        <option value="" disabled>
+          {placeholder}
+        </option>
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
           </option>
         ))}
       </select>

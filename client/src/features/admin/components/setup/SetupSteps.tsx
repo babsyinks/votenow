@@ -2,65 +2,67 @@ import { useRef, useState, type ReactNode } from "react";
 import type { ElectionSetup } from "../../hooks/useElectionSetup";
 import ElectionStep from "./ElectionStep";
 import OrganizationStep from "./OrganizationStep";
-import StepProgress from "./StepProgress";
+import StepProgress, { type Step } from "./StepProgress";
 import styles from "./Setup.module.css";
+
+interface StepNavigation {
+  onBack: () => void;
+  onContinue: () => void;
+}
+
+export interface SetupStep extends Step {
+  title: string;
+  render: (navigation: StepNavigation) => ReactNode;
+}
 
 interface SetupStepsProps {
   setup: ElectionSetup;
-  /** The step that comes after choosing the organization and election. */
-  lastStep: { title: string; label: string; value: string };
-  /** What the last step shows. */
-  children: ReactNode;
+  /** The page's own steps, which come after choosing the organization and election. */
+  pageSteps: SetupStep[];
 }
 
-/** Takes admins from an organization to one of its elections, then to the page's own last step. */
-export default function SetupSteps({
-  setup,
-  lastStep,
-  children,
-}: SetupStepsProps) {
-  const [step, setStep] = useState(1);
+/** Takes admins from an organization to one of its elections, then through the page's own steps. */
+export default function SetupSteps({ setup, pageSteps }: SetupStepsProps) {
+  const [current, setCurrent] = useState(1);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const { organization, election } = setup;
 
   const goTo = (next: number) => {
-    setStep(next);
+    setCurrent(next);
     titleRef.current?.focus();
   };
 
-  const steps = [
+  const steps: SetupStep[] = [
     {
       title: "Choose an organization",
       label: "Organization",
       value: organization?.name ?? "Not chosen yet",
       isReachable: true,
+      render: ({ onContinue }) => (
+        <OrganizationStep setup={setup} onContinue={onContinue} />
+      ),
     },
     {
       title: "Choose an election",
       label: "Election",
       value: election?.name ?? "Not chosen yet",
       isReachable: Boolean(organization),
+      render: (navigation) => <ElectionStep setup={setup} {...navigation} />,
     },
-    { ...lastStep, isReachable: Boolean(election) },
+    ...pageSteps,
   ];
+  const { title, render } = steps[current - 1];
 
   return (
     <main className={styles.panel}>
-      <StepProgress steps={steps} current={step} onSelect={goTo} />
+      <StepProgress steps={steps} current={current} onSelect={goTo} />
       <h1 ref={titleRef} tabIndex={-1} className={styles.title}>
-        {steps[step - 1].title}
+        {title}
       </h1>
-      {step === 1 && (
-        <OrganizationStep setup={setup} onContinue={() => goTo(2)} />
-      )}
-      {step === 2 && (
-        <ElectionStep
-          setup={setup}
-          onBack={() => goTo(1)}
-          onContinue={() => goTo(3)}
-        />
-      )}
-      {step === 3 && children}
+      {render({
+        onBack: () => goTo(current - 1),
+        onContinue: () => goTo(current + 1),
+      })}
     </main>
   );
 }

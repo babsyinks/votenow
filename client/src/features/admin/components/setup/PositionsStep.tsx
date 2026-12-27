@@ -1,0 +1,68 @@
+import { useState } from "react";
+import { createPositionEditor } from "features/election-manager-dashboard/helpers/positionEditor";
+import type { ElectionPositions } from "../../hooks/useElectionPositions";
+import adminStyles from "../users/AdminUsers.module.css";
+import AddPosition from "./AddPosition";
+import PositionRow from "./PositionRow";
+import styles from "./Positions.module.css";
+import setupStyles from "./Setup.module.css";
+import StepActions from "./StepActions";
+
+interface PositionsStepProps {
+  electionPositions: ElectionPositions;
+  onBack: () => void;
+  onContinue: () => void;
+}
+
+/** Lists what people can stand for in the election, before its contestants are added. */
+export default function PositionsStep({
+  electionPositions,
+  onBack,
+  onContinue,
+}: PositionsStepProps) {
+  const [problem, setProblem] = useState("");
+  const { positions, isLocked, setPositions } = electionPositions;
+  const editor = createPositionEditor({
+    positions,
+    onChange: (changed) => {
+      setProblem("");
+      setPositions(changed);
+    },
+    onProblem: setProblem,
+  });
+
+  return (
+    <div className={setupStyles.stack}>
+      <p className={`${adminStyles.hint} ${setupStyles.status}`}>
+        What people can stand for. A position is saved once it has a contestant.
+      </p>
+      {positions.length > 0 && (
+        <ul className={styles.list} aria-label="Positions">
+          {positions.map((position) => (
+            <PositionRow
+              key={position}
+              position={position}
+              isLocked={isLocked(position)}
+              onRename={(name) => editor.rename(position, name)}
+              onRemove={() => editor.remove(position)}
+            />
+          ))}
+        </ul>
+      )}
+      {problem && (
+        <p role="alert" className={adminStyles.error}>
+          {problem}
+        </p>
+      )}
+      <AddPosition
+        commonPositions={editor.commonPositions}
+        onAdd={editor.add}
+      />
+      <StepActions
+        onBack={onBack}
+        onContinue={onContinue}
+        canContinue={positions.length > 0}
+      />
+    </div>
+  );
+}

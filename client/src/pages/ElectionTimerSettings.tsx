@@ -12,15 +12,17 @@ export default function ElectionTimerSettings() {
   return (
     <SetupSteps
       setup={setup}
-      lastStep={{
-        title: "Set the election schedule",
-        label: "Schedule",
-        value: timer.startDate
-          ? format(timer.startDate, "d MMM yyyy")
-          : "Not set yet",
-      }}
-    >
-      <ElectionTimerSettingsStep timer={timer} />
-    </SetupSteps>
+      pageSteps={[
+        {
+          title: "Set the election schedule",
+          label: "Schedule",
+          value: timer.startDate
+            ? format(timer.startDate, "d MMM yyyy")
+            : "Not set yet",
+          isReachable: Boolean(setup.election),
+          render: () => <ElectionTimerSettingsStep timer={timer} />,
+        },
+      ]}
+    />
   );
 }

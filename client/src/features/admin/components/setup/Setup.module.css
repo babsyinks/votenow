@@ -68,7 +68,7 @@
   margin-left: auto;
 }
 
-/* The three knobs on their groove */
+/* The knobs on their groove, which runs from the middle of the first to that of the last */
 .progress {
   position: relative;
 }
@@ -76,8 +76,8 @@
 .track {
   position: absolute;
   top: 23px;
-  right: 16.66%;
-  left: 16.66%;
+  right: calc(50% / var(--step-count));
+  left: calc(50% / var(--step-count));
   height: 10px;
   padding: 3px 0;
   border-radius: 10px;
@@ -94,7 +94,7 @@
 .steps {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--step-count), minmax(0, 1fr));
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -236,5 +236,19 @@
 @media (max-width: 560px) {
   .panel {
     padding: 32px 20px;
+  }
+
+  /* Leaves room for four steps side by side. */
+  .progress {
+    margin: 0 -12px;
+  }
+
+  .steps {
+    gap: 4px;
+  }
+
+  .stepLabel,
+  .stepValue {
+    font-size: 0.8125rem;
   }
 }

@@ -11,7 +11,7 @@ import {
 } from "features/election-manager-dashboard/components/ui/Card";
 import { Input } from "features/election-manager-dashboard/components/ui/Input";
 import { Label } from "features/election-manager-dashboard/components/ui/Label";
-import { COMMON_POSITIONS } from "features/election-manager-dashboard/helpers/commonPositions";
+import { createPositionEditor } from "features/election-manager-dashboard/helpers/positionEditor";
 import { PositionItem } from "./PositionItem";
 
 interface PositionsSectionProps {
@@ -28,39 +28,15 @@ export const PositionsSection = ({
 }: PositionsSectionProps) => {
   const [newPosition, setNewPosition] = useState("");
 
-  /** Says what is wrong with a position's name, if anything. */
-  const isValid = (name: string, otherPositions: string[]) => {
-    const isTaken = otherPositions.some(
-      (position) => position.toLowerCase() === name.toLowerCase(),
-    );
-    if (!name) toast.error("Position name cannot be empty");
-    else if (isTaken) toast.error("This position already exists");
-    return Boolean(name) && !isTaken;
-  };
-
-  const addPosition = (name: string) => {
-    if (!isValid(name, positions)) return;
-    onPositionsChange([...positions, name]);
-  };
-
-  const renamePosition = (position: string, name: string) => {
-    if (
-      !isValid(
-        name,
-        positions.filter((other) => other !== position),
-      )
-    ) {
-      return false;
-    }
-    onPositionsChange(
-      positions.map((other) => (other === position ? name : other)),
-    );
-    return true;
-  };
+  const editor = createPositionEditor({
+    positions,
+    onChange: onPositionsChange,
+    onProblem: (message) => toast.error(message),
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    addPosition(newPosition.trim());
+    editor.add(newPosition.trim());
     setNewPosition("");
   };
 
@@ -81,12 +57,8 @@ export const PositionsSection = ({
                 key={position}
                 position={position}
                 isLocked={lockedPositions.includes(position)}
-                onRename={(name) => renamePosition(position, name)}
-                onRemove={() =>
-                  onPositionsChange(
-                    positions.filter((other) => other !== position),
-                  )
-                }
+                onRename={(name) => editor.rename(position, name)}
+                onRemove={() => editor.remove(position)}
               />
             ))}
           </ul>
@@ -108,20 +80,18 @@ export const PositionsSection = ({
         <div className="flex flex-col gap-3">
           <h3 className="text-sm font-bold">Common positions</h3>
           <div className="flex flex-wrap gap-2">
-            {COMMON_POSITIONS.filter((name) => !positions.includes(name)).map(
-              (name) => (
-                <Button
-                  key={name}
-                  variant="outline"
-                  size="sm"
-                  aria-label={`Add ${name}`}
-                  onClick={() => addPosition(name)}
-                >
-                  <Plus aria-hidden="true" />
-                  {name}
-                </Button>
-              ),
-            )}
+            {editor.commonPositions.map((name) => (
+              <Button
+                key={name}
+                variant="outline"
+                size="sm"
+                aria-label={`Add ${name}`}
+                onClick={() => editor.add(name)}
+              >
+                <Plus aria-hidden="true" />
+                {name}
+              </Button>
+            ))}
           </div>
         </div>
       </CardContent>

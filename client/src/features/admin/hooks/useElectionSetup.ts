@@ -77,7 +77,7 @@ export const useElectionSetup = () => {
       },
     });
     if (!created) return false;
-    const added: SetupElection = { ...created, status: "inActive" };
+    const added: SetupElection = { ...created, status: "inActive", ballot: [] };
     setElections((current) => [...(current ?? []), added]);
     setElection(added);
     toast.success("Election created successfully.");
