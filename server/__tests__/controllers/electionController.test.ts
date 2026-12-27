@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 
 import * as electionController from "../../controllers/electionController";
 import type { AuthenticatedRequest } from "../../controllers/electionController";
+import type { UserAttributesWithRoles } from "../../models/user";
 import { electionManagementService, electionService } from "../../services";
 
 jest.mock("../../services", () => ({
@@ -20,7 +21,7 @@ describe("electionController", () => {
   let next: NextFunction;
 
   beforeEach(() => {
-    req = { body: {}, file: {} as any, user: {} };
+    req = { body: {}, file: {} as Express.Multer.File, user: {} };
     res = {
       json: jest.fn().mockReturnThis(),
       status: jest.fn().mockReturnThis(),
@@ -102,7 +103,11 @@ describe("electionController", () => {
 
   describe("getElectionDetails", () => {
     it("should return election summary with user info", async () => {
-      req.user = { user_id: "5", username: "john", role: "voter" } as any;
+      req.user = {
+        user_id: "5",
+        username: "john",
+        role: "user",
+      } as UserAttributesWithRoles;
       req.query = { electionId: "election-1" };
       (electionService.getElectionSummary as jest.Mock).mockResolvedValue({
         totalVotes: 100,
@@ -121,7 +126,7 @@ describe("electionController", () => {
         electionData: { totalVotes: 100 },
         userId: "5",
         username: "john",
-        role: "voter",
+        role: "user",
       });
     });
 

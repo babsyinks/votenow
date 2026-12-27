@@ -25,11 +25,15 @@ jest.mock("../../helpers/electionHelpers", () => ({
 
 describe("electionService", () => {
   let electionService: ReturnType<typeof createElectionService>;
-  let electionVotersService: any;
-  let votesService: any;
-  let contestantsService: any;
-  let timerService: any;
-  let ElectionModel: any;
+  let electionVotersService: { canVote: jest.Mock };
+  let votesService: { getAllVotes: jest.Mock; castVote: jest.Mock };
+  let contestantsService: {
+    createContestant: jest.Mock;
+    findContestantById: jest.Mock;
+    getAllContestants: jest.Mock;
+  };
+  let timerService: { findTimerByElectionId: jest.Mock };
+  let ElectionModel: { findAll: jest.Mock; findOne: jest.Mock };
 
   beforeEach(() => {
     electionVotersService = { canVote: jest.fn().mockResolvedValue(true) };
@@ -61,7 +65,7 @@ describe("electionService", () => {
       contestantsService,
       timerService,
       ElectionModel,
-    });
+    } as unknown as Parameters<typeof createElectionService>[0]);
   });
 
   describe("createContestant", () => {

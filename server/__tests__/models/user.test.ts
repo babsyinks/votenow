@@ -1,6 +1,7 @@
 import { Sequelize } from "sequelize";
 
 import { Organization } from "../../models/organization";
+import type { Models } from "../../models/types/models";
 import { User } from "../../models/user";
 import { Votes } from "../../models/votes";
 
@@ -111,7 +112,7 @@ describe("User Model", () => {
       Organization,
       Votes,
       UserOrganization: "user_organizations",
-    } as any);
+    } as unknown as Models);
 
     expect(User.associations.Organizations).toBeDefined();
     expect(User.associations.Votes).toBeDefined();

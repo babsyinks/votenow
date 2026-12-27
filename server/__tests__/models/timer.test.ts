@@ -2,6 +2,7 @@ import { Sequelize } from "sequelize";
 
 import { Election } from "../../models/election";
 import { Timer } from "../../models/timer";
+import type { Models } from "../../models/types/models";
 
 describe("Timer Model", () => {
   let sequelize: Sequelize;
@@ -72,7 +73,7 @@ describe("Timer Model", () => {
     Timer.initModel(sequelize);
     Election.initModel(sequelize);
 
-    Timer.associate({ Election } as any);
+    Timer.associate({ Election } as Models);
 
     const assoc = Timer.associations;
     expect(assoc.Election).toBeDefined();

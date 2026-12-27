@@ -11,7 +11,7 @@ import AuthButton from "../AuthButton";
 
 export interface ForgotPasswordCommonFormProps {
   path: string;
-  data: Record<string, any>;
+  data: Record<string, string | undefined>;
   buttonLabel: string;
   buttonIcon: LucideIcon;
   buttonDisabled?: boolean;

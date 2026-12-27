@@ -14,8 +14,8 @@ interface ContestantButtonManifestoTemplateProps {
 }
 
 /**
- * This component is a template for manifesto buttons. It renders a manifesto button and sets behaviour
- * and appearance based on the passed props.
+ * This component is a template for manifesto buttons. It renders a manifesto button and sets
+ * behaviour and appearance based on the passed props.
  */
 const ContestantButtonManifestoTemplate: React.FC<
   ContestantButtonManifestoTemplateProps

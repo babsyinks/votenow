@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from "express";
+import { Request, Response } from "express";
 
 import {
   requestSignUpCode,
@@ -82,7 +82,7 @@ describe("authController", () => {
 
   describe("requestSignUpCode", () => {
     it("should send signup code if email is valid and user doesn't exist", async () => {
-      (req.body as any).email = "test@example.com";
+      req.body.email = "test@example.com";
       (authService.getUserByEmail as jest.Mock).mockResolvedValue(null);
       (authService.createSignupCode as jest.Mock).mockResolvedValue("123456");
 

@@ -20,12 +20,12 @@ describe("codeService", () => {
   type CodeType = Models["Code"];
 
   let Code: CodeType;
-  let codeService: any;
+  let codeService: ReturnType<typeof createCodeService>;
   const mockedGenerateRandomDigitsCode = jest.mocked(generateRandomDigitsCode);
   const mockedGetHashedDigitCode = jest.mocked(getHashedDigitCode);
   const mockedGenerateRandomHexCode = jest.mocked(generateRandomHexCode);
   const mockedGetHashedHexCode = jest.mocked(getHashedHexCode);
-  let mockedCodeFindOne: any;
+  let mockedCodeFindOne: jest.Mock;
 
   beforeEach(() => {
     Code = {
@@ -33,7 +33,7 @@ describe("codeService", () => {
       findOne: jest.fn(),
     } as unknown as CodeType;
     codeService = createCodeService(Code);
-    mockedCodeFindOne = jest.mocked(Code.findOne);
+    mockedCodeFindOne = Code.findOne as jest.Mock;
     jest.clearAllMocks();
   });
 

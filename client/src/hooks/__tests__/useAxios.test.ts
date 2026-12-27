@@ -15,8 +15,8 @@ const mockedAxios = axios as Mocked<typeof axios>;
 describe("useAxios hook", () => {
   let dispatchMock: Mock;
   let cancelMock: Mock;
-  let interceptorSuccessFn: (res: { data: { message: string } }) => any;
-  let interceptorReject: (err: any) => any;
+  let interceptorSuccessFn: (res: { data: { message: string } }) => unknown;
+  let interceptorReject: (err: unknown) => Promise<unknown>;
   let useResponseMock: Mock;
 
   beforeEach(() => {
@@ -42,7 +42,9 @@ describe("useAxios hook", () => {
       return 123;
     });
 
-    mockedAxios.isCancel = vi.fn((_value?: any) => false) as any;
+    mockedAxios.isCancel = vi.fn(
+      () => false,
+    ) as unknown as typeof mockedAxios.isCancel;
   });
 
   afterEach(() => {
@@ -101,12 +103,7 @@ describe("useAxios hook", () => {
     renderHook(() => useAxios());
 
     await act(async () => {
-      try {
-        await interceptorReject(errorObject);
-      } catch (err) {
-        // eslint-disable-next-line vi/no-conditional-expect
-        expect(err).toBe(errorObject);
-      }
+      await expect(interceptorReject(errorObject)).rejects.toBe(errorObject);
     });
   });
 
@@ -139,15 +136,12 @@ describe("useAxios hook", () => {
     renderHook(() => useAxios());
 
     await act(async () => {
-      try {
-        await interceptorReject({
+      await expect(
+        interceptorReject({
           config: originalRequest,
           response: { status: 401 },
-        });
-      } catch (err) {
-        // eslint-disable-next-line vi/no-conditional-expect
-        expect(err).toBe(refreshError);
-      }
+        }),
+      ).rejects.toBe(refreshError);
     });
 
     expect(mockedAxios.post).toHaveBeenCalledWith("/api/v1/token/refresh");
@@ -285,9 +279,6 @@ describe("useAxios hook", () => {
       headers: {},
       config: originalRequest,
     };
-    function asMock<T extends (...args: any[]) => any>(fn: T) {
-      return fn as unknown as Mock;
-    }
     // 1. First call to mockedAxios.request will simulate a 401
     mockedAxios.request.mockRejectedValueOnce(firstError);
 
@@ -295,7 +286,7 @@ describe("useAxios hook", () => {
     mockedAxios.post.mockResolvedValueOnce({});
 
     // 3. axios (function call used for retry) must also return success
-    asMock(axios).mockResolvedValueOnce(retriedResponse); // axios(originalRequest)
+    (axios as unknown as Mock).mockResolvedValueOnce(retriedResponse); // axios(originalRequest)
 
     useResponseMock.mockImplementation((success, error) => {
       interceptorReject = error;
@@ -313,10 +304,10 @@ describe("useAxios hook", () => {
     // Simulate Axios invoking the response interceptor with a 401
     let retryResult!: { data: { user: string } };
     await act(async () => {
-      retryResult = await interceptorReject({
+      retryResult = (await interceptorReject({
         config: { ...originalRequest },
         response: { status: 401 },
-      });
+      })) as typeof retryResult;
     });
 
     expect(retryResult.data).toEqual({ user: "retried" });
@@ -355,8 +346,8 @@ describe("useAxios hook", () => {
     const { result } = renderHook(() => useAxios());
 
     await act(async () => {
-      // triggerRequest will call initCancelToken which will set cancelSourceRef.current = undefined,
-      // then makeRequest will throw; triggerRequest catches it and returns null
+      // triggerRequest will call initCancelToken which will set cancelSourceRef.current =
+      // undefined, then makeRequest will throw; triggerRequest catches it and returns null
       const data = await result.current.triggerRequest({
         params: { url: "/no-token", method: "get" },
       });

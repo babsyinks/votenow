@@ -70,19 +70,19 @@ describe("ElectivePositionDetails", () => {
     contestants = [...mockContestants];
 
     mockedGetAllVotesInACategory.mockImplementation((pos: string) => {
-      return (_state: any) => {
+      return () => {
         return pos === "President" ? mockVotes : [];
       };
     });
 
     mockedGetAllContestantsInCategory.mockImplementation((pos: string) => {
-      return (_state: any) => {
+      return () => {
         return pos === "President" ? contestants : [];
       };
     });
 
-    mockedUseSelector.mockImplementation((selector: any) =>
-      selector(undefined),
+    mockedUseSelector.mockImplementation(
+      (selector: (state: unknown) => unknown) => selector(undefined),
     );
   });
 
@@ -154,16 +154,16 @@ describe("ElectivePositionDetails", () => {
   });
 
   it("falls back to empty arrays when selectors return undefined", () => {
-    mockedGetAllVotesInACategory.mockImplementation((_pos: string) => {
+    mockedGetAllVotesInACategory.mockImplementation(() => {
       return () => undefined;
     });
 
-    mockedGetAllContestantsInCategory.mockImplementation((_pos: string) => {
+    mockedGetAllContestantsInCategory.mockImplementation(() => {
       return () => undefined;
     });
 
-    mockedUseSelector.mockImplementation((selector: any) =>
-      selector(undefined),
+    mockedUseSelector.mockImplementation(
+      (selector: (state: unknown) => unknown) => selector(undefined),
     );
 
     render(<ElectivePositionDetails {...mockProps} />);

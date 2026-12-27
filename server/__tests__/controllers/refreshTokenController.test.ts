@@ -30,7 +30,7 @@ describe("refreshTokenController", () => {
     const mockUser = { user_id: "1" };
     const mockAccessToken = "newAccessToken";
 
-    (req.cookies as any).refresh_token = "validRefreshToken";
+    req.cookies = { refresh_token: "validRefreshToken" };
     (jwt.verify as jest.Mock).mockReturnValue({ user: mockUser });
     (generateAccessToken as jest.Mock).mockReturnValue(mockAccessToken);
     (setAccessTokenOnCookie as jest.Mock).mockReturnValue(res);
@@ -63,7 +63,7 @@ describe("refreshTokenController", () => {
   });
 
   it("should call generateCustomError if refresh token is invalid", () => {
-    (req.cookies as any).refresh_token = "invalidToken";
+    req.cookies = { refresh_token: "invalidToken" };
     (jwt.verify as jest.Mock).mockReturnValue(null);
 
     refreshToken(req as Request, res as Response, next as NextFunction);
@@ -81,7 +81,7 @@ describe("refreshTokenController", () => {
 
   it("should call next(err) if jwt.verify throws", () => {
     const mockError = new Error("JWT verification failed");
-    (req.cookies as any).refresh_token = "token";
+    req.cookies = { refresh_token: "token" };
     (jwt.verify as jest.Mock).mockImplementation(() => {
       throw mockError;
     });
@@ -93,7 +93,7 @@ describe("refreshTokenController", () => {
 
   it("should call next(err) if setAccessTokenOnCookie throws", () => {
     const mockError = new Error("Cookie set failed");
-    (req.cookies as any).refresh_token = "validToken";
+    req.cookies = { refresh_token: "validToken" };
     (jwt.verify as jest.Mock).mockReturnValue({ user: { user_id: "1" } });
     (generateAccessToken as jest.Mock).mockReturnValue("accessToken");
     (setAccessTokenOnCookie as jest.Mock).mockImplementation(() => {

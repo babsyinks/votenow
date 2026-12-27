@@ -1,7 +1,7 @@
-import React from "react";
 import "./MainHeader.css";
 import BrandLogo from "components/ui/BrandLogo";
 import SignOutButton from "features/auth/components/SignOutButton";
+import React from "react";
 
 interface MainHeaderProps {
   userIsAuthenticated?: boolean;

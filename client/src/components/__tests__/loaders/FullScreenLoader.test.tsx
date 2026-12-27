@@ -24,7 +24,6 @@ describe("FullScreenLoader", () => {
     render(<FullScreenLoader />);
 
     const overlay = screen.getByRole("status");
-    // eslint-disable-next-line testing-library/no-node-access
     const spinner = overlay.querySelector(`.${styles.loaderSpinner}`);
     const text = screen.getByText(/Loading your experience/i);
 

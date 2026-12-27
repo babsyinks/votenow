@@ -29,7 +29,7 @@ export function SidebarProvider({
     (value: boolean) => {
       onOpenChange?.(value);
       _setOpen(value);
-      // eslint-disable-next-line max-len
+
       document.cookie = `${SIDEBAR_COOKIE_NAME}=${value}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
     },
     [onOpenChange],

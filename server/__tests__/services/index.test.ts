@@ -1,7 +1,7 @@
 describe("services index.js", () => {
-  let services: any;
+  let services: typeof import("../../services");
 
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.resetModules();
 
     jest.mock("../../models", () => ({
@@ -51,7 +51,7 @@ describe("services index.js", () => {
       jest.fn(() => ({ userManagementService: true })),
     );
 
-    services = require("../../services");
+    services = await import("../../services");
   });
 
   it("should export votesService", () => {

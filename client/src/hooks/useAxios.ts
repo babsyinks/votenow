@@ -10,19 +10,25 @@ interface ErrorState {
   message: string;
 }
 
+/** What a failed request may say about itself. The server puts its message in one of two places. */
+interface RequestError {
+  message?: string;
+  response?: { data?: { message?: string; error?: { message?: string } } };
+}
+
 interface TriggerRequestArgs {
   params: AxiosRequestConfig;
   useDefaultJsonHeader?: boolean;
 }
 
-export interface UseAxiosReturn<T = any> {
+export interface UseAxiosReturn<T = unknown> {
   response: T | null;
   error: ErrorState | null;
   triggerRequest: (args: TriggerRequestArgs) => Promise<T | null>;
   clearError: () => void;
 }
 
-export const useAxios = <T = any>(): UseAxiosReturn<T> => {
+export const useAxios = <T = unknown>(): UseAxiosReturn<T> => {
   const [response, setResponse] = useState<T | null>(null);
   const [error, setError] = useState<ErrorState | null>(null);
   const dispatch = useDispatch();
@@ -30,14 +36,8 @@ export const useAxios = <T = any>(): UseAxiosReturn<T> => {
   const cancelSourceRef = useRef<CancelTokenSource | null>(null);
 
   // Axios defaults
-  (function setAxiosDefaults(defaults: Record<string, any>) {
-    Object.keys(defaults).forEach((key) => {
-      (axios.defaults as any)[key] = defaults[key];
-    });
-  })({
-    withCredentials: true,
-    // baseURL: "https://votingapp-pmev.onrender.com",
-  });
+  axios.defaults.withCredentials = true;
+  // axios.defaults.baseURL = "https://votingapp-pmev.onrender.com";
 
   // Axios interceptors
   (function addResponseInterceptors() {
@@ -55,10 +55,11 @@ export const useAxios = <T = any>(): UseAxiosReturn<T> => {
             originalRequest.url.includes(path),
           )
         ) {
-          (originalRequest as any)._retry = true;
+          originalRequest._retry = true;
           try {
             await axios.post("/api/v1/token/refresh");
-            return axios(originalRequest); // retry once. We only want to retry once to prevent infinite retries.
+            // We only want to retry once to prevent infinite retries.
+            return axios(originalRequest);
           } catch (refreshError) {
             return Promise.reject(refreshError);
           }
@@ -86,7 +87,7 @@ export const useAxios = <T = any>(): UseAxiosReturn<T> => {
         setError(null);
         dispatch({ type: "loader/fulfilled" });
         return result.data;
-      } catch (err: any) {
+      } catch (err) {
         handleErrorsByType(err);
         setResponse(null);
         return null;
@@ -138,14 +139,15 @@ export const useAxios = <T = any>(): UseAxiosReturn<T> => {
     });
   };
 
-  const handleErrorsByType = (err: any) => {
+  const handleErrorsByType = (err: unknown) => {
     if (axios.isCancel(err)) {
       console.warn("Request canceled:", err.message);
     } else {
-      const message: string =
-        err.response?.data?.error?.message ||
-        err.response?.data?.message ||
-        err.message ||
+      const requestError = err as RequestError;
+      const message =
+        requestError.response?.data?.error?.message ||
+        requestError.response?.data?.message ||
+        requestError.message ||
         "Something went wrong";
       setError({ message });
       dispatch({ type: "loader/rejected" });

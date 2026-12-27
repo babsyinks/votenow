@@ -25,7 +25,6 @@ describe("<Block />", () => {
 
     const block = screen.getByText("Default Content");
     expect(block).toBeInTheDocument();
-    // eslint-disable-next-line testing-library/no-node-access
     expect(block.parentElement).not.toHaveAttribute(
       "data-testid",
       "accessible-wrapper",

@@ -7,7 +7,7 @@ import { createOrganizationService } from "../../services/organizationService";
 
 jest.mock("../../models", () => ({
   sequelize: {
-    transaction: jest.fn((cb: any) => cb({})),
+    transaction: jest.fn((run: (transaction: object) => unknown) => run({})),
   },
 }));
 
@@ -24,17 +24,17 @@ describe("organizationService", () => {
       findByPk: jest.fn(),
       update: jest.fn(),
       destroy: jest.fn(),
-    } as any;
+    } as unknown as jest.Mocked<typeof Organization>;
 
     UserOrganizationModel = {
       create: jest.fn(),
       destroy: jest.fn(),
       findAll: jest.fn(),
-    } as any;
+    } as unknown as jest.Mocked<typeof UserOrganization>;
 
     ElectionModel = {
       destroy: jest.fn(),
-    } as any;
+    } as unknown as jest.Mocked<typeof Election>;
 
     service = createOrganizationService(
       OrganizationModel,

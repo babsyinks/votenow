@@ -6,9 +6,10 @@ import { ContestantType } from "../types/contestantType";
 export type VoteStatusColors = Record<string, "lime" | "red" | "yellow">;
 
 /**
- * Sets the proper colour code for the vote status of contestants. Contestants with the highest votes
- * are assigned a lime color, while the ones below the highest vote are assigned a red color. When there
- * is a tie, all contestants are assigned a yellow color showing that there is no winner or loser yet.
+ * Sets the proper colour code for the vote status of contestants. Contestants with the highest
+ * votes are assigned a lime color, while the ones below the highest vote are assigned a red color.
+ * When there is a tie, all contestants are assigned a yellow color showing that there is no winner
+ * or loser yet.
  *
  * @param contestants List of contestant objects
  * @returns Object mapping contestant_id to a color

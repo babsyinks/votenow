@@ -1,4 +1,3 @@
-/* eslint-disable testing-library/no-node-access */
 import { render, screen } from "@testing-library/react";
 import { BaseInputProps } from "components/ui/BaseInput";
 import { BlockProps } from "components/ui/Block";

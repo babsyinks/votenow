@@ -1,5 +1,3 @@
-/* eslint-disable testing-library/no-node-access */
-
 import { render, screen, cleanup } from "@testing-library/react";
 import useOrientation from "hooks/useOrientation";
 import Container from "layout/Container";

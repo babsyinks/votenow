@@ -54,9 +54,7 @@ describe("timerController", () => {
       // Make the mocked generateCustomError throw a CustomError-like object
       (generateCustomError as unknown as jest.Mock).mockImplementation(
         (msg: string, code: number) => {
-          const err: any = new Error(msg);
-          err.statusCode = code;
-          throw err;
+          throw Object.assign(new Error(msg), { statusCode: code });
         },
       );
 

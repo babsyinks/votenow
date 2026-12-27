@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/react";
-import { ContestantButtonManifestoProps } from "features/election/components/contestant/buttons/ContestantButtonManifesto";
 import { ContestantButtonVoteProps } from "features/election/components/contestant/buttons/ContestantButtonVote";
 import { ContestantButtonVoteCompletedProps } from "features/election/components/contestant/buttons/ContestantButtonVoteCompleted";
 import { ContestantFrameProps } from "features/election/components/contestant/ContestantFrame";
@@ -30,9 +29,7 @@ vi.mock(
 vi.mock(
   "features/election/components/contestant/buttons/ContestantButtonManifesto",
   () => ({
-    default: ({ manifestoControl }: ContestantButtonManifestoProps) => (
-      <button data-testid="button-manifesto">Manifesto</button>
-    ),
+    default: () => <button data-testid="button-manifesto">Manifesto</button>,
   }),
 );
 

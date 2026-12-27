@@ -3,6 +3,7 @@ import type { Profile } from "passport";
 import { v4 as uuidv4 } from "uuid";
 
 import { User } from "../../../models";
+import type { UserAttributes } from "../../../models/user";
 import Social from "../../../strategies/social/Social";
 
 jest.mock("bcryptjs");
@@ -11,7 +12,7 @@ jest.mock("../../../models");
 
 describe("Social Strategy", () => {
   let mockProfile: Profile;
-  let mockUser: any;
+  let mockUser: UserAttributes;
   let mockDone: jest.Mock;
 
   beforeEach(() => {

@@ -1,11 +1,13 @@
 import { render, screen, fireEvent } from "@testing-library/react";
+import type { BaseInputProps } from "components/ui/BaseInput";
 import InputNumber from "components/ui/InputNumber";
 import { useState } from "react";
 import { vi } from "vitest";
-vi.mock("components/ui/BaseInput");
 
 vi.mock("components/ui/BaseInput", () => ({
-  default: (props: any) => <input data-testid="mock-baseinput" {...props} />,
+  default: (props: BaseInputProps) => (
+    <input data-testid="mock-baseinput" {...props} />
+  ),
 }));
 
 describe("<InputNumber />", () => {

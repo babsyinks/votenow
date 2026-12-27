@@ -1,17 +1,6 @@
 import bcrypt from "bcryptjs";
 
 import type { ValidUser } from "../../helpers/types/validAuthUser";
-import { CustomError } from "../../utils/generateCustomError";
-
-jest.mock("bcryptjs");
-
-jest.mock("../../utils/generateCustomError", () => {
-  const { CustomError } = jest.requireActual("../../utils/generateCustomError");
-  return jest.fn((message: string, statusCode: number) => {
-    throw new CustomError(message, statusCode);
-  });
-});
-
 import generateCustomError from "../../utils/generateCustomError";
 import {
   failIfEmpty,
@@ -21,6 +10,15 @@ import {
   failIfVerificationCodeIsNotValid,
   failIfPasswordWeak,
 } from "../../validators/authValidators";
+
+jest.mock("bcryptjs");
+
+jest.mock("../../utils/generateCustomError", () => {
+  const { CustomError } = jest.requireActual("../../utils/generateCustomError");
+  return jest.fn((message: string, statusCode: number) => {
+    throw new CustomError(message, statusCode);
+  });
+});
 
 describe("authValidators", () => {
   const mockedUser: ValidUser = {

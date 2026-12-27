@@ -4,7 +4,7 @@ import {
   userNotAuthenticated,
 } from "features/auth/userAuthSlice";
 import { resetUserJustVerified } from "features/auth/verificationSlice";
-import { setUserInfo } from "features/user/userSlice";
+import { setUserInfo, type UserState } from "features/user/userSlice";
 import { useAxios } from "hooks/useAxios";
 import { useToastMessage } from "hooks/useToastMessage";
 import { UserPlus } from "lucide-react";
@@ -33,7 +33,9 @@ export default function SignUpRegistrationForm({
   const [lastname, setLastname] = useState<string>("");
   const [passwordValid, setPasswordValid] = useState<boolean>(false);
 
-  const { triggerRequest, response, error } = useAxios();
+  const { triggerRequest, response, error } = useAxios<{
+    user: UserState;
+  }>();
   const dispatch = useDispatch();
   const { toast, triggerFailureToast, toastDetailsSet } = useToastMessage();
 

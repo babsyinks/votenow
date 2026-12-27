@@ -1,5 +1,12 @@
 import bcrypt from "bcryptjs";
+import type { Response } from "express";
 
+import {
+  hashPassWord,
+  generateTokensAndSendResponse,
+  generateTokensAndRedirect,
+} from "../../helpers/authHelpers";
+import type { UserAttributesWithRoles } from "../../models/user";
 import {
   setAccessTokenOnCookie,
   setRefreshTokenOnCookie,
@@ -18,12 +25,6 @@ jest.mock("../../utils/tokenGenerators", () => ({
   generateAccessToken: jest.fn(),
   generateRefreshToken: jest.fn(),
 }));
-
-const {
-  hashPassWord,
-  generateTokensAndSendResponse,
-  generateTokensAndRedirect,
-} = require("../../helpers/authHelpers");
 
 describe("authHelpers", () => {
   let mockedGenerateAccessToken = jest.mocked(generateAccessToken);
@@ -48,7 +49,7 @@ describe("authHelpers", () => {
   });
 
   describe("generateTokensAndSendResponse", () => {
-    let user: any, res: any;
+    let user: UserAttributesWithRoles, res: Response;
 
     beforeEach(() => {
       mockedGenerateAccessToken.mockReturnValue("access123");
@@ -57,21 +58,10 @@ describe("authHelpers", () => {
       res = {
         status: jest.fn().mockReturnThis(),
         json: jest.fn(),
-      };
+      } as unknown as Response;
 
-      mockedSetAccessTokenOnCookie.mockImplementation(
-        ({ res, accessToken }) => {
-          expect(accessToken).toBe("access123");
-          return res;
-        },
-      );
-
-      mockedSetRefreshTokenOnCookie.mockImplementation(
-        ({ res, refreshToken }) => {
-          expect(refreshToken).toBe("refresh456");
-          return res;
-        },
-      );
+      mockedSetAccessTokenOnCookie.mockImplementation(({ res }) => res);
+      mockedSetRefreshTokenOnCookie.mockImplementation(({ res }) => res);
 
       user = {
         username: "John",
@@ -81,13 +71,27 @@ describe("authHelpers", () => {
         email: "email@mail.com",
         plan: "admin",
         password: "hidden",
+        role: "admin",
       };
     });
+
+    const expectTokensOnCookies = () => {
+      expect(mockedSetAccessTokenOnCookie).toHaveBeenCalledWith({
+        res,
+        accessToken: "access123",
+      });
+      expect(mockedSetRefreshTokenOnCookie).toHaveBeenCalledWith({
+        res,
+        refreshToken: "refresh456",
+      });
+    };
+
     test("should generate tokens, set cookies, and send response for admin", () => {
       generateTokensAndSendResponse({ res, user });
 
       expect(mockedGenerateAccessToken).toHaveBeenCalledWith(user);
       expect(mockedGenerateRefreshToken).toHaveBeenCalledWith(user);
+      expectTokensOnCookies();
       expect(res.status).toHaveBeenCalledWith(200);
       expect(res.json).toHaveBeenCalledWith({
         isAuthenticated: true,
@@ -105,6 +109,7 @@ describe("authHelpers", () => {
 
       expect(mockedGenerateAccessToken).toHaveBeenCalledWith(user);
       expect(mockedGenerateRefreshToken).toHaveBeenCalledWith(user);
+      expectTokensOnCookies();
       expect(res.status).toHaveBeenCalledWith(200);
       expect(res.json).toHaveBeenCalledWith({
         isAuthenticated: true,
@@ -127,7 +132,7 @@ describe("authHelpers", () => {
       const res = {
         cookie: jest.fn().mockReturnThis(),
         redirect: jest.fn(),
-      };
+      } as unknown as Response;
 
       mockedSetAccessTokenOnCookie.mockImplementation(
         ({ res, accessToken }) => {
@@ -143,7 +148,7 @@ describe("authHelpers", () => {
         },
       );
 
-      const user = {
+      const user: UserAttributesWithRoles = {
         username: "Jane",
         firstname: "Janet",
         lastname: "Marr",
@@ -151,6 +156,7 @@ describe("authHelpers", () => {
         email: "janet@mail.com",
         plan: "free",
         password: "hidden",
+        role: "user",
       };
 
       generateTokensAndRedirect({ res, user, redirectUri });

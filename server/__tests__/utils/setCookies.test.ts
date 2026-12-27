@@ -38,12 +38,11 @@ describe("setCookies utility", () => {
       );
     });
 
-    test("should set access_token cookie with correct settings (production)", () => {
+    test("should set access_token cookie with correct settings (production)", async () => {
       process.env.NODE_ENV = "production";
       jest.resetModules();
-      const {
-        setAccessTokenOnCookie: prodSetAccessTokenOnCookie,
-      } = require("../../utils/setCookies");
+      const { setAccessTokenOnCookie: prodSetAccessTokenOnCookie } =
+        await import("../../utils/setCookies");
 
       prodSetAccessTokenOnCookie({ res, accessToken: "xyz789" });
 
@@ -76,12 +75,11 @@ describe("setCookies utility", () => {
       );
     });
 
-    test("should set refresh_token cookie with correct settings (production)", () => {
+    test("should set refresh_token cookie with correct settings (production)", async () => {
       process.env.NODE_ENV = "production";
       jest.resetModules();
-      const {
-        setRefreshTokenOnCookie: prodSetRefreshTokenOnCookie,
-      } = require("../../utils/setCookies");
+      const { setRefreshTokenOnCookie: prodSetRefreshTokenOnCookie } =
+        await import("../../utils/setCookies");
 
       prodSetRefreshTokenOnCookie({ res, refreshToken: "refreshProd" });
 

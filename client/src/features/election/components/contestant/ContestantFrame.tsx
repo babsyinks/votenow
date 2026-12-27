@@ -7,8 +7,9 @@ export interface ContestantFrameProps {
 }
 
 /**
- * Represents a frame for a single contestant. This frame is a container having the right structure and
- * formatting to hold all pertinent information about a contestant. E.g name, picture, votes, etc.
+ * Represents a frame for a single contestant. This frame is a container having the right structure
+ * and formatting to hold all pertinent information about a contestant. E.g name, picture, votes,
+ * etc.
  */
 const ContestantFrame: React.FC<ContestantFrameProps> = ({
   className = "",

@@ -1,13 +1,13 @@
-import InputWithIcon, { InputWithIconProps } from "../../ui/InputWithIcon";
-
+import "@testing-library/jest-dom";
 import getCompClasses from "util/getCompClasses";
 
 import { render, screen } from "@testing-library/react";
 import { BaseInputProps } from "components/ui/BaseInput";
 import { BlockProps } from "components/ui/Block";
 import { IProps } from "components/ui/I";
-import "@testing-library/jest-dom";
 import { vi } from "vitest";
+
+import InputWithIcon, { InputWithIconProps } from "../../ui/InputWithIcon";
 
 vi.mock("../../ui/Input", () => ({
   default: (props: BaseInputProps) => (

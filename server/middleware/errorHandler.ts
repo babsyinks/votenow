@@ -18,7 +18,8 @@ export function errorHandler(
   err: CustomError,
   req: Request,
   res: Response,
-  next: NextFunction,
+  // Express only treats functions with four parameters as error handlers.
+  _next: NextFunction,
 ): void {
   const errorDetails: StatusErrorWithMessage = {
     statusCode: err.statusCode || 400,

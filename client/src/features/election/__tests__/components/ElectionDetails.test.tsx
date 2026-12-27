@@ -62,8 +62,8 @@ describe("ElectionDetails", () => {
     response = null,
     error = null,
   }: {
-    response?: any;
-    error?: any;
+    response?: unknown;
+    error?: unknown;
   }) => {
     const triggerRequest = vi.fn(() => Promise.resolve());
     (useAxios as Mock).mockReturnValue({

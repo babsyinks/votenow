@@ -5,7 +5,7 @@ import HeroSectionMessage from "features/home/components/HeroSectionMessage";
 import { vi } from "vitest";
 
 vi.mock("components/ui/Heading", () => ({
-  default: ({ children, type, className }: HeadingProps) => (
+  default: ({ children, className }: HeadingProps) => (
     <h1 data-testid="heading" className={className}>
       {children}
     </h1>

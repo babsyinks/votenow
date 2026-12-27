@@ -4,7 +4,7 @@ import {
   userAuthenticated,
   userNotAuthenticated,
 } from "features/auth/userAuthSlice";
-import { setUserInfo } from "features/user/userSlice";
+import { setUserInfo, type UserState } from "features/user/userSlice";
 import { useAxios } from "hooks/useAxios";
 import { useToastMessage } from "hooks/useToastMessage";
 import { LogIn } from "lucide-react";
@@ -21,7 +21,7 @@ import AuthFieldUser from "../AuthFieldUser";
 export default function SignInForm() {
   const [usernameOrEmail, setUsernameOrEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { triggerRequest, response, error } = useAxios();
+  const { triggerRequest, response, error } = useAxios<{ user: UserState }>();
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();

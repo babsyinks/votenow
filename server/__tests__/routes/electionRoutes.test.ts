@@ -30,8 +30,8 @@ jest.mock("../../controllers/electionController", () => ({
 }));
 
 jest.mock("../../middleware/auth", () => ({
-  checkAuthenticationStatus: (_req: any, _res: any, next: any) => next(),
-  checkAuthorizationStatus: (_req: any, _res: any, next: any) => next(),
+  checkAuthenticationStatus: ((_req, _res, next) => next()) as RequestHandler,
+  checkAuthorizationStatus: ((_req, _res, next) => next()) as RequestHandler,
 }));
 
 const electionController = jest.requireMock(

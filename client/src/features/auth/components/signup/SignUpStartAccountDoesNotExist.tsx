@@ -17,7 +17,9 @@ export default function SignUpStartAccountDoesNotExist(): JSX.Element {
   const [email, setEmail] = useState<string>("");
 
   const navigate = useNavigate();
-  const { response, triggerRequest, error } = useAxios();
+  const { response, triggerRequest, error } = useAxios<{
+    success: boolean;
+  }>();
   const { toast, triggerFailureToast, toastDetailsSet } = useToastMessage();
 
   useEffect(() => {

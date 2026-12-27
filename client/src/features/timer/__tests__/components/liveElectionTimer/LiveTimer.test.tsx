@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { updateElectionStatusFromTimer } from "features/election/electionSlice";
 import LiveTimer from "features/timer/components/liveElectionTimer/LiveTimer";
 import type { LiveTimerRendererProps } from "features/timer/components/liveElectionTimer/LiveTimerRenderer";
+import { useEffect, type ComponentType } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { vi, type Mock } from "vitest";
 
@@ -24,17 +25,14 @@ vi.mock("features/election/electionSlice", () => ({
 
 vi.mock("react-countdown", () => {
   return {
-    default: ({
-      date,
+    default: function MockCountdown({
       renderer: Renderer,
       onComplete,
     }: {
-      date: number;
-      renderer: React.ComponentType<LiveTimerRendererProps>;
-      onComplete: () => {};
-    }) => {
-      const React = require("react");
-      React.useEffect(() => {
+      renderer: ComponentType<LiveTimerRendererProps>;
+      onComplete: () => void;
+    }) {
+      useEffect(() => {
         onComplete();
       }, [onComplete]);
       return (

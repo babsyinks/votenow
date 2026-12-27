@@ -1,3 +1,5 @@
+import type { Request, Response } from "express";
+
 import {
   createOrganization,
   getOrganizations,
@@ -18,16 +20,16 @@ jest.mock("../../services", () => ({
 }));
 
 describe("organizationController", () => {
-  let req: any;
-  let res: any;
+  let req: Request<{ id: string }>;
+  let res: Response;
   let next: jest.Mock;
 
   beforeEach(() => {
-    req = { body: {}, params: {}, query: {} };
+    req = { body: {}, params: {}, query: {} } as typeof req;
     res = {
       status: jest.fn().mockReturnThis(),
       json: jest.fn(),
-    };
+    } as unknown as Response;
     next = jest.fn();
     jest.clearAllMocks();
   });

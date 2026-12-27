@@ -2,6 +2,7 @@ import { Sequelize } from "sequelize";
 
 import { Contestants } from "../../models/contestants";
 import { Election } from "../../models/election";
+import type { Models } from "../../models/types/models";
 import { User } from "../../models/user";
 import { Votes } from "../../models/votes";
 
@@ -97,7 +98,7 @@ describe("Votes Model", () => {
     const belongsToContestants = jest.spyOn(Votes, "belongsTo");
     const belongsToElection = jest.spyOn(Votes, "belongsTo");
 
-    Votes.associate({ User, Contestants, Election } as any);
+    Votes.associate({ User, Contestants, Election } as Models);
 
     expect(belongsToUser).toHaveBeenNthCalledWith(
       1,

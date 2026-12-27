@@ -1,7 +1,12 @@
+import type { Contestants as ContestantsModel } from "../../models/contestants";
 import { createContestantsService } from "../../services/contestantsService";
 
 describe("contestantsService", () => {
-  let Contestants: any;
+  let Contestants: {
+    create: jest.Mock;
+    findOne: jest.Mock;
+    findAll: jest.Mock;
+  };
   let contestantsService: ReturnType<typeof createContestantsService>;
 
   beforeEach(() => {
@@ -11,7 +16,9 @@ describe("contestantsService", () => {
       findAll: jest.fn(),
     };
 
-    contestantsService = createContestantsService(Contestants);
+    contestantsService = createContestantsService(
+      Contestants as unknown as typeof ContestantsModel,
+    );
 
     jest.clearAllMocks();
   });

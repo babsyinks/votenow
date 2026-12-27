@@ -24,7 +24,10 @@ const ContestantButtonVote = ({
   const [disableVote, setDisableVote] = useState(false);
   const dispatch = useDispatch();
   const electionId = useSelector(activeElectionId);
-  const { response, error, triggerRequest } = useAxios();
+  const { response, error, triggerRequest } = useAxios<{
+    positionVotes: string[];
+    contestantVotes: string[];
+  }>();
 
   useEffect(() => {
     if (response) {

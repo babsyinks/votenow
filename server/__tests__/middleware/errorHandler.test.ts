@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
-import { ValidationError, ValidationErrorItem } from "sequelize";
+import { ValidationError, ValidationErrorItem, type Model } from "sequelize";
 
 import errorHandler from "../../middleware/errorHandler";
 import { CustomError } from "../../utils/generateCustomError";
@@ -72,7 +72,7 @@ describe("errorHandler middleware", () => {
         "validation error",
         "path",
         "error",
-        undefined as any,
+        {} as Model,
         "validation_key",
         "fn",
         [],
@@ -82,7 +82,7 @@ describe("errorHandler middleware", () => {
         "validation error",
         "path",
         "error",
-        undefined as any,
+        {} as Model,
         "validation_key",
         "fn",
         [],

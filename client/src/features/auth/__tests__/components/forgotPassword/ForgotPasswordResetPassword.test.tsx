@@ -7,6 +7,7 @@ import { ForgotPasswordCommonFormProps } from "features/auth/components/forgotPa
 import ForgotPasswordResetPassword from "features/auth/components/forgotPassword/ForgotPasswordResetPassword";
 import { AuthFieldBaseProps } from "features/auth/types/authFieldTypes";
 import useWindowSize from "hooks/useWindowSize";
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { vi } from "vitest";
 
@@ -68,8 +69,10 @@ vi.mock("features/auth/components/AuthFieldPassword", () => ({
   ),
 }));
 vi.mock("features/auth/components/AuthPasswordValidator", () => ({
-  default: ({ password, setPasswordValid }: AuthPasswordValidatorProps) => {
-    const { useEffect } = require("react");
+  default: function MockAuthPasswordValidator({
+    password,
+    setPasswordValid,
+  }: AuthPasswordValidatorProps) {
     // Simulate password validation logic
     useEffect(() => {
       setPasswordValid(password.length >= 8);

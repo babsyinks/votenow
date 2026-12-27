@@ -1,20 +1,18 @@
-import { Op } from "sequelize";
+import type { Votes as VotesModel } from "../../models/votes";
+import { createVotesService } from "../../services/votesService";
 
 describe("votesService", () => {
-  let Votes: any;
-  let votesService: ReturnType<
-    typeof import("../../services/votesService").createVotesService
-  >;
+  let Votes: { findAll: jest.Mock; create: jest.Mock; destroy: jest.Mock };
+  let votesService: ReturnType<typeof createVotesService>;
 
-  beforeEach(async () => {
+  beforeEach(() => {
     Votes = {
       findAll: jest.fn(),
       create: jest.fn(),
       destroy: jest.fn(),
     };
 
-    const { createVotesService } = require("../../services/votesService");
-    votesService = createVotesService(Votes);
+    votesService = createVotesService(Votes as unknown as typeof VotesModel);
 
     jest.clearAllMocks();
   });

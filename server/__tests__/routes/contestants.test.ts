@@ -19,7 +19,9 @@ jest.mock("../../middleware/uploadMedia", () => ({
   upload: jest.requireActual("multer")(),
 }));
 
-/** Uses real tokens and models, so it covers the whole way from the form to the saved contestant. */
+/**
+ * Uses real tokens and models, so it covers the whole way from the form to the saved contestant.
+ */
 describe("adding contestants", () => {
   const app = express();
   app.use(cookieParser());

@@ -8,9 +8,9 @@ export interface ContestantButtonVoteCompletedProps {
 }
 
 /**
- * This component shows if the contestant owning this button has already been voted for by the current
- * logged in user. When this component renders, it sets the button appearance based on if the user has
- * voted for the contestant or not.
+ * This component shows if the contestant owning this button has already been voted for by the
+ * current logged in user. When this component renders, it sets the button appearance based on if
+ * the user has voted for the contestant or not.
  */
 const ContestantButtonVoteCompleted: React.FC<
   ContestantButtonVoteCompletedProps

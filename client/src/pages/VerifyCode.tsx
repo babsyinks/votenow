@@ -18,7 +18,9 @@ export default function VerifyCode() {
   const email = params.get("email");
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { response, triggerRequest, error } = useAxios();
+  const { response, triggerRequest, error } = useAxios<{
+    success: boolean;
+  }>();
   const { toast, triggerFailureToast, toastDetailsSet } = useToastMessage();
 
   useEffect(() => {

@@ -29,13 +29,16 @@ export type FlexDirection = "row" | "row-reverse" | "column" | "column-reverse";
  * Props for the Container layout component.
  *
  * @property justifyContent - Controls alignment along the main axis (defaults to "center").
- *   Note: with flex-direction: column it affects horizontal layout; with row it affects vertical layout.
+ *   Note: with flex-direction: column it affects horizontal layout; with row it affects vertical
+ *   layout.
  * @property alignItems - Controls alignment along the cross axis (defaults to "center").
  * @property flexDirection - Layout direction for children (defaults to "column").
  * @property flexWrap - How children wrap when there's insufficient space (defaults to "nowrap").
- * @property backgroundImage - Optional CSS value for background-image (e.g. `url("/img.png")` or `linear-gradient(...)`).
+ * @property backgroundImage - Optional CSS value for background-image (e.g. `url("/img.png")` or
+ *   `linear-gradient(...)`).
  * @property children - React nodes rendered inside the container.
- * @property flipDirectionOnOrientationChange - If true, flip the flexDirection when device orientation changes.
+ * @property flipDirectionOnOrientationChange - If true, flip the flexDirection when device
+ *   orientation changes.
  * @property height - Optional CSS height value (defaults to "100vh").
  * @property width - Optional CSS width value (defaults to "100vw").
  * @property className - Optional CSS class(es) to apply to the root element.

@@ -1,11 +1,10 @@
-import { render, screen } from "@testing-library/react";
-
-import Label from "../../ui/Label";
-
 import "@testing-library/jest-dom";
 import getCompClasses from "util/getCompClasses";
 
+import { render, screen } from "@testing-library/react";
 import { vi } from "vitest";
+
+import Label from "../../ui/Label";
 
 vi.mock("util/getCompClasses");
 

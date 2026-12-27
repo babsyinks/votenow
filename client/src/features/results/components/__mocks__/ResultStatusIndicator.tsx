@@ -15,7 +15,8 @@ export default function ResultStatusIndicator(
 ) {
   const lowerCasedProps = {} as LowerCasedResultStatusIndicatorProps;
   for (const key in props) {
-    // converted to lowercase because react expects custom attributes on a dom element to be lowercase
+    // converted to lowercase because react expects custom attributes on a dom element to be
+    // lowercase
     const lowerKey =
       key.toLowerCase() as keyof LowerCasedResultStatusIndicatorProps;
     lowerCasedProps[lowerKey] =

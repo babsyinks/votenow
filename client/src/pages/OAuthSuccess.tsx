@@ -4,7 +4,7 @@ import {
   userAuthenticated,
   userNotAuthenticated,
 } from "features/auth/userAuthSlice";
-import { setUserInfo } from "features/user/userSlice";
+import { setUserInfo, type UserState } from "features/user/userSlice";
 import { useAxios } from "hooks/useAxios";
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
@@ -13,7 +13,9 @@ import { useNavigate } from "react-router-dom";
 export default function OAuthSuccess() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { response, triggerRequest, error } = useAxios();
+  const { response, triggerRequest, error } = useAxios<{
+    user: UserState;
+  }>();
   const redirect = useStatusOfElectionRedirect();
 
   useEffect(() => {

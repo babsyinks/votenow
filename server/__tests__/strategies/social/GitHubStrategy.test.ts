@@ -32,7 +32,7 @@ describe("GithubSocial Strategy", () => {
       () =>
         ({
           authenticate: mockAuthenticate,
-        }) as any,
+        }) as unknown as Social,
     );
 
     process.env.GITHUB_CLIENT_ID = "test-client-id";
@@ -46,7 +46,7 @@ describe("GithubSocial Strategy", () => {
 
   describe("GitHubStrategy initialization", () => {
     it("should create GitHubStrategy with correct configuration", () => {
-      const strategy = githubStrategy();
+      githubStrategy();
 
       expect(GitHubStrategy).toHaveBeenCalledWith(
         {

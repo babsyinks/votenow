@@ -24,7 +24,7 @@ describe("useOrientation", () => {
         dispatchEvent: vi.fn(),
       };
 
-      (window as any).matchMedia = vi.fn().mockReturnValue(mql);
+      window.matchMedia = vi.fn().mockReturnValue(mql);
 
       return mql;
     };

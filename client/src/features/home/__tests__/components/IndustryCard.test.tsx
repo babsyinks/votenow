@@ -4,7 +4,7 @@ import { vi } from "vitest";
 
 vi.mock(
   "framer-motion",
-  () => import("features/home/components/__mocks__/framer-motion"),
+  () => import("features/home/__tests__/testUtils/framerMotionMock"),
 );
 
 describe("IndustryCard component", () => {

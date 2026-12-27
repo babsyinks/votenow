@@ -122,7 +122,9 @@ describe("HomePage component", () => {
   });
 
   it("dispatches fetchThenSetCurrentTimerStatus on mount", () => {
-    const mockAction = { type: "mock/fetchThenSetCurrentTimerStatus" } as any;
+    const mockAction = {
+      type: "mock/fetchThenSetCurrentTimerStatus",
+    } as unknown as ReturnType<typeof fetchThenSetCurrentTimerStatus>;
     mockedFetchThenSetCurrentTimerStatus.mockReturnValue(mockAction);
 
     render(<HomePage />);

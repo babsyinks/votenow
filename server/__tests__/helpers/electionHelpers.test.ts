@@ -115,7 +115,7 @@ describe("electionControllerHelpers", () => {
       expect(() =>
         getAllVotesForAPosition({
           votes,
-        } as any),
+        }),
       ).toThrow("value set to filter position shouldn't be undefined");
     });
   });
@@ -151,7 +151,7 @@ describe("electionControllerHelpers", () => {
       expect(() =>
         getVotesForAContestant({
           votes,
-        } as any),
+        }),
       ).toThrow("value set to filter contestant_id shouldn't be undefined");
     });
   });

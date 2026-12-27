@@ -16,7 +16,7 @@ const MockIcon = ({ className, size }: { className: string; size: number }) => (
 
 vi.mock(
   "framer-motion",
-  () => import("features/home/components/__mocks__/framer-motion"),
+  () => import("features/home/__tests__/testUtils/framerMotionMock"),
 );
 
 describe("MiniFeatureCard Component", () => {

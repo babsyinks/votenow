@@ -28,14 +28,14 @@ describe("loaderSlice", () => {
 
   it("should have initial state with loading false", () => {
     const state = store.getState();
-    expect(selectLoadingState(state as any)).toBe(false);
+    expect(selectLoadingState(state)).toBe(false);
   });
 
   it("should set loading to true when an async action is pending", async () => {
     // Dispatch the thunk itself, not the pending action directly
     const promise = store.dispatch(mockAsyncThunk());
     const state = store.getState();
-    expect(selectLoadingState(state as any)).toBe(true);
+    expect(selectLoadingState(state)).toBe(true);
     // Wait for the thunk to complete to avoid unresolved promises
     await promise;
   });
@@ -43,13 +43,13 @@ describe("loaderSlice", () => {
   it("should set loading to false when an async action is fulfilled", async () => {
     await store.dispatch(mockAsyncThunk());
     const state = store.getState();
-    expect(selectLoadingState(state as any)).toBe(false);
+    expect(selectLoadingState(state)).toBe(false);
   });
 
   it("should set loading to false when an async action is rejected", async () => {
     await store.dispatch(mockFailingThunk());
     const state = store.getState();
-    expect(selectLoadingState(state as any)).toBe(false);
+    expect(selectLoadingState(state)).toBe(false);
   });
 
   it("should transition from loading true to false when async action completes", async () => {
@@ -57,11 +57,11 @@ describe("loaderSlice", () => {
     const promise = store.dispatch(mockAsyncThunk());
     // Check loading state immediately after dispatch (pending)
     let state = store.getState();
-    expect(selectLoadingState(state as any)).toBe(true);
+    expect(selectLoadingState(state)).toBe(true);
 
     // Wait for the thunk to complete (fulfilled)
     await promise;
     state = store.getState();
-    expect(selectLoadingState(state as any)).toBe(false);
+    expect(selectLoadingState(state)).toBe(false);
   });
 });

@@ -1,6 +1,7 @@
 import { Sequelize, DataTypes, Model } from "sequelize";
 
 import { Contestants } from "../../models/contestants";
+import type { Models } from "../../models/types/models";
 
 // Minimal fake Election and Votes models to test associations
 class Election extends Model {}
@@ -70,7 +71,7 @@ describe("Contestants Model", () => {
   });
 
   test("associate sets up associations", () => {
-    Contestants.associate({ Election, Votes } as any);
+    Contestants.associate({ Election, Votes } as unknown as Models);
 
     const assoc = Contestants.associations;
 

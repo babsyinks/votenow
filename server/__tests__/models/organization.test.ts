@@ -2,6 +2,7 @@ import { Sequelize } from "sequelize";
 
 import { Election } from "../../models/election";
 import { Organization } from "../../models/organization";
+import type { Models } from "../../models/types/models";
 import { User } from "../../models/user";
 import { UserOrganization } from "../../models/userOrganization";
 
@@ -69,7 +70,7 @@ describe("Organization Model", () => {
     User.initModel(sequelize);
     UserOrganization.initModel(sequelize);
 
-    Organization.associate({ Election, User, UserOrganization } as any);
+    Organization.associate({ Election, User, UserOrganization } as Models);
 
     const assoc = Organization.associations;
 
