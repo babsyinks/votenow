@@ -10,11 +10,13 @@ export interface ElectionAttributes {
   mode: "demo" | "live";
   slug?: string;
   short_link?: string;
+  /** The names of the positions in the order voters see them. Missing until it is first saved. */
+  position_order?: string[] | null;
 }
 
 export type ElectionCreationAttributes = Optional<
   ElectionAttributes,
-  "election_id" | "mode" | "slug" | "short_link"
+  "election_id" | "mode" | "slug" | "short_link" | "position_order"
 >;
 
 export class Election
@@ -27,6 +29,7 @@ export class Election
   public mode!: "demo" | "live";
   public slug?: string;
   public short_link?: string;
+  public position_order?: string[] | null;
 
   static associate(models: Models) {
     Election.belongsTo(models.Organization, { foreignKey: "organization_id" });
@@ -56,6 +59,7 @@ export class Election
         },
         slug: { type: DataTypes.STRING, unique: true },
         short_link: { type: DataTypes.STRING },
+        position_order: { type: DataTypes.JSON },
       },
       {
         sequelize,

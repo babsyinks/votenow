@@ -1,3 +1,4 @@
+import { sortByPositionOrder } from "./positionOrder";
 import positionRank from "../config/electionPositionRank";
 import type { ContestantsAttributes } from "../models/contestants";
 import type { VotesAttributes } from "../models/votes";
@@ -156,14 +157,17 @@ const _findContestant = (
 };
 
 /**
- * Groups contestants by position and attaches vote count per contestant.
+ * Groups contestants by position and attaches vote count per contestant. Positions come in the
+ * election's saved order, if it has one.
  */
 export const getAllContestantsElectionDetails = ({
   contestants,
   votes,
+  positionOrder,
 }: {
   contestants: ContestantsAttributes[];
   votes: VotesAttributes[];
+  positionOrder?: string[] | null;
 }): ElectionDetails[] => {
   const rankedPositions = _initializeArrayOfContestants();
   const customPositions = new Map<string, ElectionDetails>();
@@ -202,13 +206,14 @@ export const getAllContestantsElectionDetails = ({
     }
   }
 
-  return [
+  const ballot = [
     ...rankedPositions.filter(
       (contestantObj): contestantObj is ElectionDetails =>
         contestantObj !== null,
     ),
     ...customPositions.values(),
   ];
+  return sortByPositionOrder(ballot, positionOrder);
 };
 
 /**

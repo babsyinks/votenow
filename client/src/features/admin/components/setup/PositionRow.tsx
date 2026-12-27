@@ -1,10 +1,12 @@
+import type { MoveControls } from "features/election-manager-dashboard/helpers/positionEditor";
 import { Check, Pencil, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
+import PositionMoveButtons from "./PositionMoveButtons";
 import styles from "./Positions.module.css";
 import adminStyles from "../users/AdminUsers.module.css";
 
-interface PositionRowProps {
+interface PositionRowProps extends MoveControls {
   position: string;
   isLocked: boolean;
   /** Returns whether the new name was accepted. */
@@ -18,6 +20,7 @@ export default function PositionRow({
   isLocked,
   onRename,
   onRemove,
+  ...moveControls
 }: PositionRowProps) {
   const [draft, setDraft] = useState<string | null>(null);
 
@@ -47,11 +50,12 @@ export default function PositionRow({
   }
   return (
     <li className={styles.row}>
+      <PositionMoveButtons position={position} {...moveControls} />
       <span className={styles.name}>{position}</span>
       {isLocked ? (
         <span className={styles.note}>Has contestants</span>
       ) : (
-        <>
+        <span className={styles.buttons}>
           <button
             type="button"
             className={styles.icon}
@@ -68,7 +72,7 @@ export default function PositionRow({
           >
             <Trash2 size={18} aria-hidden="true" />
           </button>
-        </>
+        </span>
       )}
     </li>
   );

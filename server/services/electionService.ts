@@ -114,7 +114,36 @@ export const createElectionService = ({
         return contestants;
       }
 
-      return getAllContestantsElectionDetails({ contestants, votes });
+      const election = electionId
+        ? await ElectionModel.findByPk(electionId)
+        : null;
+      return getAllContestantsElectionDetails({
+        contestants,
+        votes,
+        positionOrder: election?.position_order,
+      });
+    },
+
+    /**
+     * Saves the order in which voters see an election's positions. It may name positions that have
+     * no contestants yet. The order can't change under people who are voting.
+     */
+    async setPositionOrder(
+      electionId: string,
+      positions: string[],
+    ): Promise<void> {
+      const timer = await timerService.findTimerByElectionId(electionId);
+      if (getElectionStatus(timer) === "active_election_live") {
+        generateCustomError(
+          "Positions can't be changed while voting is open",
+          403,
+        );
+      }
+      const [savedCount] = await ElectionModel.update(
+        { position_order: positions },
+        { where: { election_id: electionId } },
+      );
+      if (savedCount === 0) generateCustomError("Election not found", 404);
     },
 
     /**

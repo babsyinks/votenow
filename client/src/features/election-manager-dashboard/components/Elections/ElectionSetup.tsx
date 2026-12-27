@@ -3,6 +3,7 @@ import {
   getSetupSteps,
   type SetupStepKey,
 } from "features/election-manager-dashboard/helpers/getSetupSteps";
+import { useListedPositions } from "features/election-manager-dashboard/hooks/useListedPositions";
 import type { Election } from "features/election-manager-dashboard/types/election.type";
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
@@ -23,8 +24,8 @@ export const ElectionSetup = ({ election, onChange }: ElectionSetupProps) => {
   const { id, ballot } = election;
   const savedPositions = ballot.map(({ position }) => position);
   // Positions are saved with their contestants, so this also holds those without any yet.
-  const [listedPositions, setListedPositions] = useState(savedPositions);
-  const positions = [...new Set([...listedPositions, ...savedPositions])];
+  const { listed, list } = useListedPositions(onChange);
+  const positions = [...new Set([...(listed[id] ?? []), ...savedPositions])];
   const steps = getSetupSteps(election, positions);
   const [currentKey, setCurrentKey] = useState<SetupStepKey>(
     () => (steps.find(({ isDone }) => !isDone) ?? steps[0]).key,
@@ -46,7 +47,7 @@ export const ElectionSetup = ({ election, onChange }: ElectionSetupProps) => {
           <PositionsSection
             positions={positions}
             lockedPositions={savedPositions}
-            onPositionsChange={setListedPositions}
+            onPositionsChange={(changed) => void list(id, changed)}
           />
         )}
         {currentKey === "contestants" && (

@@ -11,7 +11,10 @@ export interface BallotPosition {
   contestants: ContestantsAttributes[];
 }
 
-export interface ElectionOverview extends ElectionAttributes {
+export interface ElectionOverview extends Omit<
+  ElectionAttributes,
+  "position_order"
+> {
   status: ElectionStatus;
   startDate: Date | null;
   endDate: Date | null;
@@ -46,14 +49,16 @@ export const toElectionOverview = (
     status: getElectionStatus(timer),
     startDate: timer?.startDate ?? null,
     endDate: timer?.endDate ?? null,
-    ballot: getAllContestantsElectionDetails({ contestants, votes: [] }).map(
-      ({ position, contestants: standing }) => ({
-        position,
-        contestants: standing.map(
-          ({ votes: _votes, ...contestant }) => contestant,
-        ),
-      }),
-    ),
+    ballot: getAllContestantsElectionDetails({
+      contestants,
+      votes: [],
+      positionOrder: election.position_order,
+    }).map(({ position, contestants: standing }) => ({
+      position,
+      contestants: standing.map(
+        ({ votes: _votes, ...contestant }) => contestant,
+      ),
+    })),
     votedCount,
     // People can vote before the list is saved, or be taken off it after voting.
     voterCount: voterCount && Math.max(voterCount, votedCount),

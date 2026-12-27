@@ -1,9 +1,8 @@
 import { isSamePosition } from "features/election-manager-dashboard/helpers/positionEditor";
+import { useListedPositions } from "features/election-manager-dashboard/hooks/useListedPositions";
 import { useState } from "react";
 
 import type { SetupElection } from "../types/electionSetupTypes";
-
-type PositionsByElection = Record<string, string[]>;
 
 const withoutRepeats = (positions: string[]) =>
   positions.filter(
@@ -12,12 +11,12 @@ const withoutRepeats = (positions: string[]) =>
   );
 
 /**
- * Holds what people can stand for in the chosen election. The server only stores a position with
- * its contestants, so the positions without any are kept here, for each election.
+ * Holds what people can stand for in the chosen election, in the order voters see it. The server
+ * only returns positions with contestants, so those without any are kept here, for each election.
  */
 export const useElectionPositions = (election: SetupElection | null) => {
-  const [listed, setListed] = useState<PositionsByElection>({});
-  const [filled, setFilled] = useState<PositionsByElection>({});
+  const { listed, list } = useListedPositions();
+  const [filled, setFilled] = useState<Record<string, string[]>>({});
   const id = election?.election_id ?? "";
 
   const lockedPositions = [
@@ -30,8 +29,7 @@ export const useElectionPositions = (election: SetupElection | null) => {
     /** Whether a position has contestants, so it can no longer be renamed or removed. */
     isLocked: (position: string) =>
       lockedPositions.some((locked) => isSamePosition(locked, position)),
-    setPositions: (positions: string[]) =>
-      setListed((current) => ({ ...current, [id]: positions })),
+    setPositions: (positions: string[]) => void list(id, positions),
     /** Locks a position once a contestant was added to it. */
     lockPosition: (position: string) =>
       setFilled((current) => ({

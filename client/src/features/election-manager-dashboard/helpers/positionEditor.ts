@@ -7,6 +7,13 @@ interface PositionEditorOptions {
   onProblem: (message: string) => void;
 }
 
+/** What a position's row needs for moving it up (-1) or down (1) the list. */
+export interface MoveControls {
+  isFirst: boolean;
+  isLast: boolean;
+  onMove: (step: -1 | 1) => void;
+}
+
 /** Ignores case, because "President" and "president" are one position on the ballot. */
 export const isSamePosition = (position: string, other: string) =>
   position.toLowerCase() === other.toLowerCase();
@@ -49,5 +56,19 @@ export const createPositionEditor = ({
       return true;
     },
     remove: (position: string) => onChange(withoutPosition(position)),
+    /**
+     * Moves a position one place, unless it is already at that end of the list. Returns where it is
+     * then, for telling screen readers.
+     */
+    move: (position: string, step: -1 | 1) => {
+      const from = positions.indexOf(position);
+      const to = Math.min(Math.max(from + step, 0), positions.length - 1);
+      if (to !== from) {
+        const moved = withoutPosition(position);
+        moved.splice(to, 0, position);
+        onChange(moved);
+      }
+      return `${position} is ${to + 1} of ${positions.length}`;
+    },
   };
 };

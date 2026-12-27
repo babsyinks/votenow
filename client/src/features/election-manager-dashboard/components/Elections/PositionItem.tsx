@@ -1,9 +1,12 @@
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { Input } from "features/election-manager-dashboard/components/ui/Input";
+import type { MoveControls } from "features/election-manager-dashboard/helpers/positionEditor";
 import { Check, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 
-interface PositionItemProps {
+import { PositionMoveButtons } from "./PositionMoveButtons";
+
+interface PositionItemProps extends MoveControls {
   position: string;
   isLocked: boolean;
   /** Returns whether the new name was accepted. */
@@ -16,6 +19,7 @@ export const PositionItem = ({
   isLocked,
   onRename,
   onRemove,
+  ...moveControls
 }: PositionItemProps) => {
   const [draft, setDraft] = useState<string | null>(null);
 
@@ -45,8 +49,11 @@ export const PositionItem = ({
     );
   }
   return (
-    <li className="flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-blue-50 py-1.5 pl-4 pr-1.5">
-      <span className="min-w-0 break-words font-bold">{position}</span>
+    <li className="flex min-h-14 flex-wrap items-center justify-between gap-x-2 rounded-2xl bg-blue-50 p-1.5 sm:flex-nowrap">
+      <PositionMoveButtons position={position} {...moveControls} />
+      <span className="order-first min-w-0 basis-full break-words px-2.5 pt-1.5 font-bold sm:order-none sm:flex-1 sm:basis-0 sm:p-0">
+        {position}
+      </span>
       {isLocked ? (
         <span className="shrink-0 pr-3 text-sm text-muted-foreground">
           Has contestants

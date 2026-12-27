@@ -27,6 +27,12 @@ router.get(
   electionController.getElections,
 );
 
+router.put(
+  "/positions/order",
+  checkAuthorizationStatus,
+  electionController.setPositionOrder,
+);
+
 router.get("/short-link/:shortLink", electionController.getElectionByShortLink);
 
 router

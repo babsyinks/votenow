@@ -9,6 +9,10 @@ export interface AuthenticatedRequest extends Request {
   user: UserAttributesWithRoles;
 }
 
+const isListOfNames = (value: unknown): value is string[] =>
+  Array.isArray(value) &&
+  value.every((name) => typeof name === "string" && name.trim() !== "");
+
 /**
  * Handles uploading and creating a new contestant record.
  */
@@ -152,6 +156,29 @@ export const getElections = async (
 };
 
 /**
+ * Saves the order in which voters see an election's positions.
+ */
+export const setPositionOrder = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const { positions } = req.body as { positions?: unknown };
+    if (!req.electionId) {
+      return generateCustomError("An election is required", 400);
+    }
+    if (!isListOfNames(positions)) {
+      return generateCustomError("A list of position names is required", 400);
+    }
+    await electionService.setPositionOrder(req.electionId, positions);
+    res.json({ message: "success" });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
  * Handles casting of votes by the signed-in user.
  */
 export const castVote = async (
@@ -206,6 +233,7 @@ export default {
   getElectionDetails,
   createElection,
   getElections,
+  setPositionOrder,
   castVote,
   deleteElection,
 };

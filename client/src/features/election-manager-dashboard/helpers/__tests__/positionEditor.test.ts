@@ -53,6 +53,35 @@ describe("createPositionEditor", () => {
     expect(editor.onChange).toHaveBeenCalledWith(["Time Keeper"]);
   });
 
+  it("moves a position one place at a time, and no further than the ends", () => {
+    const editor = createEditor([
+      "General Secretary",
+      "Treasurer",
+      "President",
+    ]);
+    expect(editor.move("President", -1)).toBe("President is 2 of 3");
+    expect(editor.onChange).toHaveBeenLastCalledWith([
+      "General Secretary",
+      "President",
+      "Treasurer",
+    ]);
+    expect(editor.move("General Secretary", 1)).toBe(
+      "General Secretary is 2 of 3",
+    );
+    expect(editor.onChange).toHaveBeenLastCalledWith([
+      "Treasurer",
+      "General Secretary",
+      "President",
+    ]);
+
+    editor.onChange.mockClear();
+    expect(editor.move("General Secretary", -1)).toBe(
+      "General Secretary is 1 of 3",
+    );
+    expect(editor.move("President", 1)).toBe("President is 3 of 3");
+    expect(editor.onChange).not.toHaveBeenCalled();
+  });
+
   it("offers only the common positions that aren't listed yet", () => {
     const { commonPositions } = createEditor(["vice president"]);
     expect(commonPositions).toContain("President");

@@ -1,8 +1,15 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import axios, { type InternalAxiosRequestConfig } from "axios";
 import userAuthReducer from "features/auth/userAuthSlice";
 import { Provider } from "react-redux";
+import { toast } from "sonner";
 import { vi } from "vitest";
 
 import Admin from "../Admin";
@@ -40,7 +47,7 @@ let requests: {
   params?: unknown;
   data?: unknown;
 }[];
-/** The message the server refuses every POST request with, if any. */
+/** The message the server refuses every POST and PUT request with, if any. */
 let refusal: string;
 const originalAdapter = axios.defaults.adapter;
 
@@ -60,7 +67,7 @@ const adapter = async (config: InternalAxiosRequestConfig) => {
     headers: {},
     config,
   });
-  if (method === "post" && refusal) {
+  if (method !== "get" && refusal) {
     const response = reply(400, { error: { message: refusal } });
     throw Object.assign(new Error("Failed"), { config, response });
   }
@@ -105,6 +112,12 @@ const listedPositions = () =>
   within(screen.getByRole("list", { name: "Positions" }))
     .getAllByRole("listitem")
     .map(({ textContent }) => textContent);
+
+/** The lists of positions sent to the server, in the order they arrived. */
+const savedOrders = () =>
+  requests
+    .filter(({ url }) => url === "/api/v1/election/positions/order")
+    .map(({ method, data }) => ({ method, data }));
 
 const fillContestantForm = () => {
   const picture = new File(["face"], "ada.png", { type: "image/png" });
@@ -240,6 +253,51 @@ describe("Admin", () => {
 
     await click("Remove Bursar");
     expect(listedPositions()).toEqual(["presidentHas contestants"]);
+  });
+
+  it("reorders positions and saves each order in turn", async () => {
+    await openPositions(/^Sports Captains/);
+    await click("Add General Secretary");
+    await click("Add Treasurer");
+    await click("Add President");
+    await click("Move President up");
+    await click("Move President up");
+    const expected = ["President", "General Secretary", "Treasurer"];
+    expect(listedPositions()).toEqual(expected);
+    expect(
+      screen.getByRole("button", { name: "Move President up" }),
+    ).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("status")).toHaveTextContent("President is 1 of 3");
+
+    await waitFor(() => expect(savedOrders()).toHaveLength(5));
+    expect(savedOrders()[4]).toEqual({
+      method: "put",
+      data: { electionId: "e2", positions: expected },
+    });
+    await click("Continue");
+    expect(
+      within(screen.getByLabelText("Position"))
+        .getAllByRole("option")
+        .map(({ textContent }) => textContent),
+    ).toEqual(["Select a position", ...expected]);
+  });
+
+  it("goes back to the last saved order when a new one is refused", async () => {
+    await openPositions(/^Sports Captains/);
+    await click("Add Treasurer");
+    await click("Add President");
+    await waitFor(() => expect(savedOrders()).toHaveLength(2));
+    refusal = "Positions can't be changed while voting is open";
+    await click("Move President up");
+    expect(listedPositions()).toEqual(["President", "Treasurer"]);
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        "The positions were not changed",
+        { description: refusal },
+      ),
+    );
+    expect(listedPositions()).toEqual(["Treasurer", "President"]);
   });
 
   it("locks a position once a contestant was added to it", async () => {

@@ -28,6 +28,7 @@ export const PositionsSection = ({
   onPositionsChange,
 }: PositionsSectionProps) => {
   const [newPosition, setNewPosition] = useState("");
+  const [announcement, setAnnouncement] = useState("");
 
   const editor = createPositionEditor({
     positions,
@@ -46,24 +47,30 @@ export const PositionsSection = ({
       <CardHeader>
         <CardTitle>Positions</CardTitle>
         <CardDescription>
-          What people can stand for. A position is saved once it has a
-          contestant.
+          What people can stand for, in the order voters see it. A position is
+          saved once it has a contestant.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         {positions.length > 0 && (
-          <ul className="flex flex-col gap-2">
-            {positions.map((position) => (
+          <ol aria-label="Positions" className="flex flex-col gap-2">
+            {positions.map((position, index) => (
               <PositionItem
                 key={position}
                 position={position}
                 isLocked={lockedPositions.includes(position)}
                 onRename={(name) => editor.rename(position, name)}
                 onRemove={() => editor.remove(position)}
+                isFirst={index === 0}
+                isLast={index === positions.length - 1}
+                onMove={(step) => setAnnouncement(editor.move(position, step))}
               />
             ))}
-          </ul>
+          </ol>
         )}
+        <p role="status" className="sr-only">
+          {announcement}
+        </p>
         <form onSubmit={handleSubmit} className="flex flex-col gap-2">
           <Label htmlFor="newPosition">New position</Label>
           <div className="flex gap-2">

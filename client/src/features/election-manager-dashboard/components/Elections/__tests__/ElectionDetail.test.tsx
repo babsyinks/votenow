@@ -54,6 +54,11 @@ const openStep = (name: RegExp) =>
     ),
   );
 
+const listedPositions = () =>
+  within(screen.getByRole("list", { name: "Positions" }))
+    .getAllByRole("listitem")
+    .map(({ textContent }) => textContent?.replace("Has contestants", ""));
+
 describe("ElectionDetail", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -133,6 +138,40 @@ describe("ElectionDetail", () => {
     fireEvent.click(screen.getByRole("button", { name: "Add" }));
     expect(toast.error).toHaveBeenCalledWith("This position already exists");
     expect(screen.getAllByText("President")).toHaveLength(1);
+  });
+
+  it("reorders positions, including those with contestants, and saves the order", async () => {
+    renderDetail({
+      ballot: [
+        president,
+        { position: "Treasurer", contestants: [createContestant("Ben")] },
+      ],
+    });
+    openStep(/Positions/);
+    const up = screen.getByRole("button", { name: "Move Treasurer up" });
+    up.focus();
+    fireEvent.click(up);
+
+    expect(listedPositions()).toEqual(["Treasurer", "President"]);
+    expect(screen.getByRole("status")).toHaveTextContent("Treasurer is 1 of 2");
+    const movedUp = screen.getByRole("button", { name: "Move Treasurer up" });
+    expect(movedUp).toHaveFocus();
+    expect(movedUp).toHaveAttribute("aria-disabled", "true");
+    await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
+    expect(triggerRequest).toHaveBeenCalledWith({
+      params: {
+        method: "PUT",
+        url: "/api/v1/election/positions/order",
+        data: {
+          electionId: "election-1",
+          positions: ["Treasurer", "President"],
+        },
+      },
+    });
+
+    fireEvent.click(movedUp);
+    expect(listedPositions()).toEqual(["Treasurer", "President"]);
+    expect(triggerRequest).toHaveBeenCalledTimes(1);
   });
 
   it("asks for positions before contestants", () => {
