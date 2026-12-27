@@ -156,6 +156,13 @@ cd source/client
 npm test -- --run
 ```
 
+Check the client's types, which `npm run build` doesn't do:
+
+```bash
+cd source/client
+npm run typecheck
+```
+
 The server test environment uses in-memory SQLite; the client suite uses React Testing Library and Vitest. There is no working root test command: the root `test` script exits with an error.
 
 ## Deployment notes
