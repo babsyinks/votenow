@@ -1,8 +1,8 @@
 import { render, screen, waitFor } from "@testing-library/react";
-import LiveTimer from "features/timer/components/liveElectionTimer/LiveTimer";
-import { useDispatch, useSelector } from "react-redux";
 import { updateElectionStatusFromTimer } from "features/election/electionSlice";
+import LiveTimer from "features/timer/components/liveElectionTimer/LiveTimer";
 import type { LiveTimerRendererProps } from "features/timer/components/liveElectionTimer/LiveTimerRenderer";
+import { useDispatch, useSelector } from "react-redux";
 import { vi, type Mock } from "vitest";
 
 vi.mock("react-redux", () => ({
@@ -10,45 +10,52 @@ vi.mock("react-redux", () => ({
   useDispatch: vi.fn(),
 }));
 
-vi.mock(
-  "features/timer/components/liveElectionTimer/LiveTimerRenderer",
-  () => {
-    return ({ default: function MockRenderer() {
+vi.mock("features/timer/components/liveElectionTimer/LiveTimerRenderer", () => {
+  return {
+    default: function MockRenderer() {
       return <div>LiveTimerRendererMock</div>;
-    } });
-  },
-);
+    },
+  };
+});
 
 vi.mock("features/election/electionSlice", () => ({
   updateElectionStatusFromTimer: vi.fn(),
 }));
 
 vi.mock("react-countdown", () => {
-  return ({ default: ({
-    date,
-    renderer: Renderer,
-    onComplete,
-  }: {
-    date: number;
-    renderer: React.ComponentType<LiveTimerRendererProps>;
-    onComplete: () => {};
-  }) => {
-    const React = require("react");
-    React.useEffect(() => {
-      onComplete();
-    }, [onComplete]);
-    return (
-      <Renderer days={1} hours={2} minutes={10} seconds={30} completed={true} />
-    );
-  } });
+  return {
+    default: ({
+      date,
+      renderer: Renderer,
+      onComplete,
+    }: {
+      date: number;
+      renderer: React.ComponentType<LiveTimerRendererProps>;
+      onComplete: () => {};
+    }) => {
+      const React = require("react");
+      React.useEffect(() => {
+        onComplete();
+      }, [onComplete]);
+      return (
+        <Renderer
+          days={1}
+          hours={2}
+          minutes={10}
+          seconds={30}
+          completed={true}
+        />
+      );
+    },
+  };
 });
 
 describe("LiveTimer", () => {
   const mockDispatch = vi.fn();
   const mockTimerState = {
-  startDate: 1758979661570,
-  endDate: 1758992341783
-};
+    startDate: 1758979661570,
+    endDate: 1758992341783,
+  };
 
   beforeEach(() => {
     vi.clearAllMocks();

@@ -1,6 +1,6 @@
-import React from "react";
 import Block from "components/ui/Block";
 import useWindowSize from "hooks/useWindowSize";
+import React from "react";
 
 /**
  * This component wraps its children in 2 layers. The first layer is the background while the

@@ -1,7 +1,8 @@
 import { Check, Pencil, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import adminStyles from "../users/AdminUsers.module.css";
+
 import styles from "./Positions.module.css";
+import adminStyles from "../users/AdminUsers.module.css";
 
 interface PositionRowProps {
   position: string;

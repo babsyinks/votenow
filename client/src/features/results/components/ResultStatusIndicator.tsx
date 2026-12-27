@@ -1,6 +1,6 @@
+import Block from "components/ui/Block";
 import I from "components/ui/I";
 import Span from "components/ui/Span";
-import Block from "components/ui/Block";
 
 export interface ResultStatusIndicatorProps {
   textColor: "text-green" | "text-yellow-cool" | "text-red-cool";

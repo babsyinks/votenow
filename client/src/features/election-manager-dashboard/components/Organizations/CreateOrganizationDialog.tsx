@@ -1,5 +1,9 @@
-import { useEffect, useState } from "react";
+import { useAxios } from "hooks/useAxios";
 import { Plus, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+
+import { Button } from "@/features/election-manager-dashboard/components/ui/Button";
 import {
   Dialog,
   DialogContent,
@@ -7,13 +11,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/features/election-manager-dashboard/components/ui/Dialog";
-import { Button } from "@/features/election-manager-dashboard/components/ui/Button";
-import { Textarea } from "@/features/election-manager-dashboard/components/ui/Textarea";
 import { Input } from "@/features/election-manager-dashboard/components/ui/Input";
 import { Label } from "@/features/election-manager-dashboard/components/ui/Label";
-import { toast } from "sonner";
-
-import { useAxios } from "hooks/useAxios";
+import { Textarea } from "@/features/election-manager-dashboard/components/ui/Textarea";
 
 interface CreateOrganizationDialogProps {
   open: boolean;
@@ -118,11 +118,7 @@ export const CreateOrganizationDialog = ({
               <X aria-hidden="true" />
               Cancel
             </Button>
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="flex-1"
-            >
+            <Button type="submit" disabled={isSubmitting} className="flex-1">
               <Plus aria-hidden="true" />
               {isSubmitting ? "Creating..." : "Create Organization"}
             </Button>

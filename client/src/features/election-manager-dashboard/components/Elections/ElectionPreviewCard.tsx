@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
 import { cn } from "features/election-manager-dashboard/lib/utils";
+import type { ReactNode } from "react";
 
 interface ElectionPreviewCardProps {
   name: string;

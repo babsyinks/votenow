@@ -1,8 +1,9 @@
 import Span from "components/ui/Span";
-import LiveTimerElectionOver from "./LiveTimerElectionOver";
+
 import LiveTimerElectionOngoing, {
   LiveTimerElectionOngoingProps,
 } from "./LiveTimerElectionOngoing";
+import LiveTimerElectionOver from "./LiveTimerElectionOver";
 
 export interface LiveTimerRendererProps extends LiveTimerElectionOngoingProps {
   completed: boolean;

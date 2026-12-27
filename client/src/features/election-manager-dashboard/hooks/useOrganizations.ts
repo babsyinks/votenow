@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
 import type { Organization } from "features/election-manager-dashboard/types/organization.type";
 import { useAxios } from "hooks/useAxios";
+import { useCallback, useEffect, useState } from "react";
 
 interface OrganizationResponse {
   organization_id: string;

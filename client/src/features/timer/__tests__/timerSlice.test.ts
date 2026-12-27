@@ -1,19 +1,13 @@
 import { configureStore } from "@reduxjs/toolkit";
+import { RootState, AppDispatch } from "app/rootReducer";
+import axios from "axios";
+import { expect, vi, test, describe, beforeEach, afterEach } from "vitest";
+
 import timerReducer, {
   setTimerData,
   fetchThenSetCurrentTimerStatus,
   timerData,
 } from "../timerSlice";
-import axios from "axios";
-import {
-  expect,
-  vi,
-  test,
-  describe,
-  beforeEach,
-  afterEach,
-} from "vitest";
-import { RootState, AppDispatch } from "app/rootReducer";
 
 vi.mock("axios");
 

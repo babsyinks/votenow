@@ -1,8 +1,9 @@
 import { renderHook } from "@testing-library/react";
-import { useParticles } from "../../hooks/useParticles";
 import { loadFull } from "tsparticles";
 import type { Engine, Container } from "tsparticles-engine";
 import { vi } from "vitest";
+
+import { useParticles } from "../../hooks/useParticles";
 
 vi.mock("tsparticles", () => ({
   loadFull: vi.fn(),
@@ -20,7 +21,7 @@ describe("useParticles", () => {
   });
 
   it("calls loadFull when particlesInit is invoked", async () => {
-    const mockEngine = {} as unknown as Engine;;
+    const mockEngine = {} as unknown as Engine;
     const { result } = renderHook(() => useParticles());
 
     await result.current.particlesInit(mockEngine);

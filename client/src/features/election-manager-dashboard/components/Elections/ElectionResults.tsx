@@ -1,10 +1,11 @@
-import { useCallback, useEffect } from "react";
-import { Users } from "lucide-react";
 import { LoadStatus } from "features/election-manager-dashboard/components/ElectionManagerDashboard/LoadStatus";
 import { getVotedFigure } from "features/election-manager-dashboard/helpers/describeElection";
 import type { Election } from "features/election-manager-dashboard/types/election.type";
 import type { PositionResult } from "features/election-manager-dashboard/types/electionResult.type";
 import { useAxios } from "hooks/useAxios";
+import { Users } from "lucide-react";
+import { useCallback, useEffect } from "react";
+
 import { ElectionFigure } from "./ElectionFigure";
 import { PositionResults } from "./PositionResults";
 

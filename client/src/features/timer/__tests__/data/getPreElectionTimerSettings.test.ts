@@ -1,5 +1,9 @@
 import getPreElectionTimerConfig from "../../data/getPreElectionTimerSettings";
-import { minuteSeconds, hourSeconds, daySeconds } from "../../data/timePartsInSeconds";
+import {
+  minuteSeconds,
+  hourSeconds,
+  daySeconds,
+} from "../../data/timePartsInSeconds";
 
 describe("getPreElectionTimerConfig", () => {
   it("should return 4 timer segments with correct types and colors", () => {

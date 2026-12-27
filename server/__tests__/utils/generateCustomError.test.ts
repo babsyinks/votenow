@@ -1,4 +1,6 @@
-import generateCustomError, { CustomError } from "../../utils/generateCustomError";
+import generateCustomError, {
+  CustomError,
+} from "../../utils/generateCustomError";
 
 describe("generateCustomError", () => {
   it("should throw an error with the given message and statusCode", () => {

@@ -1,6 +1,6 @@
-import React from "react";
 import Button from "components/ui/Button";
 import I from "components/ui/I";
+import React from "react";
 
 export interface ContestantButtonVoteCompletedProps {
   /** Indicates if the current user has already voted for this contestant */

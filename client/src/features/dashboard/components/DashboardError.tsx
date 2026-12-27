@@ -1,7 +1,8 @@
-import { LogIn, RotateCw } from "lucide-react";
-import { useDispatch } from "react-redux";
 import Button from "components/ui/Button";
 import { userNotAuthenticated } from "features/auth/userAuthSlice";
+import { LogIn, RotateCw } from "lucide-react";
+import { useDispatch } from "react-redux";
+
 import styles from "./DashboardError.module.css";
 
 /** Shown when the dashboard can't load, which includes an expired session. */

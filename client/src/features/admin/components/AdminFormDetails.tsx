@@ -1,10 +1,11 @@
 import { UserPlus } from "lucide-react";
 import type { FormEvent } from "react";
-import type { ContestantForm } from "../hooks/useContestantForm";
+
 import AdminFormFieldFile from "./AdminFormFieldFile";
 import AdminFormFieldSelect from "./AdminFormFieldSelect";
 import AdminFormFieldText from "./AdminFormFieldText";
 import AdminFormFieldTextArea from "./AdminFormFieldTextArea";
+import type { ContestantForm } from "../hooks/useContestantForm";
 import setupStyles from "./setup/Setup.module.css";
 import styles from "./users/AdminUsers.module.css";
 

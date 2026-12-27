@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
+import type { IndustryCardProps } from "features/home/components/IndustryCard";
 import IndustryList from "features/home/components/IndustryList";
 import industriesServed from "features/home/data/industriesServed";
-import type { IndustryCardProps } from "features/home/components/IndustryCard";
 import type { GridProps } from "layout/Grid";
 import { vi } from "vitest";
 

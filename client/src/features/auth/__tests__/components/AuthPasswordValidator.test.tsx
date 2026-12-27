@@ -1,9 +1,9 @@
 import { render, screen } from "@testing-library/react";
-import AuthPasswordValidator from "features/auth/components/AuthPasswordValidator";
 import { HeadingProps } from "components/ui/Heading";
-import { ListProps } from "components/ui/List";
 import { LiProps } from "components/ui/Li";
+import { ListProps } from "components/ui/List";
 import { AuthFrameProps } from "features/auth/components/AuthFrame";
+import AuthPasswordValidator from "features/auth/components/AuthPasswordValidator";
 import { AuthValidationIndicatorProps } from "features/auth/components/AuthValidationIndicator";
 import { vi } from "vitest";
 

@@ -1,11 +1,12 @@
 import type { Request, Response, NextFunction } from "express";
-import { timerService } from "../../services";
-import generateCustomError from "../../utils/generateCustomError";
+
 import {
   setTimer,
   getTimerStatus,
   cancelTimer,
 } from "../../controllers/timerController";
+import { timerService } from "../../services";
+import generateCustomError from "../../utils/generateCustomError";
 
 jest.mock("../../utils/generateCustomError", () => {
   const actual = jest.requireActual("../../utils/generateCustomError");

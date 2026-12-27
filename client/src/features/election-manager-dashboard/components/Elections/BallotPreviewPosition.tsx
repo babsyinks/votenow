@@ -1,4 +1,5 @@
 import type { BallotPosition } from "features/election-manager-dashboard/types/election.type";
+
 import { ContestantAvatar } from "./ContestantAvatar";
 
 interface BallotPreviewPositionProps extends BallotPosition {

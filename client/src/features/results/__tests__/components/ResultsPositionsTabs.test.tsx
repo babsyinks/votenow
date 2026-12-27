@@ -1,7 +1,8 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import ResultsPositionsTabs from "features/results/components/ResultsPositionsTabs";
-import { result } from "../testData/result";
 import { vi } from "vitest";
+
+import { result } from "../testData/result";
 
 describe("ResultsPositionsTabs", () => {
   const setup = (overrideProps = {}) => {

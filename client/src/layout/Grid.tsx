@@ -1,7 +1,9 @@
-import React from "react";
-import Block from "components/ui/Block";
-import defaultStyle from "./Grid.module.css";
 import getCompClasses from "util/getCompClasses";
+
+import Block from "components/ui/Block";
+import React from "react";
+
+import defaultStyle from "./Grid.module.css";
 
 /**
  * A Grid component that lists items in a grid, auto-filling the screen with the items based on

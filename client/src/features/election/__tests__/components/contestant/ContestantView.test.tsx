@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import ContestantView from "features/election/components/contestant/ContestantView";
 import { ContestantMainViewProps } from "features/election/components/contestant/ContestantMainView";
 import { ContestantManifestoViewProps } from "features/election/components/contestant/ContestantManifestoView";
+import ContestantView from "features/election/components/contestant/ContestantView";
 import { vi } from "vitest";
 
 vi.mock("features/election/components/contestant/ContestantMainView", () => ({

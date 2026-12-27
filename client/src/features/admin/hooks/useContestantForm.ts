@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { useAxios } from "hooks/useAxios";
+import { useState } from "react";
 
 interface NewContestant {
   surname: string;

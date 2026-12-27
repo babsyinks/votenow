@@ -1,4 +1,5 @@
 import { vi } from "vitest";
+
 import { createPositionEditor } from "../positionEditor";
 
 const createEditor = (positions: string[]) => {

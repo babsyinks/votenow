@@ -48,7 +48,10 @@ describe("getCompClasses", () => {
   });
 
   test("ignores multiple spaces between class names", () => {
-    const result = getCompClasses(mockStyles, "block    custom-class   primary");
+    const result = getCompClasses(
+      mockStyles,
+      "block    custom-class   primary",
+    );
     expect(result).toBe("block_hash custom-class primary_hash");
   });
 });

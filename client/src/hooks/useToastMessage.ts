@@ -14,7 +14,9 @@ export interface UseToastMessageReturn {
   toastDetailsSet: () => boolean;
 }
 
-export const useToastMessage = (autoClearMs: number = 5000): UseToastMessageReturn => {
+export const useToastMessage = (
+  autoClearMs: number = 5000,
+): UseToastMessageReturn => {
   const [toast, setToast] = useState<Toast>({ status: "", message: "" });
 
   useEffect(() => {
@@ -35,14 +37,14 @@ export const useToastMessage = (autoClearMs: number = 5000): UseToastMessageRetu
     (message: string) => {
       triggerToast({ status: "success", message });
     },
-    [triggerToast]
+    [triggerToast],
   );
 
   const triggerFailureToast = useCallback(
     (message: string) => {
       triggerToast({ status: "failure", message });
     },
-    [triggerToast]
+    [triggerToast],
   );
 
   const toastDetailsSet = (): boolean => {

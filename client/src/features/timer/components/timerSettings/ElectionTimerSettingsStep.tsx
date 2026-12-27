@@ -1,6 +1,7 @@
 import setupStyles from "features/admin/components/setup/Setup.module.css";
 import styles from "features/admin/components/users/AdminUsers.module.css";
 import type { ElectionTimer } from "features/timer/hooks/useElectionTimer";
+
 import ElectionTimerSettingsForm from "./ElectionTimerSettingsForm";
 import ElectionTimerSettingsSummary from "./ElectionTimerSettingsSummary";
 

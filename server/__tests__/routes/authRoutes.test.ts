@@ -1,5 +1,6 @@
 import express, { Express } from "express";
 import request from "supertest";
+
 import * as authController from "../../controllers/authController";
 import authRoutes from "../../routes/authRoutes";
 

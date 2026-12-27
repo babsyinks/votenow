@@ -1,5 +1,5 @@
-import React from "react";
 import items from "features/home/data/featureCardConfig";
+import React from "react";
 
 describe("featureCardConfig", () => {
   it("should export an object with 'expect' and 'features'", () => {

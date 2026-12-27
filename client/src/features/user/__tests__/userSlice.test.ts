@@ -16,7 +16,11 @@ describe("userSlice", () => {
   });
 
   it("should trim email username to the part before '@'", () => {
-    const payload = { username: "jane@example.com", userId: "456", role: "user" };
+    const payload = {
+      username: "jane@example.com",
+      userId: "456",
+      role: "user",
+    };
 
     const newState = reducer(initialState, setUserInfo(payload));
 

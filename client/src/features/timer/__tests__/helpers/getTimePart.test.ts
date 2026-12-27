@@ -1,5 +1,9 @@
+import {
+  minuteSeconds,
+  hourSeconds,
+  daySeconds,
+} from "../../data/timePartsInSeconds";
 import getTimePart from "../../helpers/getTimePart";
-import { minuteSeconds, hourSeconds, daySeconds } from "../../data/timePartsInSeconds";
 
 describe("getTimePart", () => {
   test("should return correct number of days", () => {

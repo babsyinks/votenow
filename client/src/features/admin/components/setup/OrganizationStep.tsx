@@ -1,9 +1,10 @@
 import { Plus, Search } from "lucide-react";
 import { useState } from "react";
-import type { ElectionSetup } from "../../hooks/useElectionSetup";
+
 import CreateOrganization from "./CreateOrganization";
 import FindOrganization from "./FindOrganization";
 import styles from "./Setup.module.css";
+import type { ElectionSetup } from "../../hooks/useElectionSetup";
 
 interface OrganizationStepProps {
   setup: ElectionSetup;

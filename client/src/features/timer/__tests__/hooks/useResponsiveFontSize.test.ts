@@ -1,8 +1,8 @@
 import { renderHook } from "@testing-library/react";
-import useResponsiveFontSize from "../../hooks/useResponsiveFontSize";
-
 import useOrientation from "hooks/useOrientation";
 import { vi } from "vitest";
+
+import useResponsiveFontSize from "../../hooks/useResponsiveFontSize";
 
 vi.mock("hooks/useOrientation", () => ({
   __esModule: true,
@@ -18,7 +18,9 @@ describe("useResponsiveFontSize", () => {
   test("returns portrait class when orientation is portrait", () => {
     mockUseOrientation.mockReturnValue(true); // portrait
 
-    const { result } = renderHook(() => useResponsiveFontSize("portrait-text", "landscape-text"));
+    const { result } = renderHook(() =>
+      useResponsiveFontSize("portrait-text", "landscape-text"),
+    );
 
     expect(result.current).toBe("portrait-text");
   });
@@ -26,7 +28,9 @@ describe("useResponsiveFontSize", () => {
   test("returns landscape class when orientation is landscape", () => {
     mockUseOrientation.mockReturnValue(false); // landscape
 
-    const { result } = renderHook(() => useResponsiveFontSize("portrait-text", "landscape-text"));
+    const { result } = renderHook(() =>
+      useResponsiveFontSize("portrait-text", "landscape-text"),
+    );
 
     expect(result.current).toBe("landscape-text");
   });

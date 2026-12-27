@@ -1,6 +1,6 @@
-import React from "react";
 import Block from "components/ui/Block";
 import Button from "components/ui/Button";
+import React from "react";
 
 interface ContestantButtonManifestoTemplateProps {
   /** The event handler acting on click events of this button */

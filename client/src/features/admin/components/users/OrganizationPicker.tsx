@@ -1,6 +1,7 @@
+import { useAxios } from "hooks/useAxios";
 import { Search } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
-import { useAxios } from "hooks/useAxios";
+
 import styles from "./AdminUsers.module.css";
 
 export interface PickedOrganization {

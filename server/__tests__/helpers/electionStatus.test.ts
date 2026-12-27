@@ -6,7 +6,11 @@ describe("getElectionStatus", () => {
   it.each([
     ["no timer", undefined, "inActive"],
     ["no dates", {}, "inActive"],
-    ["only an end date in the future", { endDate: hoursFromNow(1) }, "inActive"],
+    [
+      "only an end date in the future",
+      { endDate: hoursFromNow(1) },
+      "inActive",
+    ],
     [
       "a start date in the future",
       { startDate: hoursFromNow(1), endDate: hoursFromNow(2) },

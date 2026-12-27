@@ -1,6 +1,3 @@
-import { useState } from "react";
-import { UserPlus, X } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { Input } from "features/election-manager-dashboard/components/ui/Input";
 import { Label } from "features/election-manager-dashboard/components/ui/Label";
@@ -13,6 +10,9 @@ import {
 } from "features/election-manager-dashboard/components/ui/Select";
 import { Textarea } from "features/election-manager-dashboard/components/ui/Textarea";
 import { useAxios } from "hooks/useAxios";
+import { UserPlus, X } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 
 interface ContestantFormProps {
   electionId: string;

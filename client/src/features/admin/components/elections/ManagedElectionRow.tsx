@@ -1,10 +1,11 @@
-import { Trash2 } from "lucide-react";
 import { ElectionStatusBadge } from "features/election-manager-dashboard/components/Elections/ElectionStatusBadge";
 import { DISPLAY_STATUSES } from "features/election-manager-dashboard/helpers/toElections";
-import type { ManagedElection } from "../../types/managedElectionTypes";
-import userStyles from "../users/AdminUsers.module.css";
+import { Trash2 } from "lucide-react";
+
 import DeleteDialog from "./DeleteDialog";
 import styles from "./ManagedElections.module.css";
+import type { ManagedElection } from "../../types/managedElectionTypes";
+import userStyles from "../users/AdminUsers.module.css";
 
 interface ManagedElectionRowProps {
   election: ManagedElection;

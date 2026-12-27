@@ -19,10 +19,10 @@ import type {
   ContestantsCreationAttributes,
 } from "../models/contestants";
 import { Contestants } from "../models/contestants";
-import generateCustomError from "../utils/generateCustomError";
 import type { ElectionCreationAttributes } from "../models/election";
 import { Election } from "../models/election";
 import type { UserAttributes } from "../models/user";
+import generateCustomError from "../utils/generateCustomError";
 
 export const createElectionService = ({
   electionVotersService,

@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import InputTime from "components/ui/InputTime";
 import { BaseInputProps } from "components/ui/BaseInput";
+import InputTime from "components/ui/InputTime";
 import { vi } from "vitest";
 
 vi.mock("components/ui/BaseInput", () => ({

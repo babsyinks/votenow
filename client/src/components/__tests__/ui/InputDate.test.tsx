@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import InputDate from "components/ui/InputDate";
 import { BaseInputProps } from "components/ui/BaseInput";
+import InputDate from "components/ui/InputDate";
 import { vi } from "vitest";
 
 vi.mock("components/ui/BaseInput", () => ({

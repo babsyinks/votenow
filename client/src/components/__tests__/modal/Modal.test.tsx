@@ -4,13 +4,11 @@ import { ModalProps } from "components/modal/Modal";
 import { ButtonProps } from "components/ui/Button";
 import { vi } from "vitest";
 
-vi.mock(
-  "components/ui/Button",
-  () =>
-    ({ default: ({ children, ...props }: ButtonProps) => (
-      <button {...props}>{children}</button>
-    ) }),
-);
+vi.mock("components/ui/Button", () => ({
+  default: ({ children, ...props }: ButtonProps) => (
+    <button {...props}>{children}</button>
+  ),
+}));
 
 describe("Modal", () => {
   let defaultProps: ModalProps;

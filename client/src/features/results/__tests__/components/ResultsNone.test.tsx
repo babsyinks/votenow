@@ -1,4 +1,3 @@
-
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ResultsNone from "features/results/components/ResultsNone";
@@ -6,7 +5,10 @@ import { useNavigate } from "react-router-dom";
 import { vi, type Mock } from "vitest";
 
 vi.mock("react-router-dom", async () => {
-  const actual = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
+  const actual =
+    await vi.importActual<typeof import("react-router-dom")>(
+      "react-router-dom",
+    );
   return {
     ...actual,
     useNavigate: vi.fn(),
@@ -29,18 +31,27 @@ describe("ResultsNone", () => {
   it("renders heading, content, and static prompt", () => {
     render(<ResultsNone heading={heading} content={content} />);
 
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(heading);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      heading,
+    );
     expect(screen.getByText(content)).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { level: 2, name: /what would you like to do/i })
+      screen.getByRole("heading", {
+        level: 2,
+        name: /what would you like to do/i,
+      }),
     ).toBeInTheDocument();
   });
 
   it("renders two buttons with correct labels", () => {
     render(<ResultsNone heading={heading} content={content} />);
 
-    expect(screen.getByRole("button", { name: /go to home page/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /go to help page/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /go to home page/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /go to help page/i }),
+    ).toBeInTheDocument();
   });
 
   it("navigates to '/' when 'Go To Home Page' is clicked", async () => {

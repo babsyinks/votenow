@@ -3,8 +3,7 @@ import React from "react";
 import defaultStyle from "./Paragraph.module.css";
 import getCompClasses from "../../util/getCompClasses";
 
-export interface ParagraphProps
-  extends React.HTMLAttributes<HTMLParagraphElement> {
+export interface ParagraphProps extends React.HTMLAttributes<HTMLParagraphElement> {
   /** Additional class names to style the paragraph. */
   className?: string;
   /** Inline styles. */

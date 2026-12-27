@@ -7,14 +7,14 @@ interface MotionDivProps extends React.HTMLAttributes<HTMLDivElement> {
 export const motion = {
   div: forwardRef<HTMLDivElement, MotionDivProps>(
     ({ children, ...props }, ref) =>
-      renderAfterPropTransform(props, children, ref)
+      renderAfterPropTransform(props, children, ref),
   ),
 };
 
 const renderAfterPropTransform = (
   props: Omit<MotionDivProps, "children">,
   children: ReactNode,
-  ref: React.Ref<HTMLDivElement>
+  ref: React.Ref<HTMLDivElement>,
 ) => {
   const propCopy: Record<string, unknown> = {};
 

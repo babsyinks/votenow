@@ -1,13 +1,16 @@
 import { UserPlus, X } from "lucide-react";
 import { useState } from "react";
+
+import styles from "./AdminUsers.module.css";
+import OrganizationPicker, {
+  type PickedOrganization,
+} from "./OrganizationPicker";
 import { ROLE_LABELS } from "../../helpers/managedUserLabels";
 import type {
   ManagedUserOrganization,
   OrganizationRole,
   SetOrganizationRole,
 } from "../../types/managedUserTypes";
-import OrganizationPicker, { type PickedOrganization } from "./OrganizationPicker";
-import styles from "./AdminUsers.module.css";
 
 interface AddUserToOrganizationProps {
   memberships: ManagedUserOrganization[];
@@ -59,7 +62,9 @@ export default function AddUserToOrganization({
           Role
           <select
             value={role}
-            onChange={(event) => setRole(event.target.value as OrganizationRole)}
+            onChange={(event) =>
+              setRole(event.target.value as OrganizationRole)
+            }
             className={styles.input}
           >
             {Object.entries(ROLE_LABELS).map(([value, label]) => (

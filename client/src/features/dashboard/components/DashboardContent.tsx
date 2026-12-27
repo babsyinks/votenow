@@ -1,16 +1,17 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+
+import DashboardBanner from "./DashboardBanner";
+import DashboardCard from "./DashboardCard";
+import styles from "./DashboardContent.module.css";
+import DashboardElectionList from "./DashboardElectionList";
+import DashboardManageElections from "./DashboardManageElections";
+import DashboardPromotion from "./DashboardPromotion";
 import getDashboardSections from "../helpers/getDashboardSections";
 import type {
   DashboardResponse,
   DashboardSectionKey,
 } from "../types/dashboardTypes";
-import DashboardBanner from "./DashboardBanner";
-import DashboardCard from "./DashboardCard";
-import DashboardElectionList from "./DashboardElectionList";
-import DashboardManageElections from "./DashboardManageElections";
-import DashboardPromotion from "./DashboardPromotion";
-import styles from "./DashboardContent.module.css";
 
 export default function DashboardContent({
   user,

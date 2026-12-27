@@ -1,11 +1,10 @@
 import { render, screen } from "@testing-library/react";
-import { useSelector } from "react-redux";
-
-import ElectionDetailsAllData from "features/election/components/ElectionDetailsAllData";
-import { timerData } from "features/timer/timerSlice";
 import { BlockProps } from "components/ui/Block";
+import ElectionDetailsAllData from "features/election/components/ElectionDetailsAllData";
 import { ElectionDetailsHeaderProps } from "features/election/components/ElectionDetailsHeader";
 import { ElectivePositionDetailsProps } from "features/election/components/ElectivePositionDetails";
+import { timerData } from "features/timer/timerSlice";
+import { useSelector } from "react-redux";
 import { vi, type Mock } from "vitest";
 
 vi.mock("react-redux", () => ({
@@ -19,31 +18,37 @@ vi.mock("features/election/hooks/useParticles", () => ({
   }),
 }));
 
-vi.mock("react-tsparticles", () => ({ default: () => <div data-testid="particles" /> }));
+vi.mock("react-tsparticles", () => ({
+  default: () => <div data-testid="particles" />,
+}));
 
-vi.mock("components/ui/Block", () => ({ default: ({ children, ...rest }: BlockProps) => (
-  <div data-testid="block" {...rest}>
-    {children}
-  </div>
-) }));
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, ...rest }: BlockProps) => (
+    <div data-testid="block" {...rest}>
+      {children}
+    </div>
+  ),
+}));
 
-vi.mock("features/election/components/ElectionDetailsHeader", () => ({ default: ({ message }: ElectionDetailsHeaderProps) => (
-  <div data-testid="header">{message}</div>
-) }));
+vi.mock("features/election/components/ElectionDetailsHeader", () => ({
+  default: ({ message }: ElectionDetailsHeaderProps) => (
+    <div data-testid="header">{message}</div>
+  ),
+}));
 
-vi.mock(
-  "features/election/components/ElectivePositionDetails",
-  () => ({ default: ({ contestantsDetailsByPosition }: ElectivePositionDetailsProps) =>
-    (
-      <div data-testid="position-details">
-        {`position: ${contestantsDetailsByPosition.position}`}
-      </div>
-    ) }),
-);
+vi.mock("features/election/components/ElectivePositionDetails", () => ({
+  default: ({ contestantsDetailsByPosition }: ElectivePositionDetailsProps) => (
+    <div data-testid="position-details">
+      {`position: ${contestantsDetailsByPosition.position}`}
+    </div>
+  ),
+}));
 
-vi.mock("features/timer/components/liveElectionTimer/LiveTimer", () => ({ default: ({ electionEndTime }: {electionEndTime: number}) => (
-  <div data-testid="live-timer">{`EndTime: ${electionEndTime}`}</div>
-) }));
+vi.mock("features/timer/components/liveElectionTimer/LiveTimer", () => ({
+  default: ({ electionEndTime }: { electionEndTime: number }) => (
+    <div data-testid="live-timer">{`EndTime: ${electionEndTime}`}</div>
+  ),
+}));
 
 vi.mock("features/timer/timerSlice", () => ({
   timerData: vi.fn(),
@@ -72,8 +77,12 @@ describe("ElectionDetailsAllData", () => {
     render(<ElectionDetailsAllData listOfElectionData={mockElectionData} />);
 
     expect(screen.getByTestId("particles")).toBeInTheDocument();
-    expect(screen.getByTestId("header")).toHaveTextContent("Please Proceed To Vote.");
-    expect(screen.getByTestId("live-timer")).toHaveTextContent(`EndTime: ${mockTimer.endDate}`);
+    expect(screen.getByTestId("header")).toHaveTextContent(
+      "Please Proceed To Vote.",
+    );
+    expect(screen.getByTestId("live-timer")).toHaveTextContent(
+      `EndTime: ${mockTimer.endDate}`,
+    );
 
     const details = screen.getAllByTestId("position-details");
     expect(details.length).toBe(2);

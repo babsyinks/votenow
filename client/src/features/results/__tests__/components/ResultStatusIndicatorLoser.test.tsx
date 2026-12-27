@@ -8,7 +8,7 @@ describe("ResultStatusIndicatorLoser", () => {
   it("renders the ResultStatusIndicator with loser message and icon", () => {
     render(<ResultStatusIndicatorLoser />);
 
-    const wrapper = screen.getByTestId("result-status-indicator"); 
+    const wrapper = screen.getByTestId("result-status-indicator");
     expect(screen.getByText("Lost the election")).toBeInTheDocument();
     expect(wrapper).toHaveClass("text-red-cool");
 

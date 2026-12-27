@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import MultiLayerWrapper from "layout/MultiLayerWrapper";
 import useWindowSize from "hooks/useWindowSize";
+import MultiLayerWrapper from "layout/MultiLayerWrapper";
 import { vi } from "vitest";
 
 vi.mock("hooks/useWindowSize");
@@ -19,7 +19,7 @@ describe("MultiLayerWrapper", () => {
     render(
       <MultiLayerWrapper>
         <TestContent />
-      </MultiLayerWrapper>
+      </MultiLayerWrapper>,
     );
 
     expect(screen.getByText("Wrapped content")).toBeInTheDocument();
@@ -31,7 +31,7 @@ describe("MultiLayerWrapper", () => {
     render(
       <MultiLayerWrapper>
         <TestContent />
-      </MultiLayerWrapper>
+      </MultiLayerWrapper>,
     );
 
     const outerBlock = screen.getByTestId("outer-block");
@@ -44,7 +44,7 @@ describe("MultiLayerWrapper", () => {
     render(
       <MultiLayerWrapper>
         <TestContent />
-      </MultiLayerWrapper>
+      </MultiLayerWrapper>,
     );
 
     const outerBlock = screen.getByTestId("outer-block");
@@ -57,7 +57,7 @@ describe("MultiLayerWrapper", () => {
     render(
       <MultiLayerWrapper>
         <TestContent />
-      </MultiLayerWrapper>
+      </MultiLayerWrapper>,
     );
 
     const outerBlock = screen.getByTestId("outer-block");

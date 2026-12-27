@@ -1,7 +1,8 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import SignUpStartAccountDoesNotExist from "features/auth/components/signup/SignUpStartAccountDoesNotExist";
-import { mockErrorType } from "../types/authResults";
 import { vi } from "vitest";
+
+import { mockErrorType } from "../types/authResults";
 
 const mockTriggerRequest = vi.fn();
 const mockTriggerFailureToast = vi.fn();

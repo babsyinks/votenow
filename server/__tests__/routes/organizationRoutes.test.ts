@@ -140,7 +140,9 @@ describe("organizationRoutes", () => {
       .send({ name: "New", managerEmail: "nobody@example.com" });
 
     expect(res.status).toBe(404);
-    expect(res.body.error.message).toBe("No user found with that manager email");
+    expect(res.body.error.message).toBe(
+      "No user found with that manager email",
+    );
   });
 
   it("lets an organization's manager edit it", async () => {

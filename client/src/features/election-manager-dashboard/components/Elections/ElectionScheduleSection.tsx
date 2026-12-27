@@ -1,7 +1,4 @@
-import { useState } from "react";
 import { format } from "date-fns";
-import { Save } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
   Card,
@@ -14,6 +11,9 @@ import { Input } from "features/election-manager-dashboard/components/ui/Input";
 import { Label } from "features/election-manager-dashboard/components/ui/Label";
 import type { Election } from "features/election-manager-dashboard/types/election.type";
 import { useAxios } from "hooks/useAxios";
+import { Save } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 
 interface ElectionScheduleSectionProps {
   election: Pick<Election, "id" | "startDate" | "endDate">;

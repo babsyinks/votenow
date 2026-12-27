@@ -1,5 +1,6 @@
-import React from "react";
 import Span from "components/ui/Span";
+import React from "react";
+
 import ContestantVotesInfo from "./ContestantVotesInfo";
 
 export interface ContestantVotesInfoStatProps {
@@ -14,7 +15,7 @@ export interface ContestantVotesInfoStatProps {
 }
 
 /**
- * This shows the percentage of votes obtained by a contestant relative to other contestants. 
+ * This shows the percentage of votes obtained by a contestant relative to other contestants.
  * It also assigns the proper color to emphasize the standing of the contestant in the election.
  */
 const ContestantVotesInfoStat: React.FC<ContestantVotesInfoStatProps> = ({

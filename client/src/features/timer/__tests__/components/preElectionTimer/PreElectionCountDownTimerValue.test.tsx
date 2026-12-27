@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import PreElectionCountDownTimerValue from "features/timer/components/preElectionTimer/PreElectionCountDownTimerValue";
 import type { BlockProps } from "components/ui/Block";
+import PreElectionCountDownTimerValue from "features/timer/components/preElectionTimer/PreElectionCountDownTimerValue";
 import { vi } from "vitest";
 
 vi.mock("components/ui/Block", () => {

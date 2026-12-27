@@ -1,19 +1,27 @@
 import { render, screen } from "@testing-library/react";
-import AuthValidationIndicator from "features/auth/components/AuthValidationIndicator";
-import { SpanProps } from "components/ui/Span";
 import { IProps } from "components/ui/I";
+import { SpanProps } from "components/ui/Span";
+import AuthValidationIndicator from "features/auth/components/AuthValidationIndicator";
 import { vi } from "vitest";
 
-vi.mock("components/ui/Span", () => ({ default: ({ children, className, ...props }: SpanProps) => (
-  <span data-testid="span" className={className} {...props}>{children}</span>
-) }));
-vi.mock("components/ui/I", () => ({ default: ({ className }: IProps) => (
-  <i data-testid="icon" className={className}></i>
-) }));
+vi.mock("components/ui/Span", () => ({
+  default: ({ children, className, ...props }: SpanProps) => (
+    <span data-testid="span" className={className} {...props}>
+      {children}
+    </span>
+  ),
+}));
+vi.mock("components/ui/I", () => ({
+  default: ({ className }: IProps) => (
+    <i data-testid="icon" className={className}></i>
+  ),
+}));
 
 describe("AuthValidationIndicator", () => {
   it("renders label and check icon when isValid is true", () => {
-    render(<AuthValidationIndicator label="Minimum 10 characters" isValid={true} />);
+    render(
+      <AuthValidationIndicator label="Minimum 10 characters" isValid={true} />,
+    );
 
     expect(screen.getByText("Minimum 10 characters")).toBeInTheDocument();
 
@@ -46,7 +54,7 @@ describe("AuthValidationIndicator", () => {
         label="Special character"
         isValid={false}
         usePresetWidths={false}
-      />
+      />,
     );
 
     const spans = screen.getAllByTestId("span");

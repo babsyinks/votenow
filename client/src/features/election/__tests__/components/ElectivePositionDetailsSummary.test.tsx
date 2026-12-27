@@ -1,23 +1,26 @@
 import { render, screen } from "@testing-library/react";
-import ElectivePositionDetailsSummary from "features/election/components/ElectivePositionDetailsSummary";
 import { BlockProps } from "components/ui/Block";
+import ElectivePositionDetailsSummary from "features/election/components/ElectivePositionDetailsSummary";
 import { ElectivePositionDetailsSummaryPartProps } from "features/election/components/ElectivePositionDetailsSummaryPart";
 import { vi } from "vitest";
 
-vi.mock("components/ui/Block", () => ({ default: ({ children, ...props }: BlockProps) => (
-  <div data-testid="mock-block" {...props}>
-    {children}
-  </div>
-) }));
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, ...props }: BlockProps) => (
+    <div data-testid="mock-block" {...props}>
+      {children}
+    </div>
+  ),
+}));
 
 vi.mock(
   "features/election/components/ElectivePositionDetailsSummaryPart",
-  () =>
-    ({ default: ({ label, value }: ElectivePositionDetailsSummaryPartProps) => (
+  () => ({
+    default: ({ label, value }: ElectivePositionDetailsSummaryPartProps) => (
       <div data-testid="summary-part">
         {label}: {value}
       </div>
-    ) }),
+    ),
+  }),
 );
 
 describe("ElectivePositionDetailsSummary", () => {
@@ -43,7 +46,7 @@ describe("ElectivePositionDetailsSummary", () => {
   it("renders wrapper with correct classes", () => {
     render(<ElectivePositionDetailsSummary {...mockProps} />);
     const wrapper = screen.getByTestId("mock-block");
-    expect(wrapper).toHaveClass("border-rounded-5"); 
+    expect(wrapper).toHaveClass("border-rounded-5");
     expect(wrapper).toHaveClass("bg-black");
     expect(wrapper).toHaveClass("text-white");
     expect(wrapper).toHaveClass("ff-patrick");

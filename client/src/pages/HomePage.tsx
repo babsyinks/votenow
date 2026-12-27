@@ -1,18 +1,18 @@
-import React, { useEffect } from "react";
-import { useSelector, useDispatch } from "react-redux";
-import { userAuth } from "features/auth/userAuthSlice";
-import { fetchThenSetCurrentTimerStatus } from "features/timer/timerSlice";
-import featureCardConfig from "features/home/data/featureCardConfig";
+import type { AppDispatch } from "app/rootReducer";
 import Main from "components/ui/Main";
-import MainHeader from "layout/MainHeader";
-import MainFooter from "layout/MainFooter";
+import { userAuth } from "features/auth/userAuthSlice";
+import ElectionStatusIndicator from "features/home/components/ElectionStatusIndicator";
+import HelpSection from "features/home/components/HelpSection";
 import HeroSection from "features/home/components/HeroSection";
+import IndustriesServedDetails from "features/home/components/IndustriesServedDetails";
 import MiniFeatureSection from "features/home/components/MiniFeatureSection";
 import TestimonialList from "features/home/components/TestimonialList";
-import IndustriesServedDetails from "features/home/components/IndustriesServedDetails";
-import HelpSection from "features/home/components/HelpSection";
-import ElectionStatusIndicator from "features/home/components/ElectionStatusIndicator";
-import type { AppDispatch } from "app/rootReducer";
+import featureCardConfig from "features/home/data/featureCardConfig";
+import { fetchThenSetCurrentTimerStatus } from "features/timer/timerSlice";
+import MainFooter from "layout/MainFooter";
+import MainHeader from "layout/MainHeader";
+import React, { useEffect } from "react";
+import { useSelector, useDispatch } from "react-redux";
 
 export default function HomePage() {
   const userIsAuthenticated = useSelector(userAuth);

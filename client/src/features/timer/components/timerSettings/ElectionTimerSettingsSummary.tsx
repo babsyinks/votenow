@@ -1,8 +1,9 @@
 import { format } from "date-fns";
-import { CalendarX2 } from "lucide-react";
 import electionStyles from "features/admin/components/elections/ManagedElections.module.css";
 import setupStyles from "features/admin/components/setup/Setup.module.css";
 import type { ElectionTimer } from "features/timer/hooks/useElectionTimer";
+import { CalendarX2 } from "lucide-react";
+
 import styles from "./ElectionTimerSettingsSummary.module.css";
 
 interface ElectionTimerSettingsSummaryProps {

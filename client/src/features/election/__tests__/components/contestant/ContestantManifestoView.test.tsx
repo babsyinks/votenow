@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
-import ContestantManifestoView from "features/election/components/contestant/ContestantManifestoView";
-import { ContestantFrameProps } from "features/election/components/contestant/ContestantFrame";
-import { ContestantManifestoInfoProps } from "features/election/components/contestant/info/ContestantManifestoInfo";
 import { ContestantButtonManifestoProps } from "features/election/components/contestant/buttons/ContestantButtonManifesto";
+import { ContestantFrameProps } from "features/election/components/contestant/ContestantFrame";
+import ContestantManifestoView from "features/election/components/contestant/ContestantManifestoView";
+import { ContestantManifestoInfoProps } from "features/election/components/contestant/info/ContestantManifestoInfo";
 import { vi } from "vitest";
 
 vi.mock("features/election/components/contestant/ContestantFrame", () => ({

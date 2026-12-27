@@ -1,8 +1,9 @@
+import { ManifestoControl } from "features/election/types/manifestoControlType";
 import React from "react";
+
+import ContestantButtonManifesto from "./buttons/ContestantButtonManifesto";
 import ContestantFrame from "./ContestantFrame";
 import ContestantManifestoInfo from "./info/ContestantManifestoInfo";
-import ContestantButtonManifesto from "./buttons/ContestantButtonManifesto";
-import { ManifestoControl } from "features/election/types/manifestoControlType";
 
 export interface ContestantManifestoViewProps {
   manifesto: string;

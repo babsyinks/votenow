@@ -8,7 +8,9 @@ describe("Helmet content security policy config", () => {
   });
 
   it("should have correct defaultSrc directive", () => {
-    expect(helmetConfig.contentSecurityPolicy.directives.defaultSrc).toEqual(["'self'"]);
+    expect(helmetConfig.contentSecurityPolicy.directives.defaultSrc).toEqual([
+      "'self'",
+    ]);
   });
 
   it("should have connectSrc containing expected domains", () => {
@@ -48,6 +50,8 @@ describe("Helmet content security policy config", () => {
   });
 
   it("should have baseUri set to self", () => {
-    expect(helmetConfig.contentSecurityPolicy.directives.baseUri).toEqual(["'self'"]);
+    expect(helmetConfig.contentSecurityPolicy.directives.baseUri).toEqual([
+      "'self'",
+    ]);
   });
 });

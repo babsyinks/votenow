@@ -1,8 +1,9 @@
+import { updateElectionStatusFromTimer } from "features/election/electionSlice";
+import { timerData } from "features/timer/timerSlice";
 import React, { useState, useEffect, memo } from "react";
 import Countdown from "react-countdown";
 import { useDispatch, useSelector } from "react-redux";
-import { timerData } from "features/timer/timerSlice";
-import { updateElectionStatusFromTimer } from "features/election/electionSlice";
+
 import LiveTimerRenderer from "./LiveTimerRenderer";
 
 function LiveTimer({ electionEndTime }: { electionEndTime: number }) {

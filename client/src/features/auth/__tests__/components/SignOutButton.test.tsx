@@ -1,10 +1,10 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
-import { useAxios } from "hooks/useAxios";
-import { userNotAuthenticated } from "features/auth/userAuthSlice";
 import SignOutButton from "features/auth/components/SignOutButton";
 import styles from "features/auth/components/SignOutButton.module.css";
+import { userNotAuthenticated } from "features/auth/userAuthSlice";
+import { useAxios } from "hooks/useAxios";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { vi, type Mock } from "vitest";
 
 vi.mock("react-router-dom", () => ({

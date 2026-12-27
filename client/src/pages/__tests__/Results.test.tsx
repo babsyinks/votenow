@@ -1,10 +1,11 @@
 import { render, screen, waitFor } from "@testing-library/react";
-import Results from "../Results";
+import type { ElectionCategory } from "features/election/types/electionCategoryType";
+import { useAxios } from "hooks/useAxios";
 import { useSelector, useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { useAxios } from "hooks/useAxios";
-import type { ElectionCategory } from "features/election/types/electionCategoryType";
 import { vi } from "vitest";
+
+import Results from "../Results";
 
 vi.mock("react-redux", () => ({
   useDispatch: vi.fn(),
@@ -31,14 +32,11 @@ vi.mock("features/timer/timerSlice", () => ({
   })),
 }));
 
-vi.mock(
-  "features/results/components/ResultsAll",
-  () => ({
-    default: ({ result }: { result: ElectionCategory[] }) => (
-      <div data-testid="results-all">{result.length} results</div>
-    ),
-  }),
-);
+vi.mock("features/results/components/ResultsAll", () => ({
+  default: ({ result }: { result: ElectionCategory[] }) => (
+    <div data-testid="results-all">{result.length} results</div>
+  ),
+}));
 vi.mock("features/results/components/ResultsRemoved", () => ({
   default: () => <div data-testid="results-removed">No Results</div>,
 }));

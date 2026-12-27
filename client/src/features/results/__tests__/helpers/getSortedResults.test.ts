@@ -1,6 +1,6 @@
-import getSortedResults from "features/results/helpers/getSortedResults";
-import type { ElectionCategory } from "features/election/types/electionCategoryType";
 import type { ContestantType } from "features/election/types/contestantType";
+import type { ElectionCategory } from "features/election/types/electionCategoryType";
+import getSortedResults from "features/results/helpers/getSortedResults";
 
 describe("getSortedResults", () => {
   let result: ElectionCategory[];

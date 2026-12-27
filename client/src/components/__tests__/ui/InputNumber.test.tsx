@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import InputNumber from "components/ui/InputNumber";
+import { useState } from "react";
 import { vi } from "vitest";
 vi.mock("components/ui/BaseInput");
 

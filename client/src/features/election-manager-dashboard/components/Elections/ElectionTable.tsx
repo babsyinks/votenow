@@ -1,4 +1,3 @@
-import { ChevronRight } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { Card } from "features/election-manager-dashboard/components/ui/Card";
 import {
@@ -12,6 +11,8 @@ import {
 import { describeVotingPeriod } from "features/election-manager-dashboard/helpers/describeElection";
 import { ELECTION_STATUSES } from "features/election-manager-dashboard/helpers/electionStatuses";
 import type { Election } from "features/election-manager-dashboard/types/election.type";
+import { ChevronRight } from "lucide-react";
+
 import { ElectionStatusBadge } from "./ElectionStatusBadge";
 
 interface ElectionTableProps {

@@ -2,6 +2,7 @@ import {
   createElectionResponse,
   hoursFromNow,
 } from "features/election-manager-dashboard/__tests__/testData";
+
 import { toElections } from "../toElections";
 
 describe("toElections", () => {

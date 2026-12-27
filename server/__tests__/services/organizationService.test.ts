@@ -1,8 +1,9 @@
-import { createOrganizationService } from "../../services/organizationService";
+import { Op } from "sequelize";
+
+import { Election } from "../../models/election";
 import { Organization } from "../../models/organization";
 import { UserOrganization } from "../../models/userOrganization";
-import { Election } from "../../models/election";
-import { Op } from "sequelize";
+import { createOrganizationService } from "../../services/organizationService";
 
 jest.mock("../../models", () => ({
   sequelize: {

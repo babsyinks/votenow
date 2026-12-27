@@ -1,12 +1,12 @@
-import { useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { useSelector } from "react-redux";
-import useWindowSize from "hooks/useWindowSize";
-import useStatusOfElectionRedirect from "features/auth/hooks/useStatusOfElectionRedirect";
-import { selectUserJustVerified } from "features/auth/verificationSlice";
 import AuthFrame from "features/auth/components/AuthFrame";
 import AuthHeading from "features/auth/components/AuthHeading";
 import SignUpRegistrationForm from "features/auth/components/signup/SignUpRegistrationForm";
+import useStatusOfElectionRedirect from "features/auth/hooks/useStatusOfElectionRedirect";
+import { selectUserJustVerified } from "features/auth/verificationSlice";
+import useWindowSize from "hooks/useWindowSize";
+import { useEffect } from "react";
+import { useSelector } from "react-redux";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -26,9 +26,7 @@ export default function Register() {
   if (email && userJustVerified) {
     return (
       <AuthFrame className={mb}>
-        <AuthHeading>
-          Complete Your Registration
-        </AuthHeading>
+        <AuthHeading>Complete Your Registration</AuthHeading>
         <SignUpRegistrationForm email={email} />
       </AuthFrame>
     );

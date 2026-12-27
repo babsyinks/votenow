@@ -1,9 +1,10 @@
+import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { ValidationError, ValidationErrorItem } from "sequelize";
+
 import errorHandler from "../../middleware/errorHandler";
-import logger from "../../utils/logger";
-import { Request, Response, NextFunction } from "express";
 import { CustomError } from "../../utils/generateCustomError";
+import logger from "../../utils/logger";
 
 jest.mock("../../utils/logger", () => ({
   error: jest.fn(),

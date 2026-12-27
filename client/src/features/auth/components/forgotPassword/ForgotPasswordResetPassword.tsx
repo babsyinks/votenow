@@ -1,11 +1,12 @@
+import Block from "components/ui/Block";
+import useWindowSize from "hooks/useWindowSize";
 import { KeyRound } from "lucide-react";
 import { useState, useEffect, ChangeEvent } from "react";
 import { useParams } from "react-router-dom";
-import useWindowSize from "hooks/useWindowSize";
+
 import ForgotPasswordCommonForm from "./ForgotPasswordCommonForm";
-import Block from "components/ui/Block";
-import AuthFrame from "../AuthFrame";
 import AuthFieldPassword from "../AuthFieldPassword";
+import AuthFrame from "../AuthFrame";
 import AuthPasswordValidator from "../AuthPasswordValidator";
 import AuthValidationIndicator from "../AuthValidationIndicator";
 

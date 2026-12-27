@@ -1,5 +1,9 @@
-import { useState } from "react";
+import { useAxios } from "hooks/useAxios";
 import { Plus, X } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { Button } from "@/features/election-manager-dashboard/components/ui/Button";
 import {
   Dialog,
   DialogContent,
@@ -7,11 +11,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/features/election-manager-dashboard/components/ui/Dialog";
-import { Button } from "@/features/election-manager-dashboard/components/ui/Button";
 import { Input } from "@/features/election-manager-dashboard/components/ui/Input";
 import { Label } from "@/features/election-manager-dashboard/components/ui/Label";
-import { toast } from "sonner";
-import { useAxios } from "hooks/useAxios";
 
 interface CreateElectionDialogProps {
   open: boolean;

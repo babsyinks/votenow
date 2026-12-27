@@ -1,5 +1,6 @@
 import { Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
+
 import type { ElectionSetup } from "../../hooks/useElectionSetup";
 import AdminFormFieldText from "../AdminFormFieldText";
 import styles from "../users/AdminUsers.module.css";

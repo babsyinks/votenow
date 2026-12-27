@@ -1,10 +1,11 @@
 import { ArrowRight, Building2, Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
+
 import type { ElectionSetup } from "../../hooks/useElectionSetup";
 import AdminFormFieldText from "../AdminFormFieldText";
-import adminStyles from "../users/AdminUsers.module.css";
 import PickButton from "./PickButton";
 import styles from "./Setup.module.css";
+import adminStyles from "../users/AdminUsers.module.css";
 
 interface FindOrganizationProps {
   setup: ElectionSetup;

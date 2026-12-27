@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
-import List from "components/ui/List";
-import Li from "components/ui/Li";
 import getCompClasses from "util/getCompClasses";
+
+import { render, screen } from "@testing-library/react";
+import Li from "components/ui/Li";
+import List from "components/ui/List";
 import { vi } from "vitest";
 
 vi.mock("util/getCompClasses");
@@ -95,7 +96,7 @@ describe("List component", () => {
     render(<List items={customItems} />);
     const items = screen.getAllByRole("listitem");
     expect(items).toHaveLength(2);
-    expect(items[0]).toHaveTextContent('');
-    expect(items[1]).toHaveTextContent('');
+    expect(items[0]).toHaveTextContent("");
+    expect(items[1]).toHaveTextContent("");
   });
 });

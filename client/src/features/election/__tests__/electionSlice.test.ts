@@ -1,3 +1,7 @@
+import { RootState } from "app/rootReducer";
+import { fetchThenSetCurrentTimerStatus } from "features/timer/timerSlice";
+import { vi } from "vitest";
+
 import reducer, {
   setAllElectionData,
   updateVotes,
@@ -8,12 +12,8 @@ import reducer, {
   allElectionData,
   electionStatus,
 } from "../electionSlice";
-
-import { fetchThenSetCurrentTimerStatus } from "features/timer/timerSlice";
-import * as utils from "../utils/mapTimerStatusToElectionStatus";
 import { ElectionState } from "../electionSlice";
-import { RootState } from "app/rootReducer";
-import { vi } from "vitest";
+import * as utils from "../utils/mapTimerStatusToElectionStatus";
 
 describe("electionSlice", () => {
   const initialState: ElectionState = {
@@ -22,52 +22,52 @@ describe("electionSlice", () => {
     activeElectionId: null,
   };
 
-      const presidentPositionVotes = [
-      "id1",
-      "id2",
-      "id3",
-      "id4",
-      "id5",
-      "id6",
-      "id7",
-      "id8",
-      "id9",
-      "id10",
-      "id11",
-      "id12",
-      "id13",
-      "id14",
-      "id15",
-      "id16",
-      "id17",
-      "id18",
-      "id19",
-      "id20",
-    ];
-    const secretaryPositionVotes = [
-      "id1",
-      "id2",
-      "id3",
-      "id4",
-      "id5",
-      "id6",
-      "id7",
-      "id8",
-      "id9",
-      "id10",
-      "id11",
-      "id12",
-      "id13",
-      "id14",
-      "id15",
-      "id16",
-      "id17",
-      "id18",
-    ];
+  const presidentPositionVotes = [
+    "id1",
+    "id2",
+    "id3",
+    "id4",
+    "id5",
+    "id6",
+    "id7",
+    "id8",
+    "id9",
+    "id10",
+    "id11",
+    "id12",
+    "id13",
+    "id14",
+    "id15",
+    "id16",
+    "id17",
+    "id18",
+    "id19",
+    "id20",
+  ];
+  const secretaryPositionVotes = [
+    "id1",
+    "id2",
+    "id3",
+    "id4",
+    "id5",
+    "id6",
+    "id7",
+    "id8",
+    "id9",
+    "id10",
+    "id11",
+    "id12",
+    "id13",
+    "id14",
+    "id15",
+    "id16",
+    "id17",
+    "id18",
+  ];
 
-    const contestant1ForPresidentVotes = ["id5, id9", "id11"];
-    const contestant2ForPresidentVotes = ["id4", "id7", "id12", "id13"];
-    const contestant1ForSecretaryVotes = ["id4", "id5", "id9", "id14"];
+  const contestant1ForPresidentVotes = ["id5, id9", "id11"];
+  const contestant2ForPresidentVotes = ["id4", "id7", "id12", "id13"];
+  const contestant1ForSecretaryVotes = ["id4", "id5", "id9", "id14"];
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -177,9 +177,9 @@ describe("electionSlice", () => {
 
   it("should handle updateElectionStatusFromTimer using utility", () => {
     const timerStatus = { startDate: 9999, endDate: 10000 };
-    vi
-      .spyOn(utils, "mapTimerStatusToElectionStatus")
-      .mockReturnValue("active_election_live");
+    vi.spyOn(utils, "mapTimerStatusToElectionStatus").mockReturnValue(
+      "active_election_live",
+    );
 
     const newState = reducer(
       initialState,
@@ -194,9 +194,9 @@ describe("electionSlice", () => {
 
   it("should handle fetchThenSetCurrentTimerStatus.fulfilled (extraReducer)", () => {
     const timerStatus = { startDate: 1111, endDate: 2222 };
-    vi
-      .spyOn(utils, "mapTimerStatusToElectionStatus")
-      .mockReturnValue("active_election_ended");
+    vi.spyOn(utils, "mapTimerStatusToElectionStatus").mockReturnValue(
+      "active_election_ended",
+    );
 
     const action = {
       type: fetchThenSetCurrentTimerStatus.fulfilled.type,
@@ -211,7 +211,6 @@ describe("electionSlice", () => {
   });
 
   describe("electionSlice selectors", () => {
-
     const state: Pick<RootState, "election"> = {
       election: {
         contestantsData: [

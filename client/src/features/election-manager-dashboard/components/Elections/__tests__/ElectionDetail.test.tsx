@@ -5,8 +5,6 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { toast } from "sonner";
-import { vi } from "vitest";
 import {
   createContestant,
   createElection,
@@ -14,6 +12,9 @@ import {
 } from "features/election-manager-dashboard/__tests__/testData";
 import type { Election } from "features/election-manager-dashboard/types/election.type";
 import { useAxios } from "hooks/useAxios";
+import { toast } from "sonner";
+import { vi } from "vitest";
+
 import { ElectionDetail } from "../ElectionDetail";
 
 vi.mock("hooks/useAxios");

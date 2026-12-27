@@ -1,6 +1,6 @@
-import React from "react";
-import Span from "components/ui/Span";
 import I from "components/ui/I";
+import Span from "components/ui/Span";
+import React from "react";
 
 export interface AuthValidationIndicatorProps {
   /** The label text to display */
@@ -28,7 +28,10 @@ export default function AuthValidationIndicator({
       <Span type="inline-block" className={labelWidth}>
         {label}
       </Span>
-      <Span type="inline-block" className={`ml-10p text-lg-r ta-right ${iconWidth}`}>
+      <Span
+        type="inline-block"
+        className={`ml-10p text-lg-r ta-right ${iconWidth}`}
+      >
         <I
           className={`fas ${isValid ? "fa-check-circle" : "fa-times-circle"} icon`}
         />

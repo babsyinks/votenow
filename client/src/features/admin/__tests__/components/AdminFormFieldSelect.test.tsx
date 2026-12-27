@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { vi } from "vitest";
 import AdminFormFieldSelect from "features/admin/components/AdminFormFieldSelect";
+import { vi } from "vitest";
 
 const renderSelect = (value: string) => {
   const onChange = vi.fn();

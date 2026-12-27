@@ -1,17 +1,19 @@
+import getCompClasses from "util/getCompClasses";
+
 import { render, screen, fireEvent } from "@testing-library/react";
 import Select from "components/ui/Select";
-import getCompClasses from "util/getCompClasses";
 import { vi } from "vitest";
 
 vi.mock("util/getCompClasses");
-vi.mock("components/ui/Select.module.css", () => ({ default: {
-  sel: "default-sel-class",
-} }));
+vi.mock("components/ui/Select.module.css", () => ({
+  default: {
+    sel: "default-sel-class",
+  },
+}));
 
 const mockedGetCompClasses = vi.mocked(getCompClasses);
 
 describe("<Select />", () => {
-
   const mockOptions = [
     { optionLabel: "Option A", optionValue: "a" },
     { optionLabel: "Option B" }, // will fallback to label.toLowerCase()
@@ -68,7 +70,7 @@ describe("<Select />", () => {
         {...baseProps}
         className="custom-class"
         style={{ color: "red" }}
-      />
+      />,
     );
     const select = screen.getByRole("combobox");
 
@@ -83,7 +85,7 @@ describe("<Select />", () => {
         aria-label="Accessible Select"
         aria-labelledby="select-label"
         aria-describedby="select-help"
-      />
+      />,
     );
 
     const select = screen.getByLabelText("Accessible Select");

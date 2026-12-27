@@ -13,5 +13,5 @@ export default function InputFile({
   className = "",
   ...rest
 }: InputFileProps): JSX.Element {
-  return <BaseInput {...rest} className={className} type="file"/>;
+  return <BaseInput {...rest} className={className} type="file" />;
 }

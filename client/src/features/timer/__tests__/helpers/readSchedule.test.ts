@@ -1,5 +1,5 @@
-import { vi } from "vitest";
 import readSchedule from "features/timer/helpers/readSchedule";
+import { vi } from "vitest";
 
 const fields = {
   startDate: "2030-08-10",

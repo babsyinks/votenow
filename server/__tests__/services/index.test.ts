@@ -1,4 +1,4 @@
- describe("services index.js", () => {
+describe("services index.js", () => {
   let services: any;
 
   beforeEach(() => {
@@ -16,22 +16,36 @@
       ElectionVoter: jest.fn(),
     }));
 
-    jest.mock("../../services/votesService", () => jest.fn(() => ({ votesService: true })));
+    jest.mock("../../services/votesService", () =>
+      jest.fn(() => ({ votesService: true })),
+    );
     jest.mock("../../services/contestantsService", () =>
       jest.fn(() => ({ contestantsService: true })),
     );
-    jest.mock("../../services/timerService", () => jest.fn(() => ({ timerService: true })));
-    jest.mock("../../services/codeService", () => jest.fn(() => ({ codeService: true })));
-    jest.mock("../../services/userService", () => jest.fn(() => ({ userService: true })));
-    jest.mock("../../services/electionService", () => jest.fn(() => ({ electionService: true })));
+    jest.mock("../../services/timerService", () =>
+      jest.fn(() => ({ timerService: true })),
+    );
+    jest.mock("../../services/codeService", () =>
+      jest.fn(() => ({ codeService: true })),
+    );
+    jest.mock("../../services/userService", () =>
+      jest.fn(() => ({ userService: true })),
+    );
+    jest.mock("../../services/electionService", () =>
+      jest.fn(() => ({ electionService: true })),
+    );
     jest.mock("../../services/electionManagementService", () =>
       jest.fn(() => ({ electionManagementService: true })),
     );
     jest.mock("../../services/electionVotersService", () =>
       jest.fn(() => ({ electionVotersService: true })),
     );
-    jest.mock("../../services/organizationService", () => jest.fn(() => ({ organizationService: true })));
-    jest.mock("../../services/dashboardService", () => jest.fn(() => ({ dashboardService: true })));
+    jest.mock("../../services/organizationService", () =>
+      jest.fn(() => ({ organizationService: true })),
+    );
+    jest.mock("../../services/dashboardService", () =>
+      jest.fn(() => ({ dashboardService: true })),
+    );
 
     jest.mock("../../services/userManagementService", () =>
       jest.fn(() => ({ userManagementService: true })),
@@ -76,7 +90,7 @@
     expect(services.electionService).toEqual({ electionService: true });
   });
 
-    it("should export organizationService", () => {
+  it("should export organizationService", () => {
     expect(services.organizationService).toEqual({ organizationService: true });
   });
 

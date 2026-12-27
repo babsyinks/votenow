@@ -1,53 +1,55 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import ContestantButtonManifestoTemplate from 'features/election/components/contestant/buttons/ContestantButtonManifestoTemplate';
-import { vi } from 'vitest';
+import { render, screen, fireEvent } from "@testing-library/react";
+import ContestantButtonManifestoTemplate from "features/election/components/contestant/buttons/ContestantButtonManifestoTemplate";
+import { vi } from "vitest";
 
-describe('ContestantButtonManifestoTemplate', () => {
-  it('renders children content inside the button', () => {
+describe("ContestantButtonManifestoTemplate", () => {
+  it("renders children content inside the button", () => {
     render(
       <ContestantButtonManifestoTemplate>
         Read Manifesto
-      </ContestantButtonManifestoTemplate>
+      </ContestantButtonManifestoTemplate>,
     );
 
-    expect(screen.getByRole('button', { name: /read manifesto/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /read manifesto/i }),
+    ).toBeInTheDocument();
   });
 
-  it('calls handler function on button click', () => {
+  it("calls handler function on button click", () => {
     const handleClick = vi.fn();
 
     render(
       <ContestantButtonManifestoTemplate handler={handleClick}>
         Click Me
-      </ContestantButtonManifestoTemplate>
+      </ContestantButtonManifestoTemplate>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /click me/i }));
+    fireEvent.click(screen.getByRole("button", { name: /click me/i }));
     expect(handleClick).toHaveBeenCalledTimes(1);
   });
 
-  it('applies additional className to button', () => {
+  it("applies additional className to button", () => {
     render(
       <ContestantButtonManifestoTemplate className="custom-class">
         Custom
-      </ContestantButtonManifestoTemplate>
+      </ContestantButtonManifestoTemplate>,
     );
 
-    const button = screen.getByRole('button', { name: /custom/i });
+    const button = screen.getByRole("button", { name: /custom/i });
     expect(button.className).toMatch(/custom-class/);
     expect(button.className).toMatch(/contestant-btn/);
   });
 
-  it('applies inline styles to button', () => {
-    const style = { backgroundColor: 'red' };
+  it("applies inline styles to button", () => {
+    const style = { backgroundColor: "red" };
 
     render(
       <ContestantButtonManifestoTemplate style={style}>
         Styled
-      </ContestantButtonManifestoTemplate>
+      </ContestantButtonManifestoTemplate>,
     );
 
-    const button = screen.getByRole('button', { name: /styled/i });
-    expect(button).toHaveStyle('background-color: rgb(255, 0, 0)');
+    const button = screen.getByRole("button", { name: /styled/i });
+    expect(button).toHaveStyle("background-color: rgb(255, 0, 0)");
   });
 });

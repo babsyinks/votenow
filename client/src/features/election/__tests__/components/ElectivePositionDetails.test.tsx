@@ -1,15 +1,16 @@
 import { render, screen } from "@testing-library/react";
+import ElectivePositionDetails from "features/election/components/ElectivePositionDetails";
+import { ElectivePositionDetailsContestantsProps } from "features/election/components/ElectivePositionDetailsContestants";
+import { ElectivePositionDetailsSummaryProps } from "features/election/components/ElectivePositionDetailsSummary";
+import type { ContestantType } from "features/election/types/contestantType";
 import { useSelector } from "react-redux";
+import { vi, type Mock } from "vitest";
+
 import {
   getAllVotesInACategory,
   getAllContestantsInCategory,
 } from "../../electionSlice";
-import ElectivePositionDetails from "features/election/components/ElectivePositionDetails";
-import { ElectivePositionDetailsSummaryProps } from "features/election/components/ElectivePositionDetailsSummary";
-import { ElectivePositionDetailsContestantsProps } from "features/election/components/ElectivePositionDetailsContestants";
 import { mockContestants } from "../testData/mockContestants";
-import type { ContestantType } from "features/election/types/contestantType";
-import { vi, type Mock } from "vitest";
 
 vi.mock("react-redux", () => ({
   useSelector: vi.fn(),
@@ -20,26 +21,24 @@ vi.mock("../../electionSlice", () => ({
   getAllContestantsInCategory: vi.fn(),
 }));
 
-vi.mock(
-  "features/election/components/ElectivePositionDetailsSummary",
-  () =>
-    ({ default: ({
-      position,
-      totalContestants,
-      totalVotes,
-    }: ElectivePositionDetailsSummaryProps) => (
-      <div data-testid="summary">
-        {`position - ${position}`}
-        {`totalContestants - ${totalContestants}`}
-        {`totalVotes - ${totalVotes}`}
-      </div>
-    ) }),
-);
+vi.mock("features/election/components/ElectivePositionDetailsSummary", () => ({
+  default: ({
+    position,
+    totalContestants,
+    totalVotes,
+  }: ElectivePositionDetailsSummaryProps) => (
+    <div data-testid="summary">
+      {`position - ${position}`}
+      {`totalContestants - ${totalContestants}`}
+      {`totalVotes - ${totalVotes}`}
+    </div>
+  ),
+}));
 
 vi.mock(
   "features/election/components/ElectivePositionDetailsContestants",
-  () =>
-    ({ default: ({
+  () => ({
+    default: ({
       contestantsList,
       position,
       listOfVotesCastInCategory,
@@ -49,13 +48,13 @@ vi.mock(
         {`position - ${position}`}
         {`listOfVotesCastInCategory - ${JSON.stringify(listOfVotesCastInCategory)}`}
       </div>
-    ) }),
+    ),
+  }),
 );
 
 describe("ElectivePositionDetails", () => {
   const mockedGetAllVotesInACategory = getAllVotesInACategory as Mock;
-  const mockedGetAllContestantsInCategory =
-    getAllContestantsInCategory as Mock;
+  const mockedGetAllContestantsInCategory = getAllContestantsInCategory as Mock;
   const mockedUseSelector = useSelector as Mock;
   let mockPosition = "President";
   const mockProps = {

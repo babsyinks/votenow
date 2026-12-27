@@ -1,5 +1,5 @@
-import { Trash2 } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
+import { Trash2 } from "lucide-react";
 
 interface VoterListProps {
   emails: string[];

@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
-import { vi } from "vitest";
 import { Toaster } from "features/election-manager-dashboard/components/ui/Sonner";
 import { useAxios } from "hooks/useAxios";
+import { vi } from "vitest";
+
 import { CreateOrganizationDialog } from "../CreateOrganizationDialog";
 
 vi.mock("hooks/useAxios");

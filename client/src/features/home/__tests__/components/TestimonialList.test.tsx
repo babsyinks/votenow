@@ -1,10 +1,10 @@
 import { render, screen } from "@testing-library/react";
+import { BlockProps } from "components/ui/Block";
+import { HeadingProps } from "components/ui/Heading";
+import { SectionProps } from "components/ui/Section";
+import { TestimonialCardProps } from "features/home/components/TestimonialCard";
 import TestimonialList from "features/home/components/TestimonialList";
 import testimonials from "features/home/data/testimonials";
-import { SectionProps } from "components/ui/Section";
-import { HeadingProps } from "components/ui/Heading";
-import { BlockProps } from "components/ui/Block";
-import { TestimonialCardProps } from "features/home/components/TestimonialCard";
 import { vi } from "vitest";
 
 vi.mock("components/ui/Section", () => ({

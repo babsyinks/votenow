@@ -1,10 +1,10 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import VerifyCode from "pages/VerifyCode";
-import { useSearchParams, useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
 import { setUserJustVerified } from "features/auth/verificationSlice";
 import { useAxios } from "hooks/useAxios";
 import { useToastMessage } from "hooks/useToastMessage";
+import VerifyCode from "pages/VerifyCode";
+import { useDispatch } from "react-redux";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import { vi } from "vitest";
 
 vi.mock("react-router-dom", async () => ({

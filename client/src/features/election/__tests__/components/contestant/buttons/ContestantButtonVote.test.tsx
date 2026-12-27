@@ -1,9 +1,9 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import ContestantButtonVote from "features/election/components/contestant/buttons/ContestantButtonVote";
-import { useSelector, useDispatch } from "react-redux";
-import { useAxios } from "hooks/useAxios";
-import { toast } from "sonner";
 import { activeElectionId, updateVotes } from "features/election/electionSlice";
+import { useAxios } from "hooks/useAxios";
+import { useSelector, useDispatch } from "react-redux";
+import { toast } from "sonner";
 import { vi, type Mock } from "vitest";
 
 vi.mock("react-redux", () => ({

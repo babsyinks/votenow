@@ -1,5 +1,3 @@
-import { Trash2, X } from "lucide-react";
-import type { ReactNode } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,6 +10,8 @@ import {
   AlertDialogTrigger,
 } from "features/election-manager-dashboard/components/ui/AlertDialog";
 import { buttonVariants } from "features/election-manager-dashboard/components/ui/Button";
+import { Trash2, X } from "lucide-react";
+import type { ReactNode } from "react";
 
 interface DeleteDialogProps {
   /** The button that opens the dialog. */

@@ -1,7 +1,8 @@
 import { Request, Response, NextFunction } from "express";
+
 import * as electionController from "../../controllers/electionController";
-import { electionManagementService, electionService } from "../../services";
 import type { AuthenticatedRequest } from "../../controllers/electionController";
+import { electionManagementService, electionService } from "../../services";
 
 jest.mock("../../services", () => ({
   electionService: {
@@ -211,11 +212,7 @@ describe("electionController", () => {
 
       await electionController.castVote(req as Request, res as Response, next);
 
-      expect(electionService.castVote).toHaveBeenCalledWith(
-        req.user,
-        "2",
-        "3",
-      );
+      expect(electionService.castVote).toHaveBeenCalledWith(req.user, "2", "3");
       expect(res.json).toHaveBeenCalledWith({
         positionVotes: 10,
         contestantVotes: 4,
@@ -235,7 +232,8 @@ describe("electionController", () => {
   });
 
   describe("deleteElection", () => {
-    const deleteElection = electionManagementService.deleteElection as jest.Mock;
+    const deleteElection =
+      electionManagementService.deleteElection as jest.Mock;
     const run = () =>
       electionController.deleteElection(req as Request, res as Response, next);
 

@@ -1,9 +1,9 @@
 import { render, screen } from "@testing-library/react";
+import { BlockProps } from "components/ui/Block";
 import ElectionDetailsHeader from "features/election/components/ElectionDetailsHeader";
+import { ElectionDetailsHeaderMessageProps } from "features/election/components/ElectionDetailsHeaderMessage";
 import useOrientation from "hooks/useOrientation";
 import { useSelector } from "react-redux";
-import { BlockProps } from "components/ui/Block";
-import { ElectionDetailsHeaderMessageProps } from "features/election/components/ElectionDetailsHeaderMessage";
 import { vi, type Mock } from "vitest";
 
 vi.mock("hooks/useOrientation", () => ({

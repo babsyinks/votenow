@@ -1,13 +1,18 @@
 import { ContestantType } from "features/election/types/contestantType";
 
-export interface GetTieStatus{
+export interface GetTieStatus {
   sortedResults: ContestantType[];
   index: number;
   votes: string[];
   highestVote: number;
 }
 
-const getTieStatus = ({ sortedResults, index, votes, highestVote }: GetTieStatus) => {
+const getTieStatus = ({
+  sortedResults,
+  index,
+  votes,
+  highestVote,
+}: GetTieStatus) => {
   let isTie = false;
   if (index === 0) {
     if (sortedResults.length > 1) {

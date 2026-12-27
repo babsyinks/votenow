@@ -1,7 +1,8 @@
 import ContestantFrame from "features/election/components/contestant/ContestantFrame";
 import ContestantMainInfo from "features/election/components/contestant/info/ContestantMainInfo";
-import ResultStatusIndicatorChooser from "./ResultStatusIndicatorChooser";
 import type { ContestantType } from "features/election/types/contestantType";
+
+import ResultStatusIndicatorChooser from "./ResultStatusIndicatorChooser";
 
 export interface ResultForContestantProps {
   contestant: ContestantType;

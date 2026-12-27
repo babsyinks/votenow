@@ -1,7 +1,8 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import SignUpRegistrationForm from "features/auth/components/signup/SignUpRegistrationForm";
-import { mockResponseType, mockErrorType } from "../types/authResults";
 import { vi } from "vitest";
+
+import { mockResponseType, mockErrorType } from "../types/authResults";
 
 const mockDispatch = vi.fn();
 const mockTriggerRequest = vi.fn();

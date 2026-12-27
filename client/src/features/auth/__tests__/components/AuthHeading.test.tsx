@@ -1,15 +1,17 @@
 import { render, screen } from "@testing-library/react";
-import AuthHeading from "features/auth/components/AuthHeading";
 import { HeadingProps } from "components/ui/Heading";
+import AuthHeading from "features/auth/components/AuthHeading";
 import { vi } from "vitest";
 
-vi.mock("components/ui/Heading", () => ({ default: ({ children, className, type }: HeadingProps) => {
-  return (
-    <h1 data-testid="mock-heading" data-type={type} className={className}>
-      {children}
-    </h1>
-  );
-} }));
+vi.mock("components/ui/Heading", () => ({
+  default: ({ children, className, type }: HeadingProps) => {
+    return (
+      <h1 data-testid="mock-heading" data-type={type} className={className}>
+        {children}
+      </h1>
+    );
+  },
+}));
 
 describe("AuthHeading", () => {
   it("renders children text", () => {

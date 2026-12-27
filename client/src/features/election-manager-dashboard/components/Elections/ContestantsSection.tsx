@@ -1,5 +1,3 @@
-import { useState } from "react";
-import { Clock, Plus, UserPlus } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
   Card,
@@ -8,6 +6,9 @@ import {
   CardTitle,
 } from "features/election-manager-dashboard/components/ui/Card";
 import type { Election } from "features/election-manager-dashboard/types/election.type";
+import { Clock, Plus, UserPlus } from "lucide-react";
+import { useState } from "react";
+
 import { ContestantForm } from "./ContestantForm";
 import { ContestantsTable } from "./ContestantsTable";
 

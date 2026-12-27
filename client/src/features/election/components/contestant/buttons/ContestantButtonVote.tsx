@@ -1,10 +1,10 @@
-import { Vote } from "lucide-react";
+import Button from "components/ui/Button";
+import { activeElectionId, updateVotes } from "features/election/electionSlice";
 import { useAxios } from "hooks/useAxios";
+import { Vote } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { toast } from "sonner";
-import Button from "components/ui/Button";
-import { activeElectionId, updateVotes } from "features/election/electionSlice";
 
 export interface ContestantButtonVoteProps {
   /* The id of the contestant who this vote button appears under. */

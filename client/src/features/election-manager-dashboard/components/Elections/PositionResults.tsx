@@ -6,6 +6,7 @@ import {
 } from "features/election-manager-dashboard/components/ui/Card";
 import { Progress } from "features/election-manager-dashboard/components/ui/Progress";
 import type { PositionResult } from "features/election-manager-dashboard/types/electionResult.type";
+
 import { ContestantAvatar } from "./ContestantAvatar";
 
 /** A position's contestants, from the most votes to the fewest. */

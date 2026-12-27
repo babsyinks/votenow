@@ -1,8 +1,8 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import { useNavigate } from "react-router-dom";
-import AuthAlternativeAccessMeans from "features/auth/components/AuthAlternativeAccessMeans";
-import { ParagraphProps } from "components/ui/Paragraph";
 import { ButtonProps } from "components/ui/Button";
+import { ParagraphProps } from "components/ui/Paragraph";
+import AuthAlternativeAccessMeans from "features/auth/components/AuthAlternativeAccessMeans";
+import { useNavigate } from "react-router-dom";
 import { vi } from "vitest";
 
 vi.mock("react-router-dom", () => ({

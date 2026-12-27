@@ -1,12 +1,15 @@
+import getCompClasses from "util/getCompClasses";
+
 import { render, screen } from "@testing-library/react";
 import Block from "components/ui/Block";
-import getCompClasses from "util/getCompClasses";
 import { vi } from "vitest";
 
-vi.mock("components/ui/Base.module.css", () => ({ default: {
-  block: "base-block",
-  "flex-vert": "base-flex-vert",
-} }));
+vi.mock("components/ui/Base.module.css", () => ({
+  default: {
+    block: "base-block",
+    "flex-vert": "base-flex-vert",
+  },
+}));
 
 vi.mock("util/getCompClasses");
 
@@ -23,7 +26,10 @@ describe("<Block />", () => {
     const block = screen.getByText("Default Content");
     expect(block).toBeInTheDocument();
     // eslint-disable-next-line testing-library/no-node-access
-    expect(block.parentElement).not.toHaveAttribute("data-testid", "accessible-wrapper");
+    expect(block.parentElement).not.toHaveAttribute(
+      "data-testid",
+      "accessible-wrapper",
+    );
     expect(block).toHaveClass("base-block resolved-class");
   });
 

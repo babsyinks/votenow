@@ -4,8 +4,7 @@ import defaultStyle from "./TextArea.module.css";
 import useOrientation from "../../hooks/useOrientation";
 import getCompClasses from "../../util/getCompClasses";
 
-export interface TextAreaProps
-  extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+export interface TextAreaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   /** The name of the text area component. */
   name: string;
   /** The value displayed in the text area. */

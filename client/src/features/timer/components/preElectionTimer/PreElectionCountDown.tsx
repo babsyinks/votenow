@@ -1,6 +1,6 @@
-import MultiLayerWrapper from "layout/MultiLayerWrapper";
 import Heading from "components/ui/Heading";
 import PreElectionCountDownTimer from "features/timer/components/preElectionTimer/PreElectionCountDownTimer";
+import MultiLayerWrapper from "layout/MultiLayerWrapper";
 
 function PreElectionCountDown({ endTime }: { endTime: number }) {
   return (

@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from "@testing-library/react";
+import { IProps } from "components/ui/I";
 import AuthFieldPassword from "features/auth/components/AuthFieldPassword";
 import { AuthFieldWithIconProps } from "features/auth/components/AuthFieldWithIcon";
-import { IProps } from "components/ui/I";
 import { vi } from "vitest";
 
 vi.mock("components/ui/I", () => ({

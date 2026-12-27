@@ -1,8 +1,9 @@
-import React from "react";
 import { renderHook, act } from "@testing-library/react";
-import useTimerSchedule from "../../hooks/useTimerSchedule";
-import timerLabelsWithTypes from "../../data/timerLabelsWithTypes";
+import React from "react";
 import { vi } from "vitest";
+
+import timerLabelsWithTypes from "../../data/timerLabelsWithTypes";
+import useTimerSchedule from "../../hooks/useTimerSchedule";
 
 vi.mock("../../data/timerLabelsWithTypes", () => ({
   default: [

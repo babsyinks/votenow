@@ -1,9 +1,10 @@
-import { LogOut } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
 import Button from "components/ui/Button";
 import { userNotAuthenticated } from "features/auth/userAuthSlice";
 import { useAxios } from "hooks/useAxios";
+import { LogOut } from "lucide-react";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+
 import styles from "./SignOutButton.module.css";
 
 interface SignOutButtonProps {

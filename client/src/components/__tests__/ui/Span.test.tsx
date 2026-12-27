@@ -1,6 +1,7 @@
+import getCompClasses from "util/getCompClasses";
+
 import { render, screen, fireEvent } from "@testing-library/react";
 import Span from "components/ui/Span";
-import getCompClasses from "util/getCompClasses";
 import { vi } from "vitest";
 
 vi.mock("components/ui/Base.module.css", () => ({

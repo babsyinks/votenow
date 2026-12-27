@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+
 import styles from "./Setup.module.css";
 
 interface PickButtonProps {

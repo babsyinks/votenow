@@ -1,10 +1,11 @@
 "use strict";
 
-import slugify from "slugify";
 import { nanoid } from "nanoid";
-import logger from "../../utils/logger";
+import slugify from "slugify";
+
 import electionHooks from "../../hooks/electionHooks";
 import type { ElectionAttributes } from "../../models/election";
+import logger from "../../utils/logger";
 
 jest.mock("slugify");
 jest.mock("nanoid");

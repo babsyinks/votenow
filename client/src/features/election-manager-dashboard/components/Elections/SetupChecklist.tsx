@@ -1,4 +1,3 @@
-import { Check } from "lucide-react";
 import { Card } from "features/election-manager-dashboard/components/ui/Card";
 import { Progress } from "features/election-manager-dashboard/components/ui/Progress";
 import type {
@@ -6,6 +5,7 @@ import type {
   SetupStepKey,
 } from "features/election-manager-dashboard/helpers/getSetupSteps";
 import { cn } from "features/election-manager-dashboard/lib/utils";
+import { Check } from "lucide-react";
 
 interface SetupChecklistProps {
   steps: SetupStep[];

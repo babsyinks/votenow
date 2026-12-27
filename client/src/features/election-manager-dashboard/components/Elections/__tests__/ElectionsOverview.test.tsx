@@ -1,11 +1,12 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { vi } from "vitest";
 import {
   createElection,
   hoursFromNow,
 } from "features/election-manager-dashboard/__tests__/testData";
 import { useAxios } from "hooks/useAxios";
+import { vi } from "vitest";
+
 import { ElectionsOverview } from "../ElectionsOverview";
 
 vi.mock("hooks/useAxios");

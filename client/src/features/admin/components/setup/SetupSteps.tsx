@@ -1,9 +1,10 @@
 import { useRef, useState, type ReactNode } from "react";
-import type { ElectionSetup } from "../../hooks/useElectionSetup";
+
 import ElectionStep from "./ElectionStep";
 import OrganizationStep from "./OrganizationStep";
-import StepProgress, { type Step } from "./StepProgress";
 import styles from "./Setup.module.css";
+import StepProgress, { type Step } from "./StepProgress";
+import type { ElectionSetup } from "../../hooks/useElectionSetup";
 
 interface StepNavigation {
   onBack: () => void;

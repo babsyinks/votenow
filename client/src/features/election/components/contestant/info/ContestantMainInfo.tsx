@@ -1,9 +1,10 @@
+import { ContestantType } from "features/election/types/contestantType";
 import React from "react";
+
 import ContestantBasicInfo from "./ContestantBasicInfo";
 import ContestantPicture from "./ContestantPicture";
-import ContestantVotesInfoSummary from "./ContestantVotesInfoSummary";
 import ContestantVotesInfoStat from "./ContestantVotesInfoStat";
-import { ContestantType } from "features/election/types/contestantType";
+import ContestantVotesInfoSummary from "./ContestantVotesInfoSummary";
 
 export interface ContestantMainInfoProps {
   contestant: ContestantType;

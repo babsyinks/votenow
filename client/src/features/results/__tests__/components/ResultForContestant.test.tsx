@@ -1,10 +1,11 @@
 import { render, screen } from "@testing-library/react";
-import ResultForContestant from "features/results/components/ResultForContestant";
-import { result } from "../testData/result";
 import type { ContestantFrameProps } from "features/election/components/contestant/ContestantFrame";
 import type { ContestantMainInfoProps } from "features/election/components/contestant/info/ContestantMainInfo";
+import ResultForContestant from "features/results/components/ResultForContestant";
 import type { ResultStatusIndicatorChooserProps } from "features/results/components/ResultStatusIndicatorChooser";
 import { vi } from "vitest";
+
+import { result } from "../testData/result";
 
 vi.mock("features/election/components/contestant/ContestantFrame", () => ({
   default: ({ children, className }: ContestantFrameProps) => (

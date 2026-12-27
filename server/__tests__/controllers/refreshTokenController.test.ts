@@ -1,9 +1,10 @@
+import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+
+import { refreshToken } from "../../controllers/refreshTokenController";
 import generateCustomError from "../../utils/generateCustomError";
 import { setAccessTokenOnCookie } from "../../utils/setCookies";
 import { generateAccessToken } from "../../utils/tokenGenerators";
-import { refreshToken } from "../../controllers/refreshTokenController";
-import { Request, Response, NextFunction } from "express";
 
 jest.mock("jsonwebtoken");
 jest.mock("../../utils/generateCustomError");
@@ -38,7 +39,7 @@ describe("refreshTokenController", () => {
 
     expect(jwt.verify).toHaveBeenCalledWith(
       "validRefreshToken",
-      process.env.REFRESH_TOKEN_SECRET
+      process.env.REFRESH_TOKEN_SECRET,
     );
     expect(generateAccessToken).toHaveBeenCalledWith(mockUser);
     expect(setAccessTokenOnCookie).toHaveBeenCalledWith({
@@ -56,7 +57,7 @@ describe("refreshTokenController", () => {
 
     expect(generateCustomError).toHaveBeenCalledWith(
       "Token Refresh Unauthorized!",
-      403
+      403,
     );
     expect(next).not.toHaveBeenCalled();
   });
@@ -69,11 +70,11 @@ describe("refreshTokenController", () => {
 
     expect(jwt.verify).toHaveBeenCalledWith(
       "invalidToken",
-      process.env.REFRESH_TOKEN_SECRET
+      process.env.REFRESH_TOKEN_SECRET,
     );
     expect(generateCustomError).toHaveBeenCalledWith(
       "Token Refresh Unauthorized!",
-      403
+      403,
     );
     expect(next).not.toHaveBeenCalled();
   });

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
-import LiveTimerRenderer from "features/timer/components/liveElectionTimer/LiveTimerRenderer";
 import type { SpanProps } from "components/ui/Span";
 import type { LiveTimerElectionOngoingProps } from "features/timer/components/liveElectionTimer/LiveTimerElectionOngoing";
+import LiveTimerRenderer from "features/timer/components/liveElectionTimer/LiveTimerRenderer";
 import { vi } from "vitest";
 
 vi.mock("components/ui/Span", () => {

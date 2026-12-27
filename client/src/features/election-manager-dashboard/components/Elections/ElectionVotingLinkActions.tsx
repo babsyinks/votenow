@@ -1,6 +1,6 @@
-import { Copy, Share2 } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { useVotingLink } from "features/election-manager-dashboard/hooks/useVotingLink";
+import { Copy, Share2 } from "lucide-react";
 
 interface ElectionVotingLinkActionsProps {
   url: string;

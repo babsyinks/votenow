@@ -1,4 +1,3 @@
-import { Check } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
   Dialog,
@@ -7,6 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "features/election-manager-dashboard/components/ui/Dialog";
+import { Check } from "lucide-react";
 
 interface PaidPlanDialogProps {
   open: boolean;

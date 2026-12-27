@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch } from "app/rootReducer";
 import { useAxios } from "hooks/useAxios";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+
 import {
   fetchThenSetCurrentTimerStatus,
   setTimerData,

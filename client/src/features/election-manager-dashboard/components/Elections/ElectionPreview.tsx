@@ -1,8 +1,9 @@
-import type { ComponentType } from "react";
 import type {
   Election,
   ElectionStatus,
 } from "features/election-manager-dashboard/types/election.type";
+import type { ComponentType } from "react";
+
 import { ConcludedPreview } from "./ConcludedPreview";
 import { LivePreview } from "./LivePreview";
 import { UnscheduledPreview } from "./UnscheduledPreview";

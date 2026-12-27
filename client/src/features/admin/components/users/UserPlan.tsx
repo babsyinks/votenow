@@ -1,7 +1,11 @@
 import { Save } from "lucide-react";
 import { useState } from "react";
-import { ASSIGNABLE_PLANS, getPlanLabel } from "../../helpers/managedUserLabels";
+
 import styles from "./AdminUsers.module.css";
+import {
+  ASSIGNABLE_PLANS,
+  getPlanLabel,
+} from "../../helpers/managedUserLabels";
 
 interface UserPlanProps {
   plan: string;

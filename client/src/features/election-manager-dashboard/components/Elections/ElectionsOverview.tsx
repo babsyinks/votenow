@@ -1,5 +1,3 @@
-import { useState } from "react";
-import { Plus } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
   Tabs,
@@ -11,6 +9,9 @@ import {
 } from "features/election-manager-dashboard/helpers/electionStatuses";
 import type { Election } from "features/election-manager-dashboard/types/election.type";
 import type { Organization } from "features/election-manager-dashboard/types/organization.type";
+import { Plus } from "lucide-react";
+import { useState } from "react";
+
 import { CreateElectionDialog } from "./CreateElectionDialog";
 import { ElectionPreviewCarousel } from "./ElectionPreviewCarousel";
 import { ElectionStatusTabs } from "./ElectionStatusTabs";

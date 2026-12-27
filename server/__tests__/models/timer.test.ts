@@ -1,12 +1,17 @@
 import { Sequelize } from "sequelize";
-import { Timer } from "../../models/timer";
+
 import { Election } from "../../models/election";
+import { Timer } from "../../models/timer";
 
 describe("Timer Model", () => {
   let sequelize: Sequelize;
 
   beforeAll(() => {
-    sequelize = new Sequelize({ dialect: "sqlite", storage: ":memory:", logging: false });
+    sequelize = new Sequelize({
+      dialect: "sqlite",
+      storage: ":memory:",
+      logging: false,
+    });
   });
 
   afterAll(async () => {
@@ -23,7 +28,12 @@ describe("Timer Model", () => {
 
     // Check attribute keys
     expect(Object.keys(attributes)).toEqual(
-      expect.arrayContaining(["timer_id", "election_id", "startDate", "endDate"])
+      expect.arrayContaining([
+        "timer_id",
+        "election_id",
+        "startDate",
+        "endDate",
+      ]),
     );
 
     // Check important model options
@@ -36,7 +46,7 @@ describe("Timer Model", () => {
           fields: ["election_id"],
           name: "uq_timer_per_election",
         }),
-      ])
+      ]),
     );
 
     initSpy.mockRestore();

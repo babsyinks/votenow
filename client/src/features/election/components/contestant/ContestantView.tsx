@@ -1,8 +1,9 @@
-import React, { useState } from "react";
-import ContestantMainView from "./ContestantMainView";
-import ContestantManifestoView from "./ContestantManifestoView";
 import { ContestantType } from "features/election/types/contestantType";
 import { ManifestoControl } from "features/election/types/manifestoControlType";
+import React, { useState } from "react";
+
+import ContestantMainView from "./ContestantMainView";
+import ContestantManifestoView from "./ContestantManifestoView";
 
 export interface ContestantViewProps {
   contestant: ContestantType;
@@ -20,7 +21,10 @@ const ContestantView: React.FC<ContestantViewProps> = ({
   votePercentColor,
 }) => {
   const [showManifesto, setShowManifesto] = useState(false);
-  const manifestoControl: ManifestoControl = { showManifesto, setShowManifesto };
+  const manifestoControl: ManifestoControl = {
+    showManifesto,
+    setShowManifesto,
+  };
 
   if (!showManifesto) {
     return (

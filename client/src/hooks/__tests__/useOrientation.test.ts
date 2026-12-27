@@ -50,7 +50,9 @@ describe("useOrientation", () => {
 
     act(() => {
       // simulate "change" event handler call
-      const handler = mql.addEventListener.mock.calls[0][1] as (e: MediaQueryListEvent) => void;
+      const handler = mql.addEventListener.mock.calls[0][1] as (
+        e: MediaQueryListEvent,
+      ) => void;
       handler({ matches: false } as MediaQueryListEvent);
     });
 

@@ -1,5 +1,6 @@
 import { format, formatDistanceToNowStrict } from "date-fns";
 import { CalendarDays, ChartColumn, Trophy, Vote } from "lucide-react";
+
 import type {
   DashboardElection,
   DashboardElections,

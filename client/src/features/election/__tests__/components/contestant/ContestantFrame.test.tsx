@@ -1,20 +1,22 @@
 import { render, screen } from "@testing-library/react";
-import ContestantFrame from "features/election/components/contestant/ContestantFrame";
 import { BlockProps } from "components/ui/Block";
+import ContestantFrame from "features/election/components/contestant/ContestantFrame";
 import { vi } from "vitest";
 
-vi.mock("components/ui/Block", () => ({ default: ({ children, className }: BlockProps) => (
-  <div data-testid="mock-block" className={className}>
-    {children}
-  </div>
-) }));
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, className }: BlockProps) => (
+    <div data-testid="mock-block" className={className}>
+      {children}
+    </div>
+  ),
+}));
 
 describe("ContestantFrame", () => {
   it("renders children inside the Block", () => {
     render(
       <ContestantFrame>
         <p>Contestant Info</p>
-      </ContestantFrame>
+      </ContestantFrame>,
     );
 
     const block = screen.getByTestId("mock-block");

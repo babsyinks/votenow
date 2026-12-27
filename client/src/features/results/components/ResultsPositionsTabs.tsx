@@ -1,11 +1,15 @@
 import Block from "components/ui/Block";
-import ResultsPositionsTab from "./ResultsPositionsTab";
-import type { ResultsPositionsTabProps } from "./ResultsPositionsTab";
 import type { ElectionCategory } from "features/election/types/electionCategoryType";
 
-export type ResultsPositionsTabsProps = Pick<ResultsPositionsTabProps, "currentIndex" | "setCurrentIndex"> & {
+import ResultsPositionsTab from "./ResultsPositionsTab";
+import type { ResultsPositionsTabProps } from "./ResultsPositionsTab";
+
+export type ResultsPositionsTabsProps = Pick<
+  ResultsPositionsTabProps,
+  "currentIndex" | "setCurrentIndex"
+> & {
   result: ElectionCategory[];
-}
+};
 
 export default function ResultsPositionsTabs({
   result,

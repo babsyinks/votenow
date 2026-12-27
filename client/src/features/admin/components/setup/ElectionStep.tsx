@@ -1,10 +1,11 @@
 import { Vote } from "lucide-react";
-import type { ElectionSetup } from "../../hooks/useElectionSetup";
-import adminStyles from "../users/AdminUsers.module.css";
+
 import CreateElection from "./CreateElection";
 import PickButton from "./PickButton";
 import styles from "./Setup.module.css";
 import StepActions from "./StepActions";
+import type { ElectionSetup } from "../../hooks/useElectionSetup";
+import adminStyles from "../users/AdminUsers.module.css";
 
 interface ElectionStepProps {
   setup: ElectionSetup;

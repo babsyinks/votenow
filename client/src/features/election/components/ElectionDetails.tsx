@@ -1,20 +1,21 @@
-import { useEffect, useState, memo } from "react";
-import { useSelector, useDispatch } from "react-redux";
-import { useLocation, useNavigate } from "react-router-dom";
-import { useAxios } from "hooks/useAxios";
 import {
   userAuth,
   userAuthenticated,
   userNotAuthenticated,
 } from "features/auth/userAuthSlice";
-import { setUserInfo } from "features/user/userSlice";
+import ElectionDetailsAllData from "features/election/components/ElectionDetailsAllData";
+import ElectionDetailsNoData from "features/election/components/ElectionDetailsNoData";
 import {
   allElectionData,
   activeElectionId,
   setAllElectionData,
 } from "features/election/electionSlice";
-import ElectionDetailsAllData from "features/election/components/ElectionDetailsAllData";
-import ElectionDetailsNoData from "features/election/components/ElectionDetailsNoData";
+import { setUserInfo } from "features/user/userSlice";
+import { useAxios } from "hooks/useAxios";
+import { useEffect, useState, memo } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
+
 import { ElectionCategory } from "../types/electionCategoryType";
 
 interface ElectionResponse {

@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from "@testing-library/react";
+import { ForgotPasswordCommonFormProps } from "features/auth/components/forgotPassword/ForgotPasswordCommonForm";
 import ForgotPasswordStartForm from "features/auth/components/forgotPassword/ForgotPasswordStartForm";
 import { AuthFieldBaseProps } from "features/auth/types/authFieldTypes";
-import { ForgotPasswordCommonFormProps } from "features/auth/components/forgotPassword/ForgotPasswordCommonForm";
 import { vi } from "vitest";
 
 vi.mock("features/auth/components/AuthFieldEmail", () => ({

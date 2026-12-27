@@ -1,5 +1,5 @@
-import type { LucideIcon } from "lucide-react";
 import { Card } from "features/election-manager-dashboard/components/ui/Card";
+import type { LucideIcon } from "lucide-react";
 
 interface ElectionFigureProps {
   icon: LucideIcon;

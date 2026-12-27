@@ -2,8 +2,8 @@ import bcrypt from "bcryptjs";
 import type { Profile } from "passport";
 import { v4 as uuidv4 } from "uuid";
 
-import Social from "../../../strategies/social/Social";
 import { User } from "../../../models";
+import Social from "../../../strategies/social/Social";
 
 jest.mock("bcryptjs");
 jest.mock("uuid");

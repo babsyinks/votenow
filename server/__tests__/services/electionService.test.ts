@@ -1,5 +1,5 @@
 import { Op } from "sequelize";
-import generateCustomError from "../../utils/generateCustomError";
+
 import {
   userHasVoted,
   getAllVotesForAPosition,
@@ -7,6 +7,7 @@ import {
   getAllContestantsElectionDetails,
 } from "../../helpers/electionHelpers";
 import createElectionService from "../../services/electionService";
+import generateCustomError from "../../utils/generateCustomError";
 
 // Mock dependencies
 jest.mock("../../utils/generateCustomError", () =>

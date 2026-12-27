@@ -26,7 +26,9 @@ describe("MainHeader Component", () => {
     render(<MainHeader />);
 
     const emailLink = screen.getByRole("link", { name: /multac@proton.me/i });
-    const phoneLink = screen.getByRole("link", { name: /\+234 \(805\) 175-0010/i });
+    const phoneLink = screen.getByRole("link", {
+      name: /\+234 \(805\) 175-0010/i,
+    });
 
     expect(emailLink).toHaveAttribute("href", "mailto:multac@proton.me");
     expect(phoneLink).toHaveAttribute("href", "tel:+2348051750010");

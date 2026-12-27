@@ -1,5 +1,5 @@
-import type { LucideIcon } from "lucide-react";
 import Button from "components/ui/Button";
+import type { LucideIcon } from "lucide-react";
 
 export interface ElectionDetailsHeaderButtonProps {
   onClick: () => void;
@@ -8,12 +8,9 @@ export interface ElectionDetailsHeaderButtonProps {
   className?: string;
 }
 
-const ElectionDetailsHeaderButton: React.FC<ElectionDetailsHeaderButtonProps> = ({
-  onClick,
-  btnLabel,
-  icon: Icon,
-  className = "",
-}) => {
+const ElectionDetailsHeaderButton: React.FC<
+  ElectionDetailsHeaderButtonProps
+> = ({ onClick, btnLabel, icon: Icon, className = "" }) => {
   return (
     <Button
       onClick={onClick}

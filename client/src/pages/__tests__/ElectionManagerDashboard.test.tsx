@@ -1,8 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { Provider } from "react-redux";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { vi } from "vitest";
 import userAuthReducer, {
   userAuthenticated,
 } from "features/auth/userAuthSlice";
@@ -11,6 +8,10 @@ import type { ElectionResponse } from "features/election-manager-dashboard/helpe
 import type { ManagementAccess } from "features/election-manager-dashboard/types/managementAccess.type";
 import userReducer from "features/user/userSlice";
 import { useAxios } from "hooks/useAxios";
+import { Provider } from "react-redux";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { vi } from "vitest";
+
 import ElectionManagerDashboard from "../ElectionManagerDashboard";
 
 vi.mock("hooks/useAxios");

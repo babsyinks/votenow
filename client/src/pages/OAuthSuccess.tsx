@@ -1,14 +1,14 @@
-import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { useAxios } from "hooks/useAxios";
-import { useDispatch } from "react-redux";
+import Paragraph from "components/ui/Paragraph";
 import useStatusOfElectionRedirect from "features/auth/hooks/useStatusOfElectionRedirect";
-import { setUserInfo } from "features/user/userSlice";
 import {
   userAuthenticated,
   userNotAuthenticated,
 } from "features/auth/userAuthSlice";
-import Paragraph from "components/ui/Paragraph";
+import { setUserInfo } from "features/user/userSlice";
+import { useAxios } from "hooks/useAxios";
+import { useEffect } from "react";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 export default function OAuthSuccess() {
   const dispatch = useDispatch();

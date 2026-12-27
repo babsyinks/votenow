@@ -1,10 +1,11 @@
 import { type DialogProps } from "@radix-ui/react-dialog";
+
+import { Command } from "./Command";
+
 import {
   Dialog,
   DialogContent,
 } from "@/features/election-manager-dashboard/components/ui/Dialog";
-
-import { Command } from "./Command";
 
 const baseClass =
   "[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium " +

@@ -1,5 +1,6 @@
-import { useState } from "react";
 import { isSamePosition } from "features/election-manager-dashboard/helpers/positionEditor";
+import { useState } from "react";
+
 import type { SetupElection } from "../types/electionSetupTypes";
 
 type PositionsByElection = Record<string, string[]>;

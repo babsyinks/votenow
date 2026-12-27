@@ -1,6 +1,7 @@
 import { Op } from "sequelize";
-import { createUserService } from "../../services/userService";
+
 import { hashPassWord } from "../../helpers/authHelpers";
+import { createUserService } from "../../services/userService";
 import {
   failIfUserDoesNotExist,
   failIfPasswordWeak,

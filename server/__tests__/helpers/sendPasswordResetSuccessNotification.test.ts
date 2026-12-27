@@ -1,6 +1,6 @@
-import sendPasswordResetSuccessNotification from "../../helpers/sendPasswordResetSuccessNotification";
 import emailTemplateBuilder from "../../helpers/emailTemplateBuilder";
 import sendEmail from "../../helpers/sendEmail";
+import sendPasswordResetSuccessNotification from "../../helpers/sendPasswordResetSuccessNotification";
 
 jest.mock("../../helpers/emailTemplateBuilder");
 jest.mock("../../helpers/sendEmail");
@@ -8,7 +8,7 @@ jest.mock("../../helpers/sendEmail");
 describe("sendPasswordResetSuccessNotification", () => {
   const REAL_ENV = process.env;
   const mockedEmailTemplateBuilder = jest.mocked(emailTemplateBuilder);
-  
+
   beforeEach(() => {
     jest.clearAllMocks();
     process.env = { ...REAL_ENV };
@@ -66,7 +66,7 @@ describe("sendPasswordResetSuccessNotification", () => {
     await expect(
       sendPasswordResetSuccessNotification({
         toEmail: "fail@example.com",
-      })
+      }),
     ).rejects.toThrow("Send failed");
   });
 });

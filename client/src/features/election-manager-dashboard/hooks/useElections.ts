@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
 import {
   toElections,
   type ElectionResponse,
 } from "features/election-manager-dashboard/helpers/toElections";
 import type { Election } from "features/election-manager-dashboard/types/election.type";
 import { useAxios } from "hooks/useAxios";
+import { useCallback, useEffect, useState } from "react";
 
 /** Loads an organization's elections. They are null until that organization's have loaded. */
 export const useElections = (organizationId?: string) => {

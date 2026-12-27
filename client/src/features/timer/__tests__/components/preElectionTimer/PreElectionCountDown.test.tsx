@@ -1,23 +1,21 @@
-
 import { render, screen } from "@testing-library/react";
 import PreElectionCountDown from "features/timer/components/preElectionTimer/PreElectionCountDown";
 import type { MultiLayerWrapperProps } from "layout/MultiLayerWrapper";
 import { vi } from "vitest";
 
-vi.mock(
-  "layout/MultiLayerWrapper",
-  () =>
-    ({ default: ({ children }: MultiLayerWrapperProps) => (
-      <div data-testid="multi-layer-wrapper">{children}</div>
-    ) }),
-);
+vi.mock("layout/MultiLayerWrapper", () => ({
+  default: ({ children }: MultiLayerWrapperProps) => (
+    <div data-testid="multi-layer-wrapper">{children}</div>
+  ),
+}));
 
 vi.mock(
   "features/timer/components/preElectionTimer/PreElectionCountDownTimer",
-  () =>
-    ({ default: ({ endTime }: { endTime: number }) => (
+  () => ({
+    default: ({ endTime }: { endTime: number }) => (
       <div data-testid="pre-election-timer">Timer: {endTime}</div>
-    ) }),
+    ),
+  }),
 );
 
 describe("PreElectionCountDown", () => {

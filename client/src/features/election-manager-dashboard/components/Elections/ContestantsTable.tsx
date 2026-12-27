@@ -7,6 +7,7 @@ import {
   TableRow,
 } from "features/election-manager-dashboard/components/ui/Table";
 import type { Election } from "features/election-manager-dashboard/types/election.type";
+
 import { ContestantAvatar } from "./ContestantAvatar";
 
 export const ContestantsTable = ({

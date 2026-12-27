@@ -1,5 +1,6 @@
-import { CalendarPlus } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
+import { CalendarPlus } from "lucide-react";
+
 import { CalendarPage } from "./CalendarPage";
 import type { ElectionPreviewProps } from "./ElectionPreview";
 import {

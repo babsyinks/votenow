@@ -1,6 +1,7 @@
-import getTimeStatus from "../../helpers/getTimeStatus";
-import { daySeconds } from "../../data/timePartsInSeconds";
 import { vi } from "vitest";
+
+import { daySeconds } from "../../data/timePartsInSeconds";
+import getTimeStatus from "../../helpers/getTimeStatus";
 
 describe("c", () => {
   const now = Date.now();

@@ -1,9 +1,9 @@
+import { Response } from "express";
+
 import {
   setAccessTokenOnCookie,
   setRefreshTokenOnCookie,
 } from "../../utils/setCookies";
-
-import { Response } from "express";
 
 describe("setCookies utility", () => {
   let res: Response;
@@ -13,7 +13,7 @@ describe("setCookies utility", () => {
     res = {
       cookie: jest.fn(),
     } as unknown as Response;
-    
+
     jest.resetModules();
     process.env.NODE_ENV = "test";
   });

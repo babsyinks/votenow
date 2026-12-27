@@ -1,9 +1,9 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import ElectionDetailsHeaderButtons from "features/election/components/ElectionDetailsHeaderButtons";
-import { useNavigate } from "react-router-dom";
-import useOrientation from "hooks/useOrientation";
 import { BlockProps } from "components/ui/Block";
 import { ElectionDetailsHeaderButtonProps } from "features/election/components/ElectionDetailsHeaderButton";
+import ElectionDetailsHeaderButtons from "features/election/components/ElectionDetailsHeaderButtons";
+import useOrientation from "hooks/useOrientation";
+import { useNavigate } from "react-router-dom";
 import { vi, type Mock } from "vitest";
 
 vi.mock("react-router-dom", () => ({
@@ -22,24 +22,21 @@ vi.mock("components/ui/Block", () => ({
   ),
 }));
 
-vi.mock(
-  "features/election/components/ElectionDetailsHeaderButton",
-  () => ({
-    default: ({
-      onClick,
-      btnLabel,
-      className,
-    }: ElectionDetailsHeaderButtonProps) => (
-      <button
-        onClick={onClick}
-        className={className}
-        data-testid={`btn-${btnLabel}`}
-      >
-        {btnLabel}
-      </button>
-    ),
-  }),
-);
+vi.mock("features/election/components/ElectionDetailsHeaderButton", () => ({
+  default: ({
+    onClick,
+    btnLabel,
+    className,
+  }: ElectionDetailsHeaderButtonProps) => (
+    <button
+      onClick={onClick}
+      className={className}
+      data-testid={`btn-${btnLabel}`}
+    >
+      {btnLabel}
+    </button>
+  ),
+}));
 
 const mockNavigate = vi.fn();
 

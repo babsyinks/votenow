@@ -35,7 +35,7 @@ describe("IndustryCard component", () => {
       "justify-content-center",
       "ta-center",
       "text-black-firm",
-      "fw-500"
+      "fw-500",
     );
   });
 

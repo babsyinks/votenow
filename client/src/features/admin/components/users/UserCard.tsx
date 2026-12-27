@@ -1,9 +1,9 @@
-import { useUpdateManagedUser } from "../../hooks/useUpdateManagedUser";
-import type { ManagedUser } from "../../types/managedUserTypes";
 import AddUserToOrganization from "./AddUserToOrganization";
+import styles from "./AdminUsers.module.css";
 import UserOrganizationList from "./UserOrganizationList";
 import UserPlan from "./UserPlan";
-import styles from "./AdminUsers.module.css";
+import { useUpdateManagedUser } from "../../hooks/useUpdateManagedUser";
+import type { ManagedUser } from "../../types/managedUserTypes";
 
 interface UserCardProps {
   user: ManagedUser;

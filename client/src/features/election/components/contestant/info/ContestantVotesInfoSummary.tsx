@@ -1,5 +1,6 @@
-import React from "react";
 import Span from "components/ui/Span";
+import React from "react";
+
 import ContestantVotesInfo from "./ContestantVotesInfo";
 
 export interface ContestantVotesInfoSummaryProps {
@@ -14,7 +15,7 @@ export interface ContestantVotesInfoSummaryProps {
 }
 
 /**
- * It details the summary of current election voting status for a contestant; 
+ * It details the summary of current election voting status for a contestant;
  * it shows the votes obtained by a contestant out of total votes cast.
  */
 const ContestantVotesInfoSummary: React.FC<ContestantVotesInfoSummaryProps> = ({

@@ -1,12 +1,13 @@
-import { ArrowRight } from "lucide-react";
-import { useState, useEffect, ChangeEvent } from "react";
-import { useNavigate } from "react-router-dom";
 import Block from "components/ui/Block";
-import AuthFieldEmail from "../AuthFieldEmail";
-import AuthButton from "../AuthButton";
 import ToastMessage from "components/ui/ToastMessage";
 import { useAxios } from "hooks/useAxios";
 import { useToastMessage } from "hooks/useToastMessage";
+import { ArrowRight } from "lucide-react";
+import { useState, useEffect, ChangeEvent } from "react";
+import { useNavigate } from "react-router-dom";
+
+import AuthButton from "../AuthButton";
+import AuthFieldEmail from "../AuthFieldEmail";
 
 /**
  * This component requests the email of the user signing up so that the sign up code can be

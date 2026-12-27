@@ -1,12 +1,13 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { RootState } from "app/rootReducer";
 import { fetchThenSetCurrentTimerStatus } from "features/timer/timerSlice";
+
+import { ElectionCategory } from "./types/electionCategoryType";
 import {
   mapTimerStatusToElectionStatus,
   TimerStatus,
   ElectionStatus,
 } from "./utils/mapTimerStatusToElectionStatus";
-import { ElectionCategory } from "./types/electionCategoryType";
-import { RootState } from "app/rootReducer";
 
 export interface ElectionState {
   contestantsData: ElectionCategory[];
@@ -92,7 +93,6 @@ const updateContestantVote = (
 const getByPosition = (data: ElectionCategory[], targetPosition: string) =>
   data.find(({ position }) => position === targetPosition);
 
-
 export const {
   setAllElectionData,
   setActiveElectionId,
@@ -100,28 +100,30 @@ export const {
   updateElectionStatusFromTimer,
 } = electionSlice.actions;
 
-export const allElectionData = (state: Pick<RootState, 'election'>) =>
+export const allElectionData = (state: Pick<RootState, "election">) =>
   state.election.contestantsData;
 
-export const electionStatus = (state: Pick<RootState, 'election'>) =>
+export const electionStatus = (state: Pick<RootState, "election">) =>
   state.election.electionStatus;
 
 export const activeElectionId = (state: Pick<RootState, "election">) =>
   state.election.activeElectionId;
 
 export const getAllVotesInACategory =
-  (targetPosition: string) => (state: Pick<RootState, 'election'>) =>
+  (targetPosition: string) => (state: Pick<RootState, "election">) =>
     getByPosition(state.election.contestantsData, targetPosition)
       ?.positionVotes;
 
 export const getAllContestantsInCategory =
-  (targetPosition: string) => (state: Pick<RootState, 'election'>) =>
+  (targetPosition: string) => (state: Pick<RootState, "election">) =>
     getByPosition(state.election.contestantsData, targetPosition)?.contestants;
 
 export const getContestantById =
-  (contestantId: string, targetPosition: string) => (state: Pick<RootState, 'election'>) =>
-    getByPosition(state.election.contestantsData, targetPosition)?.contestants.find(
-      (c) => c.contestant_id === contestantId,
-    );
+  (contestantId: string, targetPosition: string) =>
+  (state: Pick<RootState, "election">) =>
+    getByPosition(
+      state.election.contestantsData,
+      targetPosition,
+    )?.contestants.find((c) => c.contestant_id === contestantId);
 
 export default electionSlice.reducer;

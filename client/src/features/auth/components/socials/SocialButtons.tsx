@@ -1,4 +1,5 @@
 import Block from "components/ui/Block";
+
 import SocialButton, { SocialProvider } from "./SocialButton";
 
 export default function SocialButtons() {

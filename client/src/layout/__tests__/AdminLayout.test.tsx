@@ -1,11 +1,11 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { render, screen } from "@testing-library/react";
-import { Provider } from "react-redux";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import userAuthReducer, {
   userAuthenticated,
 } from "features/auth/userAuthSlice";
 import AdminLayout from "layout/AdminLayout";
+import { Provider } from "react-redux";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 const renderLayout = (role: string) => {
   const store = configureStore({ reducer: { userAuth: userAuthReducer } });

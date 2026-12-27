@@ -1,7 +1,7 @@
-import { LayoutDashboard } from "lucide-react";
-import { Link } from "react-router-dom";
 import SignOutButton from "features/auth/components/SignOutButton";
 import type { Manager } from "features/election-manager-dashboard/types/managementAccess.type";
+import { LayoutDashboard } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export const SidebarAccount = ({ manager }: { manager: Manager }) => {
   const name =

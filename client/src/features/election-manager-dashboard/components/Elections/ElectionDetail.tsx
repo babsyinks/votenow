@@ -1,8 +1,9 @@
-import { useEffect, useRef } from "react";
-import { ArrowLeft } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { describeSchedule } from "features/election-manager-dashboard/helpers/describeElection";
 import type { Election } from "features/election-manager-dashboard/types/election.type";
+import { ArrowLeft } from "lucide-react";
+import { useEffect, useRef } from "react";
+
 import { ElectionLinks } from "./ElectionLinks";
 import { ElectionProgress } from "./ElectionProgress";
 import { ElectionResults } from "./ElectionResults";

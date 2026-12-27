@@ -1,9 +1,9 @@
-import { useState } from "react";
 import { LoadStatus } from "features/election-manager-dashboard/components/ElectionManagerDashboard/LoadStatus";
 import { ElectionDetail } from "features/election-manager-dashboard/components/Elections/ElectionDetail";
 import { ElectionsOverview } from "features/election-manager-dashboard/components/Elections/ElectionsOverview";
 import { useElections } from "features/election-manager-dashboard/hooks/useElections";
 import type { Organization } from "features/election-manager-dashboard/types/organization.type";
+import { useState } from "react";
 
 interface OrganizationWorkspaceProps {
   organization: Organization;

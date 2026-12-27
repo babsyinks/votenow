@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import axios, { type AxiosRequestConfig } from "axios";
-import { vi } from "vitest";
 import { useAxios } from "hooks/useAxios";
+import { vi } from "vitest";
 
 vi.mock("react-redux", () => ({ useDispatch: () => vi.fn() }));
 

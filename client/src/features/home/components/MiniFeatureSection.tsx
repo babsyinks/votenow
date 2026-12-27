@@ -1,7 +1,8 @@
+import Heading from "components/ui/Heading";
 import Section from "components/ui/Section";
 import Grid from "layout/Grid";
+
 import MiniFeatureCard from "./MiniFeatureCard";
-import Heading from "components/ui/Heading";
 import { FeatureSection } from "../data/featureCardConfig";
 
 export interface MiniFeatureSectionProps {

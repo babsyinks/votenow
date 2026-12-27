@@ -47,7 +47,9 @@ describe("emailTemplateBuilder", () => {
     expect(html).toContain("No Footnote");
     expect(html).toContain("Message without footnote.");
     expect(html).toContain("Test");
-    expect(html).not.toContain("font-size: 14px; color: #888; text-align: center;");
+    expect(html).not.toContain(
+      "font-size: 14px; color: #888; text-align: center;",
+    );
   });
 
   it("should render non-main button style when isMainBtn is false", () => {

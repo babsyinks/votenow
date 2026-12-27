@@ -1,19 +1,17 @@
 import { render, screen } from "@testing-library/react";
-import ContestantButtonVoteCompleted from "features/election/components/contestant/buttons/ContestantButtonVoteCompleted";
 import { ButtonProps } from "components/ui/Button";
 import { IProps } from "components/ui/I";
+import ContestantButtonVoteCompleted from "features/election/components/contestant/buttons/ContestantButtonVoteCompleted";
 import { vi } from "vitest";
 
-vi.mock(
-  "components/ui/Button",
-  () =>
-    ({ default: ({ children, ...props }: ButtonProps) => (
-      <button {...props}>{children}</button>
-    ) }),
-);
-vi.mock("components/ui/I", () => ({ default: (props: IProps) => (
-  <i data-testid="vote-icon" {...props} />
-) }));
+vi.mock("components/ui/Button", () => ({
+  default: ({ children, ...props }: ButtonProps) => (
+    <button {...props}>{children}</button>
+  ),
+}));
+vi.mock("components/ui/I", () => ({
+  default: (props: IProps) => <i data-testid="vote-icon" {...props} />,
+}));
 
 describe("ContestantButtonVoteCompleted", () => {
   it("renders a green check icon when votedFor is true", () => {

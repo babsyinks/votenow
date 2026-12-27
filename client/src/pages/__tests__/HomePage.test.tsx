@@ -1,11 +1,11 @@
 import { render, screen } from "@testing-library/react";
+import type { MainProps } from "components/ui/Main";
+import type { MiniFeatureSectionProps } from "features/home/components/MiniFeatureSection";
+import featureCardConfig from "features/home/data/featureCardConfig";
+import type { UserAuthStatus } from "features/home/types/userAuthStatus";
+import { fetchThenSetCurrentTimerStatus } from "features/timer/timerSlice";
 import HomePage from "pages/HomePage";
 import { useSelector, useDispatch } from "react-redux";
-import { fetchThenSetCurrentTimerStatus } from "features/timer/timerSlice";
-import featureCardConfig from "features/home/data/featureCardConfig";
-import type { MainProps } from "components/ui/Main";
-import type { UserAuthStatus } from "features/home/types/userAuthStatus";
-import type { MiniFeatureSectionProps } from "features/home/components/MiniFeatureSection";
 import { vi, type Mock } from "vitest";
 
 vi.mock("features/timer/timerSlice", () => ({
@@ -30,11 +30,7 @@ vi.mock("components/ui/Main", () => ({
 
 vi.mock("layout/MainHeader", () => ({
   __esModule: true,
-  default: ({
-    userIsAuthenticated,
-  }: {
-    userIsAuthenticated: boolean;
-  }) => (
+  default: ({ userIsAuthenticated }: { userIsAuthenticated: boolean }) => (
     <div data-testid="MainHeader" data-authenticated={userIsAuthenticated} />
   ),
 }));

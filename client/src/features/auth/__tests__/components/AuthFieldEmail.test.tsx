@@ -3,28 +3,26 @@ import AuthFieldEmail from "features/auth/components/AuthFieldEmail";
 import { AuthFieldWithIconProps } from "features/auth/components/AuthFieldWithIcon";
 import { vi } from "vitest";
 
-vi.mock(
-  "features/auth/components/AuthFieldWithIcon",
-  () =>
-    ({ default: ({
-      type,
-      name,
-      onChange,
-      placeholder,
-      maxLength,
-      iconClass,
-    }: AuthFieldWithIconProps) => (
-      <input
-        type={type}
-        name={name}
-        onChange={onChange}
-        placeholder={placeholder}
-        maxLength={maxLength}
-        className={iconClass}
-        data-testid="auth-field-with-icon"
-      />
-    ) }),
-);
+vi.mock("features/auth/components/AuthFieldWithIcon", () => ({
+  default: ({
+    type,
+    name,
+    onChange,
+    placeholder,
+    maxLength,
+    iconClass,
+  }: AuthFieldWithIconProps) => (
+    <input
+      type={type}
+      name={name}
+      onChange={onChange}
+      placeholder={placeholder}
+      maxLength={maxLength}
+      className={iconClass}
+      data-testid="auth-field-with-icon"
+    />
+  ),
+}));
 
 describe("AuthFieldEmail", () => {
   const defaultProps = {
@@ -48,7 +46,9 @@ describe("AuthFieldEmail", () => {
 
   it("calls onChange handler when input value changes", () => {
     render(<AuthFieldEmail {...defaultProps} />);
-    const input = screen.getByTestId("auth-field-with-icon") as HTMLInputElement;
+    const input = screen.getByTestId(
+      "auth-field-with-icon",
+    ) as HTMLInputElement;
 
     fireEvent.change(input, { target: { value: "test@example.com" } });
 

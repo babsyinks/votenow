@@ -4,8 +4,8 @@ import {
   getAllVotesForAPosition,
   getVotesForAContestant,
 } from "../../helpers/electionHelpers";
-import type { VotesAttributes } from "../../models/votes";
 import type { ContestantsAttributes } from "../../models/contestants";
+import type { VotesAttributes } from "../../models/votes";
 
 describe("electionControllerHelpers", () => {
   let votes: VotesAttributes[];

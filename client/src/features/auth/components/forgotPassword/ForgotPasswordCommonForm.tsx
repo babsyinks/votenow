@@ -1,12 +1,13 @@
-import type { LucideIcon } from "lucide-react";
-import { useState, useEffect, ReactNode } from "react";
 import Block from "components/ui/Block";
 import Paragraph from "components/ui/Paragraph";
-import AuthButton from "../AuthButton";
 import ToastMessage from "components/ui/ToastMessage";
 import { useAxios } from "hooks/useAxios";
 import { useToastMessage } from "hooks/useToastMessage";
+import type { LucideIcon } from "lucide-react";
+import { useState, useEffect, ReactNode } from "react";
+
 import AuthAlternativeAccessMeans from "../AuthAlternativeAccessMeans";
+import AuthButton from "../AuthButton";
 
 export interface ForgotPasswordCommonFormProps {
   path: string;
@@ -32,12 +33,8 @@ export default function ForgotPasswordCommonForm({
   const { response, triggerRequest, error } = useAxios<{
     message: string;
   }>();
-  const {
-    toast,
-    triggerSuccessToast,
-    triggerFailureToast,
-    toastDetailsSet,
-  } = useToastMessage();
+  const { toast, triggerSuccessToast, triggerFailureToast, toastDetailsSet } =
+    useToastMessage();
 
   useEffect(() => {
     if (response?.message) {

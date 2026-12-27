@@ -1,25 +1,31 @@
 import { render, screen, within } from "@testing-library/react";
-import HelpMeansWhatsApp from "features/help/components/HelpMeansWhatsApp";
-import { BlockProps } from "components/ui/Block";
 import { AProps } from "components/ui/A";
+import { BlockProps } from "components/ui/Block";
 import { IProps } from "components/ui/I";
+import HelpMeansWhatsApp from "features/help/components/HelpMeansWhatsApp";
 import { vi } from "vitest";
 
-vi.mock("components/ui/Block", () => ({ default: ({ children, className }: BlockProps) => (
-  <div data-testid="block" className={className}>
-    {children}
-  </div>
-) }));
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, className }: BlockProps) => (
+    <div data-testid="block" className={className}>
+      {children}
+    </div>
+  ),
+}));
 
-vi.mock("components/ui/A", () => ({ default: ({ children, ...props }: AProps) => (
-  <a data-testid="link" {...props}>
-    {children}
-  </a>
-) }));
+vi.mock("components/ui/A", () => ({
+  default: ({ children, ...props }: AProps) => (
+    <a data-testid="link" {...props}>
+      {children}
+    </a>
+  ),
+}));
 
-vi.mock("components/ui/I", () => ({ default: ({ className }: IProps) => (
-  <i data-testid="icon" className={className}></i>
-) }));
+vi.mock("components/ui/I", () => ({
+  default: ({ className }: IProps) => (
+    <i data-testid="icon" className={className}></i>
+  ),
+}));
 
 describe("HelpMeansWhatsApp component", () => {
   const phoneNumber = "2348051750010";
@@ -33,7 +39,7 @@ describe("HelpMeansWhatsApp component", () => {
     const link = screen.getByTestId("link");
     expect(link).toHaveAttribute(
       "href",
-      `https://api.whatsapp.com/send?phone=${phoneNumber}`
+      `https://api.whatsapp.com/send?phone=${phoneNumber}`,
     );
     expect(link).toHaveAttribute("target", "_blank");
 

@@ -3,8 +3,7 @@ import { CSSProperties, ReactNode, JSX } from "react";
 import defaultStyle from "./Button.module.css";
 import getCompClasses from "../../util/getCompClasses";
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   className?: string;
   style?: CSSProperties;
   children: ReactNode;

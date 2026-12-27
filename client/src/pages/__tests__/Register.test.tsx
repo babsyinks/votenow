@@ -1,13 +1,13 @@
 /* eslint-disable testing-library/no-node-access */
 import { render, screen } from "@testing-library/react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { useSelector } from "react-redux";
-import useStatusOfElectionRedirect from "features/auth/hooks/useStatusOfElectionRedirect";
-import useWindowSize from "hooks/useWindowSize";
-import Register from "pages/Register";
 import type { AuthFrameProps } from "features/auth/components/AuthFrame";
 import type { AuthHeadingProps } from "features/auth/components/AuthHeading";
 import type { SignUpRegistrationFormProps } from "features/auth/components/signup/SignUpRegistrationForm";
+import useStatusOfElectionRedirect from "features/auth/hooks/useStatusOfElectionRedirect";
+import useWindowSize from "hooks/useWindowSize";
+import Register from "pages/Register";
+import { useSelector } from "react-redux";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { vi } from "vitest";
 
 vi.mock("react-router-dom", async () => ({

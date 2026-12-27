@@ -1,5 +1,5 @@
-import passport from "passport";
 import type { Request, Response, NextFunction } from "express";
+import passport from "passport";
 
 jest.mock("passport", () => ({
   authenticate: jest.fn(),
@@ -14,7 +14,6 @@ import {
   sessionOff,
   handleOauthCallback,
 } from "../../helpers/oAuthCallbackHandler";
-
 import {
   passportCallbackWrapper,
   getOauthStartMiddleware,

@@ -1,6 +1,7 @@
-import { Link2 } from "lucide-react";
 import { Card } from "features/election-manager-dashboard/components/ui/Card";
 import type { ElectionStatus } from "features/election-manager-dashboard/types/election.type";
+import { Link2 } from "lucide-react";
+
 import { ElectionVotingLinkActions } from "./ElectionVotingLinkActions";
 
 interface ElectionLinksProps {

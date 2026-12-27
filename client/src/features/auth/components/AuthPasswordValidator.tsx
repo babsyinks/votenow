@@ -1,10 +1,11 @@
-import React, { useEffect } from "react";
-import criteria from "../config/strongPasswordConf";
 import Heading from "components/ui/Heading";
-import List from "components/ui/List";
 import Li from "components/ui/Li";
+import List from "components/ui/List";
+import React, { useEffect } from "react";
+
 import AuthFrame from "./AuthFrame";
 import AuthValidationIndicator from "./AuthValidationIndicator";
+import criteria from "../config/strongPasswordConf";
 
 export interface AuthPasswordValidatorProps {
   /** The password to validate */
@@ -27,7 +28,6 @@ export default function AuthPasswordValidator({
   useEffect(() => {
     const allValid = results.every(Boolean);
     setPasswordValid(allValid);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [password, setPasswordValid, results]);
 
   return (

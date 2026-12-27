@@ -7,11 +7,12 @@ import {
   within,
 } from "@testing-library/react";
 import axios, { type AxiosRequestConfig } from "axios";
+import type { ManagedElection } from "features/admin/types/managedElectionTypes";
+import userAuthReducer from "features/auth/userAuthSlice";
 import { Provider } from "react-redux";
 import { toast } from "sonner";
 import { vi } from "vitest";
-import type { ManagedElection } from "features/admin/types/managedElectionTypes";
-import userAuthReducer from "features/auth/userAuthSlice";
+
 import AdminElections from "../AdminElections";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));

@@ -1,8 +1,9 @@
-import { Mail } from "lucide-react";
 import BrandLogo from "components/ui/BrandLogo";
 import SignOutButton from "features/auth/components/SignOutButton";
-import type { DashboardUser } from "../types/dashboardTypes";
+import { Mail } from "lucide-react";
+
 import styles from "./DashboardBanner.module.css";
+import type { DashboardUser } from "../types/dashboardTypes";
 
 interface DashboardBannerProps {
   user: DashboardUser;

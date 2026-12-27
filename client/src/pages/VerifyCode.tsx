@@ -1,16 +1,16 @@
-import { ShieldCheck } from "lucide-react";
-import { useState, useEffect } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
 import Paragraph from "components/ui/Paragraph";
 import ToastMessage from "components/ui/ToastMessage";
+import AuthButton from "features/auth/components/AuthButton";
+import AuthFieldCode from "features/auth/components/AuthFieldCode";
 import AuthFrame from "features/auth/components/AuthFrame";
 import AuthHeading from "features/auth/components/AuthHeading";
-import AuthFieldCode from "features/auth/components/AuthFieldCode";
-import AuthButton from "features/auth/components/AuthButton";
+import { setUserJustVerified } from "features/auth/verificationSlice";
 import { useAxios } from "hooks/useAxios";
 import { useToastMessage } from "hooks/useToastMessage";
+import { ShieldCheck } from "lucide-react";
+import { useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
-import { setUserJustVerified } from "features/auth/verificationSlice";
+import { useSearchParams, useNavigate } from "react-router-dom";
 
 export default function VerifyCode() {
   const [code, setCode] = useState("");
@@ -56,7 +56,9 @@ export default function VerifyCode() {
     <AuthFrame>
       {toastDetailsSet() && <ToastMessage toast={toast} />}
       <AuthHeading>Enter the 6-digit code sent to</AuthHeading>
-      {email && <Paragraph className="text-2xl-r fw-600 fs-italic">{email}</Paragraph>}
+      {email && (
+        <Paragraph className="text-2xl-r fw-600 fs-italic">{email}</Paragraph>
+      )}
       <AuthFieldCode value={code} onChange={(e) => setCode(e.target.value)} />
       <AuthButton onClick={verify} disabled={code.length !== 6}>
         <ShieldCheck aria-hidden="true" />

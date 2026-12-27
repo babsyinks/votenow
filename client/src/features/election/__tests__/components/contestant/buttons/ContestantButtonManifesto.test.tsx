@@ -1,18 +1,18 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import ContestantButtonManifesto from 'features/election/components/contestant/buttons/ContestantButtonManifesto';
-import { vi } from 'vitest';
+import { render, screen, fireEvent } from "@testing-library/react";
+import ContestantButtonManifesto from "features/election/components/contestant/buttons/ContestantButtonManifesto";
+import { vi } from "vitest";
 
-describe('ContestantButtonManifesto', () => {
+describe("ContestantButtonManifesto", () => {
   it('renders "Read Manifesto" when showManifesto is false', () => {
     const setShowManifesto = vi.fn();
 
     render(
       <ContestantButtonManifesto
         manifestoControl={{ showManifesto: false, setShowManifesto }}
-      />
+      />,
     );
 
-    const button = screen.getByRole('button', { name: /read manifesto/i });
+    const button = screen.getByRole("button", { name: /read manifesto/i });
     expect(button).toBeInTheDocument();
     expect(button.className).toMatch(/swp-col-blv/);
   });
@@ -23,13 +23,13 @@ describe('ContestantButtonManifesto', () => {
     render(
       <ContestantButtonManifesto
         manifestoControl={{ showManifesto: true, setShowManifesto }}
-      />
+      />,
     );
 
-    const button = screen.getByRole('button', { name: /close manifesto/i });
+    const button = screen.getByRole("button", { name: /close manifesto/i });
     expect(button).toBeInTheDocument();
     expect(button.className).toMatch(/swp-col-crm/);
-    expect(button).toHaveStyle('margin-top: 5px');
+    expect(button).toHaveStyle("margin-top: 5px");
   });
 
   it('calls setShowManifesto(true) when clicking "Read Manifesto"', () => {
@@ -38,10 +38,10 @@ describe('ContestantButtonManifesto', () => {
     render(
       <ContestantButtonManifesto
         manifestoControl={{ showManifesto: false, setShowManifesto }}
-      />
+      />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /read manifesto/i }));
+    fireEvent.click(screen.getByRole("button", { name: /read manifesto/i }));
     expect(setShowManifesto).toHaveBeenCalledWith(true);
   });
 
@@ -51,10 +51,10 @@ describe('ContestantButtonManifesto', () => {
     render(
       <ContestantButtonManifesto
         manifestoControl={{ showManifesto: true, setShowManifesto }}
-      />
+      />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /close manifesto/i }));
+    fireEvent.click(screen.getByRole("button", { name: /close manifesto/i }));
     expect(setShowManifesto).toHaveBeenCalledWith(false);
   });
 });

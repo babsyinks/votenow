@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import AuthFieldWithIcon from "features/auth/components/AuthFieldWithIcon";
 import { InputWithIconProps } from "components/ui/InputWithIcon";
+import AuthFieldWithIcon from "features/auth/components/AuthFieldWithIcon";
 import { AuthFieldWithIconProps } from "features/auth/components/AuthFieldWithIcon";
 import { vi } from "vitest";
 

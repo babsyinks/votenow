@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
-import { CustomError } from "../../utils/generateCustomError";
+
 import type { ValidUser } from "../../helpers/types/validAuthUser";
+import { CustomError } from "../../utils/generateCustomError";
 
 jest.mock("bcryptjs");
 
@@ -12,7 +13,6 @@ jest.mock("../../utils/generateCustomError", () => {
 });
 
 import generateCustomError from "../../utils/generateCustomError";
-
 import {
   failIfEmpty,
   failIfUserExists,

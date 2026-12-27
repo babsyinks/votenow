@@ -1,8 +1,9 @@
 import { format } from "date-fns";
-import { ArrowRight } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { getCountdown } from "features/election-manager-dashboard/helpers/describeElection";
 import { describeRemainingSetup } from "features/election-manager-dashboard/helpers/getSetupSteps";
+import { ArrowRight } from "lucide-react";
+
 import { CalendarPage } from "./CalendarPage";
 import type { ElectionPreviewProps } from "./ElectionPreview";
 import {

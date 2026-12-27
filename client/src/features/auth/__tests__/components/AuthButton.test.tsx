@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import AuthButton from "features/auth/components/AuthButton";
 import { ButtonProps } from "components/ui/Button";
+import AuthButton from "features/auth/components/AuthButton";
 import { vi } from "vitest";
 
 vi.mock("components/ui/Button", () => ({

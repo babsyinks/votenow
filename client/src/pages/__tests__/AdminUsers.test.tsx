@@ -1,9 +1,16 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import axios, { type InternalAxiosRequestConfig } from "axios";
-import { Provider } from "react-redux";
 import type { ManagedUser } from "features/admin/types/managedUserTypes";
 import userAuthReducer from "features/auth/userAuthSlice";
+import { Provider } from "react-redux";
+
 import AdminUsers from "../AdminUsers";
 
 const ada: ManagedUser = {
@@ -13,7 +20,9 @@ const ada: ManagedUser = {
   lastname: "Obi",
   email: "ada@example.com",
   plan: "free",
-  organizations: [{ organizationId: "o1", name: "Student Union", role: "user" }],
+  organizations: [
+    { organizationId: "o1", name: "Student Union", role: "user" },
+  ],
 };
 
 const organizations = [
@@ -21,7 +30,12 @@ const organizations = [
   { organization_id: "o2", name: "Student Council" },
 ];
 
-let requests: { method?: string; url?: string; params?: unknown; data?: unknown }[];
+let requests: {
+  method?: string;
+  url?: string;
+  params?: unknown;
+  data?: unknown;
+}[];
 let replies: { status: number; data: unknown }[];
 const originalAdapter = axios.defaults.adapter;
 
@@ -125,11 +139,16 @@ describe("AdminUsers", () => {
 
   it("shows why a change failed and keeps the old role", async () => {
     await findUser();
-    replies.push({ status: 404, data: { error: { message: "User not found" } } });
+    replies.push({
+      status: 404,
+      data: { error: { message: "User not found" } },
+    });
 
     click("Promote to election manager in Student Union");
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("User not found");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "User not found",
+    );
     expect(screen.getByRole("button", { name: /Promote/ })).toBeEnabled();
   });
 
@@ -143,7 +162,9 @@ describe("AdminUsers", () => {
     });
     click("Save plan");
 
-    expect(await screen.findByText("Plan changed to Premium.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Plan changed to Premium."),
+    ).toBeInTheDocument();
     expect(requests[1]).toMatchObject({
       method: "patch",
       url: "/api/v1/admin/users/u1/plan",
@@ -189,10 +210,14 @@ describe("AdminUsers", () => {
 
     await waitFor(() =>
       expect(
-        screen.getByRole("button", { name: "Demote to user in Student Council" }),
+        screen.getByRole("button", {
+          name: "Demote to user in Student Council",
+        }),
       ).toBeInTheDocument(),
     );
-    expect(screen.queryByLabelText("Organization name")).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("Organization name"),
+    ).not.toBeInTheDocument();
     expect(requests.slice(1)).toMatchObject([
       { url: "/api/v1/organization/search", params: { name: "student" } },
       {

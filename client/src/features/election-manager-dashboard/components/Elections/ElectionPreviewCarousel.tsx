@@ -1,5 +1,3 @@
-import { useState } from "react";
-import { Pause, Play } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
   Carousel,
@@ -11,6 +9,9 @@ import {
 } from "features/election-manager-dashboard/components/ui/Carousel";
 import { useCarouselAutoplay } from "features/election-manager-dashboard/hooks/useCarouselAutoplay";
 import type { Election } from "features/election-manager-dashboard/types/election.type";
+import { Pause, Play } from "lucide-react";
+import { useState } from "react";
+
 import { ElectionPreview } from "./ElectionPreview";
 
 interface ElectionPreviewCarouselProps {

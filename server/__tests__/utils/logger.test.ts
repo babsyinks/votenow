@@ -1,4 +1,4 @@
-import path from "path"
+import path from "path";
 
 jest.mock("fs");
 
@@ -34,7 +34,10 @@ jest.mock("winston", () => {
 });
 
 jest.mock("winston-daily-rotate-file", () => {
-  return jest.fn().mockImplementation(function DailyRotateFile(this: any, opts) {
+  return jest.fn().mockImplementation(function DailyRotateFile(
+    this: any,
+    opts,
+  ) {
     Object.assign(this, opts, { __isStub: true });
   });
 });

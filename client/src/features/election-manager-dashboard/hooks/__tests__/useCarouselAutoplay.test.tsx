@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { vi } from "vitest";
-import type { CarouselApi } from "features/election-manager-dashboard/components/ui/Carousel";
 import { createFakeEmblaApi } from "features/election-manager-dashboard/__tests__/fakeEmbla";
+import type { CarouselApi } from "features/election-manager-dashboard/components/ui/Carousel";
+import { vi } from "vitest";
+
 import { useCarouselAutoplay } from "../useCarouselAutoplay";
 
 const createApi = () => {

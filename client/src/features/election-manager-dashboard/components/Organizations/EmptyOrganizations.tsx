@@ -1,5 +1,5 @@
-import { Building2, Plus } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
+import { Building2, Plus } from "lucide-react";
 
 interface EmptyOrganizationsProps {
   /** Leave out when the user can't create organizations. */

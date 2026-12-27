@@ -1,9 +1,10 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { fireEvent, render, screen } from "@testing-library/react";
 import axios, { type InternalAxiosRequestConfig } from "axios";
+import timerReducer from "features/timer/timerSlice";
 import { Provider } from "react-redux";
 import { vi } from "vitest";
-import timerReducer from "features/timer/timerSlice";
+
 import ElectionTimerSettings from "../ElectionTimerSettings";
 
 const START = new Date(2099, 7, 10, 10).getTime();
@@ -143,8 +144,6 @@ describe("ElectionTimerSettings", () => {
     fillDates();
     await click("Set schedule");
     expect(await screen.findByRole("alert")).toHaveTextContent(refusal);
-    expect(screen.getByLabelText("Start day")).toHaveValue(
-      "2099-08-10",
-    );
+    expect(screen.getByLabelText("Start day")).toHaveValue("2099-08-10");
   });
 });

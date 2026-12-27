@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import ElectionDetailsHeaderMessage from "features/election/components/ElectionDetailsHeaderMessage";
 import type { BlockProps } from "components/ui/Block";
+import ElectionDetailsHeaderMessage from "features/election/components/ElectionDetailsHeaderMessage";
 import { vi } from "vitest";
 
 vi.mock("components/ui/Block", () => ({

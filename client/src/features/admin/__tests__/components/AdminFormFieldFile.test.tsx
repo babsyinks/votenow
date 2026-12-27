@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { vi } from "vitest";
 import AdminFormFieldFile from "features/admin/components/AdminFormFieldFile";
+import { vi } from "vitest";
 
 const picture = new File(["face"], "ada.png", { type: "image/png" });
 

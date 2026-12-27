@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
-import ContestantVotesInfoSummary from "features/election/components/contestant/info/ContestantVotesInfoSummary";
-import { ContestantVotesInfoProps } from "features/election/components/contestant/info/ContestantVotesInfo";
 import { SpanProps } from "components/ui/Span";
+import { ContestantVotesInfoProps } from "features/election/components/contestant/info/ContestantVotesInfo";
+import ContestantVotesInfoSummary from "features/election/components/contestant/info/ContestantVotesInfoSummary";
 import { vi } from "vitest";
 
 vi.mock(

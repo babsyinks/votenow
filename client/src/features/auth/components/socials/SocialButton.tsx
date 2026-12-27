@@ -1,7 +1,8 @@
-import AuthButton from "../AuthButton";
 import I from "components/ui/I";
 import Span from "components/ui/Span";
 import useWindowSize from "hooks/useWindowSize";
+
+import AuthButton from "../AuthButton";
 
 export type SocialProvider = "Google" | "Facebook" | "Github";
 

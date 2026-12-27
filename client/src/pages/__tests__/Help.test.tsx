@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import Help from "pages/Help";
 import type { MultiLayerWrapperProps } from "layout/MultiLayerWrapper";
+import Help from "pages/Help";
 import { vi } from "vitest";
 
 vi.mock("features/help/components/HelpMessage", () => ({

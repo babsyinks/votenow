@@ -1,21 +1,22 @@
-import { LogIn } from "lucide-react";
-import { useState, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
-import { useToastMessage } from "hooks/useToastMessage";
-import { useAxios } from "hooks/useAxios";
+import ToastMessage from "components/ui/ToastMessage";
 import useStatusOfElectionRedirect from "features/auth/hooks/useStatusOfElectionRedirect";
 import {
   userAuthenticated,
   userNotAuthenticated,
 } from "features/auth/userAuthSlice";
 import { setUserInfo } from "features/user/userSlice";
+import { useAxios } from "hooks/useAxios";
+import { useToastMessage } from "hooks/useToastMessage";
+import { LogIn } from "lucide-react";
+import { useState, useEffect } from "react";
+import { useDispatch } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
 import isEmail from "validator/lib/isEmail";
-import AuthFieldUser from "../AuthFieldUser";
-import AuthFieldPassword from "../AuthFieldPassword";
-import AuthButton from "../AuthButton";
+
 import AuthAlternativeAccessMeans from "../AuthAlternativeAccessMeans";
-import ToastMessage from "components/ui/ToastMessage";
+import AuthButton from "../AuthButton";
+import AuthFieldPassword from "../AuthFieldPassword";
+import AuthFieldUser from "../AuthFieldUser";
 
 export default function SignInForm() {
   const [usernameOrEmail, setUsernameOrEmail] = useState("");

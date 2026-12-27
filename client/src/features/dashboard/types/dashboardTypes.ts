@@ -31,10 +31,7 @@ export interface DashboardResponse {
 }
 
 export type DashboardSectionKey =
-  | "active"
-  | "upcoming"
-  | "results"
-  | "statistics";
+  "active" | "upcoming" | "results" | "statistics";
 
 export interface DashboardRow {
   id: string;

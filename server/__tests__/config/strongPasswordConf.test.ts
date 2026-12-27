@@ -15,7 +15,7 @@ describe("strongPasswordConf", () => {
       "At least 1 special character",
     ];
 
-    const messages = criteria.map(c => c.message);
+    const messages = criteria.map((c) => c.message);
     expect(messages).toEqual(expectedMessages);
   });
 

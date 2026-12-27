@@ -1,4 +1,5 @@
 import type { Election } from "features/election-manager-dashboard/types/election.type";
+
 import { describeVotingPeriod } from "./describeElection";
 
 export type SetupStepKey = "schedule" | "positions" | "contestants" | "voters";

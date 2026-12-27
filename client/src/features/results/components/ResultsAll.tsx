@@ -1,10 +1,11 @@
-import { useState } from "react";
-import getSortedResults from "../helpers/getSortedResults";
 import Block from "components/ui/Block";
 import Heading from "components/ui/Heading";
-import ResultsPositionsTabs from "./ResultsPositionsTabs";
-import ResultForAllContestants from "./ResultForAllContestants";
 import type { ElectionCategory } from "features/election/types/electionCategoryType";
+import { useState } from "react";
+
+import ResultForAllContestants from "./ResultForAllContestants";
+import ResultsPositionsTabs from "./ResultsPositionsTabs";
+import getSortedResults from "../helpers/getSortedResults";
 
 function ResultsAll({ result }: { result: ElectionCategory[] }) {
   const [currentIndex, setCurrentIndex] = useState(0);

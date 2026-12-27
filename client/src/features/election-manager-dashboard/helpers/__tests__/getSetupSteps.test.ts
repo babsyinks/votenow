@@ -3,6 +3,7 @@ import {
   createElection,
   hoursFromNow,
 } from "features/election-manager-dashboard/__tests__/testData";
+
 import { describeRemainingSetup } from "../getSetupSteps";
 
 const dates = { startDate: hoursFromNow(24), endDate: hoursFromNow(48) };

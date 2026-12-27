@@ -1,12 +1,12 @@
-import { useCallback, useEffect } from "react";
-import { useSelector } from "react-redux";
-import { Navigate, useLocation } from "react-router-dom";
 import FullScreenLoader from "components/loaders/FullScreenLoader";
 import { userAuth } from "features/auth/userAuthSlice";
 import DashboardError from "features/dashboard/components/DashboardError";
 import { ElectionManagerDashboardContent } from "features/election-manager-dashboard/components/ElectionManagerDashboard/ElectionManagerDashboardContent";
 import type { ManagementAccess } from "features/election-manager-dashboard/types/managementAccess.type";
 import { useAxios } from "hooks/useAxios";
+import { useCallback, useEffect } from "react";
+import { useSelector } from "react-redux";
+import { Navigate, useLocation } from "react-router-dom";
 
 /**
  * Opens the election manager dashboard for users on a paid plan and for election managers. Everyone

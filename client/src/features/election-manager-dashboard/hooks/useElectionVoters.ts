@@ -1,6 +1,6 @@
+import { useAxios, type UseAxiosReturn } from "hooks/useAxios";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { useAxios, type UseAxiosReturn } from "hooks/useAxios";
 
 type SaveRequest = Parameters<UseAxiosReturn["triggerRequest"]>[0];
 

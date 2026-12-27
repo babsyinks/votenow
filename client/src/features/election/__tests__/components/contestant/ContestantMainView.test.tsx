@@ -1,56 +1,59 @@
 import { render, screen } from "@testing-library/react";
-import { useSelector } from "react-redux";
-import ContestantMainView from "features/election/components/contestant/ContestantMainView";
-import { ContestantFrameProps } from "features/election/components/contestant/ContestantFrame";
-import { ContestantMainInfoProps } from "features/election/components/contestant/info/ContestantMainInfo";
 import { ContestantButtonManifestoProps } from "features/election/components/contestant/buttons/ContestantButtonManifesto";
 import { ContestantButtonVoteProps } from "features/election/components/contestant/buttons/ContestantButtonVote";
 import { ContestantButtonVoteCompletedProps } from "features/election/components/contestant/buttons/ContestantButtonVoteCompleted";
+import { ContestantFrameProps } from "features/election/components/contestant/ContestantFrame";
+import ContestantMainView from "features/election/components/contestant/ContestantMainView";
+import { ContestantMainInfoProps } from "features/election/components/contestant/info/ContestantMainInfo";
+import { useSelector } from "react-redux";
 import { vi, type Mock } from "vitest";
 
 vi.mock("react-redux", () => ({
   useSelector: vi.fn(),
 }));
 
-vi.mock(
-  "features/election/components/contestant/ContestantFrame",
-  () =>
-    ({ default: ({ children }: ContestantFrameProps) => (
-      <div data-testid="contestant-frame">{children}</div>
-    ) }),
-);
+vi.mock("features/election/components/contestant/ContestantFrame", () => ({
+  default: ({ children }: ContestantFrameProps) => (
+    <div data-testid="contestant-frame">{children}</div>
+  ),
+}));
 
 vi.mock(
   "features/election/components/contestant/info/ContestantMainInfo",
-  () => ({ default: (props: ContestantMainInfoProps) => (
-    <div data-testid="main-info">{JSON.stringify(props)}</div>
-  ) }),
+  () => ({
+    default: (props: ContestantMainInfoProps) => (
+      <div data-testid="main-info">{JSON.stringify(props)}</div>
+    ),
+  }),
 );
 
 vi.mock(
   "features/election/components/contestant/buttons/ContestantButtonManifesto",
-  () =>
-    ({ default: ({ manifestoControl }: ContestantButtonManifestoProps) => (
+  () => ({
+    default: ({ manifestoControl }: ContestantButtonManifestoProps) => (
       <button data-testid="button-manifesto">Manifesto</button>
-    ) }),
+    ),
+  }),
 );
 
 vi.mock(
   "features/election/components/contestant/buttons/ContestantButtonVote",
-  () =>
-    ({ default: ({ contestantId, position }: ContestantButtonVoteProps) => (
+  () => ({
+    default: ({ contestantId, position }: ContestantButtonVoteProps) => (
       <button data-testid="button-vote">{`Vote for ${contestantId} as ${position}`}</button>
-    ) }),
+    ),
+  }),
 );
 
 vi.mock(
   "features/election/components/contestant/buttons/ContestantButtonVoteCompleted",
-  () =>
-    ({ default: ({ votedFor }: ContestantButtonVoteCompletedProps) => (
+  () => ({
+    default: ({ votedFor }: ContestantButtonVoteCompletedProps) => (
       <span data-testid="button-vote-completed">
         {votedFor ? "You voted" : "You didn't vote"}
       </span>
-    ) }),
+    ),
+  }),
 );
 
 describe("ContestantMainView", () => {
@@ -60,7 +63,7 @@ describe("ContestantMainView", () => {
       firstname: "John",
       surname: "Doe",
       picture: "http://example.com/pic.jpg",
-      manifesto: 'manifesto',
+      manifesto: "manifesto",
       votes: [],
     },
     position: "President",

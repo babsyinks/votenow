@@ -9,7 +9,10 @@ import {
   resetPassword,
   signout,
 } from "../../controllers/authController";
-
+import { generateTokensAndSendResponse } from "../../helpers/authHelpers";
+import sendPasswordResetLink from "../../helpers/sendPasswordResetLink";
+import sendPasswordResetSuccessNotification from "../../helpers/sendPasswordResetSuccessNotification";
+import sendSignupCode from "../../helpers/sendSignupCode";
 import { authService } from "../../services";
 import {
   failIfEmpty,
@@ -18,11 +21,6 @@ import {
   failIfVerificationCodeIsNotValid,
   failIfPasswordWeak,
 } from "../../validators/authValidators";
-
-import { generateTokensAndSendResponse } from "../../helpers/authHelpers";
-import sendSignupCode from "../../helpers/sendSignupCode";
-import sendPasswordResetLink from "../../helpers/sendPasswordResetLink";
-import sendPasswordResetSuccessNotification from "../../helpers/sendPasswordResetSuccessNotification";
 
 jest.mock("../../services", () => ({
   authService: {

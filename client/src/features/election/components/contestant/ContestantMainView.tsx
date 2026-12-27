@@ -1,12 +1,13 @@
+import { ContestantType } from "features/election/types/contestantType";
+import { ManifestoControl } from "features/election/types/manifestoControlType";
 import { useSelector } from "react-redux";
-import { userInfo } from "../../../user/userSlice";
-import ContestantFrame from "./ContestantFrame";
-import ContestantMainInfo from "./info/ContestantMainInfo";
+
 import ContestantButtonManifesto from "./buttons/ContestantButtonManifesto";
 import ContestantButtonVote from "./buttons/ContestantButtonVote";
 import ContestantButtonVoteCompleted from "./buttons/ContestantButtonVoteCompleted";
-import { ManifestoControl } from "features/election/types/manifestoControlType";
-import { ContestantType } from "features/election/types/contestantType";
+import ContestantFrame from "./ContestantFrame";
+import ContestantMainInfo from "./info/ContestantMainInfo";
+import { userInfo } from "../../../user/userSlice";
 
 export interface ContestantMainViewProps {
   contestant: ContestantType;

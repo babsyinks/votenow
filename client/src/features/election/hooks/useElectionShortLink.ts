@@ -1,6 +1,6 @@
+import { useAxios } from "hooks/useAxios";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { useAxios } from "hooks/useAxios";
 
 interface ElectionShortLinkResponse {
   election_id: string;
@@ -39,7 +39,7 @@ export default function useElectionShortLink() {
 
   return {
     shortLink,
-    electionId: hasLoadedCurrentLink ? response?.election_id ?? null : null,
+    electionId: hasLoadedCurrentLink ? (response?.election_id ?? null) : null,
     isLoading: Boolean(shortLink) && !hasLoadedCurrentLink,
     error: hasLoadedCurrentLink ? error : null,
   };

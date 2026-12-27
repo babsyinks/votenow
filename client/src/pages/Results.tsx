@@ -1,21 +1,21 @@
-import { useEffect, useState } from "react";
-import { useSelector, useDispatch } from "react-redux";
-import { useLocation, useNavigate } from "react-router-dom";
-import { useAxios } from "hooks/useAxios";
-import { fetchThenSetCurrentTimerStatus } from "features/timer/timerSlice";
+import type { AppDispatch } from "app/rootReducer";
+import { userAuth, userNotAuthenticated } from "features/auth/userAuthSlice";
 import {
   activeElectionId,
   electionStatus,
   setActiveElectionId,
 } from "features/election/electionSlice";
-import { userAuth, userNotAuthenticated } from "features/auth/userAuthSlice";
 import useElectionShortLink from "features/election/hooks/useElectionShortLink";
+import type { ElectionCategory } from "features/election/types/electionCategoryType";
 import ElectionStatistics from "features/results/components/ElectionStatistics";
 import ResultsAll from "features/results/components/ResultsAll";
-import ResultsRemoved from "features/results/components/ResultsRemoved";
 import ResultsNotAvailable from "features/results/components/ResultsNotAvailable";
-import type { ElectionCategory } from "features/election/types/electionCategoryType";
-import type { AppDispatch } from "app/rootReducer";
+import ResultsRemoved from "features/results/components/ResultsRemoved";
+import { fetchThenSetCurrentTimerStatus } from "features/timer/timerSlice";
+import { useAxios } from "hooks/useAxios";
+import { useEffect, useState } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
 
 interface ElectionDetailsResponse {
   electionData: ElectionCategory[];
@@ -43,8 +43,12 @@ function Results({ view = "results" }: ResultsProps) {
   const userIsAuthenticated = useSelector(userAuth);
   const navigate = useNavigate();
   const location = useLocation();
-  const { shortLink, electionId, isLoading, error: shortLinkError } =
-    useElectionShortLink();
+  const {
+    shortLink,
+    electionId,
+    isLoading,
+    error: shortLinkError,
+  } = useElectionShortLink();
   const selectedElectionId = shortLink ? electionId : undefined;
 
   useEffect(() => {
@@ -123,9 +127,7 @@ function Results({ view = "results" }: ResultsProps) {
   if (isLoading) return <p role="status">Loading election...</p>;
   if (shortLinkError) {
     return (
-      <p role="alert">
-        {shortLinkError.message || "Election link not found."}
-      </p>
+      <p role="alert">{shortLinkError.message || "Election link not found."}</p>
     );
   }
   if (!selectedElectionId) {

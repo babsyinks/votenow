@@ -1,9 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import ResultForAllContestants from "features/results/components/ResultForAllContestants";
-import getTieStatus from "features/results/helpers/getTieStatus";
-import { result } from "../testData/result";
 import type { ResultForContestantProps } from "features/results/components/ResultForContestant";
+import getTieStatus from "features/results/helpers/getTieStatus";
 import { vi } from "vitest";
+
+import { result } from "../testData/result";
 
 vi.mock("features/results/components/ResultForContestant", () => {
   return {

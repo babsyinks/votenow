@@ -1,6 +1,7 @@
+import getCompClasses from "util/getCompClasses";
+
 import { render, screen, fireEvent } from "@testing-library/react";
 import Button from "components/ui/Button";
-import getCompClasses from "util/getCompClasses";
 import { ButtonProps } from "components/ui/Button";
 import { vi } from "vitest";
 
@@ -10,7 +11,7 @@ const mockedGetCompClasses = vi.mocked(getCompClasses);
 
 describe("<Button />", () => {
   const children = "Click me";
-  
+
   const defaultProps: ButtonProps = {
     children,
     onClick: vi.fn(),
@@ -28,12 +29,12 @@ describe("<Button />", () => {
 
   it("renders the button with default props", () => {
     render(<Button>{children}</Button>);
-    
+
     const btn = screen.getByRole("button");
     expect(btn).toHaveAttribute("type", "button");
     expect(btn).not.toBeDisabled();
-    expect(btn).toHaveClass('btn');
-    expect(btn).not.toHaveStyle('');
+    expect(btn).toHaveClass("btn");
+    expect(btn).not.toHaveStyle("");
   });
 
   it("renders the button with children text", () => {

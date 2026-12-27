@@ -1,16 +1,17 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { ToastMessageProps } from "components/ui/ToastMessage";
+import { AuthAlternativeAccessMeansProps } from "features/auth/components/AuthAlternativeAccessMeans";
+import { AuthButtonProps } from "features/auth/components/AuthButton";
 import SignInForm from "features/auth/components/signIn/SignInForm";
-import { setUserInfo } from "features/user/userSlice";
+import { AuthFieldBaseProps } from "features/auth/types/authFieldTypes";
 import {
   userAuthenticated,
   userNotAuthenticated,
 } from "features/auth/userAuthSlice";
-import { ToastMessageProps } from "components/ui/ToastMessage";
-import { AuthAlternativeAccessMeansProps } from "features/auth/components/AuthAlternativeAccessMeans";
-import { AuthFieldBaseProps } from "features/auth/types/authFieldTypes";
-import { AuthButtonProps } from "features/auth/components/AuthButton";
-import { mockResponseType, mockErrorType } from "../types/authResults";
+import { setUserInfo } from "features/user/userSlice";
 import { vi } from "vitest";
+
+import { mockResponseType, mockErrorType } from "../types/authResults";
 
 const mockDispatch = vi.fn();
 vi.mock("react-redux", () => ({
@@ -53,51 +54,36 @@ vi.mock("features/auth/hooks/useStatusOfElectionRedirect", () => ({
   default: () => mockRedirect,
 }));
 
-vi.mock(
-  "components/ui/ToastMessage",
-  () => ({
-    default: ({ toast }: ToastMessageProps) => <div>Toast: {toast.message}</div>,
-  }),
-);
-vi.mock(
-  "features/auth/components/AuthFieldUser",
-  () => ({
-    default: ({ value, onChange, placeholder }: AuthFieldBaseProps) => (
-      <input value={value} onChange={onChange} placeholder={placeholder} />
-    ),
-  }),
-);
-vi.mock(
-  "features/auth/components/AuthFieldPassword",
-  () => ({
-    default: ({ value, onChange }: AuthFieldBaseProps) => (
-      <input
-        type="password"
-        value={value}
-        onChange={onChange}
-        placeholder="Password"
-      />
-    ),
-  }),
-);
-vi.mock(
-  "features/auth/components/AuthButton",
-  () => ({
-    default: ({ onClick, disabled, children }: AuthButtonProps) => (
-      <button onClick={onClick} disabled={disabled}>
-        {children}
-      </button>
-    ),
-  }),
-);
-vi.mock(
-  "features/auth/components/AuthAlternativeAccessMeans",
-  () => ({
-    default: ({ btnLabel }: AuthAlternativeAccessMeansProps) => (
-      <button>{btnLabel}</button>
-    ),
-  }),
-);
+vi.mock("components/ui/ToastMessage", () => ({
+  default: ({ toast }: ToastMessageProps) => <div>Toast: {toast.message}</div>,
+}));
+vi.mock("features/auth/components/AuthFieldUser", () => ({
+  default: ({ value, onChange, placeholder }: AuthFieldBaseProps) => (
+    <input value={value} onChange={onChange} placeholder={placeholder} />
+  ),
+}));
+vi.mock("features/auth/components/AuthFieldPassword", () => ({
+  default: ({ value, onChange }: AuthFieldBaseProps) => (
+    <input
+      type="password"
+      value={value}
+      onChange={onChange}
+      placeholder="Password"
+    />
+  ),
+}));
+vi.mock("features/auth/components/AuthButton", () => ({
+  default: ({ onClick, disabled, children }: AuthButtonProps) => (
+    <button onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
+  ),
+}));
+vi.mock("features/auth/components/AuthAlternativeAccessMeans", () => ({
+  default: ({ btnLabel }: AuthAlternativeAccessMeansProps) => (
+    <button>{btnLabel}</button>
+  ),
+}));
 
 describe("SignInForm", () => {
   beforeEach(() => {

@@ -1,10 +1,11 @@
+import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+
 import {
   checkAuthenticationStatus,
   checkAuthorizationStatus,
 } from "../../middleware/auth";
 import models from "../../models";
-import type { Request, Response, NextFunction } from "express";
 
 jest.mock("jsonwebtoken", () => ({ verify: jest.fn() }));
 

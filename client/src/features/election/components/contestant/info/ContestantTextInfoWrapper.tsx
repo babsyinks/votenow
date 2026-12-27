@@ -1,5 +1,6 @@
-import React from "react";
 import Block from "components/ui/Block";
+import React from "react";
+
 import style from "./ContestantTextInfoWrapper.module.css";
 
 export interface ContestantTextInfoWrapperProps {

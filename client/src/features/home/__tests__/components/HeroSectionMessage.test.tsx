@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
-import HeroSectionMessage from "features/home/components/HeroSectionMessage";
 import { HeadingProps } from "components/ui/Heading";
 import { ParagraphProps } from "components/ui/Paragraph";
+import HeroSectionMessage from "features/home/components/HeroSectionMessage";
 import { vi } from "vitest";
 
 vi.mock("components/ui/Heading", () => ({

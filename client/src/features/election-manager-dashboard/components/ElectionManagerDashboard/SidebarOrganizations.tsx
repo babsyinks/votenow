@@ -1,6 +1,6 @@
-import { Building2, Plus } from "lucide-react";
 import { cn } from "features/election-manager-dashboard/lib/utils";
 import type { Organization } from "features/election-manager-dashboard/types/organization.type";
+import { Building2, Plus } from "lucide-react";
 
 interface SidebarOrganizationsProps {
   organizations: Organization[];

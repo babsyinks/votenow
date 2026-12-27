@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react";
-import { useSelector } from "react-redux";
 import useStatusOfElectionRedirect from "features/auth/hooks/useStatusOfElectionRedirect";
+import { useSelector } from "react-redux";
 import { vi } from "vitest";
 
 vi.mock("react-redux", () => ({

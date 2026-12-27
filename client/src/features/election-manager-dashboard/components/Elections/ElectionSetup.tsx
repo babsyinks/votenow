@@ -1,11 +1,12 @@
-import { useState } from "react";
-import { ArrowRight } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
   getSetupSteps,
   type SetupStepKey,
 } from "features/election-manager-dashboard/helpers/getSetupSteps";
 import type { Election } from "features/election-manager-dashboard/types/election.type";
+import { ArrowRight } from "lucide-react";
+import { useState } from "react";
+
 import { ContestantsSection } from "./ContestantsSection";
 import { ElectionScheduleSection } from "./ElectionScheduleSection";
 import { PositionsSection } from "./PositionsSection";

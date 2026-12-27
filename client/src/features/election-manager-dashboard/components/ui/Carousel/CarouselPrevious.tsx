@@ -1,9 +1,10 @@
-import { Button } from "@/features/election-manager-dashboard/components/ui/Button";
 import { cn } from "features/election-manager-dashboard/lib/utils";
 import { ArrowLeft } from "lucide-react";
 import * as React from "react";
 
 import { useCarousel } from "./CarouselContext";
+
+import { Button } from "@/features/election-manager-dashboard/components/ui/Button";
 
 const CarouselPrevious = React.forwardRef<
   HTMLButtonElement,

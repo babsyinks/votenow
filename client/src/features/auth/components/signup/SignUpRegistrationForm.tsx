@@ -1,20 +1,20 @@
-import { UserPlus } from "lucide-react";
-import { useState, useEffect, ChangeEvent } from "react";
-import { useDispatch } from "react-redux";
-import { useToastMessage } from "hooks/useToastMessage";
-import { useAxios } from "hooks/useAxios";
+import ToastMessage from "components/ui/ToastMessage";
 import {
   userAuthenticated,
   userNotAuthenticated,
 } from "features/auth/userAuthSlice";
-import { setUserInfo } from "features/user/userSlice";
 import { resetUserJustVerified } from "features/auth/verificationSlice";
-import AuthFieldUser from "../AuthFieldUser";
-import AuthFieldPassword from "../AuthFieldPassword";
-import AuthButton from "../AuthButton";
-import ToastMessage from "components/ui/ToastMessage";
-import AuthPasswordValidator from "../AuthPasswordValidator";
+import { setUserInfo } from "features/user/userSlice";
+import { useAxios } from "hooks/useAxios";
+import { useToastMessage } from "hooks/useToastMessage";
+import { UserPlus } from "lucide-react";
+import { useState, useEffect, ChangeEvent } from "react";
+import { useDispatch } from "react-redux";
 
+import AuthButton from "../AuthButton";
+import AuthFieldPassword from "../AuthFieldPassword";
+import AuthFieldUser from "../AuthFieldUser";
+import AuthPasswordValidator from "../AuthPasswordValidator";
 
 export interface SignUpRegistrationFormProps {
   /** The email already verified in the previous step */
@@ -85,7 +85,10 @@ export default function SignUpRegistrationForm({
         onChange={handleChange(setUsername)}
         placeholder="Username"
       />
-      <AuthFieldPassword value={password} onChange={handleChange(setPassword)} />
+      <AuthFieldPassword
+        value={password}
+        onChange={handleChange(setPassword)}
+      />
       <AuthButton onClick={register} disabled={!passwordValid}>
         <UserPlus aria-hidden="true" />
         Register

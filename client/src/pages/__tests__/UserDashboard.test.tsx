@@ -1,20 +1,33 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { Provider } from "react-redux";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { vi } from "vitest";
-import userAuthReducer, { userAuthenticated } from "features/auth/userAuthSlice";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import userAuthReducer, {
+  userAuthenticated,
+} from "features/auth/userAuthSlice";
 import type {
   DashboardElection,
   DashboardResponse,
 } from "features/dashboard/types/dashboardTypes";
 import { useAxios } from "hooks/useAxios";
+import { Provider } from "react-redux";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { vi } from "vitest";
+
 import UserDashboard from "../UserDashboard";
 
 vi.mock("hooks/useAxios");
 
 const HOUR = 3600000;
-const election = (name: string, start: number, end: number): DashboardElection => ({
+const election = (
+  name: string,
+  start: number,
+  end: number,
+): DashboardElection => ({
   electionId: name,
   name,
   organizationName: "Student Union",
@@ -75,15 +88,16 @@ const renderDashboard = ({
   );
 };
 
-const card = (name: string) =>
-  within(screen.getByRole("region", { name }));
+const card = (name: string) => within(screen.getByRole("region", { name }));
 
 describe("UserDashboard", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("sends signed-out users to sign in and remembers the dashboard", () => {
     renderDashboard({ role: null });
-    expect(screen.getByText('/signin {"from":"/dashboard"}')).toBeInTheDocument();
+    expect(
+      screen.getByText('/signin {"from":"/dashboard"}'),
+    ).toBeInTheDocument();
     expect(triggerRequest).not.toHaveBeenCalled();
   });
 
@@ -109,7 +123,9 @@ describe("UserDashboard", () => {
     expect(triggerRequest).toHaveBeenCalledTimes(2);
 
     fireEvent.click(screen.getByRole("button", { name: "Sign in again" }));
-    expect(screen.getByText('/signin {"from":"/dashboard"}')).toBeInTheDocument();
+    expect(
+      screen.getByText('/signin {"from":"/dashboard"}'),
+    ).toBeInTheDocument();
   });
 
   it("shows the user's details, stats and active elections", () => {
@@ -148,27 +164,36 @@ describe("UserDashboard", () => {
       "href",
       `/reps-link/${page}`,
     );
-    expect(screen.queryByRole("link", { name: /execs/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /execs/ }),
+    ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Close list" }));
-    expect(screen.queryByRole("link", { name: /reps/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /reps/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows Manage Elections to users who can manage them", () => {
     renderDashboard({ response: { ...dashboard, canManageElections: true } });
 
-    expect(screen.getByRole("link", { name: "Manage Elections" })).toHaveAttribute(
-      "href",
-      "/election-manager-dashboard",
-    );
-    expect(screen.queryByRole("button", { name: "Book a demo" })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Manage Elections" }),
+    ).toHaveAttribute("href", "/election-manager-dashboard");
+    expect(
+      screen.queryByRole("button", { name: "Book a demo" }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows the promotion to everyone else", () => {
     renderDashboard({ response: dashboard });
 
-    expect(screen.getByRole("button", { name: "Book a demo" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "See pricing" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Book a demo" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "See pricing" }),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole("link", { name: "Manage Elections" }),
     ).not.toBeInTheDocument();
@@ -179,8 +204,6 @@ describe("UserDashboard", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Sign Out" }));
 
-    await waitFor(() =>
-      expect(screen.getByText("/ null")).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByText("/ null")).toBeInTheDocument());
   });
 });

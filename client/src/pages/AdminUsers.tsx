@@ -1,5 +1,5 @@
-import UserSearch from "features/admin/components/users/UserSearch";
 import styles from "features/admin/components/users/AdminUsers.module.css";
+import UserSearch from "features/admin/components/users/UserSearch";
 
 /** Lets admins find a user and manage their plan, organizations and roles. */
 export default function AdminUsers() {

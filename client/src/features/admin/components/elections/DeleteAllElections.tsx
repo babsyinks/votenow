@@ -1,7 +1,8 @@
 import { Trash2 } from "lucide-react";
-import userStyles from "../users/AdminUsers.module.css";
+
 import DeleteDialog from "./DeleteDialog";
 import styles from "./ManagedElections.module.css";
+import userStyles from "../users/AdminUsers.module.css";
 
 interface DeleteAllElectionsProps {
   isDeleting: boolean;

@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useAxios } from "hooks/useAxios";
 import { toast } from "sonner";
 import { vi } from "vitest";
-import { useAxios } from "hooks/useAxios";
+
 import { VotersSection } from "../VotersSection";
 
 vi.mock("hooks/useAxios");

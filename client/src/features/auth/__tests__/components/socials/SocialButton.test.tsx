@@ -1,8 +1,8 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import SocialButton from "features/auth/components/socials/SocialButton";
 import { IProps } from "components/ui/I";
 import { SpanProps } from "components/ui/Span";
 import { AuthButtonProps } from "features/auth/components/AuthButton";
+import SocialButton from "features/auth/components/socials/SocialButton";
 import { SocialProvider } from "features/auth/components/socials/SocialButton";
 import { vi } from "vitest";
 
@@ -65,27 +65,27 @@ describe("SocialButton", () => {
     },
   );
 
-it("redirects to the correct OAuth URL on click", () => {
-  const originalLocation = window.location;
+  it("redirects to the correct OAuth URL on click", () => {
+    const originalLocation = window.location;
 
-  Object.defineProperty(window, "location", {
-    configurable: true,
-    value: { href: "" },
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { href: "" },
+    });
+
+    render(<SocialButton type="Github" />);
+    fireEvent.click(screen.getByRole("button"));
+
+    expect(window.location.href).toBe(
+      "http://localhost:3001/api/v1/oauth/github",
+    );
+
+    // restore original after test
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: originalLocation,
+    });
   });
-
-  render(<SocialButton type="Github" />);
-  fireEvent.click(screen.getByRole("button"));
-
-  expect(window.location.href).toBe(
-    "http://localhost:3001/api/v1/oauth/github",
-  );
-
-  // restore original after test
-  Object.defineProperty(window, "location", {
-    configurable: true,
-    value: originalLocation,
-  });
-});
 
   it("stays on the site's own address in production", () => {
     vi.stubEnv("DEV", false);

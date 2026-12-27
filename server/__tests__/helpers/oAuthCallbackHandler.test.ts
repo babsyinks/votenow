@@ -1,9 +1,10 @@
+import type { Request, Response } from "express";
+
+import { generateTokensAndRedirect } from "../../helpers/authHelpers";
 import {
   handleOauthCallback,
   sessionOff,
 } from "../../helpers/oAuthCallbackHandler";
-import { generateTokensAndRedirect } from "../../helpers/authHelpers";
-import type { Request, Response } from "express";
 import type { PassportError } from "../../helpers/oAuthCallbackHandler";
 import type { User } from "../../models";
 

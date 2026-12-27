@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
-import type { DashboardSection } from "../types/dashboardTypes";
+
 import styles from "./DashboardCard.module.css";
+import type { DashboardSection } from "../types/dashboardTypes";
 
 interface DashboardCardProps {
   section: DashboardSection;

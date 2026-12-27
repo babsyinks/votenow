@@ -1,7 +1,8 @@
 import { formatDistanceToNowStrict } from "date-fns";
-import { Clock, Users } from "lucide-react";
 import { getVotedFigure } from "features/election-manager-dashboard/helpers/describeElection";
 import type { Election } from "features/election-manager-dashboard/types/election.type";
+import { Clock, Users } from "lucide-react";
+
 import { BallotPreview } from "./BallotPreview";
 import { ElectionFigure } from "./ElectionFigure";
 

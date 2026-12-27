@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
-import useCountdownStatus from "hooks/useCountdownStatus";
+import Block from "components/ui/Block";
 import { electionStatus } from "features/election/electionSlice";
 import { timerData } from "features/timer/timerSlice";
+import useCountdownStatus from "hooks/useCountdownStatus";
+import React, { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+
 import getStatusMessage from "../helpers/getStatusMessage";
-import Block from "components/ui/Block";
 
 export default function ElectionStatusIndicator() {
   const [blinking, setBlinking] = useState(false);

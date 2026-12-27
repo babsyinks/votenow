@@ -1,10 +1,11 @@
+import Block from "components/ui/Block";
+import { BlockProps } from "components/ui/Block";
+import SignOutButton from "features/auth/components/SignOutButton";
+import useOrientation from "hooks/useOrientation";
 import { ShieldCheck } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import useOrientation from "hooks/useOrientation";
-import Block from "components/ui/Block";
-import SignOutButton from "features/auth/components/SignOutButton";
+
 import ElectionDetailsHeaderButton from "./ElectionDetailsHeaderButton";
-import { BlockProps } from "components/ui/Block";
 
 interface ElectionDetailsHeaderButtonsProps {
   role: string;

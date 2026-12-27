@@ -1,6 +1,7 @@
+import getCompClasses from "util/getCompClasses";
+
 import { render, screen, fireEvent } from "@testing-library/react";
 import Tab from "components/ui/Tab";
-import getCompClasses from "util/getCompClasses";
 import { vi } from "vitest";
 
 vi.mock("util/getCompClasses");

@@ -1,9 +1,10 @@
 import { Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { useManagedElections } from "../../hooks/useManagedElections";
-import styles from "../users/AdminUsers.module.css";
+
 import DeleteAllElections from "./DeleteAllElections";
 import ManagedElectionRow from "./ManagedElectionRow";
+import { useManagedElections } from "../../hooks/useManagedElections";
+import styles from "../users/AdminUsers.module.css";
 
 /** Lists elections to pick from or search, and deletes one or all of them. */
 export default function ManagedElections() {

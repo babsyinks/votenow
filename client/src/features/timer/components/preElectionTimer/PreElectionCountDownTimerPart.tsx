@@ -1,6 +1,7 @@
+import getTimePart from "features/timer/helpers/getTimePart";
 import React from "react";
 import { CountdownCircleTimer } from "react-countdown-circle-timer";
-import getTimePart from "features/timer/helpers/getTimePart";
+
 import PreElectionCountDownTimerValue from "./PreElectionCountDownTimerValue";
 import {
   minuteSeconds,
@@ -37,7 +38,9 @@ function PreElectionCountDownTimerPart({
     <CountdownCircleTimer
       {...timerStyle}
       colors={Array.isArray(color) ? color : [color, color]}
-      colorsTime={Array.isArray(color) ? [duration, duration / 2] : [duration, duration]}
+      colorsTime={
+        Array.isArray(color) ? [duration, duration / 2] : [duration, duration]
+      }
       duration={duration}
       initialRemainingTime={
         type === "days" ? remainingTime : remainingTime % duration

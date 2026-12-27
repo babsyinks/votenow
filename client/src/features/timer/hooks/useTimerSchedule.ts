@@ -1,4 +1,5 @@
 import { useState, ChangeEvent } from "react";
+
 import timerLabelsWithTypes from "../data/timerLabelsWithTypes";
 
 type TimerLabelWithType = {
@@ -41,7 +42,7 @@ function useTimerSchedule() {
       ...obj,
       value: stateMap[i].value,
       onChange: stateMap[i].onChange,
-    })
+    }),
   );
 
   return { mergedTimerState, startDate, startTime, endDate, endTime };

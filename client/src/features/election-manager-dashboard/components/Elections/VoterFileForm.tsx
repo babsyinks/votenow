@@ -1,5 +1,3 @@
-import { Upload } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { Input } from "features/election-manager-dashboard/components/ui/Input";
 import { Label } from "features/election-manager-dashboard/components/ui/Label";
@@ -7,6 +5,8 @@ import {
   VOTERS_URL,
   type SaveVoters,
 } from "features/election-manager-dashboard/hooks/useElectionVoters";
+import { Upload } from "lucide-react";
+import { toast } from "sonner";
 
 interface VoterFileFormProps {
   electionId: string;

@@ -1,5 +1,6 @@
-import React from "react";
 import Span from "components/ui/Span";
+import React from "react";
+
 import ContestantTextInfoWrapper from "./ContestantTextInfoWrapper";
 
 /**
@@ -12,7 +13,10 @@ export interface ContestantBasicInfoProps {
   value: string;
 }
 
-const ContestantBasicInfo: React.FC<ContestantBasicInfoProps> = ({ type, value }) => {
+const ContestantBasicInfo: React.FC<ContestantBasicInfoProps> = ({
+  type,
+  value,
+}) => {
   return (
     <ContestantTextInfoWrapper>
       {type}:{" "}

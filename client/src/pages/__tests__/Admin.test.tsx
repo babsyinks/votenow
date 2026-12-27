@@ -1,9 +1,10 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import axios, { type InternalAxiosRequestConfig } from "axios";
+import userAuthReducer from "features/auth/userAuthSlice";
 import { Provider } from "react-redux";
 import { vi } from "vitest";
-import userAuthReducer from "features/auth/userAuthSlice";
+
 import Admin from "../Admin";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));

@@ -1,18 +1,18 @@
-
 import { render, screen, waitFor } from "@testing-library/react";
-import OAuthSuccess from "pages/OAuthSuccess";
-import * as userSlice from "features/user/userSlice";
-import * as authSlice from "features/auth/userAuthSlice";
-import * as useAxiosHook from "hooks/useAxios";
-import useStatusOfElectionRedirect from "features/auth/hooks/useStatusOfElectionRedirect";
 import type { ParagraphProps } from "components/ui/Paragraph";
+import useStatusOfElectionRedirect from "features/auth/hooks/useStatusOfElectionRedirect";
+import * as authSlice from "features/auth/userAuthSlice";
+import * as userSlice from "features/user/userSlice";
+import * as useAxiosHook from "hooks/useAxios";
+import OAuthSuccess from "pages/OAuthSuccess";
 import { vi } from "vitest";
 
 const mockNavigate = vi.fn();
 vi.mock("react-router-dom", async () => {
-  const actual = await vi.importActual<typeof import("react-router-dom")>(
-    "react-router-dom",
-  );
+  const actual =
+    await vi.importActual<typeof import("react-router-dom")>(
+      "react-router-dom",
+    );
 
   return {
     ...actual,
@@ -22,9 +22,8 @@ vi.mock("react-router-dom", async () => {
 
 const mockDispatch = vi.fn();
 vi.mock("react-redux", async () => {
-  const actual = await vi.importActual<typeof import("react-redux")>(
-    "react-redux",
-  );
+  const actual =
+    await vi.importActual<typeof import("react-redux")>("react-redux");
 
   return {
     ...actual,
@@ -48,7 +47,9 @@ describe("OAuthSuccess", () => {
   });
 
   it("redirects if redirect path is returned", () => {
-    mockUseStatusOfElectionRedirect.mockReturnValue("/election-manager-dashboard");
+    mockUseStatusOfElectionRedirect.mockReturnValue(
+      "/election-manager-dashboard",
+    );
 
     vi.spyOn(useAxiosHook, "useAxios").mockReturnValue({
       response: null,
@@ -59,7 +60,9 @@ describe("OAuthSuccess", () => {
 
     render(<OAuthSuccess />);
 
-    expect(mockNavigate).toHaveBeenCalledWith("/election-manager-dashboard", { replace: true });
+    expect(mockNavigate).toHaveBeenCalledWith("/election-manager-dashboard", {
+      replace: true,
+    });
   });
 
   it("dispatches setUserInfo and userAuthenticated if response contains user", async () => {

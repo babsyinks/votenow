@@ -1,8 +1,9 @@
+import getCompClasses from "util/getCompClasses";
+
 import { render, screen, fireEvent } from "@testing-library/react";
 import TextArea from "components/ui/TextArea";
-import useOrientation from "hooks/useOrientation";
-import getCompClasses from "util/getCompClasses";
 import { TextAreaProps } from "components/ui/TextArea";
+import useOrientation from "hooks/useOrientation";
 import { vi } from "vitest";
 
 vi.mock("util/getCompClasses", () => ({ default: vi.fn() }));

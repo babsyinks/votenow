@@ -1,49 +1,55 @@
 import { mapTimerStatusToElectionStatus } from "features/election/utils/mapTimerStatusToElectionStatus";
 import { vi } from "vitest";
 
-describe('mapTimerStatusToElectionStatus', () => {
-  const fixedNow = new Date('2025-01-01T00:00:00Z');
+describe("mapTimerStatusToElectionStatus", () => {
+  const fixedNow = new Date("2025-01-01T00:00:00Z");
   const fixedNowTimestamp = fixedNow.getTime();
 
   beforeAll(() => {
     vi.useFakeTimers();
     vi.setSystemTime(fixedNow); // freeze time to a known moment
   });
- 
+
   afterAll(() => {
     vi.useRealTimers();
   });
 
   it('returns "inActive" when timerStatus is undefined', () => {
-    expect(mapTimerStatusToElectionStatus(undefined)).toBe('inActive');
+    expect(mapTimerStatusToElectionStatus(undefined)).toBe("inActive");
   });
 
   it('returns "inActive" when timerStatus is an empty object', () => {
-    expect(mapTimerStatusToElectionStatus({})).toBe('inActive');
+    expect(mapTimerStatusToElectionStatus({})).toBe("inActive");
   });
 
   it('returns "active_preElectionCountdown" when startDate is in the future', () => {
     const timerStatus = {
-      startDate: fixedNowTimestamp + 100000,  // future start date
+      startDate: fixedNowTimestamp + 100000, // future start date
       endDate: fixedNowTimestamp + 200000,
     };
-    expect(mapTimerStatusToElectionStatus(timerStatus)).toBe('active_preElectionCountdown');
+    expect(mapTimerStatusToElectionStatus(timerStatus)).toBe(
+      "active_preElectionCountdown",
+    );
   });
 
   it('returns "active_election_live" when startDate <= now and endDate > now', () => {
     const timerStatus = {
-      startDate: fixedNowTimestamp - 100000,  // already started
-      endDate: fixedNowTimestamp + 100000,    // not yet ended
+      startDate: fixedNowTimestamp - 100000, // already started
+      endDate: fixedNowTimestamp + 100000, // not yet ended
     };
-    expect(mapTimerStatusToElectionStatus(timerStatus)).toBe('active_election_live');
+    expect(mapTimerStatusToElectionStatus(timerStatus)).toBe(
+      "active_election_live",
+    );
   });
 
   it('returns "active_election_ended" when endDate <= now', () => {
     const timerStatus = {
-      startDate: fixedNowTimestamp - 200000,  // started long ago
-      endDate: fixedNowTimestamp - 100000,    // ended before now
+      startDate: fixedNowTimestamp - 200000, // started long ago
+      endDate: fixedNowTimestamp - 100000, // ended before now
     };
-    expect(mapTimerStatusToElectionStatus(timerStatus)).toBe('active_election_ended');
+    expect(mapTimerStatusToElectionStatus(timerStatus)).toBe(
+      "active_election_ended",
+    );
   });
 
   it('returns "inActive" as fallback when inputs are malformed or invalid', () => {
@@ -51,7 +57,6 @@ describe('mapTimerStatusToElectionStatus', () => {
       startDate: NaN,
       endDate: undefined,
     };
-    expect(mapTimerStatusToElectionStatus(timerStatus)).toBe('inActive');
+    expect(mapTimerStatusToElectionStatus(timerStatus)).toBe("inActive");
   });
 });
-

@@ -1,6 +1,6 @@
-import { useNavigate } from "react-router-dom";
 import Button from "components/ui/Button";
 import Paragraph from "components/ui/Paragraph";
+import { useNavigate } from "react-router-dom";
 
 export interface AuthAlternativeAccessMeansProps {
   /** Optional question text displayed before the button */

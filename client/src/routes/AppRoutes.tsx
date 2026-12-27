@@ -1,5 +1,7 @@
 import { Routes, Route, Navigate, useParams } from "react-router-dom";
 
+import AdminLayout from "@/layout/AdminLayout";
+import AuthenticatedPageLayout from "@/layout/AuthenticatedPageLayout";
 import Admin from "@/pages/Admin";
 import AdminElections from "@/pages/AdminElections";
 import AdminUsers from "@/pages/AdminUsers";
@@ -18,8 +20,6 @@ import SignUpStart from "@/pages/SignUpStart";
 import UserDashboard from "@/pages/UserDashboard";
 import VerifyCode from "@/pages/VerifyCode";
 import VotingProcess from "@/pages/VotingProcess";
-import AdminLayout from "@/layout/AdminLayout";
-import AuthenticatedPageLayout from "@/layout/AuthenticatedPageLayout";
 
 function ShortLinkRedirect() {
   const { shortLink } = useParams<{ shortLink: string }>();

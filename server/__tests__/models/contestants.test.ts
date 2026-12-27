@@ -1,4 +1,5 @@
 import { Sequelize, DataTypes, Model } from "sequelize";
+
 import { Contestants } from "../../models/contestants";
 
 // Minimal fake Election and Votes models to test associations
@@ -9,15 +10,19 @@ describe("Contestants Model", () => {
   let sequelize: Sequelize;
 
   beforeAll(() => {
-    sequelize = new Sequelize({ dialect: "sqlite", storage: ":memory:", logging: false });
+    sequelize = new Sequelize({
+      dialect: "sqlite",
+      storage: ":memory:",
+      logging: false,
+    });
 
     Election.init(
       { election_id: { type: DataTypes.UUID, primaryKey: true } },
-      { sequelize, modelName: "Election" }
+      { sequelize, modelName: "Election" },
     );
     Votes.init(
       { vote_id: { type: DataTypes.UUID, primaryKey: true } },
-      { sequelize, modelName: "Votes" }
+      { sequelize, modelName: "Votes" },
     );
 
     Contestants.initModel(sequelize);
@@ -27,21 +32,20 @@ describe("Contestants Model", () => {
     await sequelize.close();
   });
 
-test("initModel initializes correctly", () => {
-  const attributes = Contestants.getAttributes();
+  test("initModel initializes correctly", () => {
+    const attributes = Contestants.getAttributes();
 
-  expect(attributes.contestant_id).toBeDefined();
-  expect(attributes.election_id).toBeDefined();
-  expect(attributes.surname).toBeDefined();
-  expect(attributes.firstname).toBeDefined();
-  expect(attributes.position).toBeDefined();
-  expect(attributes.manifesto).toBeDefined();
-  expect(attributes.picture).toBeDefined();
+    expect(attributes.contestant_id).toBeDefined();
+    expect(attributes.election_id).toBeDefined();
+    expect(attributes.surname).toBeDefined();
+    expect(attributes.firstname).toBeDefined();
+    expect(attributes.position).toBeDefined();
+    expect(attributes.manifesto).toBeDefined();
+    expect(attributes.picture).toBeDefined();
 
-  expect(Contestants.tableName).toBe("contestants");
-  expect(Contestants.name).toBe("Contestants");
-});
-
+    expect(Contestants.tableName).toBe("contestants");
+    expect(Contestants.name).toBe("Contestants");
+  });
 
   test("toJSON returns model data via get()", () => {
     const contestant = Contestants.build({
@@ -71,6 +75,6 @@ test("initModel initializes correctly", () => {
     const assoc = Contestants.associations;
 
     expect(assoc.Election).toBeDefined(); // belongsTo
-    expect(assoc.Votes).toBeDefined();    // hasMany
+    expect(assoc.Votes).toBeDefined(); // hasMany
   });
 });

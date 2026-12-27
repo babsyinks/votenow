@@ -1,11 +1,16 @@
 import { Sequelize } from "sequelize";
+
 import { Code } from "../../models/code";
 
 describe("Code Model", () => {
   let sequelize: Sequelize;
 
   beforeAll(() => {
-    sequelize = new Sequelize({ dialect: "sqlite", storage: ":memory:", logging: false });
+    sequelize = new Sequelize({
+      dialect: "sqlite",
+      storage: ":memory:",
+      logging: false,
+    });
   });
 
   afterAll(async () => {
@@ -29,7 +34,7 @@ describe("Code Model", () => {
         sequelize,
         modelName: "Code",
         tableName: "codes",
-      })
+      }),
     );
 
     initSpy.mockRestore();

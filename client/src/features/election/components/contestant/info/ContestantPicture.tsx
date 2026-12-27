@@ -1,6 +1,7 @@
-import React from "react";
 import Block from "components/ui/Block";
 import Img from "components/ui/Img";
+import React from "react";
+
 import style from "./ContestantPicture.module.css";
 
 export interface ContestantPictureProps {

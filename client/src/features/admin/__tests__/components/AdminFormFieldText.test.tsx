@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { vi } from "vitest";
 import AdminFormFieldText from "features/admin/components/AdminFormFieldText";
+import { vi } from "vitest";
 
 describe("AdminFormFieldText", () => {
   it("renders a labelled text field and passes on what is typed", () => {

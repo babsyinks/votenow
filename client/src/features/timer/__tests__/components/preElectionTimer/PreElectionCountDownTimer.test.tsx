@@ -1,34 +1,32 @@
-
 import { render, screen } from "@testing-library/react";
-import PreElectionCountDownTimer from "features/timer/components/preElectionTimer/PreElectionCountDownTimer";
-import * as useOrientationHook from "hooks/useOrientation";
-import * as getTimeStatusHelper from "features/timer/helpers/getTimeStatus";
-import * as getTimerConfig from "features/timer/data/getPreElectionTimerSettings";
 import type { BlockProps } from "components/ui/Block";
+import PreElectionCountDownTimer from "features/timer/components/preElectionTimer/PreElectionCountDownTimer";
 import type { PreElectionCountDownTimerPartProps } from "features/timer/components/preElectionTimer/PreElectionCountDownTimerPart";
+import * as getTimerConfig from "features/timer/data/getPreElectionTimerSettings";
+import * as getTimeStatusHelper from "features/timer/helpers/getTimeStatus";
+import * as useOrientationHook from "hooks/useOrientation";
 import { vi } from "vitest";
 
 vi.mock(
   "features/timer/components/preElectionTimer/PreElectionCountDownTimerPart",
-  () =>
-    ({ default: ({ remainingTime, type }: PreElectionCountDownTimerPartProps) => (
+  () => ({
+    default: ({ remainingTime, type }: PreElectionCountDownTimerPartProps) => (
       <div data-testid="timer-part">
         {type}-{remainingTime}
       </div>
-    ) }),
+    ),
+  }),
 );
 
-vi.mock(
-  "components/ui/Block",
-  () =>
-    ({ default: ({ type, className, children }: BlockProps) => {
-      return (
-        <div data-testid="pre-election-root" className={`${type} ${className}`}>
-          {children}
-        </div>
-      );
-    } }),
-);
+vi.mock("components/ui/Block", () => ({
+  default: ({ type, className, children }: BlockProps) => {
+    return (
+      <div data-testid="pre-election-root" className={`${type} ${className}`}>
+        {children}
+      </div>
+    );
+  },
+}));
 
 describe("PreElectionCountDownTimer", () => {
   beforeEach(() => {

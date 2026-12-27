@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
-import ResetPassword from "pages/ResetPassword";
 import type { AuthFrameProps } from "features/auth/components/AuthFrame";
 import type { AuthHeadingProps } from "features/auth/components/AuthHeading";
 import type { ForgotPasswordResetPasswordProps } from "features/auth/components/forgotPassword/ForgotPasswordResetPassword";
+import ResetPassword from "pages/ResetPassword";
 import { vi } from "vitest";
 
 vi.mock("features/auth/components/AuthFrame", () => ({

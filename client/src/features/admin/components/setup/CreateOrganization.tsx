@@ -1,10 +1,11 @@
 import { Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
+
 import type { ElectionSetup } from "../../hooks/useElectionSetup";
 import AdminFormFieldText from "../AdminFormFieldText";
 import AdminFormFieldTextArea from "../AdminFormFieldTextArea";
-import adminStyles from "../users/AdminUsers.module.css";
 import styles from "./Setup.module.css";
+import adminStyles from "../users/AdminUsers.module.css";
 
 interface CreateOrganizationProps {
   setup: ElectionSetup;

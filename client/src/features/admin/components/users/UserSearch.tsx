@@ -1,9 +1,10 @@
+import { useAxios } from "hooks/useAxios";
 import { Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { useAxios } from "hooks/useAxios";
-import type { ManagedUser } from "../../types/managedUserTypes";
-import UserCard from "./UserCard";
+
 import styles from "./AdminUsers.module.css";
+import UserCard from "./UserCard";
+import type { ManagedUser } from "../../types/managedUserTypes";
 
 /** Finds users by email and shows a card for managing each one. */
 export default function UserSearch() {

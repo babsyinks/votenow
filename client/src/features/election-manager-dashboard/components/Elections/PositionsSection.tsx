@@ -1,6 +1,3 @@
-import { useState } from "react";
-import { Plus } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
   Card,
@@ -12,6 +9,10 @@ import {
 import { Input } from "features/election-manager-dashboard/components/ui/Input";
 import { Label } from "features/election-manager-dashboard/components/ui/Label";
 import { createPositionEditor } from "features/election-manager-dashboard/helpers/positionEditor";
+import { Plus } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+
 import { PositionItem } from "./PositionItem";
 
 interface PositionsSectionProps {

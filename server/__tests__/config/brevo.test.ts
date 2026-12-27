@@ -35,9 +35,9 @@ describe("Brevo config", () => {
 
     // Verify API key was set
     const mockSdk = require("sib-api-v3-sdk").default;
-    expect(
-      mockSdk.ApiClient.instance.authentications["api-key"].apiKey
-    ).toBe("test-api-key");
+    expect(mockSdk.ApiClient.instance.authentications["api-key"].apiKey).toBe(
+      "test-api-key",
+    );
 
     // Verify TransactionalEmailsApi was instantiated
     expect(mockSdk.TransactionalEmailsApi).toHaveBeenCalledTimes(1);
@@ -54,7 +54,7 @@ describe("Brevo config", () => {
 
     const mockSdk = require("sib-api-v3-sdk").default;
     expect(
-      mockSdk.ApiClient.instance.authentications["api-key"].apiKey
+      mockSdk.ApiClient.instance.authentications["api-key"].apiKey,
     ).toBeUndefined();
 
     expect(apiInstance).toEqual(expect.any(Object));

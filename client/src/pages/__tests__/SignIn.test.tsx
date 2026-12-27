@@ -1,14 +1,14 @@
 import { render, screen } from "@testing-library/react";
-import SignIn from "pages/SignIn";
-import { useDispatch } from "react-redux";
-import { useToastMessage } from "hooks/useToastMessage";
-import useWindowSize from "hooks/useWindowSize";
-import { userNotAuthenticated } from "features/auth/userAuthSlice";
-import type { ToastMessageProps } from "components/ui/ToastMessage";
 import type { HrProps } from "components/ui/Hr";
+import type { ToastMessageProps } from "components/ui/ToastMessage";
 import type { AuthFrameProps } from "features/auth/components/AuthFrame";
 import type { AuthHeadingProps } from "features/auth/components/AuthHeading";
+import { userNotAuthenticated } from "features/auth/userAuthSlice";
+import { useToastMessage } from "hooks/useToastMessage";
 import type { Toast } from "hooks/useToastMessage";
+import useWindowSize from "hooks/useWindowSize";
+import SignIn from "pages/SignIn";
+import { useDispatch } from "react-redux";
 import { vi } from "vitest";
 
 vi.mock("react-redux", () => ({
@@ -17,49 +17,47 @@ vi.mock("react-redux", () => ({
 vi.mock("hooks/useToastMessage");
 vi.mock("hooks/useWindowSize");
 
-vi.mock(
-  "components/ui/ToastMessage",
-  () =>
-    ({ default: ({ toast }: ToastMessageProps) => (
-      <div data-testid="toast">{toast?.message || "Mock Toast"}</div>
-    ) }),
-);
-vi.mock("components/ui/Hr", () => ({ default: (props: HrProps) => (
-  <div data-testid="hr" {...props}>
-    Mock Hr
-  </div>
-) }));
-vi.mock(
-  "features/auth/components/AuthFrame",
-  () =>
-    ({ default: ({ children, className }: AuthFrameProps) => (
-      <div data-testid="auth-frame" className={className}>
-        {children}
-      </div>
-    ) }),
-);
-vi.mock(
-  "features/auth/components/AuthHeading",
-  () =>
-    ({ default: ({ children }: AuthHeadingProps) => (
-      <div data-testid="auth-heading">{children}</div>
-    ) }),
-);
-vi.mock("features/auth/components/signIn/SignInForm", () => ({ default: () => (
-  <div data-testid="sign-in-form">SignInForm</div>
-) }));
-vi.mock("features/auth/components/socials/SocialButtons", () => ({ default: () => (
-  <div data-testid="social-buttons">SocialButtons</div>
-) }));
-vi.mock(
-  "features/auth/components/signIn/SignInAccountDoesNotExist",
-  () => ({ default: () => <div data-testid="account-does-not-exist">No Account</div> }),
-);
+vi.mock("components/ui/ToastMessage", () => ({
+  default: ({ toast }: ToastMessageProps) => (
+    <div data-testid="toast">{toast?.message || "Mock Toast"}</div>
+  ),
+}));
+vi.mock("components/ui/Hr", () => ({
+  default: (props: HrProps) => (
+    <div data-testid="hr" {...props}>
+      Mock Hr
+    </div>
+  ),
+}));
+vi.mock("features/auth/components/AuthFrame", () => ({
+  default: ({ children, className }: AuthFrameProps) => (
+    <div data-testid="auth-frame" className={className}>
+      {children}
+    </div>
+  ),
+}));
+vi.mock("features/auth/components/AuthHeading", () => ({
+  default: ({ children }: AuthHeadingProps) => (
+    <div data-testid="auth-heading">{children}</div>
+  ),
+}));
+vi.mock("features/auth/components/signIn/SignInForm", () => ({
+  default: () => <div data-testid="sign-in-form">SignInForm</div>,
+}));
+vi.mock("features/auth/components/socials/SocialButtons", () => ({
+  default: () => <div data-testid="social-buttons">SocialButtons</div>,
+}));
+vi.mock("features/auth/components/signIn/SignInAccountDoesNotExist", () => ({
+  default: () => <div data-testid="account-does-not-exist">No Account</div>,
+}));
 
 describe("SignIn component", () => {
   const mockDispatch = vi.fn();
   const mockTriggerFailureToast = vi.fn();
-  const mockToast: Toast = { message: "Something went wrong", status:"failure" };
+  const mockToast: Toast = {
+    message: "Something went wrong",
+    status: "failure",
+  };
   const mockUseDispatch = vi.mocked(useDispatch);
   const mockedUseToastMessage = vi.mocked(useToastMessage);
   const mockUseWindowSize = vi.mocked(useWindowSize);

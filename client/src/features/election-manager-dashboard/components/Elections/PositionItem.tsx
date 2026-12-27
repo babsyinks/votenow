@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { Check, Pencil, Trash2 } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { Input } from "features/election-manager-dashboard/components/ui/Input";
+import { Check, Pencil, Trash2 } from "lucide-react";
+import { useState } from "react";
 
 interface PositionItemProps {
   position: string;

@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import isEmail from "validator/lib/isEmail";
 import type { RootState } from "app/rootReducer";
+import isEmail from "validator/lib/isEmail";
 
 export interface UserState {
   username: string;

@@ -1,16 +1,17 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import NotFound from "pages/NotFound";
 import type { BlockProps } from "components/ui/Block";
-import type { HeadingProps } from "components/ui/Heading";
 import type { ButtonProps } from "components/ui/Button";
+import type { HeadingProps } from "components/ui/Heading";
 import type { ContainerProps } from "layout/Container";
+import NotFound from "pages/NotFound";
 import { vi } from "vitest";
 
 const mockNavigate = vi.fn();
 vi.mock("react-router-dom", async () => {
-  const actual = await vi.importActual<typeof import("react-router-dom")>(
-    "react-router-dom",
-  );
+  const actual =
+    await vi.importActual<typeof import("react-router-dom")>(
+      "react-router-dom",
+    );
 
   return {
     ...actual,

@@ -1,6 +1,6 @@
-import { RotateCw } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { Skeleton } from "features/election-manager-dashboard/components/ui/Skeleton";
+import { RotateCw } from "lucide-react";
 
 interface LoadStatusProps {
   /** What is loading, e.g. "your organizations". */

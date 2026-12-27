@@ -1,22 +1,20 @@
 import { render, screen, waitFor } from "@testing-library/react";
-import { useSelector, useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
-
-import ElectionDetails from "features/election/components/ElectionDetails";
-import { useAxios } from "hooks/useAxios";
-
 import {
   userAuth,
   userAuthenticated,
   userNotAuthenticated,
 } from "features/auth/userAuthSlice";
+import ElectionDetails from "features/election/components/ElectionDetails";
 import {
   activeElectionId,
   allElectionData,
   setAllElectionData,
 } from "features/election/electionSlice";
-import { setUserInfo } from "features/user/userSlice";
 import { ElectionCategory } from "features/election/types/electionCategoryType";
+import { setUserInfo } from "features/user/userSlice";
+import { useAxios } from "hooks/useAxios";
+import { useSelector, useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { vi, type Mock } from "vitest";
 
 vi.mock("react-redux", () => ({

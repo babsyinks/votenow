@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import ElectionDetailsNoData from "features/election/components/ElectionDetailsNoData";
 import { ElectionDetailsHeaderProps } from "features/election/components/ElectionDetailsHeader";
+import ElectionDetailsNoData from "features/election/components/ElectionDetailsNoData";
 import { vi } from "vitest";
 
 vi.mock("features/election/components/ElectionDetailsHeader", () => ({

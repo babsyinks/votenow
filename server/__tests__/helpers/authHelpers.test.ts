@@ -1,9 +1,9 @@
 import bcrypt from "bcryptjs";
+
 import {
   setAccessTokenOnCookie,
   setRefreshTokenOnCookie,
 } from "../../utils/setCookies";
-
 import {
   generateAccessToken,
   generateRefreshToken,

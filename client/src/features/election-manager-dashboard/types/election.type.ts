@@ -1,8 +1,5 @@
 export type ElectionStatus =
-  | "live"
-  | "upcoming"
-  | "not-scheduled"
-  | "concluded";
+  "live" | "upcoming" | "not-scheduled" | "concluded";
 
 export interface BallotContestant {
   contestant_id: string;

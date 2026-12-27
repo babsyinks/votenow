@@ -1,38 +1,31 @@
-
 import { render, screen } from "@testing-library/react";
-import TestimonialCard from "features/home/components/TestimonialCard";
 import { BlockquoteProps } from "components/ui/Blockquote";
-import { ParagraphProps } from "components/ui/Paragraph";
 import { FooterProps } from "components/ui/Footer";
+import { ParagraphProps } from "components/ui/Paragraph";
+import TestimonialCard from "features/home/components/TestimonialCard";
 import { vi } from "vitest";
 
-vi.mock(
-  "components/ui/Blockquote",
-  () =>
-    ({ default: ({ children, ...props }: BlockquoteProps) => (
-      <blockquote data-testid="blockquote" {...props}>
-        {children}
-      </blockquote>
-    ) }),
-);
-vi.mock(
-  "components/ui/Paragraph",
-  () =>
-    ({ default: ({ children, ...props }: ParagraphProps) => (
-      <p data-testid="paragraph" {...props}>
-        {children}
-      </p>
-    ) }),
-);
-vi.mock(
-  "components/ui/Footer",
-  () =>
-    ({ default: ({ children, ...props }: FooterProps) => (
-      <footer data-testid="footer" {...props}>
-        {children}
-      </footer>
-    ) }),
-);
+vi.mock("components/ui/Blockquote", () => ({
+  default: ({ children, ...props }: BlockquoteProps) => (
+    <blockquote data-testid="blockquote" {...props}>
+      {children}
+    </blockquote>
+  ),
+}));
+vi.mock("components/ui/Paragraph", () => ({
+  default: ({ children, ...props }: ParagraphProps) => (
+    <p data-testid="paragraph" {...props}>
+      {children}
+    </p>
+  ),
+}));
+vi.mock("components/ui/Footer", () => ({
+  default: ({ children, ...props }: FooterProps) => (
+    <footer data-testid="footer" {...props}>
+      {children}
+    </footer>
+  ),
+}));
 
 describe("TestimonialCard Component", () => {
   const defaultProps = {

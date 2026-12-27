@@ -1,4 +1,5 @@
 import logo from "assets/images/votenow-logo.png";
+
 import styles from "./BrandLogo.module.css";
 
 interface BrandLogoProps {

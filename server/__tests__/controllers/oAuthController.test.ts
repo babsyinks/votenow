@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import * as helpers from "../../helpers/oAuthHelpers";
+
 import {
   googleOauthStart,
   googleOauthConclude,
@@ -9,6 +9,7 @@ import {
   githubOauthConclude,
   getUserDetailsOnOauthSuccess,
 } from "../../controllers/oAuthController";
+import * as helpers from "../../helpers/oAuthHelpers";
 
 // Mock helpers
 jest.mock("../../helpers/oAuthHelpers", () => ({

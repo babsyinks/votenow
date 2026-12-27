@@ -1,9 +1,10 @@
-import { ChartColumn } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
   describeSchedule,
   getVotedFigure,
 } from "features/election-manager-dashboard/helpers/describeElection";
+import { ChartColumn } from "lucide-react";
+
 import { BallotBox } from "./BallotBox";
 import type { ElectionPreviewProps } from "./ElectionPreview";
 import {

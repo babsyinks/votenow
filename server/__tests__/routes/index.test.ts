@@ -1,21 +1,21 @@
-import request from "supertest";
 import express, { Request, Response } from "express";
+import request from "supertest";
 
-const mockAuthRoutes = express.Router().get("/", (_req: Request, res: Response) =>
-  res.json({ route: "auth" })
-);
-const mockElectionRoutes = express.Router().get("/", (_req: Request, res: Response) =>
-  res.json({ route: "election" })
-);
-const mockOAuthRoutes = express.Router().get("/", (_req: Request, res: Response) =>
-  res.json({ route: "oauth" })
-);
-const mockRefreshRoute = express.Router().get("/", (_req: Request, res: Response) =>
-  res.json({ route: "refresh" })
-);
-const mockTimerRoutes = express.Router().get("/", (_req: Request, res: Response) =>
-  res.json({ route: "timer" })
-);
+const mockAuthRoutes = express
+  .Router()
+  .get("/", (_req: Request, res: Response) => res.json({ route: "auth" }));
+const mockElectionRoutes = express
+  .Router()
+  .get("/", (_req: Request, res: Response) => res.json({ route: "election" }));
+const mockOAuthRoutes = express
+  .Router()
+  .get("/", (_req: Request, res: Response) => res.json({ route: "oauth" }));
+const mockRefreshRoute = express
+  .Router()
+  .get("/", (_req: Request, res: Response) => res.json({ route: "refresh" }));
+const mockTimerRoutes = express
+  .Router()
+  .get("/", (_req: Request, res: Response) => res.json({ route: "timer" }));
 
 // Define mocks BEFORE dynamic import
 jest.mock("../../routes/authRoutes", () => ({

@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import ContestantPicture from "features/election/components/contestant/info/ContestantPicture";
 import { BlockProps } from "components/ui/Block";
+import ContestantPicture from "features/election/components/contestant/info/ContestantPicture";
 import { vi } from "vitest";
 
 vi.mock("../ContestantPicture.module.css", () => ({

@@ -1,10 +1,11 @@
 import { render, screen, fireEvent } from "@testing-library/react";
+import type { ContestantType } from "features/election/types/contestantType";
 import ResultsAll from "features/results/components/ResultsAll";
+import type { ResultsPositionsTabsProps } from "features/results/components/ResultsPositionsTabs";
+import { vi } from "vitest";
+
 import getSortedResults from "../../helpers/getSortedResults";
 import { result as mockResult } from "../testData/result";
-import type { ResultsPositionsTabsProps } from "features/results/components/ResultsPositionsTabs";
-import type { ContestantType } from "features/election/types/contestantType";
-import { vi } from "vitest";
 
 vi.mock("../../helpers/getSortedResults");
 

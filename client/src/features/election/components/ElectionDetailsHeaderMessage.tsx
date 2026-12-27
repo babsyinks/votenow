@@ -5,10 +5,9 @@ export interface ElectionDetailsHeaderMessageProps {
   username: string;
 }
 
-const ElectionDetailsHeaderMessage: React.FC<ElectionDetailsHeaderMessageProps> = ({
-  message,
-  username,
-}) => {
+const ElectionDetailsHeaderMessage: React.FC<
+  ElectionDetailsHeaderMessageProps
+> = ({ message, username }) => {
   return (
     <Block className="fw-bold fs-italic ta-center ff-cormorant mx-10-my-0p">
       Welcome{" "}

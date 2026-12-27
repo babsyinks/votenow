@@ -1,23 +1,29 @@
+import getCompClasses from "util/getCompClasses";
 
 import { render, screen, fireEvent } from "@testing-library/react";
-import InputText from "components/ui/InputText";
-import getCompClasses from "util/getCompClasses";
-import { InputTextProps } from "components/ui/InputText";
 import { BaseInputProps } from "components/ui/BaseInput";
+import InputText from "components/ui/InputText";
+import { InputTextProps } from "components/ui/InputText";
 import { vi } from "vitest";
 
-vi.mock("components/ui/BaseInput", () => ({ default: (props: BaseInputProps) => {
-  const { className, ...rest } = props;
-  return <input data-testid="mock-baseinput" className={className} {...rest} />;
-} }));
+vi.mock("components/ui/BaseInput", () => ({
+  default: (props: BaseInputProps) => {
+    const { className, ...rest } = props;
+    return (
+      <input data-testid="mock-baseinput" className={className} {...rest} />
+    );
+  },
+}));
 
-vi.mock("components/ui/InputText.module.css", () => ({ default: {
-  "inp-txt": "inp-txt",
-  otherClass: "otherClass",
-} }));
+vi.mock("components/ui/InputText.module.css", () => ({
+  default: {
+    "inp-txt": "inp-txt",
+    otherClass: "otherClass",
+  },
+}));
 
 vi.mock("util/getCompClasses", () => {
-  return ({ default: vi.fn() });
+  return { default: vi.fn() };
 });
 
 const mockedGetCompClasses = vi.mocked(getCompClasses);

@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
-import HelpMeans from "features/help/components/HelpMeans";
-import useBreakpoint from "hooks/useBreakpoint";
 import { BlockProps } from "components/ui/Block";
+import HelpMeans from "features/help/components/HelpMeans";
 import { HelpMeansWhatsAppProps } from "features/help/components/HelpMeansWhatsApp";
+import useBreakpoint from "hooks/useBreakpoint";
 import { vi, type Mock } from "vitest";
 
 vi.mock("features/help/data/helpNums", () => ({

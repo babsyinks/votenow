@@ -1,10 +1,11 @@
-import { useState } from "react";
-import { Menu, X } from "lucide-react";
 import BrandLogo from "components/ui/BrandLogo";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { cn } from "features/election-manager-dashboard/lib/utils";
 import type { Manager } from "features/election-manager-dashboard/types/managementAccess.type";
 import type { Organization } from "features/election-manager-dashboard/types/organization.type";
+import { Menu, X } from "lucide-react";
+import { useState } from "react";
+
 import { SidebarAccount } from "./SidebarAccount";
 import { SidebarOrganizations } from "./SidebarOrganizations";
 

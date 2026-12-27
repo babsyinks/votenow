@@ -1,7 +1,8 @@
+import { ManifestoControl } from "features/election/types/manifestoControlType";
 import { BookOpen, X } from "lucide-react";
 import React from "react";
+
 import ContestantButtonManifestoTemplate from "./ContestantButtonManifestoTemplate";
-import { ManifestoControl } from "features/election/types/manifestoControlType";
 
 export interface ContestantButtonManifestoProps {
   manifestoControl: ManifestoControl;

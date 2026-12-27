@@ -89,7 +89,8 @@ describe("dashboardService", () => {
     await createElection(organization, "ended-last", [-3, -2]);
     await createElection(organization, "unscheduled");
 
-    const { elections, canManageElections } = await service.getDashboardForUser(user);
+    const { elections, canManageElections } =
+      await service.getDashboardForUser(user);
 
     expect(canManageElections).toBe(false);
     expect(names(elections.active)).toEqual(["closes-first", "closes-later"]);

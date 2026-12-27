@@ -1,55 +1,45 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { Mail } from "lucide-react";
-import ForgotPasswordCommonForm from "features/auth/components/forgotPassword/ForgotPasswordCommonForm";
 import { BlockProps } from "components/ui/Block";
 import { ParagraphProps } from "components/ui/Paragraph";
 import { ToastMessageProps } from "components/ui/ToastMessage";
-import { AuthButtonProps } from "features/auth/components/AuthButton";
 import { AuthAlternativeAccessMeansProps } from "features/auth/components/AuthAlternativeAccessMeans";
+import { AuthButtonProps } from "features/auth/components/AuthButton";
+import ForgotPasswordCommonForm from "features/auth/components/forgotPassword/ForgotPasswordCommonForm";
 import { UseAxiosReturn } from "hooks/useAxios";
+import { Mail } from "lucide-react";
 import { vi } from "vitest";
 
 vi.mock("hooks/useAxios");
 vi.mock("hooks/useToastMessage");
-vi.mock(
-  "components/ui/Block",
-  () =>
-    ({ default: ({ children, className }: BlockProps) => (
-      <div className={className}>{children}</div>
-    ) }),
-);
-vi.mock(
-  "components/ui/Paragraph",
-  () =>
-    ({ default: ({ children, className }: ParagraphProps) => (
-      <p className={className}>{children}</p>
-    ) }),
-);
-vi.mock(
-  "components/ui/ToastMessage",
-  () =>
-    ({ default: ({ toast }: ToastMessageProps) => (
-      <div data-testid="toast-message">{toast.message}</div>
-    ) }),
-);
-vi.mock(
-  "features/auth/components/AuthButton",
-  () =>
-    ({ default: ({ children, onClick, disabled }: AuthButtonProps) => (
-      <button onClick={onClick} disabled={disabled}>
-        {children}
-      </button>
-    ) }),
-);
-vi.mock(
-  "features/auth/components/AuthAlternativeAccessMeans",
-  () =>
-    ({ default: ({ btnLabel, route }: AuthAlternativeAccessMeansProps) => (
-      <div data-testid="auth-alternative" data-route={route}>
-        {btnLabel}
-      </div>
-    ) }),
-);
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, className }: BlockProps) => (
+    <div className={className}>{children}</div>
+  ),
+}));
+vi.mock("components/ui/Paragraph", () => ({
+  default: ({ children, className }: ParagraphProps) => (
+    <p className={className}>{children}</p>
+  ),
+}));
+vi.mock("components/ui/ToastMessage", () => ({
+  default: ({ toast }: ToastMessageProps) => (
+    <div data-testid="toast-message">{toast.message}</div>
+  ),
+}));
+vi.mock("features/auth/components/AuthButton", () => ({
+  default: ({ children, onClick, disabled }: AuthButtonProps) => (
+    <button onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
+  ),
+}));
+vi.mock("features/auth/components/AuthAlternativeAccessMeans", () => ({
+  default: ({ btnLabel, route }: AuthAlternativeAccessMeansProps) => (
+    <div data-testid="auth-alternative" data-route={route}>
+      {btnLabel}
+    </div>
+  ),
+}));
 
 const mockUseAxios: UseAxiosReturn = {
   response: null,

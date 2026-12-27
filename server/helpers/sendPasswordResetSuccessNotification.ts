@@ -1,4 +1,3 @@
-/* eslint-disable max-len */
 import emailTemplateBuilder from "./emailTemplateBuilder";
 import sendEmail from "./sendEmail";
 

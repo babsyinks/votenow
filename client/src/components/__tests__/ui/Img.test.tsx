@@ -1,6 +1,7 @@
+import getCompClasses from "util/getCompClasses";
+
 import { render, screen } from "@testing-library/react";
 import Img from "components/ui/Img";
-import getCompClasses from "util/getCompClasses";
 import { vi } from "vitest";
 
 vi.mock("components/ui/Img.module.css", () => ({

@@ -1,7 +1,8 @@
 import Span from "components/ui/Span";
-import ResultStatusIndicatorWinner from "./ResultStatusIndicatorWinner";
-import ResultStatusIndicatorTie from "./ResultStatusIndicatorTie";
+
 import ResultStatusIndicatorLoser from "./ResultStatusIndicatorLoser";
+import ResultStatusIndicatorTie from "./ResultStatusIndicatorTie";
+import ResultStatusIndicatorWinner from "./ResultStatusIndicatorWinner";
 
 export interface ResultStatusIndicatorChooserProps {
   contestantTotalVotes: number;

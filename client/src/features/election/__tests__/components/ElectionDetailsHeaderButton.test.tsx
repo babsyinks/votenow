@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import { ShieldCheck } from "lucide-react";
-import ElectionDetailsHeaderButton from "features/election/components/ElectionDetailsHeaderButton";
 import { ButtonProps } from "components/ui/Button";
+import ElectionDetailsHeaderButton from "features/election/components/ElectionDetailsHeaderButton";
+import { ShieldCheck } from "lucide-react";
 import { vi } from "vitest";
 
 vi.mock("components/ui/Button", () => ({

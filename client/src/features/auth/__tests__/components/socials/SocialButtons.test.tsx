@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
-import SocialButtons from "features/auth/components/socials/SocialButtons";
 import { BlockProps } from "components/ui/Block";
 import { SocialButtonProps } from "features/auth/components/socials/SocialButton";
+import SocialButtons from "features/auth/components/socials/SocialButtons";
 import { vi } from "vitest";
 
 vi.mock("components/ui/Block", () => ({

@@ -1,7 +1,8 @@
-import { Activity, Share2 } from "lucide-react";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { describeSchedule } from "features/election-manager-dashboard/helpers/describeElection";
 import { useVotingLink } from "features/election-manager-dashboard/hooks/useVotingLink";
+import { Activity, Share2 } from "lucide-react";
+
 import type { ElectionPreviewProps } from "./ElectionPreview";
 import {
   ElectionPreviewCard,

@@ -1,4 +1,5 @@
 import type { ElectionCategory } from "features/election/types/electionCategoryType";
+
 import styles from "./ElectionStatistics.module.css";
 
 const plural = (count: number, word: string) =>
@@ -41,7 +42,10 @@ export default function ElectionStatistics({
                       <span>{`${plural(votes.length, "vote")} (${share}%)`}</span>
                     </div>
                     <div className={styles.track} aria-hidden="true">
-                      <div className={styles.bar} style={{ width: `${share}%` }} />
+                      <div
+                        className={styles.bar}
+                        style={{ width: `${share}%` }}
+                      />
                     </div>
                   </li>
                 );

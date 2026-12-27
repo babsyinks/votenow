@@ -1,5 +1,6 @@
 import { cn } from "features/election-manager-dashboard/lib/utils";
 import type { Election } from "features/election-manager-dashboard/types/election.type";
+
 import { BallotPreviewPosition } from "./BallotPreviewPosition";
 
 interface BallotPreviewProps {

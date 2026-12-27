@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
 import { render, screen } from "@testing-library/react";
 import PreElectionCountDownTimerPart from "features/timer/components/preElectionTimer/PreElectionCountDownTimerPart";
 import type { PreElectionCountDownTimerValueProps } from "features/timer/components/preElectionTimer/PreElectionCountDownTimerValue";
+import type { ReactNode } from "react";
 import { vi } from "vitest";
 
 vi.mock(

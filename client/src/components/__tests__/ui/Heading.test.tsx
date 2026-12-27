@@ -1,6 +1,6 @@
-import React from "react";
 import { render, screen } from "@testing-library/react";
 import Heading from "components/ui/Heading";
+import React from "react";
 
 describe("<Heading />", () => {
   it("renders an h1 by default", () => {
@@ -14,7 +14,6 @@ describe("<Heading />", () => {
     const el = screen.getByText("Subheading");
     expect(el.tagName.toLowerCase()).toBe("h3");
   });
-
 
   it("applies className and style", () => {
     render(

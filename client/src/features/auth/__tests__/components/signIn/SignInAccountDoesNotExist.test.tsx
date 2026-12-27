@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import SignInAccountDoesNotExist from "features/auth/components/signIn/SignInAccountDoesNotExist";
 import { ButtonProps } from "components/ui/Button";
 import { ParagraphProps } from "components/ui/Paragraph";
+import SignInAccountDoesNotExist from "features/auth/components/signIn/SignInAccountDoesNotExist";
 import { vi } from "vitest";
 
 const mockNavigate = vi.fn();
@@ -10,12 +10,16 @@ vi.mock("react-router-dom", () => ({
   useNavigate: () => mockNavigate,
 }));
 
-vi.mock("components/ui/Button", () => ({ default: ({ children, ...props }: ButtonProps) => ( 
-  <button {...props}>{children}</button>
-) }));
-vi.mock("components/ui/Paragraph", () => ({ default: ({ children, ...props }: ParagraphProps) => (
-  <p {...props}>{children}</p>
-) }));
+vi.mock("components/ui/Button", () => ({
+  default: ({ children, ...props }: ButtonProps) => (
+    <button {...props}>{children}</button>
+  ),
+}));
+vi.mock("components/ui/Paragraph", () => ({
+  default: ({ children, ...props }: ParagraphProps) => (
+    <p {...props}>{children}</p>
+  ),
+}));
 
 describe("SignInAccountDoesNotExist", () => {
   beforeEach(() => {
@@ -26,7 +30,9 @@ describe("SignInAccountDoesNotExist", () => {
     render(<SignInAccountDoesNotExist />);
 
     expect(screen.getByText("Don't have an account?")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /sign up/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /sign up/i }),
+    ).toBeInTheDocument();
   });
 
   it("navigates to /signup-start when button is clicked", () => {

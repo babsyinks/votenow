@@ -76,7 +76,7 @@ describe("GithubSocial Strategy", () => {
     beforeEach(() => {
       // Get the verify function that was passed to GitHubStrategy
       githubStrategy();
-      verify = (mockedGithubStrategy).mock.calls[0][1];
+      verify = mockedGithubStrategy.mock.calls[0][1];
     });
 
     it("should create GitHubSocial instance with correct parameters", async () => {
@@ -205,7 +205,7 @@ describe("GithubSocial Strategy", () => {
   describe("GitHubSocial class behavior", () => {
     it("should use default namesCombined value for GitHub profiles", async () => {
       githubStrategy();
-      const verify = (mockedGithubStrategy).mock.calls[0][1];
+      const verify = mockedGithubStrategy.mock.calls[0][1];
 
       await verify("access-token", "refresh-token", mockProfile, mockDone);
 
@@ -216,7 +216,7 @@ describe("GithubSocial Strategy", () => {
 
     it("should pass 'github' as strategy name", async () => {
       githubStrategy();
-      const verify = (mockedGithubStrategy).mock.calls[0][1];
+      const verify = mockedGithubStrategy.mock.calls[0][1];
 
       await verify("access-token", "refresh-token", mockProfile, mockDone);
 
@@ -280,7 +280,7 @@ describe("GithubSocial Strategy", () => {
     it("should only request email-related scope", () => {
       githubStrategy();
 
-      const config = (mockedGithubStrategy).mock.calls[0][0];
+      const config = mockedGithubStrategy.mock.calls[0][0];
       expect(config.scope).toEqual(["user:email"]);
       expect(config.scope).toHaveLength(1);
     });
@@ -289,7 +289,7 @@ describe("GithubSocial Strategy", () => {
   describe("integration with Social superclass", () => {
     it("should properly extend Social class behavior", async () => {
       githubStrategy();
-      const verify = (mockedGithubStrategy).mock.calls[0][1];
+      const verify = mockedGithubStrategy.mock.calls[0][1];
 
       await verify("access-token", "refresh-token", mockProfile, mockDone);
 
@@ -302,7 +302,7 @@ describe("GithubSocial Strategy", () => {
 
     it("should pass profile data to Social superclass", async () => {
       githubStrategy();
-      const verify = (mockedGithubStrategy).mock.calls[0][1];
+      const verify = mockedGithubStrategy.mock.calls[0][1];
 
       const customProfile: Profile = {
         provider: "github",
@@ -322,7 +322,7 @@ describe("GithubSocial Strategy", () => {
   describe("token handling", () => {
     it("should accept valid access tokens", async () => {
       githubStrategy();
-      const verify = (mockedGithubStrategy).mock.calls[0][1];
+      const verify = mockedGithubStrategy.mock.calls[0][1];
 
       await verify(
         "ghp_validAccessToken123",
@@ -336,7 +336,7 @@ describe("GithubSocial Strategy", () => {
 
     it("should accept empty refresh token", async () => {
       githubStrategy();
-      const verify = (mockedGithubStrategy).mock.calls[0][1];
+      const verify = mockedGithubStrategy.mock.calls[0][1];
 
       await verify("access-token", "", mockProfile, mockDone);
 
@@ -345,7 +345,7 @@ describe("GithubSocial Strategy", () => {
 
     it("should work with any token values", async () => {
       githubStrategy();
-      const verify = (mockedGithubStrategy).mock.calls[0][1];
+      const verify = mockedGithubStrategy.mock.calls[0][1];
 
       await verify("token1", "token2", mockProfile, mockDone);
 
@@ -357,7 +357,7 @@ describe("GithubSocial Strategy", () => {
   describe("profile variations", () => {
     it("should handle profile with all optional fields", async () => {
       githubStrategy();
-      const verify = (mockedGithubStrategy).mock.calls[0][1];
+      const verify = mockedGithubStrategy.mock.calls[0][1];
 
       const fullProfile: Profile = {
         provider: "github",
@@ -377,7 +377,7 @@ describe("GithubSocial Strategy", () => {
 
     it("should handle profile with only required fields", async () => {
       githubStrategy();
-      const verify = (mockedGithubStrategy).mock.calls[0][1];
+      const verify = mockedGithubStrategy.mock.calls[0][1];
 
       const minimalProfile = {
         provider: "github",
@@ -397,7 +397,7 @@ describe("GithubSocial Strategy", () => {
       mockAuthenticate.mockRejectedValue(asyncError);
 
       githubStrategy();
-      const verify = (mockedGithubStrategy).mock.calls[0][1];
+      const verify = mockedGithubStrategy.mock.calls[0][1];
 
       await verify("access-token", "refresh-token", mockProfile, mockDone);
 
@@ -411,7 +411,7 @@ describe("GithubSocial Strategy", () => {
       });
 
       githubStrategy();
-      const verify = (mockedGithubStrategy).mock.calls[0][1];
+      const verify = mockedGithubStrategy.mock.calls[0][1];
 
       await verify("access-token", "refresh-token", mockProfile, mockDone);
 
@@ -425,7 +425,7 @@ describe("GithubSocial Strategy", () => {
       });
 
       githubStrategy();
-      const verify = (mockedGithubStrategy).mock.calls[0][1];
+      const verify = mockedGithubStrategy.mock.calls[0][1];
 
       await verify("access-token", "refresh-token", mockProfile, mockDone);
 
@@ -436,7 +436,7 @@ describe("GithubSocial Strategy", () => {
   describe("constructor behavior", () => {
     it("should not pass namesCombined parameter to Social", async () => {
       githubStrategy();
-      const verify = (mockedGithubStrategy).mock.calls[0][1];
+      const verify = mockedGithubStrategy.mock.calls[0][1];
 
       await verify("access-token", "refresh-token", mockProfile, mockDone);
 

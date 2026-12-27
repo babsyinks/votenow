@@ -7,7 +7,9 @@ describe("MainFooter Component", () => {
 
   it("renders with current year and company name", () => {
     render(<MainFooter />);
-    expect(screen.getByText(`© ${currentYear} Corestack Technologies`)).toBeInTheDocument();
+    expect(
+      screen.getByText(`© ${currentYear} Corestack Technologies`),
+    ).toBeInTheDocument();
   });
 
   it("applies classes", () => {

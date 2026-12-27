@@ -1,8 +1,8 @@
 import { renderHook, act } from "@testing-library/react";
-import { useAxios } from "hooks/useAxios";
 import axios from "axios";
-import { useDispatch } from "react-redux";
 import type { CancelTokenSource, Method } from "axios";
+import { useAxios } from "hooks/useAxios";
+import { useDispatch } from "react-redux";
 import { type Mocked, vi, type Mock } from "vitest";
 
 vi.mock("axios");
@@ -347,25 +347,27 @@ describe("useAxios hook", () => {
     expect(mockedAxios.request).toHaveBeenCalledTimes(1);
   });
 
-it("covers 'Cancel token not initialized' path when CancelToken.source returns undefined", async () => {
-  // make CancelToken.source return undefined for this test run
-  // cast to vi.Mock so ts accepts mockReturnValueOnce
-  (mockedAxios.CancelToken.source as Mock).mockReturnValueOnce(undefined);
+  it("covers 'Cancel token not initialized' path when CancelToken.source returns undefined", async () => {
+    // make CancelToken.source return undefined for this test run
+    // cast to vi.Mock so ts accepts mockReturnValueOnce
+    (mockedAxios.CancelToken.source as Mock).mockReturnValueOnce(undefined);
 
-  const { result } = renderHook(() => useAxios());
+    const { result } = renderHook(() => useAxios());
 
-  await act(async () => {
-    // triggerRequest will call initCancelToken which will set cancelSourceRef.current = undefined,
-    // then makeRequest will throw; triggerRequest catches it and returns null
-    const data = await result.current.triggerRequest({
-      params: { url: "/no-token", method: "get" },
+    await act(async () => {
+      // triggerRequest will call initCancelToken which will set cancelSourceRef.current = undefined,
+      // then makeRequest will throw; triggerRequest catches it and returns null
+      const data = await result.current.triggerRequest({
+        params: { url: "/no-token", method: "get" },
+      });
+      expect(data).toBeNull();
     });
-    expect(data).toBeNull();
-  });
- 
-  expect(result.current.error).toEqual({ message: "Cancel token not initialized" });
 
-  expect(dispatchMock).toHaveBeenCalledWith({ type: "loader/pending" });
-  expect(dispatchMock).toHaveBeenCalledWith({ type: "loader/rejected" });
-});
+    expect(result.current.error).toEqual({
+      message: "Cancel token not initialized",
+    });
+
+    expect(dispatchMock).toHaveBeenCalledWith({ type: "loader/pending" });
+    expect(dispatchMock).toHaveBeenCalledWith({ type: "loader/rejected" });
+  });
 });

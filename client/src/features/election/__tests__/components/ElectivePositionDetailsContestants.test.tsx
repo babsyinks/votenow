@@ -1,11 +1,12 @@
 import { render, screen } from "@testing-library/react";
-import ElectivePositionDetailsContestants from "features/election/components/ElectivePositionDetailsContestants";
-import { useSelector } from "react-redux";
-import assignVoteStatusColor from "../../helpers/assignVoteStatusColor";
 import { ContestantViewProps } from "features/election/components/contestant/ContestantView";
-import { mockContestants } from "../testData/mockContestants";
+import ElectivePositionDetailsContestants from "features/election/components/ElectivePositionDetailsContestants";
 import { ContestantType } from "features/election/types/contestantType";
+import { useSelector } from "react-redux";
 import { vi, type Mock } from "vitest";
+
+import assignVoteStatusColor from "../../helpers/assignVoteStatusColor";
+import { mockContestants } from "../testData/mockContestants";
 
 vi.mock("react-redux", () => ({
   useSelector: vi.fn(),

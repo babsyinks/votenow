@@ -26,7 +26,7 @@ module.exports = {
         { transaction },
       );
       await queryInterface.sequelize.query(
-        `UPDATE users SET plan = 'admin' WHERE "isAdmin" = true`,
+        "UPDATE users SET plan = 'admin' WHERE \"isAdmin\" = true",
         { transaction },
       );
       await queryInterface.removeColumn("users", "isAdmin", { transaction });
@@ -50,7 +50,7 @@ module.exports = {
         { transaction },
       );
       await queryInterface.sequelize.query(
-        `UPDATE users SET "isAdmin" = true WHERE plan = 'admin'`,
+        "UPDATE users SET \"isAdmin\" = true WHERE plan = 'admin'",
         { transaction },
       );
       await queryInterface.removeColumn("users", "plan", { transaction });

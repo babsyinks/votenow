@@ -1,7 +1,8 @@
 import { ChevronRight, X } from "lucide-react";
 import { Link } from "react-router-dom";
-import type { DashboardSection } from "../types/dashboardTypes";
+
 import styles from "./DashboardElectionList.module.css";
+import type { DashboardSection } from "../types/dashboardTypes";
 
 interface DashboardElectionListProps {
   section: DashboardSection;

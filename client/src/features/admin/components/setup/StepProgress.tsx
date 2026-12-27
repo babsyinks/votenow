@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import type { CSSProperties } from "react";
+
 import styles from "./Setup.module.css";
 
 export interface Step {

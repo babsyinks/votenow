@@ -1,6 +1,6 @@
+import type { CarouselApi } from "features/election-manager-dashboard/components/ui/Carousel";
 import { useEffect, useState } from "react";
 import type { FocusEvent, PointerEvent } from "react";
-import type { CarouselApi } from "features/election-manager-dashboard/components/ui/Carousel";
 
 const SLIDE_DURATION = 6000;
 

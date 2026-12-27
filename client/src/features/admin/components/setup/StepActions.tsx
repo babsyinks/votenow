@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import adminStyles from "../users/AdminUsers.module.css";
+
 import styles from "./Setup.module.css";
+import adminStyles from "../users/AdminUsers.module.css";
 
 interface StepActionsProps {
   onBack: () => void;

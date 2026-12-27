@@ -1,6 +1,7 @@
+import getCompClasses from "util/getCompClasses";
+
 import { render, screen } from "@testing-library/react";
 import Hr from "components/ui/Hr";
-import getCompClasses from "util/getCompClasses";
 import { vi } from "vitest";
 
 vi.mock("util/getCompClasses", () => ({ default: vi.fn() }));

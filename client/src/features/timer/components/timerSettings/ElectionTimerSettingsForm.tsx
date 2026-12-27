@@ -1,11 +1,11 @@
-import { CalendarClock } from "lucide-react";
-import type { FormEvent } from "react";
 import AdminFormFieldText from "features/admin/components/AdminFormFieldText";
 import setupStyles from "features/admin/components/setup/Setup.module.css";
 import styles from "features/admin/components/users/AdminUsers.module.css";
 import readSchedule from "features/timer/helpers/readSchedule";
 import type { ElectionTimer } from "features/timer/hooks/useElectionTimer";
 import useTimerSchedule from "features/timer/hooks/useTimerSchedule";
+import { CalendarClock } from "lucide-react";
+import type { FormEvent } from "react";
 
 interface ElectionTimerSettingsFormProps {
   timer: ElectionTimer;

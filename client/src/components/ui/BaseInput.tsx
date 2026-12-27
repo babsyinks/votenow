@@ -1,7 +1,6 @@
 import { JSX } from "react";
 
-export interface BaseInputProps
-  extends React.InputHTMLAttributes<HTMLInputElement> {
+export interface BaseInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   type: "text" | "password" | "email" | "file" | "date" | "time" | "number";
   /**
    * Key used to forcefully reset the input (mainly for file inputs).

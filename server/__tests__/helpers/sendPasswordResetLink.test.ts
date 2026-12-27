@@ -1,6 +1,6 @@
-import sendPasswordResetLink from "../../helpers/sendPasswordResetLink";
 import emailTemplateBuilder from "../../helpers/emailTemplateBuilder";
 import sendEmail from "../../helpers/sendEmail";
+import sendPasswordResetLink from "../../helpers/sendPasswordResetLink";
 
 jest.mock("../../helpers/emailTemplateBuilder");
 jest.mock("../../helpers/sendEmail");

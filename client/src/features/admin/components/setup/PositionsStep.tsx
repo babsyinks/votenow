@@ -1,12 +1,13 @@
-import { useState } from "react";
 import { createPositionEditor } from "features/election-manager-dashboard/helpers/positionEditor";
-import type { ElectionPositions } from "../../hooks/useElectionPositions";
-import adminStyles from "../users/AdminUsers.module.css";
+import { useState } from "react";
+
 import AddPosition from "./AddPosition";
 import PositionRow from "./PositionRow";
 import styles from "./Positions.module.css";
 import setupStyles from "./Setup.module.css";
 import StepActions from "./StepActions";
+import type { ElectionPositions } from "../../hooks/useElectionPositions";
+import adminStyles from "../users/AdminUsers.module.css";
 
 interface PositionsStepProps {
   electionPositions: ElectionPositions;

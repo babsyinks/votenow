@@ -1,10 +1,11 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
+
+import styles from "./AdminUsers.module.css";
 import { ROLE_LABELS } from "../../helpers/managedUserLabels";
 import type {
   ManagedUserOrganization,
   SetOrganizationRole,
 } from "../../types/managedUserTypes";
-import styles from "./AdminUsers.module.css";
 
 interface UserOrganizationListProps {
   organizations: ManagedUserOrganization[];

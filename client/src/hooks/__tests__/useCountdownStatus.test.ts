@@ -1,7 +1,7 @@
 import { renderHook, act } from "@testing-library/react";
+import { updateElectionStatusFromTimer } from "features/election/electionSlice";
 import useCountdownStatus from "hooks/useCountdownStatus";
 import { useDispatch, useSelector } from "react-redux";
-import { updateElectionStatusFromTimer } from "features/election/electionSlice";
 import { vi, type Mock } from "vitest";
 
 vi.mock("react-redux", () => ({

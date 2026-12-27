@@ -1,9 +1,6 @@
 import type { ElectionCategory } from "features/election/types/electionCategoryType";
 
-const getSortedResults = (
-  result: ElectionCategory[],
-  currentIndex: number,
-) => {
+const getSortedResults = (result: ElectionCategory[], currentIndex: number) => {
   let sortedResults;
   if (result[currentIndex].contestants.length > 1) {
     sortedResults = result[currentIndex].contestants.sort(

@@ -1,3 +1,5 @@
+import BrandLogo from "components/ui/BrandLogo";
+import SignOutButton from "features/auth/components/SignOutButton";
 import {
   CalendarClock,
   House,
@@ -7,8 +9,7 @@ import {
   Vote,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
-import BrandLogo from "components/ui/BrandLogo";
-import SignOutButton from "features/auth/components/SignOutButton";
+
 import styles from "./AdminSidebar.module.css";
 
 const ADMIN_LINKS = [
@@ -23,7 +24,11 @@ const OTHER_LINKS = [
   { to: "/", label: "Home page", icon: House },
 ];
 
-const renderLink = ({ to, label, icon: Icon }: (typeof ADMIN_LINKS)[number]) => (
+const renderLink = ({
+  to,
+  label,
+  icon: Icon,
+}: (typeof ADMIN_LINKS)[number]) => (
   <NavLink key={to} to={to} end className={styles.link}>
     <Icon size={20} aria-hidden="true" />
     {label}

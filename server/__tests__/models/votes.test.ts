@@ -1,14 +1,19 @@
 import { Sequelize } from "sequelize";
-import { Votes } from "../../models/votes";
-import { User } from "../../models/user";
+
 import { Contestants } from "../../models/contestants";
 import { Election } from "../../models/election";
+import { User } from "../../models/user";
+import { Votes } from "../../models/votes";
 
 describe("Votes Model", () => {
   let sequelize: Sequelize;
 
   beforeAll(async () => {
-    sequelize = new Sequelize({ dialect: "sqlite", storage: ":memory:", logging: false });
+    sequelize = new Sequelize({
+      dialect: "sqlite",
+      storage: ":memory:",
+      logging: false,
+    });
     Votes.initModel(sequelize);
     User.initModel(sequelize);
     Contestants.initModel(sequelize);

@@ -1,8 +1,9 @@
 import { Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
+
 import AdminFormFieldText from "../AdminFormFieldText";
-import adminStyles from "../users/AdminUsers.module.css";
 import styles from "./Positions.module.css";
+import adminStyles from "../users/AdminUsers.module.css";
 
 interface AddPositionProps {
   /** The common positions that aren't on the list yet. */

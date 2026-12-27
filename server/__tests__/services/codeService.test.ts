@@ -7,14 +7,14 @@ jest.mock("../../utils/randomCodeGenerator", () => ({
   getHashedHexCode: jest.fn(),
 }));
 
+import type { Models } from "../../models/types/models";
+import createCodeService from "../../services/codeService";
 import {
   generateRandomDigitsCode,
   getHashedDigitCode,
   generateRandomHexCode,
   getHashedHexCode,
 } from "../../utils/randomCodeGenerator";
-import createCodeService from "../../services/codeService";
-import type { Models } from "../../models/types/models";
 
 describe("codeService", () => {
   type CodeType = Models["Code"];
@@ -59,7 +59,7 @@ describe("codeService", () => {
 
   describe("getLatestValidSignupCode", () => {
     it("should return latest valid signup code", async () => {
-      const mockCode = { id: 1};
+      const mockCode = { id: 1 };
       mockedCodeFindOne.mockResolvedValue(mockCode);
 
       const result =

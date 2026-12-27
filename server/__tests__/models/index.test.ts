@@ -1,4 +1,5 @@
 import { Sequelize } from "sequelize";
+
 import modelsIndex, { sequelize } from "../../models";
 
 describe("Models Index", () => {

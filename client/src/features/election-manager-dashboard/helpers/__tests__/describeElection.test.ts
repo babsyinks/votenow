@@ -2,6 +2,7 @@ import {
   createElection,
   hoursFromNow,
 } from "features/election-manager-dashboard/__tests__/testData";
+
 import {
   describeSchedule,
   describeVotingPeriod,

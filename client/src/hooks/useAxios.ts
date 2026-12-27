@@ -1,5 +1,9 @@
+import axios, {
+  AxiosRequestConfig,
+  AxiosResponse,
+  CancelTokenSource,
+} from "axios";
 import { useState, useRef, useEffect, useCallback } from "react";
-import axios, { AxiosRequestConfig, AxiosResponse, CancelTokenSource } from "axios";
 import { useDispatch } from "react-redux";
 
 interface ErrorState {
@@ -47,7 +51,9 @@ export const useAxios = <T = any>(): UseAxiosReturn<T> => {
         if (
           err.response?.status === 401 &&
           !originalRequest._retry &&
-          !dontRetryList.some((path: string) => originalRequest.url.includes(path))
+          !dontRetryList.some((path: string) =>
+            originalRequest.url.includes(path),
+          )
         ) {
           (originalRequest as any)._retry = true;
           try {
@@ -59,7 +65,7 @@ export const useAxios = <T = any>(): UseAxiosReturn<T> => {
         }
 
         return Promise.reject(err);
-      }
+      },
     );
   })();
 
@@ -67,7 +73,10 @@ export const useAxios = <T = any>(): UseAxiosReturn<T> => {
    * Handles API requests for the application using axios.
    */
   const triggerRequest = useCallback(
-    async ({ params, useDefaultJsonHeader = true }: TriggerRequestArgs): Promise<T | null> => {
+    async ({
+      params,
+      useDefaultJsonHeader = true,
+    }: TriggerRequestArgs): Promise<T | null> => {
       initCancelToken();
       dispatch({ type: "loader/pending" });
       const axiosParams = getHeaders({ params, useDefaultJsonHeader });
@@ -83,8 +92,8 @@ export const useAxios = <T = any>(): UseAxiosReturn<T> => {
         return null;
       }
     },
-     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dispatch]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dispatch],
   );
 
   const initCancelToken = () => {
@@ -100,7 +109,10 @@ export const useAxios = <T = any>(): UseAxiosReturn<T> => {
     }
   };
 
-  const getHeaders = ({ params, useDefaultJsonHeader }: TriggerRequestArgs["params"] & { useDefaultJsonHeader?: boolean }) => {
+  const getHeaders = ({
+    params,
+    useDefaultJsonHeader,
+  }: TriggerRequestArgs["params"] & { useDefaultJsonHeader?: boolean }) => {
     let axiosHeaders: Partial<AxiosRequestConfig> = {};
     if (useDefaultJsonHeader) {
       // Set the most common headers used in the application so it is not set multiple times
@@ -114,7 +126,9 @@ export const useAxios = <T = any>(): UseAxiosReturn<T> => {
     return { ...axiosHeaders, ...params };
   };
 
-  const makeRequest = async (params: AxiosRequestConfig): Promise<AxiosResponse<T>> => {
+  const makeRequest = async (
+    params: AxiosRequestConfig,
+  ): Promise<AxiosResponse<T>> => {
     if (!cancelSourceRef.current) {
       throw new Error("Cancel token not initialized");
     }

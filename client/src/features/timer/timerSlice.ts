@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
-import axios from "axios";
 import type { RootState } from "app/rootReducer";
+import axios from "axios";
 
 export interface TimerState {
   startDate?: number;

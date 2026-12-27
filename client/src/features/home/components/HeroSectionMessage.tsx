@@ -8,7 +8,7 @@ export default function HeroSectionMessage() {
       <Heading type="h1" className="text-4xl-r fw-700 mb-1p5r ta-left">
         Welcome to <Span className="text-gold-warm">VoteNow</Span>
       </Heading>
-      <Paragraph className="text-xl-r mb-2p5r paragraph-white paragraph-md fw-bold"> 
+      <Paragraph className="text-xl-r mb-2p5r paragraph-white paragraph-md fw-bold">
         Your secure and reliable online voting platform. Whether you're running
         a student election, hosting a community poll, or conducting an
         organizational vote, VoteNow is built to handle it with ease and

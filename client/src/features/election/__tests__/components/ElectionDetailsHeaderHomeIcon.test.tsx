@@ -1,13 +1,14 @@
-
 import { render, screen, fireEvent } from "@testing-library/react";
+import { IProps } from "components/ui/I";
 import ElectionDetailsHeaderHomeIcon from "features/election/components/ElectionDetailsHeaderHomeIcon";
 import useBreakpoint from "hooks/useBreakpoint";
-import { IProps } from "components/ui/I";
 import { vi, type Mock } from "vitest";
 
-vi.mock("components/ui/I", () => ({ default: ({ className, onClick }: IProps) => (
-  <i data-testid="home-icon" className={className} onClick={onClick} />
-) }));
+vi.mock("components/ui/I", () => ({
+  default: ({ className, onClick }: IProps) => (
+    <i data-testid="home-icon" className={className} onClick={onClick} />
+  ),
+}));
 
 const mockNavigate = vi.fn();
 vi.mock("react-router-dom", () => ({

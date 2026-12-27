@@ -1,13 +1,18 @@
 import { Sequelize } from "sequelize";
-import { User } from "../../models/user";
+
 import { Organization } from "../../models/organization";
+import { User } from "../../models/user";
 import { Votes } from "../../models/votes";
 
 describe("User Model", () => {
   let sequelize: Sequelize;
 
   beforeAll(() => {
-    sequelize = new Sequelize({ dialect: "sqlite", storage: ":memory:", logging: false });
+    sequelize = new Sequelize({
+      dialect: "sqlite",
+      storage: ":memory:",
+      logging: false,
+    });
   });
 
   afterAll(async () => {
@@ -31,7 +36,7 @@ describe("User Model", () => {
         "firstname",
         "lastname",
         "plan",
-      ])
+      ]),
     );
 
     // Check model options
@@ -41,7 +46,7 @@ describe("User Model", () => {
       expect.arrayContaining([
         expect.objectContaining({ fields: ["username"] }),
         expect.objectContaining({ fields: ["email"] }),
-      ])
+      ]),
     );
 
     initSpy.mockRestore();
@@ -97,19 +102,18 @@ describe("User Model", () => {
     expect(admin.toJSON().role).toBe("admin");
   });
 
-test("associate sets up relations", () => {
-  User.initModel(sequelize);
-  Organization.initModel(sequelize);
-  Votes.initModel(sequelize);
+  test("associate sets up relations", () => {
+    User.initModel(sequelize);
+    Organization.initModel(sequelize);
+    Votes.initModel(sequelize);
 
-  User.associate({
-    Organization,
-    Votes,
-    UserOrganization: "user_organizations",
-  } as any);
+    User.associate({
+      Organization,
+      Votes,
+      UserOrganization: "user_organizations",
+    } as any);
 
-  expect(User.associations.Organizations).toBeDefined();
-  expect(User.associations.Votes).toBeDefined();
-});
-
+    expect(User.associations.Organizations).toBeDefined();
+    expect(User.associations.Votes).toBeDefined();
+  });
 });

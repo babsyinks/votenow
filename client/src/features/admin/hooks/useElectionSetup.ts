@@ -1,6 +1,7 @@
+import { useAxios } from "hooks/useAxios";
 import { useState } from "react";
 import { toast } from "sonner";
-import { useAxios } from "hooks/useAxios";
+
 import type {
   NewOrganization,
   SetupElection,

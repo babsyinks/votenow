@@ -1,20 +1,19 @@
-import { useEffect, useState } from "react";
-import { useSelector, useDispatch } from "react-redux";
-
-import useCountdownStatus from "hooks/useCountdownStatus";
+import type { AppDispatch } from "app/rootReducer";
+import ElectionDetails from "features/election/components/ElectionDetails";
 import {
   activeElectionId,
   setActiveElectionId,
   setAllElectionData,
 } from "features/election/electionSlice";
-import ElectionDetails from "features/election/components/ElectionDetails";
-import PreElectionCountDown from "features/timer/components/preElectionTimer/PreElectionCountDown";
 import useElectionShortLink from "features/election/hooks/useElectionShortLink";
+import PreElectionCountDown from "features/timer/components/preElectionTimer/PreElectionCountDown";
 import {
   fetchThenSetCurrentTimerStatus,
   timerData,
 } from "features/timer/timerSlice";
-import type { AppDispatch } from "app/rootReducer";
+import useCountdownStatus from "hooks/useCountdownStatus";
+import { useEffect, useState } from "react";
+import { useSelector, useDispatch } from "react-redux";
 
 function VotingProcess() {
   const dispatch = useDispatch<AppDispatch>();
@@ -72,8 +71,7 @@ function VotingProcess() {
   }
   if (
     shortLink &&
-    (timerLoadedForElection !== electionId ||
-      currentElectionId !== electionId)
+    (timerLoadedForElection !== electionId || currentElectionId !== electionId)
   ) {
     return <p role="status">Loading election...</p>;
   }

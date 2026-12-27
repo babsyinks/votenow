@@ -1,10 +1,11 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { vi } from "vitest";
 import {
   createElection,
   hoursFromNow,
 } from "features/election-manager-dashboard/__tests__/testData";
 import type { Election } from "features/election-manager-dashboard/types/election.type";
+import { vi } from "vitest";
+
 import { ElectionPreview } from "../ElectionPreview";
 
 const renderPreview = (overrides: Partial<Election>) => {

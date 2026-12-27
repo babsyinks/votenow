@@ -1,15 +1,15 @@
-import { useEffect } from "react";
-import { useDispatch } from "react-redux";
-import useWindowSize from "hooks/useWindowSize";
-import { useToastMessage } from "hooks/useToastMessage";
-import { userNotAuthenticated } from "features/auth/userAuthSlice";
-import ToastMessage from "components/ui/ToastMessage";
 import Hr from "components/ui/Hr";
+import ToastMessage from "components/ui/ToastMessage";
 import AuthFrame from "features/auth/components/AuthFrame";
 import AuthHeading from "features/auth/components/AuthHeading";
+import SignInAccountDoesNotExist from "features/auth/components/signIn/SignInAccountDoesNotExist";
 import SignInForm from "features/auth/components/signIn/SignInForm";
 import SocialButtons from "features/auth/components/socials/SocialButtons";
-import SignInAccountDoesNotExist from "features/auth/components/signIn/SignInAccountDoesNotExist";
+import { userNotAuthenticated } from "features/auth/userAuthSlice";
+import { useToastMessage } from "hooks/useToastMessage";
+import useWindowSize from "hooks/useWindowSize";
+import { useEffect } from "react";
+import { useDispatch } from "react-redux";
 
 export default function SignIn() {
   const { toast, triggerFailureToast, toastDetailsSet } = useToastMessage();
@@ -29,7 +29,7 @@ export default function SignIn() {
       {toastDetailsSet() && <ToastMessage toast={toast} />}
       <AuthHeading>Sign in</AuthHeading>
       <SignInForm />
-      <Hr className="neumorphic-hr-line"/>
+      <Hr className="neumorphic-hr-line" />
       <SocialButtons />
       <SignInAccountDoesNotExist />
     </AuthFrame>

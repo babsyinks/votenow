@@ -1,10 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import Input from "components/ui/Input";
-import { InputTextProps } from "components/ui/InputText";
-import { InputFileProps } from "components/ui/InputFile";
 import { InputDateProps } from "components/ui/InputDate";
-import { InputTimeProps } from "components/ui/InputTime";
+import { InputFileProps } from "components/ui/InputFile";
 import { InputNumberProps } from "components/ui/InputNumber";
+import { InputTextProps } from "components/ui/InputText";
+import { InputTimeProps } from "components/ui/InputTime";
 import { vi } from "vitest";
 
 // Mock all input subcomponents

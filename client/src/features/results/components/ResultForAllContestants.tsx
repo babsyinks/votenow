@@ -1,7 +1,8 @@
 import Block from "components/ui/Block";
+import type { ContestantType } from "features/election/types/contestantType";
+
 import ResultForContestant from "./ResultForContestant";
 import getTieStatus from "../helpers/getTieStatus";
-import type { ContestantType } from "features/election/types/contestantType";
 
 export default function ResultForAllContestants({
   sortedResults,
