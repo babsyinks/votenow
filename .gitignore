@@ -9,7 +9,6 @@
 /.pnp
 .pnp.js
 /prettier
-eslint*
 
 # testing
 coverage
