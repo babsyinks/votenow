@@ -4,7 +4,7 @@
   "description": "",
   "main": "/server/server.js",
   "scripts": {
-    "dev": "concurrently \"cd server && npm run dev\" \"cd client && npm run dev\" ",
+    "dev": "concurrently \"cd server && npm run dev\" \"wait-on tcp:3001 && cd client && npm run dev\"",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "yinka babawarun",
@@ -25,6 +25,7 @@
     "eslint-plugin-prettier": "^5.2.6",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^5.2.0",
-    "prettier": "^3.5.3"
+    "prettier": "^3.5.3",
+    "wait-on": "^9.5.1"
   }
 }

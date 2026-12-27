@@ -130,7 +130,7 @@ npm install
 npm run dev
 ```
 
-The root `dev` script concurrently starts `source/server` with nodemon and `source/client` with React Scripts. The client uses port 3000 and the server defaults to port 3001.
+The root `dev` script starts `source/server` with nodemon, waits until it accepts connections on port 3001, then starts `source/client` with Vite on port 3000.
 
 To apply migrations separately, use the server startup command sequence:
 
