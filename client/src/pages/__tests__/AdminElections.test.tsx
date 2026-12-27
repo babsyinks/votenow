@@ -8,13 +8,10 @@ import {
 } from "@testing-library/react";
 import axios, { type AxiosRequestConfig } from "axios";
 import { Provider } from "react-redux";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { toast } from "sonner";
 import { vi } from "vitest";
 import type { ManagedElection } from "features/admin/types/managedElectionTypes";
-import userAuthReducer, {
-  userAuthenticated,
-} from "features/auth/userAuthSlice";
+import userAuthReducer from "features/auth/userAuthSlice";
 import AdminElections from "../AdminElections";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -54,17 +51,11 @@ const adapter = async (config: AxiosRequestConfig) => {
   return reply(200, { deletedCount });
 };
 
-const renderPage = (role = "admin") => {
+const renderPage = () => {
   const store = configureStore({ reducer: { userAuth: userAuthReducer } });
-  store.dispatch(userAuthenticated({ role }));
   render(
     <Provider store={store}>
-      <MemoryRouter initialEntries={["/admin/elections"]}>
-        <Routes>
-          <Route path="/admin/elections" element={<AdminElections />} />
-          <Route path="/" element={<p>Home</p>} />
-        </Routes>
-      </MemoryRouter>
+      <AdminElections />
     </Provider>,
   );
 };
@@ -103,12 +94,6 @@ describe("AdminElections", () => {
 
   afterEach(() => {
     axios.defaults.adapter = originalAdapter;
-  });
-
-  it("sends people who aren't admins away", () => {
-    renderPage("user");
-    expect(screen.getByText("Home")).toBeInTheDocument();
-    expect(requests).toEqual([]);
   });
 
   it("lists all elections, then only those found by name", async () => {

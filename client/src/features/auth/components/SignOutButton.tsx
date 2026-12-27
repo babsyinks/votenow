@@ -8,7 +8,7 @@ import styles from "./SignOutButton.module.css";
 
 interface SignOutButtonProps {
   /** The colors to use, depending on what is behind the button. */
-  variant?: "default" | "on-dark" | "election";
+  variant?: "default" | "on-dark" | "election" | "neumorphic";
 }
 
 export default function SignOutButton({
@@ -33,6 +33,7 @@ export default function SignOutButton({
     default: styles.button,
     "on-dark": `${styles.button} ${styles.onDark}`,
     election: "bg-slateblue text-white",
+    neumorphic: "neumorphic-button",
   };
 
   return (

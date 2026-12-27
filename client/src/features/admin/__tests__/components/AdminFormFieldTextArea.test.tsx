@@ -1,89 +1,23 @@
-
-import { render, screen, fireEvent } from "@testing-library/react";
-import AdminFormFieldTextArea from "features/admin/components/AdminFormFieldTextArea";
-import { LabelProps } from "components/ui/Label";
-import { BlockProps } from "components/ui/Block";
-import { TextAreaProps } from "components/ui/TextArea";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { vi } from "vitest";
-
-vi.mock(
-  "components/ui/Label",
-  () =>
-    ({ default: ({ name, className, children }: LabelProps) => (
-      <label data-testid="label" data-name={name} className={className}>
-        {children}
-      </label>
-    ) }),
-);
-
-vi.mock(
-  "components/ui/Block",
-  () =>
-    ({ default: ({ children, type, className }: BlockProps) => (
-      <div data-testid="block" data-type={type} className={className}>
-        {children}
-      </div>
-    ) }),
-);
-
-vi.mock(
-  "components/ui/TextArea",
-  () =>
-    ({ default: ({ name, value, onChange }: TextAreaProps) => (
-      <textarea
-        data-testid="textarea"
-        name={name}
-        value={value}
-        onChange={onChange}
-      />
-    ) }),
-);
+import AdminFormFieldTextArea from "features/admin/components/AdminFormFieldTextArea";
 
 describe("AdminFormFieldTextArea", () => {
-  const mockOnChange = vi.fn();
-
-  beforeEach(() => {
-    mockOnChange.mockClear();
-  });
-
-  it("renders label and textarea with correct props", () => {
+  it("renders a labelled text area and passes on what is typed", () => {
+    const onChange = vi.fn();
     render(
       <AdminFormFieldTextArea
-        label="Enter Manifesto"
+        label="Manifesto"
         name="manifesto"
         value="Sample text"
-        onChange={mockOnChange}
+        onChange={onChange}
       />,
     );
-
-    const block = screen.getByTestId("block");
-    expect(block).toHaveAttribute("data-type", "flex-horz-fs");
-    expect(block).toHaveClass("mb-2p");
-
-    const label = screen.getByTestId("label");
-    expect(label).toHaveTextContent("Enter Manifesto");
-    expect(label).toHaveAttribute("data-name", "manifesto");
-    expect(label).toHaveClass("wd-md bld");
-
-    const textarea = screen.getByTestId("textarea");
+    const textarea = screen.getByLabelText("Manifesto");
     expect(textarea).toHaveAttribute("name", "manifesto");
     expect(textarea).toHaveValue("Sample text");
-  });
 
-  it("calls onChange when textarea value changes", () => {
-    render(
-      <AdminFormFieldTextArea
-        label="Enter Manifesto"
-        name="manifesto"
-        value=""
-        onChange={mockOnChange}
-      />,
-    );
-
-    const textarea = screen.getByTestId("textarea");
     fireEvent.change(textarea, { target: { value: "New content" } });
-
-    expect(mockOnChange).toHaveBeenCalledTimes(1);
-    expect(mockOnChange).toHaveBeenCalledWith(expect.any(Object));
+    expect(onChange).toHaveBeenCalledTimes(1);
   });
 });

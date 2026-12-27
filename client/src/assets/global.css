@@ -277,6 +277,20 @@ button:disabled {
   --color-bs-blue-carpet-pattern: var(--palette-blue-carpet-pattern);
   --color-bs-white-transparent: var(--palette-white-transparent);
   --color-bs-black-carpet-pattern-neo: var(--palette-black-carpet-pattern-neo);
+
+  /* soft neumorphic surfaces, for use on --palette-blue-faded */
+  --shadow-raised-lg: 8px 8px 16px var(--palette-blue-faded-mild),
+    -8px -8px 16px var(--palette-white);
+  --shadow-raised: 6px 6px 12px var(--palette-blue-faded-mild),
+    -6px -6px 12px var(--palette-white);
+  --shadow-raised-sm: 4px 4px 8px var(--palette-blue-faded-mild),
+    -4px -4px 8px var(--palette-white);
+  --shadow-pressed: inset 4px 4px 8px var(--palette-blue-faded-mild),
+    inset -4px -4px 8px var(--palette-white);
+  --shadow-pressed-sm: inset 2px 2px 5px #c3d4ee,
+    inset -2px -2px 5px var(--palette-white);
+  --shadow-groove: inset 0 1px 2px #b9cbe8,
+    inset 0 -1px 1px var(--palette-white);
 }
 
 /* common spacing classes */

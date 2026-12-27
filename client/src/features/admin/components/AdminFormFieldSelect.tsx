@@ -1,37 +1,33 @@
-import React from "react";
-import Select from "components/ui/Select";
 import AdminFormFieldGroup from "./AdminFormFieldGroup";
+import styles from "./users/AdminUsers.module.css";
 import getOptions from "../helpers/options";
-import { AdminFormFieldBaseProps } from "../types/adminFormFieldTypes";
+import type { AdminFormFieldBaseProps } from "../types/adminFormFieldTypes";
 
-export type AdminFormFieldSelectProps = Required<
-  Pick<AdminFormFieldBaseProps<HTMLSelectElement>, "label" | "name" | "value" | "onChange">
->;
+export type AdminFormFieldSelectProps =
+  AdminFormFieldBaseProps<HTMLSelectElement>;
 
-/**
- * AdminFormFieldSelect component
- *
- * Renders a select dropdown field with a label in a consistent admin form layout.
- * 
- * @param props - Component props
- * @returns The rendered AdminFormFieldSelect component.
- */
-const AdminFormFieldSelect: React.FC<AdminFormFieldSelectProps> = ({
+/** Renders the list of posts to choose from, with its label. */
+export default function AdminFormFieldSelect({
   label,
   name,
   value,
   onChange,
-}) => {
+}: AdminFormFieldSelectProps) {
   return (
     <AdminFormFieldGroup label={label} name={name}>
-      <Select
+      <select
+        id={name}
         name={name}
         value={value}
         onChange={onChange}
-        selectOptions={getOptions()}
-      />
+        className={styles.input}
+      >
+        {getOptions().map(({ optionLabel, optionValue }) => (
+          <option key={optionValue} value={optionValue}>
+            {optionLabel}
+          </option>
+        ))}
+      </select>
     </AdminFormFieldGroup>
   );
-};
-
-export default AdminFormFieldSelect;
+}

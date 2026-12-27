@@ -1,0 +1,67 @@
+import { Plus } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import type { ElectionSetup } from "../../hooks/useElectionSetup";
+import AdminFormFieldText from "../AdminFormFieldText";
+import AdminFormFieldTextArea from "../AdminFormFieldTextArea";
+import adminStyles from "../users/AdminUsers.module.css";
+import styles from "./Setup.module.css";
+
+interface CreateOrganizationProps {
+  setup: ElectionSetup;
+  onCreated: () => void;
+}
+
+export default function CreateOrganization({
+  setup,
+  onCreated,
+}: CreateOrganizationProps) {
+  const [name, setName] = useState("");
+  const [managerEmail, setManagerEmail] = useState("");
+  const [description, setDescription] = useState("");
+  const { organizationError } = setup;
+
+  const create = async (event: FormEvent) => {
+    event.preventDefault();
+    const isCreated = await setup.createOrganization({
+      name: name.trim(),
+      description: description.trim(),
+      managerEmail: managerEmail.trim(),
+    });
+    if (isCreated) onCreated();
+  };
+
+  return (
+    <form onSubmit={create} className={styles.stack}>
+      <AdminFormFieldText
+        label="Organization name"
+        name="new-organization-name"
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        required
+      />
+      <AdminFormFieldText
+        label="Election manager email"
+        name="manager-email"
+        type="email"
+        value={managerEmail}
+        onChange={(event) => setManagerEmail(event.target.value)}
+        required
+      />
+      <AdminFormFieldTextArea
+        label="Description (optional)"
+        name="new-organization-description"
+        value={description}
+        onChange={(event) => setDescription(event.target.value)}
+      />
+      {organizationError && (
+        <p role="alert" className={adminStyles.error}>
+          {organizationError.message}
+        </p>
+      )}
+      <button type="submit" className={adminStyles.secondary}>
+        <Plus size={18} aria-hidden="true" />
+        Create organization
+      </button>
+    </form>
+  );
+}

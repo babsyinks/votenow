@@ -1,88 +1,49 @@
-import { render, screen, fireEvent } from "@testing-library/react";
-import AdminFormFieldFile from "features/admin/components/AdminFormFieldFile";
-import { InputFileProps } from "components/ui/InputFile";
-import { LabelProps } from "components/ui/Label";
-import { BlockProps } from "components/ui/Block";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { vi } from "vitest";
+import AdminFormFieldFile from "features/admin/components/AdminFormFieldFile";
 
-vi.mock("components/ui/Input", () => ({
-  default: ({ type, name, resetKey, onChange }: InputFileProps) => (
-    <input
-      data-testid="file-input"
-      type={type}
-      name={name}
-      data-reset-key={resetKey}
-      onChange={onChange}
-    />
-  ),
-}));
+const picture = new File(["face"], "ada.png", { type: "image/png" });
 
-vi.mock("components/ui/Label", () => ({
-  default: ({ name, className, children }: LabelProps) => (
-    <label data-testid="label" data-name={name} className={className}>
-      {children}
-    </label>
-  ),
-}));
-
-vi.mock("components/ui/Block", () => ({
-  default: ({ children, type, className }: BlockProps) => (
-    <div data-testid="block" data-type={type} className={className}>
-      {children}
-    </div>
-  ),
-}));
+const field = (file: File | null, onChange = vi.fn()) => (
+  <AdminFormFieldFile
+    label="Choose a picture"
+    hint="Shown on the ballot"
+    name="picture"
+    file={file}
+    onChange={onChange}
+  />
+);
 
 describe("AdminFormFieldFile", () => {
-  const mockOnChange = vi.fn();
-
   beforeEach(() => {
-    mockOnChange.mockClear();
+    URL.createObjectURL = vi.fn(() => "blob:picture");
+    URL.revokeObjectURL = vi.fn();
   });
 
-  it("renders label and file input correctly", () => {
-    render(
-      <AdminFormFieldFile
-        label="Upload Avatar"
-        name="avatar"
-        resetFile={1}
-        onChange={mockOnChange}
-      />,
-    );
-
-    const block = screen.getByTestId("block");
-    expect(block).toBeInTheDocument();
-    expect(block).toHaveAttribute("data-type", "flex-horz-fs");
-    expect(block).toHaveClass("mb-2p");
-
-    const label = screen.getByTestId("label");
-    expect(label).toHaveTextContent("Upload Avatar");
-    expect(label).toHaveAttribute("data-name", "avatar");
-    expect(label).toHaveClass("wd-md bld");
-
-    const input = screen.getByTestId("file-input");
+  it("asks for a picture and passes on the chosen one", () => {
+    const onChange = vi.fn();
+    render(field(null, onChange));
+    const input = screen.getByLabelText("Choose a picture");
     expect(input).toHaveAttribute("type", "file");
-    expect(input).toHaveAttribute("name", "avatar");
-    expect(input).toHaveAttribute("data-reset-key", "1");
+    expect(input).toHaveAttribute("accept", "image/*");
+
+    fireEvent.change(input, { target: { files: [picture] } });
+    expect(onChange).toHaveBeenCalledWith(picture);
+    fireEvent.change(input, { target: { files: [] } });
+    expect(onChange).toHaveBeenLastCalledWith(null);
   });
 
-  it("calls onChange when file is selected", () => {
-    render(
-      <AdminFormFieldFile
-        label="Upload CV"
-        name="cv"
-        resetFile={1}
-        onChange={mockOnChange}
-      />,
+  it("shows the chosen picture, and the camera again once it is cleared", () => {
+    const { container, rerender } = render(field(picture));
+    expect(container.querySelector("img")).toHaveAttribute(
+      "src",
+      "blob:picture",
     );
+    expect(screen.getByText("ada.png")).toBeInTheDocument();
 
-    const file = new File(["contestant picture"], "john.jpeg", {
-      type: "image/jpeg",
-    });
-    const input = screen.getByTestId("file-input");
-
-    fireEvent.change(input, { target: { files: [file] } });
-
-    expect(mockOnChange).toHaveBeenCalledTimes(1);
+    rerender(field(null));
+    expect(container.querySelector("img")).not.toBeInTheDocument();
+    expect(screen.getByText("Choose a picture")).toBeInTheDocument();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:picture");
   });
 });

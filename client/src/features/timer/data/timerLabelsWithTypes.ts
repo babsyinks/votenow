@@ -1,25 +1,23 @@
-import type { BaseInputProps } from "components/ui/BaseInput";
-
 interface TimerLabelWithType {
   label: string;
-  type: BaseInputProps["type"];
+  type: "date" | "time";
 }
 
 const timerLabelsWithTypes: TimerLabelWithType[] = [
   {
-    label: "Election Start Day",
+    label: "Start day",
     type: "date",
   },
   {
-    label: "Election Start Time",
+    label: "Start time",
     type: "time",
   },
   {
-    label: "Election End Day",
+    label: "End day",
     type: "date",
   },
   {
-    label: "Election End Time",
+    label: "End time",
     type: "time",
   },
 ];

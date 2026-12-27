@@ -2,9 +2,8 @@ import { configureStore } from "@reduxjs/toolkit";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import axios, { type InternalAxiosRequestConfig } from "axios";
 import { Provider } from "react-redux";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import type { ManagedUser } from "features/admin/types/managedUserTypes";
-import userAuthReducer, { userAuthenticated } from "features/auth/userAuthSlice";
+import userAuthReducer from "features/auth/userAuthSlice";
 import AdminUsers from "../AdminUsers";
 
 const ada: ManagedUser = {
@@ -38,17 +37,11 @@ const adapter = async (config: InternalAxiosRequestConfig) => {
   return response;
 };
 
-const renderPage = (role = "admin") => {
+const renderPage = () => {
   const store = configureStore({ reducer: { userAuth: userAuthReducer } });
-  store.dispatch(userAuthenticated({ role }));
   render(
     <Provider store={store}>
-      <MemoryRouter initialEntries={["/admin/users"]}>
-        <Routes>
-          <Route path="/admin/users" element={<AdminUsers />} />
-          <Route path="/" element={<p>Home</p>} />
-        </Routes>
-      </MemoryRouter>
+      <AdminUsers />
     </Provider>,
   );
 };
@@ -75,11 +68,6 @@ describe("AdminUsers", () => {
 
   afterAll(() => {
     axios.defaults.adapter = originalAdapter;
-  });
-
-  it("sends everyone but admins to the home page", () => {
-    renderPage("user");
-    expect(screen.getByText("Home")).toBeInTheDocument();
   });
 
   it("finds a user by email and shows their details", async () => {

@@ -31,10 +31,10 @@ vi.mock("pages/UserDashboard", () => ({ default: () => <div>User Dashboard Page<
 vi.mock("pages/NotFound", () => ({ default: () => <div>404 Not Found</div> }));
 vi.mock("pages/ElectionManagerDashboard", () => ({ default: () => <div>Election Manager Dashboard Page</div> }));
 
-const renderWithRoute = (route: InitialEntry, authenticated = false) => {
+const renderWithRoute = (route: InitialEntry, authenticated = false, role = "user") => {
   const store = configureStore({ reducer: { userAuth: userAuthReducer } });
   if (authenticated) {
-    store.dispatch(userAuthenticated({ role: "user" }));
+    store.dispatch(userAuthenticated({ role }));
   }
 
   return render(
@@ -88,20 +88,26 @@ describe("AppRoutes", () => {
   });
 
   it("renders Admin page at '/admin'", () => {
-    renderWithRoute("/admin", true);
+    renderWithRoute("/admin", true, "admin");
     expect(screen.getByText("Admin Page")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign Out" })).toBeInTheDocument();
   });
 
   it("renders the page for deleting elections at '/admin/elections'", () => {
-    renderWithRoute("/admin/elections", true);
+    renderWithRoute("/admin/elections", true, "admin");
     expect(screen.getByText("Admin Elections Page")).toBeInTheDocument();
   });
 
   it("renders the user management page at '/admin/users'", () => {
-    renderWithRoute("/admin/users", true);
+    renderWithRoute("/admin/users", true, "admin");
     expect(screen.getByText("Admin Users Page")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign Out" })).toBeInTheDocument();
+  });
+
+  it("sends people who aren't admins from the admin pages to the home page", () => {
+    renderWithRoute("/admin/users", true);
+    expect(screen.getByText("Home Page")).toBeInTheDocument();
+    expect(screen.queryByText("Admin Users Page")).not.toBeInTheDocument();
   });
 
   it("renders VotingProcess page at '/vote'", () => {
@@ -110,7 +116,7 @@ describe("AppRoutes", () => {
   });
 
   it("renders ElectionTimerSettings page at '/time'", () => {
-    renderWithRoute("/time", true);
+    renderWithRoute("/time", true, "admin");
     expect(screen.getByText("Election Timer Settings Page")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign Out" })).toBeInTheDocument();
   });
@@ -143,14 +149,14 @@ describe("AppRoutes", () => {
   });
 
   it("renders a Sign Out button on other protected pages for authenticated users", () => {
-    renderWithRoute("/admin", true);
+    renderWithRoute("/results", true);
     const signOutButton = screen.getByRole("button", { name: "Sign Out" });
     expect(screen.getByRole("banner")).toContainElement(signOutButton);
     expect(screen.getByRole("banner")).not.toHaveClass("fixed");
   });
 
   it("does not render a Sign Out button on protected routes when unauthenticated", () => {
-    renderWithRoute("/admin");
+    renderWithRoute("/results");
     expect(screen.queryByRole("button", { name: "Sign Out" })).not.toBeInTheDocument();
   });
 

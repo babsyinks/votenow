@@ -1,125 +1,150 @@
-import React from "react";
+import { configureStore } from "@reduxjs/toolkit";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { useToastMessage } from "hooks/useToastMessage";
-import { useSelector, useDispatch } from "react-redux";
-import ElectionTimerSettings from "pages/ElectionTimerSettings";
-import { fetchThenSetCurrentTimerStatus } from "features/timer/timerSlice";
-import type { UseToastMessageReturn } from "hooks/useToastMessage";
-import { vi, type Mock } from "vitest";
+import axios, { type InternalAxiosRequestConfig } from "axios";
+import { Provider } from "react-redux";
+import { vi } from "vitest";
+import timerReducer from "features/timer/timerSlice";
+import ElectionTimerSettings from "../ElectionTimerSettings";
 
-const mockNavigate = vi.fn();
-const mockDispatch = vi.fn();
+const START = new Date(2099, 7, 10, 10).getTime();
+const END = new Date(2099, 7, 11, 17, 30).getTime();
+const originalAdapter = axios.defaults.adapter;
 
-vi.mock("react-router-dom", () => ({
-  useNavigate: () => mockNavigate,
-  MemoryRouter: ({ children }: { children: React.ReactElement }) => (
-    <div>{children}</div>
-  ),
-}));
+/** The dates the server holds for the election. */
+let schedule: { startDate?: number; endDate?: number };
+/** The message the server refuses changes with, if any. */
+let refusal: string;
+let changes: { method?: string; url?: string; data: unknown }[];
 
-vi.mock("react-redux", () => ({
-  useDispatch: vi.fn(),
-  useSelector: vi.fn(),
-}));
+/** Stands in for the server. */
+const adapter = async (config: InternalAxiosRequestConfig) => {
+  const { method, url = "" } = config;
+  const reply = (status: number, data: unknown) => ({
+    status,
+    data,
+    statusText: "",
+    headers: {},
+    config,
+  });
+  if (url.endsWith("/organization/search")) {
+    return reply(200, [{ organization_id: "o1", name: "Student Union" }]);
+  }
+  if (url.includes("/election/organization/")) {
+    return reply(200, [
+      { election_id: "e1", name: "Executive Council", status: "inActive" },
+    ]);
+  }
+  if (url.endsWith("/timer/status?electionId=e1")) return reply(200, schedule);
 
-vi.mock("hooks/useToastMessage", () => ({
-  useToastMessage: vi.fn(),
-}));
+  const data = JSON.parse(config.data);
+  changes.push({ method, url, data });
+  if (refusal) {
+    const response = reply(500, { error: { message: refusal } });
+    throw Object.assign(new Error("Failed"), { config, response });
+  }
+  return reply(200, method === "delete" ? {} : data);
+};
 
-vi.mock("features/timer/timerSlice", () => ({
-  fetchThenSetCurrentTimerStatus: vi.fn(() => ({
-    type: "mock/fetchThenSetCurrentTimerStatus",
-  })),
-  setTimerData: vi.fn((data) => ({ type: "mock/setTimerData", payload: data })),
-}));
+const click = async (name: string | RegExp) =>
+  fireEvent.click(await screen.findByRole("button", { name }));
 
-vi.mock("features/admin/components/AdminElectionSetup", () => ({
-  default: ({ onElectionSelected }: { onElectionSelected: (id: string) => void }) => (
-    <button onClick={() => onElectionSelected("election-1")}>
-      Choose election
-    </button>
-  ),
-}));
+const type = (label: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
-vi.mock(
-  "features/timer/components/timerSettings/ElectionTimerSettingsForm",
-  () => ({ default: () => <div data-testid="mock-timer-form">Timer Settings Form</div> }),
-);
+const openSchedule = async () => {
+  render(
+    <Provider store={configureStore({ reducer: { timer: timerReducer } })}>
+      <ElectionTimerSettings />
+    </Provider>,
+  );
+  type("Organization name", "union");
+  await click("Search");
+  await click("Student Union");
+  await click("Continue");
+  await click(/^Executive Council/);
+  await click("Continue");
+};
 
-vi.mock(
-  "features/timer/components/timerSettings/ElectionTimerSettingsButtons",
-  () => ({ default: () => (
-    <div data-testid="mock-timer-buttons">Timer Settings Buttons</div>
-  ) }),
-);
+const fillDates = () => {
+  type("Start day", "2099-08-10");
+  type("Start time", "10:00");
+  type("End day", "2099-08-11");
+  type("End time", "17:30");
+};
 
-vi.mock(
-  "components/ui/ToastMessage",
-  () => ({ default: (props: UseToastMessageReturn) => (
-    <div data-testid="mock-toast">Toast: {props.toast?.message}</div>
-  ) }),
-);
-
-const mockedFetchThenSetCurrentTimerStatus = vi.mocked(
-  fetchThenSetCurrentTimerStatus,
-);
-
-describe("ElectionTimerSettings Component", () => {
+describe("ElectionTimerSettings", () => {
   beforeEach(() => {
-    (useDispatch as Mock).mockReturnValue(mockDispatch);
-    (useSelector as Mock).mockImplementation((selectorFn) => {
-      if (selectorFn.name === "userIsAdmin") return true;
-      return selectorFn();
-    });
-
-    (useToastMessage as Mock).mockReturnValue({
-      toast: { message: "Test toast message" },
-      triggerSuccessToast: vi.fn(),
-      triggerFailureToast: vi.fn(),
-      toastDetailsSet: () => true,
-    });
+    schedule = {};
+    refusal = "";
+    changes = [];
+    axios.defaults.adapter = adapter as typeof axios.defaults.adapter;
   });
 
   afterEach(() => {
-    vi.clearAllMocks();
+    axios.defaults.adapter = originalAdapter;
+    vi.restoreAllMocks();
   });
 
-  it("asks for an election before showing the timer settings", () => {
-    render(<ElectionTimerSettings />);
+  it("sets the chosen election's schedule once every date is filled in", async () => {
+    await openSchedule();
+    expect(
+      screen.getByRole("heading", { name: "Set the election schedule" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Set schedule" })).toBeDisabled();
 
-    expect(screen.getByText("Choose election")).toBeInTheDocument();
-    expect(screen.queryByTestId("mock-timer-form")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("mock-timer-buttons")).not.toBeInTheDocument();
-    expect(mockedFetchThenSetCurrentTimerStatus).not.toHaveBeenCalled();
+    fillDates();
+    await click("Set schedule");
+    expect(
+      await screen.findByText("The schedule was set."),
+    ).toBeInTheDocument();
+    expect(changes).toEqual([
+      {
+        method: "post",
+        url: "/api/v1/timer/set",
+        data: { startDate: START, endDate: END, election_id: "e1" },
+      },
+    ]);
+    expect(screen.getByText("10 August 2099")).toBeInTheDocument();
+    expect(screen.getByText("5:30 pm")).toBeInTheDocument();
   });
 
-  it("renders timer settings layout for the chosen election", () => {
-    render(<ElectionTimerSettings />);
-    fireEvent.click(screen.getByText("Choose election"));
-
-    expect(screen.getByTestId("mock-timer-form")).toBeInTheDocument();
-    expect(screen.getByTestId("mock-timer-buttons")).toBeInTheDocument();
-    expect(screen.getByTestId("mock-toast")).toHaveTextContent(
-      "Test toast message",
+  it("can't be set while the dates don't make sense", async () => {
+    await openSchedule();
+    fillDates();
+    type("End day", "2099-08-09");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "The election has to end after it starts.",
     );
+    expect(screen.getByRole("button", { name: "Set schedule" })).toBeDisabled();
   });
 
-  it("fetches the timer of the chosen election", () => {
-    const mockAction = { type: "mock/fetchThenSetCurrentTimerStatus" } as any;
-    mockedFetchThenSetCurrentTimerStatus.mockReturnValue(mockAction);
+  it("shows an existing schedule and cancels it", async () => {
+    schedule = { startDate: START, endDate: END };
+    await openSchedule();
+    expect(await screen.findByText("11 August 2099")).toBeInTheDocument();
 
-    render(<ElectionTimerSettings />);
-    fireEvent.click(screen.getByText("Choose election"));
+    await click("Cancel schedule");
+    expect(
+      await screen.findByText("The schedule was cancelled."),
+    ).toBeInTheDocument();
+    expect(changes).toEqual([
+      {
+        method: "delete",
+        url: "/api/v1/timer/cancel",
+        data: { election_id: "e1" },
+      },
+    ]);
+    expect(screen.getByLabelText("Start day")).toHaveValue("");
+  });
 
-    expect(mockedFetchThenSetCurrentTimerStatus).toHaveBeenCalledWith(
-      "election-1",
+  it("says why the schedule could not be set, and keeps the dates", async () => {
+    refusal = "Database is down";
+    await openSchedule();
+    fillDates();
+    await click("Set schedule");
+    expect(await screen.findByRole("alert")).toHaveTextContent(refusal);
+    expect(screen.getByLabelText("Start day")).toHaveValue(
+      "2099-08-10",
     );
-    expect(mockDispatch).toHaveBeenCalledWith(mockAction);
-  });
-
-  it("redirects to home if user is not admin", () => {
-    (useSelector as Mock).mockImplementation(() => false); // Not admin
-    render(<ElectionTimerSettings />);
-    expect(mockNavigate).toHaveBeenCalledWith("/");
   });
 });

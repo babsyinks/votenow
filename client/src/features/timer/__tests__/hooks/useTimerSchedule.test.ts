@@ -6,10 +6,10 @@ import { vi } from "vitest";
 
 vi.mock("../../data/timerLabelsWithTypes", () => ({
   default: [
-    { label: "Election Start Day", type: "date" },
-    { label: "Election Start Time", type: "time" },
-    { label: "Election End Day", type: "date" },
-    { label: "Election End Time", type: "time" },
+    { label: "Start day", type: "date" },
+    { label: "Start time", type: "time" },
+    { label: "End day", type: "date" },
+    { label: "End time", type: "time" },
   ],
 }));
 

@@ -1,38 +1,26 @@
-import React from "react";
-import TextArea from "components/ui/TextArea";
 import AdminFormFieldGroup from "./AdminFormFieldGroup";
-import { AdminFormFieldBaseProps } from "../types/adminFormFieldTypes";
+import styles from "./users/AdminUsers.module.css";
+import type { AdminFormFieldBaseProps } from "../types/adminFormFieldTypes";
 
-/**
- * Props for the AdminFormFieldTextArea component.
- * Reuses the shared base props but enforces correct types for textarea.
- */
-export type AdminFormFieldTextAreaProps = Required<
-  Pick<
-    AdminFormFieldBaseProps<HTMLTextAreaElement>,
-    "label" | "name" | "value" | "onChange"
-  >
->;
+export type AdminFormFieldTextAreaProps =
+  AdminFormFieldBaseProps<HTMLTextAreaElement>;
 
-/**
- * Admin form field component for rendering a textarea with label.
- *
- * Renders a labeled textarea field wrapped in an AdminFormFieldGroup
- * 
- * @param props - Component props
- * @returns The rendered AdminFormFieldTextArea component.
- */
-const AdminFormFieldTextArea: React.FC<AdminFormFieldTextAreaProps> = ({
+/** Renders a text field for several lines of text, with its label. */
+export default function AdminFormFieldTextArea({
   label,
   name,
   value,
   onChange,
-}) => {
+}: AdminFormFieldTextAreaProps) {
   return (
     <AdminFormFieldGroup label={label} name={name}>
-      <TextArea name={name} value={value} onChange={onChange} />
+      <textarea
+        id={name}
+        name={name}
+        value={value}
+        onChange={onChange}
+        className={styles.input}
+      />
     </AdminFormFieldGroup>
   );
-};
-
-export default AdminFormFieldTextArea;
+}

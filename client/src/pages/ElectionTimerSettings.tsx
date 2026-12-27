@@ -1,72 +1,26 @@
-import { useState, useEffect, memo } from "react";
-import { useSelector, useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import { userIsAdmin } from "features/auth/userAuthSlice";
-import { fetchThenSetCurrentTimerStatus } from "features/timer/timerSlice";
-import { useToastMessage } from "hooks/useToastMessage";
-import ToastMessage from "components/ui/ToastMessage";
-import Block from "components/ui/Block";
-import ElectionTimerSettingsForm from "features/timer/components/timerSettings/ElectionTimerSettingsForm";
-import ElectionTimerSettingsButtons from "features/timer/components/timerSettings/ElectionTimerSettingsButtons";
-import type { AppDispatch } from "app/rootReducer";
-import AdminElectionSetup from "features/admin/components/AdminElectionSetup";
-import { setTimerData } from "features/timer/timerSlice";
+import { format } from "date-fns";
+import SetupSteps from "features/admin/components/setup/SetupSteps";
+import { useElectionSetup } from "features/admin/hooks/useElectionSetup";
+import ElectionTimerSettingsStep from "features/timer/components/timerSettings/ElectionTimerSettingsStep";
+import { useElectionTimer } from "features/timer/hooks/useElectionTimer";
 
-function ElectionTimerSettings() {
-  const [electionId, setElectionId] = useState<string | null>(null);
-  const [electionSchedule, setElectionSchedule] = useState({
-    startDate: 0,
-    endDate: 0,
-  });
-  const [enableDone, setEnableDone] = useState(false);
-  const navigate = useNavigate();
-  const userAdminAccess = useSelector(userIsAdmin);
-  const dispatch = useDispatch<AppDispatch>();
-  const { toast, triggerSuccessToast, triggerFailureToast, toastDetailsSet } =
-    useToastMessage();
-
-  useEffect(() => {
-    dispatch(setTimerData({}));
-    if (electionId) {
-      dispatch(fetchThenSetCurrentTimerStatus(electionId));
-    }
-  }, [dispatch, electionId]);
-
-  useEffect(() => {
-    if (!userAdminAccess) {
-      navigate("/");
-    }
-  }, [userAdminAccess, navigate]);
+/** Lets admins choose or create an election, then set or cancel when voting opens and closes. */
+export default function ElectionTimerSettings() {
+  const setup = useElectionSetup();
+  const timer = useElectionTimer(setup.election?.election_id);
 
   return (
-    <Block type="flex-vert" className="w-full h-100vh bg-gradient-blue">
-      <Block
-        type="flex-vert"
-        className="w-80p h-70p border-rounded-10 border-1-grey bg-white"
-      >
-        {toastDetailsSet() && <ToastMessage toast={toast} />}
-        <AdminElectionSetup onElectionSelected={setElectionId} />
-        {electionId && (
-          <>
-            <ElectionTimerSettingsForm
-              key={electionId}
-              setElectionSchedule={setElectionSchedule}
-              setEnableDone={setEnableDone}
-              triggerFailureToast={triggerFailureToast}
-            />
-            <ElectionTimerSettingsButtons
-              electionId={electionId}
-              electionSchedule={electionSchedule}
-              enableDone={enableDone}
-              setEnableDone={setEnableDone}
-              triggerFailureToast={triggerFailureToast}
-              triggerSuccessToast={triggerSuccessToast}
-            />
-          </>
-        )}
-      </Block>
-    </Block>
+    <SetupSteps
+      setup={setup}
+      lastStep={{
+        title: "Set the election schedule",
+        label: "Schedule",
+        value: timer.startDate
+          ? format(timer.startDate, "d MMM yyyy")
+          : "Not set yet",
+      }}
+    >
+      <ElectionTimerSettingsStep timer={timer} />
+    </SetupSteps>
   );
 }
-
-export default memo(ElectionTimerSettings);

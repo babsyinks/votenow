@@ -18,6 +18,7 @@ import SignUpStart from "@/pages/SignUpStart";
 import UserDashboard from "@/pages/UserDashboard";
 import VerifyCode from "@/pages/VerifyCode";
 import VotingProcess from "@/pages/VotingProcess";
+import AdminLayout from "@/layout/AdminLayout";
 import AuthenticatedPageLayout from "@/layout/AuthenticatedPageLayout";
 
 function ShortLinkRedirect() {
@@ -36,11 +37,13 @@ export default function AppRoutes() {
       <Route path="/oauth-success" element={<OAuthSuccess />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password/:resetCode" element={<ResetPassword />} />
-      <Route element={<AuthenticatedPageLayout />}>
+      <Route element={<AdminLayout />}>
         <Route path="/admin" element={<Admin />} />
         <Route path="/admin/elections" element={<AdminElections />} />
         <Route path="/admin/users" element={<AdminUsers />} />
         <Route path="/time" element={<ElectionTimerSettings />} />
+      </Route>
+      <Route element={<AuthenticatedPageLayout />}>
         <Route path="/results" element={<Results />} />
         <Route path="/:shortLink/results" element={<Results />} />
         <Route
