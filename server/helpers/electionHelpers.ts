@@ -26,20 +26,29 @@ const _getCurrentPositionRank = (
 };
 
 /**
+ * Compares positions by name only, because "President" and "president" are one position on the
+ * ballot.
+ */
+const _isSamePosition = (position: string, other: string): boolean =>
+  position.toLowerCase() === other.toLowerCase();
+
+/**
  * Filters the voting data based on a property (e.g., position, contestant_id).
  */
 const _filterVotesByProperty = ({
   votes,
   property,
   value,
+  isMatch = (voteValue, wanted) => voteValue === wanted,
 }: {
   votes: VotesAttributes[];
-  property: keyof VotesAttributes;
+  property: "position" | "contestant_id";
   value: string | undefined;
+  isMatch?: (voteValue: string, wanted: string) => boolean;
 }): VotesAttributes[] => {
   if (value === undefined)
     throw new Error(`value set to filter ${property} shouldn't be undefined`);
-  return votes.filter((voteDetails) => voteDetails[property] === value);
+  return votes.filter((voteDetails) => isMatch(voteDetails[property], value));
 };
 
 /**
@@ -66,6 +75,7 @@ export const getAllVotesForAPosition = ({
       votes,
       property: "position",
       value: position || contestant?.position,
+      isMatch: _isSamePosition,
     }),
   );
 };
@@ -212,7 +222,6 @@ export const userHasVoted = (
 ): boolean => {
   return votes.some(
     (vote) =>
-      vote.user_id === userId &&
-      vote.position.toLowerCase() === position.toLowerCase(),
+      vote.user_id === userId && _isSamePosition(vote.position, position),
   );
 };

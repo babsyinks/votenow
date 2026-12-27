@@ -84,6 +84,16 @@ describe("electionControllerHelpers", () => {
       expect(result).toEqual(["u1", "u2"]);
     });
 
+    it("should count votes for the position however it is capitalized", () => {
+      votes[1].position = "President";
+      ["president", "President"].forEach((position) => {
+        expect(getAllVotesForAPosition({ votes, position })).toEqual([
+          "u1",
+          "u2",
+        ]);
+      });
+    });
+
     it("should fall back to contestant.position if position param is not given", () => {
       const result = getAllVotesForAPosition({
         votes,
