@@ -13,10 +13,13 @@ describe("particlesConfig", () => {
   });
 
   it("should define hover repulse mode", () => {
-    expect(params.interactivity.events.onhover.mode).toBe("repulse");
+    expect(params).toHaveProperty(
+      "interactivity.events.onhover.mode",
+      "repulse",
+    );
   });
 
   it("should set particles color to white", () => {
-    expect(params.particles.color.value).toBe("#ffffff");
+    expect(params).toHaveProperty("particles.color.value", "#ffffff");
   });
 });

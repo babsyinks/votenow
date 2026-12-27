@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import Blockquote from "components/ui/Blockquote";
-import React from "react";
 
 describe("Blockquote Component", () => {
   it("renders children correctly", () => {

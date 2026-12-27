@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import Heading from "components/ui/Heading";
-import React from "react";
 
 describe("<Heading />", () => {
   it("renders an h1 by default", () => {

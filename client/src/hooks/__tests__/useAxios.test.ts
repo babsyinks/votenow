@@ -95,7 +95,7 @@ describe("useAxios hook", () => {
       cancel: vi.fn(),
     });
 
-    useResponseMock.mockImplementation((success, error) => {
+    useResponseMock.mockImplementation((_success, error) => {
       interceptorReject = error;
       return () => {};
     });
@@ -128,7 +128,7 @@ describe("useAxios hook", () => {
 
     mockedAxios.post.mockRejectedValueOnce(refreshError); // Refresh token fails
 
-    useResponseMock.mockImplementation((success, error) => {
+    useResponseMock.mockImplementation((_success, error) => {
       interceptorReject = error;
       return () => {};
     });
@@ -288,7 +288,7 @@ describe("useAxios hook", () => {
     // 3. axios (function call used for retry) must also return success
     (axios as unknown as Mock).mockResolvedValueOnce(retriedResponse); // axios(originalRequest)
 
-    useResponseMock.mockImplementation((success, error) => {
+    useResponseMock.mockImplementation((_success, error) => {
       interceptorReject = error;
     });
 

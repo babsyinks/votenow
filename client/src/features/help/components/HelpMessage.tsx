@@ -1,6 +1,5 @@
 import Heading from "components/ui/Heading";
 import Paragraph from "components/ui/Paragraph";
-import React from "react";
 
 function HelpMessage() {
   return (

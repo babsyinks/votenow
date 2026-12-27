@@ -1,5 +1,4 @@
 import getTimePart from "features/timer/helpers/getTimePart";
-import React from "react";
 import { CountdownCircleTimer } from "react-countdown-circle-timer";
 
 import PreElectionCountDownTimerValue from "./PreElectionCountDownTimerValue";

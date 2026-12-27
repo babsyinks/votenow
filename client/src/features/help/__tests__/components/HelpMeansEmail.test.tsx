@@ -1,6 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
 import HelpMeansEmail from "features/help/components/HelpMeansEmail";
-import React from "react";
 
 describe("HelpMeansEmail component", () => {
   it("renders the instruction text", () => {

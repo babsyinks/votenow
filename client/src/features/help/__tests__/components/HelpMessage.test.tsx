@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import HelpMessage from "features/help/components/HelpMessage";
-import React from "react";
 
 describe("HelpMessage component", () => {
   it("renders the heading with correct text", () => {

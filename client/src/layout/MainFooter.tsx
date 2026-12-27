@@ -1,5 +1,4 @@
 import Footer from "components/ui/Footer";
-import React from "react";
 
 /**
  * The main footer component for displaying site-wide footer content.

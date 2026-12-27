@@ -2,7 +2,6 @@ import Block from "components/ui/Block";
 import getPreElectionTimerSettings from "features/timer/data/getPreElectionTimerSettings";
 import getTimeStatus from "features/timer/helpers/getTimeStatus";
 import useOrientation from "hooks/useOrientation";
-import React from "react";
 
 import PreElectionCountDownTimerPart from "./PreElectionCountDownTimerPart";
 

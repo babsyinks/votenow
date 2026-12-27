@@ -2,7 +2,7 @@ import Block from "components/ui/Block";
 import { electionStatus } from "features/election/electionSlice";
 import { timerData } from "features/timer/timerSlice";
 import useCountdownStatus from "hooks/useCountdownStatus";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 
 import getStatusMessage from "../helpers/getStatusMessage";

@@ -1,6 +1,6 @@
 import { updateElectionStatusFromTimer } from "features/election/electionSlice";
 import { timerData } from "features/timer/timerSlice";
-import React, { useState, useEffect, memo } from "react";
+import { useState, useEffect, memo } from "react";
 import Countdown from "react-countdown";
 import { useDispatch, useSelector } from "react-redux";
 

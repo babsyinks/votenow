@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import Main from "components/ui/Main";
-import React from "react";
 
 describe("<Main />", () => {
   it("renders a <main> element", () => {

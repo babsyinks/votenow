@@ -11,7 +11,7 @@ import featureCardConfig from "features/home/data/featureCardConfig";
 import { fetchThenSetCurrentTimerStatus } from "features/timer/timerSlice";
 import MainFooter from "layout/MainFooter";
 import MainHeader from "layout/MainHeader";
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 
 export default function HomePage() {

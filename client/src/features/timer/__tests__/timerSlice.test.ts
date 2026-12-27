@@ -15,7 +15,7 @@ describe("timerSlice", () => {
   let store: ReturnType<typeof configureStore>;
   let getState: () => RootState;
   let dispatch: AppDispatch;
-  const mockedAxios = axios as vi.Mocked<typeof axios>;
+  const mockedAxios = vi.mocked(axios);
 
   beforeEach(() => {
     store = configureStore({

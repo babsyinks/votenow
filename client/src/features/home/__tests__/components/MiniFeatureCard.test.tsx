@@ -2,7 +2,6 @@ import { render, screen } from "@testing-library/react";
 import MiniFeatureCard from "features/home/components/MiniFeatureCard";
 import type { MiniFeatureCardProps } from "features/home/components/MiniFeatureCard";
 import { LucideIcon } from "lucide-react";
-import React from "react";
 import { vi } from "vitest";
 
 const MockIcon = ({ className, size }: { className: string; size: number }) => (

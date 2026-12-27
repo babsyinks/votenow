@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import ResultsRemoved from "features/results/components/ResultsRemoved";
-import React from "react";
 import { MemoryRouter } from "react-router-dom";
 
 describe("ResultsRemoved", () => {

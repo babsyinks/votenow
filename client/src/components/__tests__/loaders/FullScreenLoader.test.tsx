@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import FullScreenLoader from "components/loaders/FullScreenLoader";
 import styles from "components/loaders/FullScreenLoader.module.css";
-import React from "react";
 
 describe("FullScreenLoader", () => {
   test("renders the loader with accessibility attributes", () => {

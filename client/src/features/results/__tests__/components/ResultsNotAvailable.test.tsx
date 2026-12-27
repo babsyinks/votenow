@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import ResultsNotAvailable from "features/results/components/ResultsNotAvailable";
-import React from "react";
 import { MemoryRouter } from "react-router-dom";
 
 describe("ResultsNotAvailable", () => {

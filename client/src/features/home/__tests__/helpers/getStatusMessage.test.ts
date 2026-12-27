@@ -1,3 +1,4 @@
+import type { ElectionStatus } from "features/election/utils/mapTimerStatusToElectionStatus";
 import getStatusMessage from "features/home/helpers/getStatusMessage";
 
 describe("getStatusMessage", () => {
@@ -19,27 +20,15 @@ describe("getStatusMessage", () => {
     );
   });
 
-  it("returns empty string for unknown status", () => {
-    expect(getStatusMessage("some_unknown_status")).toBe("");
-  });
-
-  it("returns empty string for undefined input", () => {
-    expect(getStatusMessage(undefined)).toBe("");
-  });
-
-  it("returns empty string for null input", () => {
-    expect(getStatusMessage(null)).toBe("");
-  });
-
-  it("returns empty string for empty string input", () => {
-    expect(getStatusMessage("")).toBe("");
-  });
-
-  it("returns empty string for number input", () => {
-    expect(getStatusMessage(123)).toBe("");
-  });
-
-  it("returns empty string for object input", () => {
-    expect(getStatusMessage({})).toBe("");
+  // The types rule these out, but a bad value shouldn't put anything on the page.
+  it.each<[string, unknown]>([
+    ["unknown status", "some_unknown_status"],
+    ["undefined input", undefined],
+    ["null input", null],
+    ["empty string input", ""],
+    ["number input", 123],
+    ["object input", {}],
+  ])("returns empty string for %s", (_description, status) => {
+    expect(getStatusMessage(status as ElectionStatus)).toBe("");
   });
 });

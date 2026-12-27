@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import ContestantManifestoInfo from "features/election/components/contestant/info/ContestantManifestoInfo";
-import React from "react";
 
 describe("ContestantManifestoInfo", () => {
   it("renders the manifesto text", () => {
