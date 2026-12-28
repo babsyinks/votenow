@@ -7,6 +7,7 @@ import electionRoutes from "./electionRoutes";
 import oAuthRoutes from "./oauthRoutes";
 import organizationManagementRoutes from "./organizationManagementRoutes";
 import organizationRoutes from "./organizationRoutes";
+import profileRoutes from "./profileRoutes";
 import refreshTokenRoute from "./refreshTokenRoute";
 import timerRoutes from "./timerRoutes";
 import userManagementRoutes from "./userManagementRoutes";
@@ -21,6 +22,7 @@ router.use("/dashboard", dashboardRoutes);
 router.use("/oauth", oAuthRoutes);
 router.use("/election", electionRoutes);
 router.use("/organization", organizationRoutes);
+router.use("/profile", profileRoutes);
 router.use("/timer", timerRoutes);
 router.use("/token", refreshTokenRoute);
 

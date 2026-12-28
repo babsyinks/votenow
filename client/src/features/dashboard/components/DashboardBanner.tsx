@@ -1,7 +1,8 @@
 import BrandLogo from "components/ui/BrandLogo";
 import SignOutButton from "features/auth/components/SignOutButton";
-import { Mail } from "lucide-react";
+import { useState } from "react";
 
+import DashboardAccount from "./DashboardAccount";
 import styles from "./DashboardBanner.module.css";
 import type { DashboardUser } from "../types/dashboardTypes";
 
@@ -19,17 +20,12 @@ const getSummary = (activeCount: number) => {
 };
 
 export default function DashboardBanner({
-  user,
+  user: loadedUser,
   canManageElections,
   activeCount,
 }: DashboardBannerProps) {
-  const fullName =
-    [user.firstname, user.lastname].filter(Boolean).join(" ") || user.username;
-  const initials = fullName
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
+  // Kept here so that changes to the profile show up without loading the dashboard again.
+  const [user, setUser] = useState(loadedUser);
 
   return (
     <header className={styles.banner}>
@@ -50,22 +46,11 @@ export default function DashboardBanner({
             <p className={styles.summary}>{getSummary(activeCount)}</p>
           </div>
 
-          <section className={styles.account} aria-label="Your account">
-            <div className={styles.avatar} aria-hidden="true">
-              {initials}
-            </div>
-            <div className={styles.accountDetails}>
-              <span className={styles.accountLabel}>Your account</span>
-              <span className={styles.accountName}>{fullName}</span>
-              <span className={styles.email}>
-                <Mail size={16} aria-hidden="true" />
-                <span>{user.email}</span>
-              </span>
-              <span className={styles.role}>
-                {canManageElections ? "Election manager" : "Voter"}
-              </span>
-            </div>
-          </section>
+          <DashboardAccount
+            user={user}
+            canManageElections={canManageElections}
+            onUserChange={setUser}
+          />
         </div>
       </div>
     </header>

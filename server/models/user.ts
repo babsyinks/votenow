@@ -11,6 +11,8 @@ export interface UserAttributes {
   firstname: string;
   lastname: string;
   plan: Plan;
+  /** The URL of their profile picture. */
+  picture?: string | null;
 }
 
 export type UserCreationAttributes = Optional<
@@ -33,6 +35,7 @@ export class User
   public firstname!: string;
   public lastname!: string;
   public plan!: Plan;
+  public picture!: string | null;
 
   static associate(models: Models) {
     User.belongsToMany(models.Organization, {
@@ -73,6 +76,7 @@ export class User
           allowNull: false,
           defaultValue: "free",
         },
+        picture: { type: DataTypes.STRING, allowNull: true },
       },
       {
         sequelize,

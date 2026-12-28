@@ -22,6 +22,7 @@ describe("dashboardController", () => {
     lastname: "Obi",
     email: "ada@example.com",
     role: "user",
+    picture: "ada.webp",
   };
   const req = {
     user: { ...profile, user_id: "u1", password: "hash" },
@@ -60,7 +61,7 @@ describe("dashboardController", () => {
     expect(next).toHaveBeenCalledWith(error);
   });
 
-  it("returns the user's name and what they can do in the election manager dashboard", async () => {
+  it("returns the user's name, picture and what they can do in the election manager dashboard", async () => {
     const access = { canManageElections: true, canCreateOrganizations: false };
     (dashboardService.getManagementAccess as jest.Mock).mockResolvedValue(
       access,
@@ -70,7 +71,12 @@ describe("dashboardController", () => {
 
     expect(dashboardService.getManagementAccess).toHaveBeenCalledWith(req.user);
     expect(res.json).toHaveBeenCalledWith({
-      user: { username: "ada", firstname: "Ada", lastname: "Obi" },
+      user: {
+        username: "ada",
+        firstname: "Ada",
+        lastname: "Obi",
+        picture: "ada.webp",
+      },
       ...access,
     });
   });

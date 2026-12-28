@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 
 import type { AuthenticatedRequest } from "./electionController";
+import { getProfile } from "../helpers/getProfile";
 import { dashboardService } from "../services";
 
 /**
@@ -13,11 +14,10 @@ export const getDashboard = async (
 ): Promise<void> => {
   try {
     const { user } = req as AuthenticatedRequest;
-    const { username, firstname, lastname, email, role } = user;
     const overview = await dashboardService.getDashboardForUser(user);
 
     res.status(200).json({
-      user: { username, firstname, lastname, email, role },
+      user: getProfile(user),
       ...overview,
     });
   } catch (error) {
@@ -26,8 +26,8 @@ export const getDashboard = async (
 };
 
 /**
- * Returns the signed-in user's name, and whether they can open the election manager dashboard and
- * create organizations there.
+ * Returns the signed-in user's name and picture, and whether they can open the election manager
+ * dashboard and create organizations there.
  */
 export const getManagementAccess = async (
   req: Request,
@@ -36,12 +36,12 @@ export const getManagementAccess = async (
 ): Promise<void> => {
   try {
     const { user } = req as AuthenticatedRequest;
-    const { username, firstname, lastname } = user;
+    const { username, firstname, lastname, picture } = user;
     const access = await dashboardService.getManagementAccess(user);
 
     res
       .status(200)
-      .json({ user: { username, firstname, lastname }, ...access });
+      .json({ user: { username, firstname, lastname, picture }, ...access });
   } catch (error) {
     next(error);
   }

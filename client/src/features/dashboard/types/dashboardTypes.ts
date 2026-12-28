@@ -1,9 +1,7 @@
+import type { Profile } from "features/user/types/profileTypes";
 import type { LucideIcon } from "lucide-react";
 
-export interface DashboardUser {
-  username: string;
-  firstname: string;
-  lastname: string;
+export interface DashboardUser extends Profile {
   email: string;
   role: "admin" | "user";
 }

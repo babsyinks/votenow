@@ -1,23 +1,18 @@
 import SignOutButton from "features/auth/components/SignOutButton";
 import type { Manager } from "features/election-manager-dashboard/types/managementAccess.type";
+import UserAvatar from "features/user/components/UserAvatar";
+import { getFullName } from "features/user/helpers/getFullName";
 import { LayoutDashboard } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export const SidebarAccount = ({ manager }: { manager: Manager }) => {
-  const name =
-    [manager.firstname, manager.lastname].filter(Boolean).join(" ") ||
-    manager.username;
-
   return (
     <div className="mt-auto flex flex-col gap-3 border-t border-white/20 pt-5">
       <div className="flex items-center gap-3 px-3">
-        <span
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-100 font-bold uppercase text-blue-700"
-          aria-hidden="true"
-        >
-          {name.charAt(0)}
+        <UserAvatar user={manager} className="size-10" />
+        <span className="min-w-0 break-words font-bold capitalize">
+          {getFullName(manager)}
         </span>
-        <span className="min-w-0 break-words font-bold capitalize">{name}</span>
       </div>
       <Link
         to="/dashboard"
