@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import electionStyles from "features/admin/components/elections/ManagedElections.module.css";
+import electionStyles from "features/admin/components/managed/Managed.module.css";
 import setupStyles from "features/admin/components/setup/Setup.module.css";
 import type { ElectionTimer } from "features/timer/hooks/useElectionTimer";
 import { CalendarX2 } from "lucide-react";

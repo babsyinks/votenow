@@ -30,7 +30,7 @@ export default function ElectionStep({
       <p role="status" className={`${adminStyles.hint} ${styles.status}`}>
         {!elections && !electionsError && "Loading elections…"}
         {elections?.length === 0 &&
-          "No inactive or concluded elections are available. Create one below."}
+          "No elections to set up. Any that are open for voting aren't listed. Create one below."}
       </p>
       <div className={styles.picks}>
         {elections?.map((item) => (
@@ -38,7 +38,11 @@ export default function ElectionStep({
             key={item.election_id}
             icon={Vote}
             name={item.name}
-            note={item.status === "inActive" ? "Not started" : "Concluded"}
+            note={
+              item.status === "active_election_ended"
+                ? "Concluded"
+                : "Not started"
+            }
             isPicked={election?.election_id === item.election_id}
             onPick={() => setup.selectElection(item)}
           />

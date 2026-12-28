@@ -38,6 +38,7 @@ const renderOverview = () => {
       organization={{ id: "o1", name: "Student Union", description: "" }}
       elections={elections}
       onCreated={vi.fn()}
+      onOrganizationChange={vi.fn()}
       onSelectElection={onSelectElection}
     />,
   );

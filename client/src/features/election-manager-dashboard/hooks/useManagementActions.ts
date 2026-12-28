@@ -1,0 +1,59 @@
+import type { BallotContestant } from "features/election-manager-dashboard/types/election.type";
+
+import { useChangeRequest } from "./useChangeRequest";
+
+const ORGANIZATION_URL = "/api/v1/organization/organization";
+const ELECTION_URL = "/api/v1/election";
+
+/**
+ * Renames organizations and elections, and deletes them and contestants. Each action resolves to
+ * whether it was done, and a toast says so.
+ */
+export const useManagementActions = () => {
+  const renaming = useChangeRequest("The name was not changed");
+  const deletion = useChangeRequest("Nothing was deleted");
+
+  const rename = async (
+    url: string,
+    data: { name: string; electionId?: string },
+  ) =>
+    Boolean(
+      await renaming.send(
+        { params: { method: "PATCH", url, data } },
+        `Renamed to ${data.name}`,
+      ),
+    );
+
+  const remove = async (
+    url: string,
+    name: string,
+    data?: { electionId: string },
+  ) =>
+    Boolean(
+      await deletion.send(
+        { params: { method: "DELETE", url, data } },
+        `${name} was deleted`,
+      ),
+    );
+
+  return {
+    isSaving: renaming.isSaving || deletion.isSaving,
+    renameOrganization: (organizationId: string, name: string) =>
+      rename(`${ORGANIZATION_URL}/${organizationId}`, { name }),
+    deleteOrganization: (organizationId: string, name: string) =>
+      remove(`${ORGANIZATION_URL}/${organizationId}`, name),
+    renameElection: (electionId: string, name: string) =>
+      rename(`${ELECTION_URL}/`, { electionId, name }),
+    deleteElection: (electionId: string, name: string) =>
+      remove(`${ELECTION_URL}/delete`, name, { electionId }),
+    deleteContestant: (
+      electionId: string,
+      { contestant_id, firstname, surname }: BallotContestant,
+    ) =>
+      remove(
+        `${ELECTION_URL}/contestants/${contestant_id}`,
+        `${firstname} ${surname}`,
+        { electionId },
+      ),
+  };
+};

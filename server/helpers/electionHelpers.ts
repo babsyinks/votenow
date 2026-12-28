@@ -1,4 +1,4 @@
-import { sortByPositionOrder } from "./positionOrder";
+import { isSamePosition, sortByPositionOrder } from "./positionOrder";
 import positionRank from "../config/electionPositionRank";
 import type { ContestantsAttributes } from "../models/contestants";
 import type { VotesAttributes } from "../models/votes";
@@ -25,13 +25,6 @@ const _getCurrentPositionRank = (
   const rank = positionRank[contestant.position.toLowerCase()];
   return Number.isInteger(rank) ? rank : undefined;
 };
-
-/**
- * Compares positions by name only, because "President" and "president" are one position on the
- * ballot.
- */
-const _isSamePosition = (position: string, other: string): boolean =>
-  position.toLowerCase() === other.toLowerCase();
 
 /**
  * Filters the voting data based on a property (e.g., position, contestant_id).
@@ -76,7 +69,7 @@ export const getAllVotesForAPosition = ({
       votes,
       property: "position",
       value: position || contestant?.position,
-      isMatch: _isSamePosition,
+      isMatch: isSamePosition,
     }),
   );
 };
@@ -227,6 +220,6 @@ export const userHasVoted = (
 ): boolean => {
   return votes.some(
     (vote) =>
-      vote.user_id === userId && _isSamePosition(vote.position, position),
+      vote.user_id === userId && isSamePosition(vote.position, position),
   );
 };

@@ -22,10 +22,8 @@ interface ElectionSetupProps {
 /** Walks a manager through an election's setup, one step at a time. */
 export const ElectionSetup = ({ election, onChange }: ElectionSetupProps) => {
   const { id, ballot } = election;
-  const savedPositions = ballot.map(({ position }) => position);
-  // Positions are saved with their contestants, so this also holds those without any yet.
   const { listed, list } = useListedPositions(onChange);
-  const positions = [...new Set([...(listed[id] ?? []), ...savedPositions])];
+  const positions = listed[id] ?? election.positions;
   const steps = getSetupSteps(election, positions);
   const [currentKey, setCurrentKey] = useState<SetupStepKey>(
     () => (steps.find(({ isDone }) => !isDone) ?? steps[0]).key,
@@ -46,8 +44,8 @@ export const ElectionSetup = ({ election, onChange }: ElectionSetupProps) => {
         {currentKey === "positions" && (
           <PositionsSection
             positions={positions}
-            lockedPositions={savedPositions}
-            onPositionsChange={(changed) => void list(id, changed)}
+            ballot={ballot}
+            onPositionsChange={(...changes) => void list(id, ...changes)}
           />
         )}
         {currentKey === "contestants" && (
@@ -55,7 +53,7 @@ export const ElectionSetup = ({ election, onChange }: ElectionSetupProps) => {
             electionId={id}
             positions={positions}
             ballot={ballot}
-            onContestantAdded={onChange}
+            onChange={onChange}
             onAddPositions={() => setCurrentKey("positions")}
           />
         )}

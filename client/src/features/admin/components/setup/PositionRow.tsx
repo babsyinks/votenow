@@ -1,3 +1,8 @@
+import DeleteDialog from "features/election-manager-dashboard/components/Dialogs/DeleteDialog";
+import {
+  describeContestantCount,
+  warnAboutPosition,
+} from "features/election-manager-dashboard/helpers/deletionWarnings";
 import type { MoveControls } from "features/election-manager-dashboard/helpers/positionEditor";
 import { Check, Pencil, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -8,18 +13,21 @@ import adminStyles from "../users/AdminUsers.module.css";
 
 interface PositionRowProps extends MoveControls {
   position: string;
+  contestantCount: number;
+  /** Whether it can't be renamed or deleted any more. */
   isLocked: boolean;
   /** Returns whether the new name was accepted. */
   onRename: (name: string) => boolean;
-  onRemove: () => void;
+  onDelete: () => void;
 }
 
-/** One position on the list. It can be renamed or removed until it has contestants. */
+/** One position on the list. It can be renamed, and deleted once it has no contestants. */
 export default function PositionRow({
   position,
+  contestantCount,
   isLocked,
   onRename,
-  onRemove,
+  onDelete,
   ...moveControls
 }: PositionRowProps) {
   const [draft, setDraft] = useState<string | null>(null);
@@ -52,9 +60,12 @@ export default function PositionRow({
     <li className={styles.row}>
       <PositionMoveButtons position={position} {...moveControls} />
       <span className={styles.name}>{position}</span>
-      {isLocked ? (
-        <span className={styles.note}>Has contestants</span>
-      ) : (
+      {contestantCount > 0 && (
+        <span className={styles.note}>
+          {describeContestantCount(contestantCount)}
+        </span>
+      )}
+      {!isLocked && (
         <span className={styles.buttons}>
           <button
             type="button"
@@ -64,14 +75,19 @@ export default function PositionRow({
           >
             <Pencil size={18} aria-hidden="true" />
           </button>
-          <button
-            type="button"
-            className={`${styles.icon} ${styles.remove}`}
-            aria-label={`Remove ${position}`}
-            onClick={onRemove}
-          >
-            <Trash2 size={18} aria-hidden="true" />
-          </button>
+          <DeleteDialog
+            trigger={
+              <button
+                type="button"
+                className={`${styles.icon} ${styles.remove}`}
+                aria-label={`Delete ${position}`}
+              >
+                <Trash2 size={18} aria-hidden="true" />
+              </button>
+            }
+            {...warnAboutPosition(position, contestantCount)}
+            onConfirm={onDelete}
+          />
         </span>
       )}
     </li>

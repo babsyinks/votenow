@@ -7,11 +7,14 @@ import { useState } from "react";
 
 interface OrganizationWorkspaceProps {
   organization: Organization;
+  /** Called after the organization is renamed or deleted. */
+  onOrganizationChange: () => void;
 }
 
 /** Shows an organization's elections, or the one the manager has opened. */
 export const OrganizationWorkspace = ({
   organization,
+  onOrganizationChange,
 }: OrganizationWorkspaceProps) => {
   const { elections, hasError, reload } = useElections(organization.id);
   const [openElectionId, setOpenElectionId] = useState<string>();
@@ -43,6 +46,7 @@ export const OrganizationWorkspace = ({
       organization={organization}
       elections={elections}
       onCreated={reload}
+      onOrganizationChange={onOrganizationChange}
       onSelectElection={({ id }) => setOpenElectionId(id)}
     />
   );

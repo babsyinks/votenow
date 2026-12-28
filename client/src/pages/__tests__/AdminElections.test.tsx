@@ -45,6 +45,14 @@ const adapter = async (config: AxiosRequestConfig) => {
     const response = reply(500, { error: { message: "Database is down" } });
     throw Object.assign(new Error("Failed"), { config, response });
   }
+  if (method === "patch") {
+    elections = elections.map((election) =>
+      election.electionId === body.electionId
+        ? { ...election, name: body.name }
+        : election,
+    );
+    return reply(200, { message: "success" });
+  }
   const deletedCount = elections.length;
   elections = elections.filter(
     ({ electionId }) => url !== LIST_URL && electionId !== body.electionId,
@@ -111,11 +119,30 @@ describe("AdminElections", () => {
     expect(screen.queryByText("Captain Election")).not.toBeInTheDocument();
   });
 
+  it("renames the picked election and shows its new name", async () => {
+    renderPage();
+    await click("Rename Captain Election");
+    const field = await screen.findByLabelText("New name");
+    expect(field).toHaveValue("Captain Election");
+    expect(screen.getByRole("button", { name: "Save name" })).toBeDisabled();
+    fireEvent.change(field, { target: { value: " Team Captains " } });
+    await click("Save name");
+
+    expect(await screen.findByText("Team Captains")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(requests).toContain("patch /api/v1/election/ e1");
+    expect(toast.success).toHaveBeenCalledWith("Renamed to Team Captains");
+  });
+
   it("deletes the picked election once the admin confirms", async () => {
     renderPage();
     await click("Delete Executive Election");
     expect(await screen.findByRole("alertdialog")).toHaveTextContent(
-      "Are you sure you want to delete Executive Election? This cannot be undone!",
+      "Are you sure you want to delete Executive Election? This cannot be undone!" +
+        "People are voting in it now. Its votes, results, positions, contestants, dates and " +
+        "voter list will be deleted too. Its organization is kept.",
     );
     await answer("Delete election");
 

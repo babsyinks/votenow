@@ -9,6 +9,9 @@ export interface BallotContestant {
   picture: string;
 }
 
+/** A contestant together with what they stand for. */
+export type StandingContestant = BallotContestant & { position: string };
+
 /** One position on the ballot and the people standing for it. */
 export interface BallotPosition {
   position: string;
@@ -23,8 +26,10 @@ export interface Election {
   url?: string;
   startDate?: string;
   endDate?: string;
-  /** Positions in the order voters see them. */
+  /** Positions with contestants, in the order voters see them. */
   ballot: BallotPosition[];
+  /** Every position in that order, including those without contestants. */
+  positions: string[];
   votedCount: number;
   /** How many people are on the voter list. Missing when everyone can vote. */
   voterCount?: number;

@@ -23,6 +23,7 @@ export const createElection = (
   status: "not-scheduled",
   url: "https://vote.example/short123",
   ballot: [],
+  positions: overrides.ballot?.map(({ position }) => position) ?? [],
   votedCount: 0,
   ...overrides,
 });
@@ -37,6 +38,7 @@ export const createElectionResponse = (
   startDate: null,
   endDate: null,
   ballot: [],
+  positions: [],
   votedCount: 0,
   ...overrides,
 });

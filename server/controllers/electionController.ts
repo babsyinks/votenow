@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 
+import { getAuthorizedElectionId, requireText } from "../helpers/requestData";
 import type { UserAttributesWithRoles } from "../models/user";
 import { electionManagementService, electionService } from "../services";
 import generateCustomError from "../utils/generateCustomError";
@@ -8,10 +9,6 @@ import generateCustomError from "../utils/generateCustomError";
 export interface AuthenticatedRequest extends Request {
   user: UserAttributesWithRoles;
 }
-
-const isListOfNames = (value: unknown): value is string[] =>
-  Array.isArray(value) &&
-  value.every((name) => typeof name === "string" && name.trim() !== "");
 
 /**
  * Handles uploading and creating a new contestant record.
@@ -156,23 +153,20 @@ export const getElections = async (
 };
 
 /**
- * Saves the order in which voters see an election's positions.
+ * Renames an election.
  */
-export const setPositionOrder = async (
+export const renameElection = async (
   req: Request,
   res: Response,
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const { positions } = req.body as { positions?: unknown };
-    if (!req.electionId) {
-      return generateCustomError("An election is required", 400);
-    }
-    if (!isListOfNames(positions)) {
-      return generateCustomError("A list of position names is required", 400);
-    }
-    await electionService.setPositionOrder(req.electionId, positions);
-    res.json({ message: "success" });
+    const { name } = req.body as { name?: unknown };
+    const election = await electionService.renameElection(
+      getAuthorizedElectionId(req),
+      requireText(name, "An election name is required"),
+    );
+    res.json(election);
   } catch (error) {
     next(error);
   }
@@ -216,10 +210,8 @@ export const deleteElection = async (
 ): Promise<void> => {
   try {
     // Without an election there must be nothing to delete, rather than everything.
-    if (!req.electionId) {
-      return generateCustomError("An election is required", 400);
-    }
-    if (!(await electionManagementService.deleteElection(req.electionId))) {
+    const electionId = getAuthorizedElectionId(req);
+    if (!(await electionManagementService.deleteElection(electionId))) {
       generateCustomError("Election not found", 404);
     }
     res.json({ message: "success" });
@@ -233,7 +225,7 @@ export default {
   getElectionDetails,
   createElection,
   getElections,
-  setPositionOrder,
+  renameElection,
   castVote,
   deleteElection,
 };

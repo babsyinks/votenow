@@ -22,6 +22,7 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const triggerRequest = vi.fn();
 const onChange = vi.fn();
+const onBack = vi.fn();
 const president = {
   position: "President",
   contestants: [createContestant("Ada")],
@@ -41,7 +42,7 @@ const renderDetail = (
     <ElectionDetail
       election={createElection(overrides)}
       onChange={onChange}
-      onBack={vi.fn()}
+      onBack={onBack}
     />,
   );
 };
@@ -54,10 +55,21 @@ const openStep = (name: RegExp) =>
     ),
   );
 
+const click = (name: string) =>
+  fireEvent.click(screen.getByRole("button", { name }));
+
+/** Presses a button in the dialog that asks before something is deleted. */
+const answer = async (name: string) =>
+  fireEvent.click(
+    within(await screen.findByRole("alertdialog")).getByRole("button", {
+      name,
+    }),
+  );
+
 const listedPositions = () =>
   within(screen.getByRole("list", { name: "Positions" }))
     .getAllByRole("listitem")
-    .map(({ textContent }) => textContent?.replace("Has contestants", ""));
+    .map(({ textContent }) => textContent?.replace("1 contestant", ""));
 
 describe("ElectionDetail", () => {
   beforeEach(() => {
@@ -114,9 +126,6 @@ describe("ElectionDetail", () => {
     expect(screen.getByText("3 of 4 steps done")).toBeInTheDocument();
 
     openStep(/Positions/);
-    expect(
-      screen.queryByRole("button", { name: "Remove President" }),
-    ).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Add Treasurer" }));
     expect(screen.getByText("2 of 4 steps done")).toBeInTheDocument();
 
@@ -174,6 +183,131 @@ describe("ElectionDetail", () => {
     expect(triggerRequest).toHaveBeenCalledTimes(1);
   });
 
+  it("renames a position with contestants, but asks to remove them before deleting it", async () => {
+    renderDetail({ ballot: [president] });
+    openStep(/Positions/);
+    click("Delete President");
+    expect(await screen.findByRole("alertdialog")).toHaveTextContent(
+      "Remove all contestants for this position first",
+    );
+    await answer("Got it");
+    expect(triggerRequest).not.toHaveBeenCalled();
+
+    click("Rename President");
+    fireEvent.change(screen.getByLabelText("New name for President"), {
+      target: { value: "Chairperson" },
+    });
+    click("Save name");
+    await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
+    expect(triggerRequest).toHaveBeenCalledWith({
+      params: {
+        method: "PATCH",
+        url: "/api/v1/election/positions",
+        data: {
+          electionId: "election-1",
+          position: "President",
+          name: "Chairperson",
+        },
+      },
+    });
+  });
+
+  it("deletes a position without contestants once the manager confirms", async () => {
+    renderDetail({ ballot: [president], positions: ["President", "Bursar"] });
+    openStep(/Positions/);
+    click("Delete Bursar");
+    await answer("Delete position");
+    await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
+    expect(triggerRequest).toHaveBeenCalledWith({
+      params: {
+        method: "DELETE",
+        url: "/api/v1/election/positions",
+        data: { electionId: "election-1", position: "Bursar" },
+      },
+    });
+    expect(listedPositions()).toEqual(["President"]);
+  });
+
+  it("edits a contestant, keeping their position and picture", async () => {
+    renderDetail({ ballot: [president] });
+    openStep(/Contestants/);
+    click("Edit Ada Obi");
+    const dialog = await screen.findByRole("dialog", { name: "Edit Ada Obi" });
+    expect(within(dialog).getByLabelText("Surname")).toHaveValue("Obi");
+    fireEvent.change(within(dialog).getByLabelText("First name"), {
+      target: { value: " Adaeze " },
+    });
+    click("Save changes");
+
+    await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
+    const { params } = triggerRequest.mock.lastCall?.[0] ?? {};
+    expect(params).toMatchObject({
+      method: "PATCH",
+      url: "/api/v1/election/contestants/contestant-Ada?electionId=election-1",
+    });
+    expect(Object.fromEntries(params.data)).toEqual({
+      firstName: "Adaeze",
+      surname: "Obi",
+      manifesto: "Better meals",
+      post: "President",
+      election_id: "election-1",
+    });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("deletes a contestant once the manager confirms", async () => {
+    renderDetail({ ballot: [president] });
+    openStep(/Contestants/);
+    click("Delete Ada Obi");
+    await answer("Delete contestant");
+    await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
+    expect(triggerRequest).toHaveBeenCalledWith({
+      params: {
+        method: "DELETE",
+        url: "/api/v1/election/contestants/contestant-Ada",
+        data: { electionId: "election-1" },
+      },
+    });
+  });
+
+  it("renames the election", async () => {
+    renderDetail({});
+    click("Rename Student Union Election");
+    fireEvent.change(await screen.findByLabelText("New name"), {
+      target: { value: "Union Election" },
+    });
+    click("Save name");
+    await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
+    expect(triggerRequest).toHaveBeenCalledWith({
+      params: {
+        method: "PATCH",
+        url: "/api/v1/election/",
+        data: { electionId: "election-1", name: "Union Election" },
+      },
+    });
+  });
+
+  it("leaves the election once it is deleted, and stays when it can't be", async () => {
+    renderDetail({ ballot: [president] });
+    triggerRequest.mockResolvedValueOnce(null);
+    click("Delete Student Union Election");
+    expect(await screen.findByRole("alertdialog")).toHaveTextContent(
+      "Its organization is kept.",
+    );
+    await answer("Delete election");
+    await waitFor(() => expect(triggerRequest).toHaveBeenCalledTimes(1));
+    expect(onBack).not.toHaveBeenCalled();
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Delete Student Union Election" }),
+      ).toBeEnabled(),
+    );
+    click("Delete Student Union Election");
+    await answer("Delete election");
+    await waitFor(() => expect(onBack).toHaveBeenCalledTimes(1));
+  });
+
   it("asks for positions before contestants", () => {
     renderDetail({});
     openStep(/Contestants/);
@@ -195,6 +329,9 @@ describe("ElectionDetail", () => {
       screen.getByRole("region", { name: /^Ballot for/ }),
     ).toHaveTextContent("Ada Obi");
     expect(triggerRequest).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole("button", { name: /^(Edit|Delete) Ada Obi/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("ranks a concluded election's contestants by their votes", () => {

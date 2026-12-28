@@ -1,19 +1,20 @@
-import AdminFormDetails from "features/admin/components/AdminFormDetails";
+import ContestantStep from "features/admin/components/contestants/ContestantStep";
 import PositionsStep from "features/admin/components/setup/PositionsStep";
 import SetupSteps from "features/admin/components/setup/SetupSteps";
 import { useContestantForm } from "features/admin/hooks/useContestantForm";
 import { useElectionPositions } from "features/admin/hooks/useElectionPositions";
 import { useElectionSetup } from "features/admin/hooks/useElectionSetup";
 
-/** Lets admins choose or create an election, then add its positions and contestants. */
+/** Lets admins choose or create an election, then set up its positions and contestants. */
 export default function Admin() {
   const setup = useElectionSetup();
-  const electionPositions = useElectionPositions(setup.election);
-  const { positions, lockPosition } = electionPositions;
+  const { election, reloadElections } = setup;
+  const electionPositions = useElectionPositions(election, reloadElections);
+  const { positions } = electionPositions;
   const form = useContestantForm({
-    electionId: setup.election?.election_id,
+    electionId: election?.election_id,
     positions,
-    onAdded: lockPosition,
+    onSaved: reloadElections,
   });
 
   return (
@@ -25,7 +26,7 @@ export default function Admin() {
           label: "Positions",
           value:
             positions.length > 0 ? `${positions.length} added` : "None yet",
-          isReachable: Boolean(setup.election),
+          isReachable: Boolean(election),
           render: (navigation) => (
             <PositionsStep
               electionPositions={electionPositions}
@@ -34,11 +35,18 @@ export default function Admin() {
           ),
         },
         {
-          title: "Add a contestant",
+          title: form.original ? "Edit a contestant" : "Add a contestant",
           label: "Contestant",
           value: form.fullName || "New contestant",
           isReachable: positions.length > 0,
-          render: () => <AdminFormDetails form={form} />,
+          render: () =>
+            election && (
+              <ContestantStep
+                form={form}
+                election={election}
+                onDeleted={reloadElections}
+              />
+            ),
         },
       ]}
     />

@@ -1,7 +1,7 @@
+import DeleteDialog from "features/election-manager-dashboard/components/Dialogs/DeleteDialog";
 import { Trash2 } from "lucide-react";
 
-import DeleteDialog from "./DeleteDialog";
-import styles from "./ManagedElections.module.css";
+import styles from "../managed/Managed.module.css";
 import userStyles from "../users/AdminUsers.module.css";
 
 interface DeleteAllElectionsProps {
@@ -32,7 +32,7 @@ export default function DeleteAllElections({
           </button>
         }
         question="Are you sure you want to delete all elections? This cannot be undone!"
-        details="Every organization will lose its elections, with their votes, results, contestants, dates and voter lists. Users and organizations are kept."
+        details="Every organization will lose its elections, with their votes, results, positions, contestants, dates and voter lists. Users and organizations are kept."
         confirmLabel="Delete all elections"
         onConfirm={onDeleteAll}
       />

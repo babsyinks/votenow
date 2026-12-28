@@ -1,36 +1,45 @@
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
-import { Input } from "features/election-manager-dashboard/components/ui/Input";
-import { Label } from "features/election-manager-dashboard/components/ui/Label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "features/election-manager-dashboard/components/ui/Select";
-import { Textarea } from "features/election-manager-dashboard/components/ui/Textarea";
-import { useAxios } from "hooks/useAxios";
-import { UserPlus, X } from "lucide-react";
+import { isSamePosition } from "features/election-manager-dashboard/helpers/positionEditor";
+import { useChangeRequest } from "features/election-manager-dashboard/hooks/useChangeRequest";
+import type { StandingContestant } from "features/election-manager-dashboard/types/election.type";
+import { Save, UserPlus, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+
+import { ContestantFields } from "./ContestantFields";
+
+const CONTESTANTS_URL = "/api/v1/election/contestants";
 
 interface ContestantFormProps {
   electionId: string;
   positions: string[];
-  onContestantAdded: () => void;
+  /** The contestant to edit. Leave out to add new ones. */
+  contestant?: StandingContestant;
+  onSaved: () => void;
   onClose: () => void;
 }
 
-/** Adds contestants one after another. It clears after each one instead of closing. */
+/**
+ * Edits a contestant, or adds them one after another. It clears after each new one instead of
+ * closing.
+ */
 export const ContestantForm = ({
   electionId,
   positions,
-  onContestantAdded,
+  contestant,
+  onSaved,
   onClose,
 }: ContestantFormProps) => {
-  const [position, setPosition] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const { triggerRequest } = useAxios<{ contestant: unknown }>();
+  const [position, setPosition] = useState(
+    () =>
+      positions.find(
+        (name) => contestant && isSamePosition(name, contestant.position),
+      ) ?? "",
+  );
+  const { isSaving, send } = useChangeRequest(
+    contestant ? "Could not save contestant" : "Could not add contestant",
+  );
+  const SubmitIcon = contestant ? Save : UserPlus;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -48,24 +57,28 @@ export const ContestantForm = ({
     data.set("post", position);
     data.set("election_id", electionId);
 
-    setIsSubmitting(true);
-    const response = await triggerRequest({
-      params: {
-        method: "POST",
-        url: `/api/v1/election/contestants?electionId=${encodeURIComponent(electionId)}`,
-        data,
+    const path = contestant ? `/${contestant.contestant_id}` : "";
+    const saved = await send(
+      {
+        params: {
+          method: contestant ? "PATCH" : "POST",
+          url: `${CONTESTANTS_URL}${path}?electionId=${encodeURIComponent(electionId)}`,
+          data,
+        },
+        useDefaultJsonHeader: false,
       },
-      useDefaultJsonHeader: false,
-    });
-    setIsSubmitting(false);
-    if (!response) {
-      toast.error("Could not add contestant");
+      contestant
+        ? "Contestant saved successfully!"
+        : "Contestant added successfully!",
+    );
+    if (!saved) return;
+    onSaved();
+    if (contestant) {
+      onClose();
       return;
     }
-    toast.success("Contestant added successfully!");
     form.reset();
     setPosition("");
-    onContestantAdded();
   };
 
   return (
@@ -73,45 +86,21 @@ export const ContestantForm = ({
       onSubmit={handleSubmit}
       className="grid gap-4 rounded-2xl bg-blue-50 p-5 lg:grid-cols-2"
     >
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="firstName">First name</Label>
-        <Input id="firstName" name="firstName" required />
-      </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="surname">Surname</Label>
-        <Input id="surname" name="surname" required />
-      </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="position">Position</Label>
-        <Select value={position} onValueChange={setPosition}>
-          <SelectTrigger id="position">
-            <SelectValue placeholder="Select a position" />
-          </SelectTrigger>
-          <SelectContent>
-            {positions.map((name) => (
-              <SelectItem key={name} value={name}>
-                {name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="picture">Picture (optional)</Label>
-        <Input id="picture" name="picture" type="file" accept="image/*" />
-      </div>
-      <div className="flex flex-col gap-2 lg:col-span-2">
-        <Label htmlFor="manifesto">Manifesto (optional)</Label>
-        <Textarea id="manifesto" name="manifesto" rows={4} />
-      </div>
+      <ContestantFields
+        positions={positions}
+        position={position}
+        onPositionChange={setPosition}
+        contestant={contestant}
+      />
       <div className="flex flex-wrap gap-3 lg:col-span-2">
-        <Button type="submit" disabled={isSubmitting}>
-          <UserPlus aria-hidden="true" />
-          {isSubmitting ? "Adding..." : "Add contestant"}
+        <Button type="submit" disabled={isSaving}>
+          <SubmitIcon aria-hidden="true" />
+          {isSaving && (contestant ? "Saving..." : "Adding...")}
+          {!isSaving && (contestant ? "Save changes" : "Add contestant")}
         </Button>
         <Button type="button" variant="outline" onClick={onClose}>
           <X aria-hidden="true" />
-          Close
+          {contestant ? "Cancel" : "Close"}
         </Button>
       </div>
     </form>

@@ -14,6 +14,7 @@ import type { ElectionDetails } from "../helpers/electionHelpers";
 import { toElectionOverview } from "../helpers/electionOverview";
 import type { ElectionOverview } from "../helpers/electionOverview";
 import { getElectionStatus, VOTING_REFUSALS } from "../helpers/electionStatus";
+import { failIfTaken } from "../helpers/failIfTaken";
 import type {
   ContestantsAttributes,
   ContestantsCreationAttributes,
@@ -40,6 +41,15 @@ export const createElectionService = ({
   return {
     async createElection(data: ElectionCreationAttributes): Promise<Election> {
       return ElectionModel.create(data);
+    },
+
+    /** Renames an election. Its voting link stays the same. */
+    async renameElection(electionId: string, name: string): Promise<Election> {
+      const election = await ElectionModel.findByPk(electionId);
+      if (!election) return generateCustomError("Election not found", 404);
+      return election
+        .update({ name })
+        .catch(failIfTaken("slug", "Another election already uses this name"));
     },
 
     /**
@@ -122,28 +132,6 @@ export const createElectionService = ({
         votes,
         positionOrder: election?.position_order,
       });
-    },
-
-    /**
-     * Saves the order in which voters see an election's positions. It may name positions that have
-     * no contestants yet. The order can't change under people who are voting.
-     */
-    async setPositionOrder(
-      electionId: string,
-      positions: string[],
-    ): Promise<void> {
-      const timer = await timerService.findTimerByElectionId(electionId);
-      if (getElectionStatus(timer) === "active_election_live") {
-        generateCustomError(
-          "Positions can't be changed while voting is open",
-          403,
-        );
-      }
-      const [savedCount] = await ElectionModel.update(
-        { position_order: positions },
-        { where: { election_id: electionId } },
-      );
-      if (savedCount === 0) generateCustomError("Election not found", 404);
     },
 
     /**

@@ -1,8 +1,22 @@
+import type { BallotPosition } from "features/election-manager-dashboard/types/election.type";
+
 import { COMMON_POSITIONS } from "./commonPositions";
+
+/** A position that was renamed, or deleted when it has no new name. */
+export interface PositionChange {
+  position: string;
+  newName?: string;
+}
+
+/** Called with the new list, and with the change unless a position was only added or moved. */
+export type OnPositionsChange = (
+  positions: string[],
+  change?: PositionChange,
+) => void;
 
 interface PositionEditorOptions {
   positions: string[];
-  onChange: (positions: string[]) => void;
+  onChange: OnPositionsChange;
   /** Called with what is wrong when a name can't be used. */
   onProblem: (message: string) => void;
 }
@@ -17,6 +31,10 @@ export interface MoveControls {
 /** Ignores case, because "President" and "president" are one position on the ballot. */
 export const isSamePosition = (position: string, other: string) =>
   position.toLowerCase() === other.toLowerCase();
+
+export const countContestants = (ballot: BallotPosition[], position: string) =>
+  ballot.find((entry) => isSamePosition(entry.position, position))?.contestants
+    .length ?? 0;
 
 const isListed = (name: string, positions: string[]) =>
   positions.some((position) => isSamePosition(position, name));
@@ -52,10 +70,15 @@ export const createPositionEditor = ({
     },
     rename: (position: string, name: string) => {
       if (!isValid(name, withoutPosition(position))) return false;
-      onChange(positions.map((other) => (other === position ? name : other)));
+      if (name === position) return true;
+      onChange(
+        positions.map((other) => (other === position ? name : other)),
+        { position, newName: name },
+      );
       return true;
     },
-    remove: (position: string) => onChange(withoutPosition(position)),
+    remove: (position: string) =>
+      onChange(withoutPosition(position), { position }),
     /**
      * Moves a position one place, unless it is already at that end of the list. Returns where it is
      * then, for telling screen readers.

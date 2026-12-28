@@ -18,6 +18,7 @@ export interface ElectionResponse {
   startDate: string | null;
   endDate: string | null;
   ballot: BallotPosition[];
+  positions: string[];
   votedCount: number;
   voterCount?: number;
 }
@@ -40,6 +41,7 @@ const toElection = (election: ElectionResponse): Election => ({
   startDate: election.startDate ?? undefined,
   endDate: election.endDate ?? undefined,
   ballot: election.ballot,
+  positions: election.positions,
   votedCount: election.votedCount,
   voterCount: election.voterCount,
 });

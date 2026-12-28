@@ -3,6 +3,7 @@ import { Op } from "sequelize";
 import { Election } from "../../models/election";
 import { Organization } from "../../models/organization";
 import { UserOrganization } from "../../models/userOrganization";
+import { Votes } from "../../models/votes";
 import { createOrganizationService } from "../../services/organizationService";
 
 jest.mock("../../models", () => ({
@@ -15,6 +16,7 @@ describe("organizationService", () => {
   let OrganizationModel: jest.Mocked<typeof Organization>;
   let UserOrganizationModel: jest.Mocked<typeof UserOrganization>;
   let ElectionModel: jest.Mocked<typeof Election>;
+  let VotesModel: jest.Mocked<typeof Votes>;
   let service: ReturnType<typeof createOrganizationService>;
 
   beforeEach(() => {
@@ -33,13 +35,19 @@ describe("organizationService", () => {
     } as unknown as jest.Mocked<typeof UserOrganization>;
 
     ElectionModel = {
+      findAll: jest.fn().mockResolvedValue([]),
       destroy: jest.fn(),
     } as unknown as jest.Mocked<typeof Election>;
+
+    VotesModel = {
+      destroy: jest.fn(),
+    } as unknown as jest.Mocked<typeof Votes>;
 
     service = createOrganizationService(
       OrganizationModel,
       UserOrganizationModel,
       ElectionModel,
+      VotesModel,
     );
 
     jest.clearAllMocks();
@@ -194,10 +202,8 @@ describe("organizationService", () => {
           .fn()
           .mockReturnValue({ organization_id: "123", name: "Updated Org" }),
       };
-      (OrganizationModel.update as jest.Mock).mockResolvedValue([
-        1,
-        [updatedOrg],
-      ]);
+      (OrganizationModel.update as jest.Mock).mockResolvedValue([1]);
+      (OrganizationModel.findByPk as jest.Mock).mockResolvedValue(updatedOrg);
 
       const result = await service.updateOrganization("123", {
         name: "Updated Org",
@@ -205,14 +211,14 @@ describe("organizationService", () => {
 
       expect(OrganizationModel.update).toHaveBeenCalledWith(
         { name: "Updated Org" },
-        { where: { organization_id: "123" }, returning: true },
+        { where: { organization_id: "123" } },
       );
 
       expect(result).toEqual({ organization_id: "123", name: "Updated Org" });
     });
 
     it("returns null if no organization updated", async () => {
-      (OrganizationModel.update as jest.Mock).mockResolvedValue([0, []]);
+      (OrganizationModel.update as jest.Mock).mockResolvedValue([0]);
 
       const result = await service.updateOrganization("999", {
         name: "Nothing",
@@ -223,12 +229,25 @@ describe("organizationService", () => {
   });
 
   describe("deleteOrganization", () => {
-    it("deletes elections, user orgs, and organization", async () => {
+    it("deletes votes, elections, user orgs, and organization", async () => {
+      (ElectionModel.findAll as jest.Mock).mockResolvedValue([
+        { election_id: "e1" },
+        { election_id: "e2" },
+      ]);
       (ElectionModel.destroy as jest.Mock).mockResolvedValue(1);
       (UserOrganizationModel.destroy as jest.Mock).mockResolvedValue(1);
       (OrganizationModel.destroy as jest.Mock).mockResolvedValue(1);
 
       const result = await service.deleteOrganization("org-123");
+
+      // The database doesn't link votes to elections, so it would keep them.
+      expect(ElectionModel.findAll).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { organization_id: "org-123" } }),
+      );
+      expect(VotesModel.destroy).toHaveBeenCalledWith({
+        where: { election_id: ["e1", "e2"] },
+        transaction: {},
+      });
 
       expect(ElectionModel.destroy).toHaveBeenCalledWith({
         where: { organization_id: "org-123" },

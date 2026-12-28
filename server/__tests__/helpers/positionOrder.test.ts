@@ -1,4 +1,7 @@
-import { sortByPositionOrder } from "../../helpers/positionOrder";
+import {
+  listPositions,
+  sortByPositionOrder,
+} from "../../helpers/positionOrder";
 
 const toBallot = (...positions: string[]) =>
   positions.map((position) => ({ position }));
@@ -27,5 +30,20 @@ describe("sortByPositionOrder", () => {
     expect(sortByPositionOrder(ballot, ["Treasurer"])).toEqual(
       toBallot("treasurer", "President", "General Secretary"),
     );
+  });
+});
+
+describe("listPositions", () => {
+  it("lists only the ballot's positions when no order was saved", () => {
+    expect(listPositions(toBallot("President", "Treasurer"), null)).toEqual([
+      "President",
+      "Treasurer",
+    ]);
+  });
+
+  it("includes saved positions without contestants, and lists none twice", () => {
+    expect(
+      listPositions(toBallot("president", "Chair"), ["Librarian", "President"]),
+    ).toEqual(["Librarian", "President", "Chair"]);
   });
 });

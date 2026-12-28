@@ -181,10 +181,16 @@ textarea.input {
   overflow-wrap: anywhere;
 }
 
-.subtitle {
+.subtitle,
+.editing {
   margin: 0 0 8px;
   font-size: 1rem;
   font-weight: 700;
+}
+
+/* It takes focus when editing starts, but it isn't something to press. */
+.editing:focus {
+  outline: none;
 }
 
 .rows {

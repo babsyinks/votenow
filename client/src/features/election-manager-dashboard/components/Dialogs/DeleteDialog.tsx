@@ -10,20 +10,17 @@ import {
   AlertDialogTrigger,
 } from "features/election-manager-dashboard/components/ui/AlertDialog";
 import { buttonVariants } from "features/election-manager-dashboard/components/ui/Button";
-import { Trash2, X } from "lucide-react";
+import type { DeletionWarning } from "features/election-manager-dashboard/helpers/deletionWarnings";
+import { Check, Trash2, X } from "lucide-react";
 import type { ReactNode } from "react";
 
-interface DeleteDialogProps {
+interface DeleteDialogProps extends DeletionWarning {
   /** The button that opens the dialog. */
   trigger: ReactNode;
-  question: string;
-  /** What will be lost. */
-  details: string;
-  confirmLabel: string;
   onConfirm: () => void;
 }
 
-/** Asks before deleting something for good. */
+/** Asks before deleting something for good, or says why it can't be deleted yet. */
 export default function DeleteDialog({
   trigger,
   question,
@@ -31,26 +28,30 @@ export default function DeleteDialog({
   confirmLabel,
   onConfirm,
 }: DeleteDialogProps) {
+  const CancelIcon = confirmLabel ? X : Check;
+
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
-      <AlertDialogContent>
+      <AlertDialogContent className="dash">
         <AlertDialogHeader>
           <AlertDialogTitle>{question}</AlertDialogTitle>
           <AlertDialogDescription>{details}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>
-            <X aria-hidden="true" />
-            Cancel
+            <CancelIcon aria-hidden="true" />
+            {confirmLabel ? "Cancel" : "Got it"}
           </AlertDialogCancel>
-          <AlertDialogAction
-            className={buttonVariants({ variant: "destructive" })}
-            onClick={onConfirm}
-          >
-            <Trash2 aria-hidden="true" />
-            {confirmLabel}
-          </AlertDialogAction>
+          {confirmLabel && (
+            <AlertDialogAction
+              className={buttonVariants({ variant: "destructive" })}
+              onClick={onConfirm}
+            >
+              <Trash2 aria-hidden="true" />
+              {confirmLabel}
+            </AlertDialogAction>
+          )}
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

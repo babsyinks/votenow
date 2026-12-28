@@ -1,6 +1,7 @@
 import { getAllContestantsElectionDetails } from "./electionHelpers";
 import { getElectionStatus } from "./electionStatus";
 import type { ElectionStatus } from "./electionStatus";
+import { listPositions } from "./positionOrder";
 import type { Contestants, ContestantsAttributes } from "../models/contestants";
 import type { Election, ElectionAttributes } from "../models/election";
 import type { Timer } from "../models/timer";
@@ -18,8 +19,10 @@ export interface ElectionOverview extends Omit<
   status: ElectionStatus;
   startDate: Date | null;
   endDate: Date | null;
-  /** Positions in the order voters see them. */
+  /** Positions with contestants, in the order voters see them. */
   ballot: BallotPosition[];
+  /** Every position in that order, including those without contestants. */
+  positions: string[];
   /** How many people have voted, not who they are or how they voted. */
   votedCount: number;
   /** How many people are on the voter list. Missing when everyone can vote. */
@@ -38,6 +41,14 @@ export const toElectionOverview = (
   const contestants = (election.get("Contestants") as Contestants[]).map(
     (contestant) => contestant.toJSON(),
   );
+  const ballot = getAllContestantsElectionDetails({
+    contestants,
+    votes: [],
+    positionOrder: election.position_order,
+  }).map(({ position, contestants: standing }) => ({
+    position,
+    contestants: standing.map(({ votes: _votes, ...contestant }) => contestant),
+  }));
 
   return {
     election_id,
@@ -49,16 +60,8 @@ export const toElectionOverview = (
     status: getElectionStatus(timer),
     startDate: timer?.startDate ?? null,
     endDate: timer?.endDate ?? null,
-    ballot: getAllContestantsElectionDetails({
-      contestants,
-      votes: [],
-      positionOrder: election.position_order,
-    }).map(({ position, contestants: standing }) => ({
-      position,
-      contestants: standing.map(
-        ({ votes: _votes, ...contestant }) => contestant,
-      ),
-    })),
+    ballot,
+    positions: listPositions(ballot, election.position_order),
     votedCount,
     // People can vote before the list is saved, or be taken off it after voting.
     voterCount: voterCount && Math.max(voterCount, votedCount),

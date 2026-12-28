@@ -8,7 +8,12 @@ import {
 } from "features/election-manager-dashboard/components/ui/Card";
 import { Input } from "features/election-manager-dashboard/components/ui/Input";
 import { Label } from "features/election-manager-dashboard/components/ui/Label";
-import { createPositionEditor } from "features/election-manager-dashboard/helpers/positionEditor";
+import {
+  countContestants,
+  createPositionEditor,
+  type OnPositionsChange,
+} from "features/election-manager-dashboard/helpers/positionEditor";
+import type { Election } from "features/election-manager-dashboard/types/election.type";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -17,14 +22,13 @@ import { PositionItem } from "./PositionItem";
 
 interface PositionsSectionProps {
   positions: string[];
-  /** Positions with contestants, which can no longer be renamed or removed. */
-  lockedPositions: string[];
-  onPositionsChange: (positions: string[]) => void;
+  ballot: Election["ballot"];
+  onPositionsChange: OnPositionsChange;
 }
 
 export const PositionsSection = ({
   positions,
-  lockedPositions,
+  ballot,
   onPositionsChange,
 }: PositionsSectionProps) => {
   const [newPosition, setNewPosition] = useState("");
@@ -47,8 +51,8 @@ export const PositionsSection = ({
       <CardHeader>
         <CardTitle>Positions</CardTitle>
         <CardDescription>
-          What people can stand for, in the order voters see it. A position is
-          saved once it has a contestant.
+          What people can stand for, in the order voters see it. Voters only see
+          positions that have a contestant.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
@@ -58,9 +62,9 @@ export const PositionsSection = ({
               <PositionItem
                 key={position}
                 position={position}
-                isLocked={lockedPositions.includes(position)}
+                contestantCount={countContestants(ballot, position)}
                 onRename={(name) => editor.rename(position, name)}
-                onRemove={() => editor.remove(position)}
+                onDelete={() => editor.remove(position)}
                 isFirst={index === 0}
                 isLast={index === positions.length - 1}
                 onMove={(step) => setAnnouncement(editor.move(position, step))}

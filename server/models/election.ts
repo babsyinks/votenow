@@ -68,6 +68,7 @@ export class Election
         indexes: [{ fields: ["organization_id"] }],
         hooks: {
           beforeCreate: electionHooks.beforeCreate,
+          beforeUpdate: electionHooks.beforeUpdate,
           afterCreate: electionHooks.afterCreate,
         },
       },

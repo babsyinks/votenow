@@ -33,6 +33,12 @@ export const ElectionManagerDashboardContent = ({
     setSelectedId(created.id);
   };
 
+  const handleOrganizationChange = () => {
+    // A new name can change which organization comes first, so keep this one open.
+    setSelectedId(organization?.id);
+    void reload();
+  };
+
   return (
     <ElectionManagerDashboardLayout
       sidebar={
@@ -49,6 +55,7 @@ export const ElectionManagerDashboardContent = ({
         <OrganizationWorkspace
           key={organization.id}
           organization={organization}
+          onOrganizationChange={handleOrganizationChange}
         />
       )}
       {!organizations && (

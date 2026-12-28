@@ -44,7 +44,8 @@ describe("AdminLayout", () => {
     ).toEqual([
       ["Admin dashboard", "/admin"],
       ["Manage users", "/admin/users"],
-      ["Delete elections", "/admin/elections"],
+      ["Manage organizations", "/admin/organizations"],
+      ["Manage elections", "/admin/elections"],
       ["Voting page", "/vote"],
       ["Election schedule", "/time"],
       ["Home page", "/"],

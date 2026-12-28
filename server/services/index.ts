@@ -16,9 +16,11 @@ import createContestantsService from "./contestantsService";
 import createTimerService from "./timerService";
 import createCodeService from "./codeService";
 import createUserService from "./userService";
+import createBallotService from "./ballotService";
 import createElectionService from "./electionService";
 import createElectionManagementService from "./electionManagementService";
 import createElectionVotersService from "./electionVotersService";
+import createOrganizationManagementService from "./organizationManagementService";
 import createOrganizationService from "./organizationService";
 import createDashboardService from "./dashboardService";
 import createUserManagementService from "./userManagementService";
@@ -36,6 +38,11 @@ export const electionService = createElectionService({
   timerService,
   ElectionModel: Election,
 });
+export const ballotService = createBallotService({
+  ElectionModel: Election,
+  ContestantsModel: Contestants,
+  VotesModel: Votes,
+});
 export const electionManagementService = createElectionManagementService({
   ElectionModel: Election,
   OrganizationModel: Organization,
@@ -46,7 +53,14 @@ export const organizationService = createOrganizationService(
   Organization,
   UserOrganization,
   Election,
+  Votes,
 );
+export const organizationManagementService =
+  createOrganizationManagementService({
+    OrganizationModel: Organization,
+    ElectionModel: Election,
+    TimerModel: Timer,
+  });
 export const dashboardService = createDashboardService({
   electionVotersService,
   ElectionModel: Election,
@@ -74,8 +88,10 @@ export default {
   userService,
   electionVotersService,
   electionService,
+  ballotService,
   electionManagementService,
   organizationService,
+  organizationManagementService,
   dashboardService,
   userManagementService,
   authService,

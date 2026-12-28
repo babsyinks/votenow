@@ -4,6 +4,7 @@ import AdminLayout from "@/layout/AdminLayout";
 import AuthenticatedPageLayout from "@/layout/AuthenticatedPageLayout";
 import Admin from "@/pages/Admin";
 import AdminElections from "@/pages/AdminElections";
+import AdminOrganizations from "@/pages/AdminOrganizations";
 import AdminUsers from "@/pages/AdminUsers";
 import ElectionManagerDashboard from "@/pages/ElectionManagerDashboard";
 import ElectionTimerSettings from "@/pages/ElectionTimerSettings";
@@ -40,6 +41,7 @@ export default function AppRoutes() {
       <Route element={<AdminLayout />}>
         <Route path="/admin" element={<Admin />} />
         <Route path="/admin/elections" element={<AdminElections />} />
+        <Route path="/admin/organizations" element={<AdminOrganizations />} />
         <Route path="/admin/users" element={<AdminUsers />} />
         <Route path="/time" element={<ElectionTimerSettings />} />
       </Route>

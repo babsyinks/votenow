@@ -20,16 +20,15 @@ describe("createPositionEditor", () => {
       "Librarian",
     ]);
     expect(editor.rename("Time Keeper", "Timekeeper")).toBe(true);
-    expect(editor.onChange).toHaveBeenLastCalledWith([
-      "President",
-      "Timekeeper",
-      "Treasurer",
-    ]);
+    expect(editor.onChange).toHaveBeenLastCalledWith(
+      ["President", "Timekeeper", "Treasurer"],
+      { position: "Time Keeper", newName: "Timekeeper" },
+    );
     editor.remove("Time Keeper");
-    expect(editor.onChange).toHaveBeenLastCalledWith([
-      "President",
-      "Treasurer",
-    ]);
+    expect(editor.onChange).toHaveBeenLastCalledWith(
+      ["President", "Treasurer"],
+      { position: "Time Keeper" },
+    );
     expect(editor.onProblem).not.toHaveBeenCalled();
   });
 
@@ -50,7 +49,16 @@ describe("createPositionEditor", () => {
   it("lets a position's own capitalization be changed", () => {
     const editor = createEditor(["time keeper"]);
     expect(editor.rename("time keeper", "Time Keeper")).toBe(true);
-    expect(editor.onChange).toHaveBeenCalledWith(["Time Keeper"]);
+    expect(editor.onChange).toHaveBeenCalledWith(["Time Keeper"], {
+      position: "time keeper",
+      newName: "Time Keeper",
+    });
+  });
+
+  it("changes nothing when a position keeps its name", () => {
+    const editor = createEditor(["Treasurer"]);
+    expect(editor.rename("Treasurer", "Treasurer")).toBe(true);
+    expect(editor.onChange).not.toHaveBeenCalled();
   });
 
   it("moves a position one place at a time, and no further than the ends", () => {

@@ -13,6 +13,12 @@ export const VOTING_REFUSALS: Partial<Record<ElectionStatus, string>> = {
   active_election_ended: "Voting has closed",
 };
 
+/** Why contestants can't be edited or deleted, for every status in which they can't. */
+export const CONTESTANT_LOCKS: Partial<Record<ElectionStatus, string>> = {
+  active_election_live: "Contestants can't be changed while voting is open",
+  active_election_ended: "Contestants can't be changed once voting has closed",
+};
+
 /**
  * Derives an election's current status from its timer. An election without a usable schedule is
  * "inActive".

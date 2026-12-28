@@ -5,6 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from "features/election-manager-dashboard/components/ui/Card";
+import { countContestants } from "features/election-manager-dashboard/helpers/positionEditor";
 import type { Election } from "features/election-manager-dashboard/types/election.type";
 import { Clock, Plus, UserPlus } from "lucide-react";
 import { useState } from "react";
@@ -16,7 +17,8 @@ interface ContestantsSectionProps {
   electionId: string;
   positions: string[];
   ballot: Election["ballot"];
-  onContestantAdded: () => void;
+  /** Called after a contestant is added, edited or deleted. */
+  onChange: () => void;
   onAddPositions: () => void;
 }
 
@@ -24,12 +26,12 @@ export const ContestantsSection = ({
   electionId,
   positions,
   ballot,
-  onContestantAdded,
+  onChange,
   onAddPositions,
 }: ContestantsSectionProps) => {
   const [isFormOpen, setIsFormOpen] = useState(ballot.length === 0);
   const emptyPositions = positions.filter(
-    (position) => !ballot.some((entry) => entry.position === position),
+    (position) => countContestants(ballot, position) === 0,
   );
 
   if (positions.length === 0) {
@@ -62,12 +64,19 @@ export const ContestantsSection = ({
           <ContestantForm
             electionId={electionId}
             positions={positions}
-            onContestantAdded={onContestantAdded}
+            onSaved={onChange}
             onClose={() => setIsFormOpen(false)}
           />
         </CardContent>
       )}
-      {ballot.length > 0 && <ContestantsTable ballot={ballot} />}
+      {ballot.length > 0 && (
+        <ContestantsTable
+          electionId={electionId}
+          positions={positions}
+          ballot={ballot}
+          onChange={onChange}
+        />
+      )}
       {emptyPositions.length > 0 && (
         <p className="flex items-start gap-2.5 border-t bg-amber-50 px-6 py-4 text-[15px] text-amber-900">
           <Clock className="mt-0.5 size-[18px] shrink-0" aria-hidden="true" />

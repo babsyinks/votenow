@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import AdminFormDetails from "features/admin/components/AdminFormDetails";
 import type { ContestantForm } from "features/admin/hooks/useContestantForm";
+import { createContestant } from "features/election-manager-dashboard/__tests__/testData";
 import { vi } from "vitest";
 
 const renderForm = (changes: Partial<ContestantForm> = {}) => {
@@ -14,11 +15,15 @@ const renderForm = (changes: Partial<ContestantForm> = {}) => {
     },
     positions: ["President", "Time Keeper"],
     fullName: "Ada Obi",
+    original: null,
     isComplete: false,
     isSaving: false,
     errorMessage: undefined,
     successMessage: "",
+    clearSuccess: vi.fn(),
     change: vi.fn(),
+    edit: vi.fn(),
+    stopEditing: vi.fn(),
     submit: vi.fn(),
     ...changes,
   };
@@ -53,6 +58,20 @@ describe("AdminFormDetails", () => {
     const { submit } = renderForm({ isComplete: true });
     fireEvent.click(screen.getByRole("button", { name: "Add contestant" }));
     expect(submit).toHaveBeenCalledTimes(1);
+  });
+
+  it("says who is being edited, and stops editing on Cancel", () => {
+    const { stopEditing } = renderForm({
+      original: { ...createContestant("Ada"), position: "President" },
+    });
+    expect(
+      screen.getByRole("heading", { name: "Editing Ada Obi" }),
+    ).toHaveFocus();
+    expect(
+      screen.getByRole("button", { name: "Save changes" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(stopEditing).toHaveBeenCalledTimes(1);
   });
 
   it("can't be changed or sent again while it is being saved", () => {

@@ -219,6 +219,84 @@ describe("ElectionManagerDashboard", () => {
     expect(screen.queryByText("Executive")).not.toBeInTheDocument();
   });
 
+  it("renames the open organization and keeps it open", async () => {
+    let name = "Union";
+    triggerRequest.mockImplementation(
+      async ({ params: { method, url, data } }) => {
+        if (method === "PATCH") name = data.name;
+        return url.startsWith("/api/v1/organization")
+          ? [
+              { organization_id: "o1", name },
+              { organization_id: "o2", name: "Youth Club" },
+            ]
+          : [];
+      },
+    );
+    renderPage({
+      response: {
+        user,
+        canManageElections: true,
+        canCreateOrganizations: true,
+      },
+    });
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Rename Union" }),
+    );
+    fireEvent.change(await screen.findByLabelText("New name"), {
+      target: { value: "Zoo Union" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save name" }));
+    // The sidebar lists every organization, but only the open one can be deleted.
+    expect(
+      await screen.findByLabelText("Delete Zoo Union"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("Delete Youth Club"),
+    ).not.toBeInTheDocument();
+    expect(triggerRequest).toHaveBeenCalledWith({
+      params: {
+        method: "PATCH",
+        url: "/api/v1/organization/organization/o1",
+        data: { name: "Zoo Union" },
+      },
+    });
+  });
+
+  it("opens another organization once the open one is deleted", async () => {
+    let organizations = [
+      { organization_id: "o1", name: "Union" },
+      { organization_id: "o2", name: "Youth Club" },
+    ];
+    triggerRequest.mockImplementation(async ({ params: { method, url } }) => {
+      if (method === "DELETE") organizations = organizations.slice(1);
+      if (url.startsWith("/api/v1/organization")) return [...organizations];
+      return url.endsWith("o1") ? [createElectionResponse()] : [];
+    });
+    renderPage({
+      response: {
+        user,
+        canManageElections: true,
+        canCreateOrganizations: true,
+      },
+    });
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Delete Union" }),
+    );
+    expect(await screen.findByRole("alertdialog")).toHaveTextContent(
+      "Its election will be deleted too",
+    );
+    fireEvent.click(screen.getByText("Delete organization"));
+    expect(
+      await screen.findByLabelText("Delete Youth Club"),
+    ).toBeInTheDocument();
+    expect(triggerRequest).toHaveBeenCalledWith({
+      params: {
+        method: "DELETE",
+        url: "/api/v1/organization/organization/o1",
+      },
+    });
+  });
+
   it("opens an election and goes back to the list", async () => {
     respondWith({
       organizations: [{ organization_id: "o1", name: "Union" }],

@@ -1,5 +1,10 @@
+import DeleteDialog from "features/election-manager-dashboard/components/Dialogs/DeleteDialog";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { Input } from "features/election-manager-dashboard/components/ui/Input";
+import {
+  describeContestantCount,
+  warnAboutPosition,
+} from "features/election-manager-dashboard/helpers/deletionWarnings";
 import type { MoveControls } from "features/election-manager-dashboard/helpers/positionEditor";
 import { Check, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -8,17 +13,17 @@ import { PositionMoveButtons } from "./PositionMoveButtons";
 
 interface PositionItemProps extends MoveControls {
   position: string;
-  isLocked: boolean;
+  contestantCount: number;
   /** Returns whether the new name was accepted. */
   onRename: (name: string) => boolean;
-  onRemove: () => void;
+  onDelete: () => void;
 }
 
 export const PositionItem = ({
   position,
-  isLocked,
+  contestantCount,
   onRename,
-  onRemove,
+  onDelete,
   ...moveControls
 }: PositionItemProps) => {
   const [draft, setDraft] = useState<string | null>(null);
@@ -54,30 +59,34 @@ export const PositionItem = ({
       <span className="order-first min-w-0 basis-full break-words px-2.5 pt-1.5 font-bold sm:order-none sm:flex-1 sm:basis-0 sm:p-0">
         {position}
       </span>
-      {isLocked ? (
-        <span className="shrink-0 pr-3 text-sm text-muted-foreground">
-          Has contestants
-        </span>
-      ) : (
-        <span className="flex shrink-0">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={`Rename ${position}`}
-            onClick={() => setDraft(position)}
-          >
-            <Pencil aria-hidden="true" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={`Remove ${position}`}
-            onClick={onRemove}
-          >
-            <Trash2 aria-hidden="true" />
-          </Button>
-        </span>
-      )}
+      <span className="flex shrink-0 items-center">
+        {contestantCount > 0 && (
+          <span className="pr-2 text-sm text-muted-foreground">
+            {describeContestantCount(contestantCount)}
+          </span>
+        )}
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={`Rename ${position}`}
+          onClick={() => setDraft(position)}
+        >
+          <Pencil aria-hidden="true" />
+        </Button>
+        <DeleteDialog
+          trigger={
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`Delete ${position}`}
+            >
+              <Trash2 aria-hidden="true" />
+            </Button>
+          }
+          {...warnAboutPosition(position, contestantCount)}
+          onConfirm={onDelete}
+        />
+      </span>
     </li>
   );
 };

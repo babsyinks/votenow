@@ -4,7 +4,7 @@ import { nanoid } from "nanoid";
 import slugify from "slugify";
 
 import electionHooks from "../../hooks/electionHooks";
-import type { ElectionAttributes } from "../../models/election";
+import type { Election, ElectionAttributes } from "../../models/election";
 import logger from "../../utils/logger";
 
 jest.mock("slugify");
@@ -60,6 +60,31 @@ describe("electionHooks", () => {
 
       expect(election.slug).toBe("custom-slug");
       expect(election.short_link).toBe("http://custom.link/xyz");
+    });
+  });
+
+  describe("beforeUpdate", () => {
+    const update = async (changedField: string) => {
+      const election = {
+        ...baseElectionConf,
+        slug: "old-name",
+        short_link: "http://client.test/abcd1234",
+        changed: (field: string) => field === changedField,
+      } as unknown as Election;
+      mockedSlugify.mockReturnValue("my-test-election");
+      await electionHooks.beforeUpdate(election);
+      return election;
+    };
+
+    test("matches the slug to a new name but keeps the short_link", async () => {
+      expect(await update("name")).toMatchObject({
+        slug: "my-test-election",
+        short_link: "http://client.test/abcd1234",
+      });
+    });
+
+    test("keeps the slug when something else changed", async () => {
+      expect((await update("mode")).slug).toBe("old-name");
     });
   });
 

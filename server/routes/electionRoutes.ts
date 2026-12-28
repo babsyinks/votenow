@@ -1,5 +1,6 @@
 import express, { Router } from "express";
 
+import * as ballotController from "../controllers/ballotController";
 import * as electionController from "../controllers/electionController";
 import * as voterController from "../controllers/voterController";
 import {
@@ -10,16 +11,28 @@ import { upload } from "../middleware/uploadMedia";
 import { uploadVoterFile } from "../middleware/uploadVoterFile";
 
 const router: Router = express.Router();
+const uploadPicture = upload.single("picture");
 router.use(express.json());
 
 router.post(
   "/contestants",
   checkAuthorizationStatus,
-  upload.single("picture"),
+  uploadPicture,
   electionController.addNewContestant,
 );
 
-router.post("/", checkAuthorizationStatus, electionController.createElection);
+// The form is only read after the check, so the election's id goes in the query.
+router
+  .route("/contestants/:contestantId")
+  .all(checkAuthorizationStatus)
+  .patch(uploadPicture, ballotController.updateContestant)
+  .delete(ballotController.deleteContestant);
+
+router
+  .route("/")
+  .all(checkAuthorizationStatus)
+  .post(electionController.createElection)
+  .patch(electionController.renameElection);
 
 router.get(
   "/organization/:organizationId",
@@ -27,10 +40,16 @@ router.get(
   electionController.getElections,
 );
 
+router
+  .route("/positions")
+  .all(checkAuthorizationStatus)
+  .patch(ballotController.renamePosition)
+  .delete(ballotController.deletePosition);
+
 router.put(
   "/positions/order",
   checkAuthorizationStatus,
-  electionController.setPositionOrder,
+  ballotController.setPositionOrder,
 );
 
 router.get("/short-link/:shortLink", electionController.getElectionByShortLink);

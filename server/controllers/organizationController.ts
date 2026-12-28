@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 
+import { requireText } from "../helpers/requestData";
 import type { Organization } from "../models/organization";
 import type { UserAttributesWithRoles } from "../models/user";
 import { ORGANIZATION_ROLES } from "../models/userOrganization";
@@ -156,7 +157,10 @@ export const updateOrganization = async (
 
     const org: Organization | null =
       await organizationService.updateOrganization(id, {
-        name,
+        name:
+          name === undefined
+            ? undefined
+            : requireText(name, "An organization name is required"),
         description,
       });
 
@@ -172,7 +176,7 @@ export const updateOrganization = async (
 };
 
 /**
- * Deletes an organization (and cascades to its elections).
+ * Deletes an organization with its elections and everything in them. This can't be undone.
  */
 export const deleteOrganization = async (
   req: Request<{ id: string }>,

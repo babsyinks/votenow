@@ -7,7 +7,9 @@ import {
   within,
 } from "@testing-library/react";
 import axios, { type InternalAxiosRequestConfig } from "axios";
+import type { SetupElection } from "features/admin/types/electionSetupTypes";
 import userAuthReducer from "features/auth/userAuthSlice";
+import { createContestant } from "features/election-manager-dashboard/__tests__/testData";
 import { Provider } from "react-redux";
 import { toast } from "sonner";
 import { vi } from "vitest";
@@ -20,24 +22,34 @@ const ORGANIZATIONS = [
   { organization_id: "o1", name: "Student Union" },
   { organization_id: "o2", name: "Chess Club" },
 ];
-const ELECTIONS = [
+const createElections = (): SetupElection[] => [
   {
     election_id: "e1",
     name: "Executive Council",
     status: "inActive",
-    ballot: [{ position: "president", contestants: [] }],
+    ballot: [{ position: "president", contestants: [createContestant("Ben")] }],
+    positions: ["president"],
   },
   {
     election_id: "e2",
     name: "Sports Captains",
-    status: "active_election_ended",
+    status: "active_preElectionCountdown",
     ballot: [],
+    positions: [],
   },
   {
     election_id: "e3",
     name: "Board",
     status: "active_election_live",
     ballot: [],
+    positions: [],
+  },
+  {
+    election_id: "e4",
+    name: "Past Council",
+    status: "active_election_ended",
+    ballot: [{ position: "Treasurer", contestants: [createContestant("Cyn")] }],
+    positions: ["Treasurer", "Librarian"],
   },
 ];
 
@@ -47,19 +59,82 @@ let requests: {
   params?: unknown;
   data?: unknown;
 }[];
-/** The message the server refuses every POST and PUT request with, if any. */
+/** The message the server refuses every change with, if any. */
 let refusal: string;
+let elections: SetupElection[];
 const originalAdapter = axios.defaults.adapter;
+
+/** Changes the stored elections the way the server would. */
+const change = (method = "", url: string, data: unknown) => {
+  if (data instanceof FormData) {
+    const { electionId, contestantId } =
+      /(?:contestants\/(?<contestantId>[^?]+))?\?electionId=(?<electionId>.+)/.exec(
+        url,
+      )?.groups ?? {};
+    const position = String(data.get("post"));
+    const contestant = {
+      ...createContestant(String(data.get("firstName"))),
+      ...(contestantId && { contestant_id: contestantId }),
+      surname: String(data.get("surname")),
+    };
+    elections = elections.map((election) =>
+      election.election_id === electionId
+        ? {
+            ...election,
+            ballot: [
+              ...withoutContestant(election, contestantId),
+              { position, contestants: [contestant] },
+            ],
+          }
+        : election,
+    );
+    return;
+  }
+  const { electionId, positions, position, name } = data as {
+    electionId: string;
+    positions?: string[];
+    position?: string;
+    name?: string;
+  };
+  elections = elections.map((election) => {
+    if (election.election_id !== electionId) return election;
+    if (positions) return { ...election, positions };
+    if (url.includes("/contestants/")) {
+      const ballot = withoutContestant(election, url.split("/").pop());
+      return { ...election, ballot };
+    }
+    if (method === "delete") {
+      const kept = election.positions.filter((item) => item !== position);
+      return { ...election, positions: kept };
+    }
+    const rename = (item: string) => (item === position ? String(name) : item);
+    return {
+      ...election,
+      positions: election.positions.map(rename),
+      ballot: election.ballot.map((entry) => ({
+        ...entry,
+        position: rename(entry.position),
+      })),
+    };
+  });
+};
+
+/** The ballot once a contestant is taken off it. Positions without contestants aren't on it. */
+const withoutContestant = ({ ballot }: SetupElection, id?: string) =>
+  ballot
+    .map(({ position, contestants }) => ({
+      position,
+      contestants: contestants.filter(
+        ({ contestant_id }) => contestant_id !== id,
+      ),
+    }))
+    .filter(({ contestants }) => contestants.length > 0);
 
 /** Stands in for the server. */
 const adapter = async (config: InternalAxiosRequestConfig) => {
   const { method, url = "", params, data } = config;
-  requests.push({
-    method,
-    url,
-    params,
-    data: typeof data === "string" ? JSON.parse(data) : data,
-  });
+  const body = typeof data === "string" ? JSON.parse(data) : data;
+  requests.push({ method, url, params, data: body });
   const reply = (status: number, body: unknown) => ({
     status,
     data: body,
@@ -75,16 +150,26 @@ const adapter = async (config: InternalAxiosRequestConfig) => {
   if (url.endsWith("/organization/admin")) {
     return reply(201, { organization_id: "o3", name: "Drama Society" });
   }
-  if (url.endsWith("/election/organization/o3")) return reply(200, []);
-  if (url.includes("/election/organization/")) return reply(200, ELECTIONS);
+  if (url.includes("/election/organization/")) return reply(200, elections);
   if (url.endsWith("/election/")) {
-    return reply(201, { election_id: "e4", name: "Treasurer Vote" });
+    const created = { election_id: "e5", name: "Treasurer Vote" };
+    elections = [{ ...created, status: "inActive", ballot: [], positions: [] }];
+    return reply(201, created);
   }
+  change(method, url, body);
   return reply(201, { message: "success" });
 };
 
 const click = async (name: string | RegExp) =>
   fireEvent.click(await screen.findByRole("button", { name }));
+
+/** Presses a button in the dialog that asks before something is deleted. */
+const answer = async (name: string) =>
+  fireEvent.click(
+    within(await screen.findByRole("alertdialog")).getByRole("button", {
+      name,
+    }),
+  );
 
 const type = (label: string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -136,6 +221,7 @@ describe("Admin", () => {
     vi.clearAllMocks();
     requests = [];
     refusal = "";
+    elections = createElections();
     axios.defaults.adapter = adapter as typeof axios.defaults.adapter;
     URL.createObjectURL = vi.fn(() => "blob:picture");
     URL.revokeObjectURL = vi.fn();
@@ -168,7 +254,7 @@ describe("Admin", () => {
     ).toHaveFocus();
   });
 
-  it("offers only elections that haven't started or have ended", async () => {
+  it("offers every election except those people are voting in", async () => {
     await chooseOrganization();
     expect(
       await screen.findByRole("button", {
@@ -176,7 +262,10 @@ describe("Admin", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /^Sports Captains\s*Concluded$/ }),
+      screen.getByRole("button", { name: /^Sports Captains\s*Not started$/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /^Past Council\s*Concluded$/ }),
     ).toBeInTheDocument();
     expect(screen.queryByText("Board")).not.toBeInTheDocument();
   });
@@ -191,7 +280,8 @@ describe("Admin", () => {
     await click("Add contestant");
 
     expect(await screen.findByText("Ada Obi was added.")).toBeInTheDocument();
-    const { url, data } = requests[requests.length - 1];
+    const { url, data } =
+      requests.find(({ data }) => data instanceof FormData) ?? {};
     expect(url).toBe("/api/v1/election/contestants?electionId=e1");
     expect(Object.fromEntries(data as FormData)).toEqual({
       surname: "Obi",
@@ -203,6 +293,9 @@ describe("Admin", () => {
     });
     expect(screen.getByLabelText("Surname")).toHaveValue("");
     expect(screen.getByText("Choose a picture")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: "Edit Ada Obi" }),
+    ).toBeInTheDocument();
   });
 
   it("asks for a position before contestants can be added", async () => {
@@ -229,12 +322,9 @@ describe("Admin", () => {
     ).toEqual(["Select a position", "Time Keeper", "Treasurer"]);
   });
 
-  it("renames and removes positions, except those with contestants", async () => {
+  it("renames positions, and deletes them once the admin confirms", async () => {
     await openPositions();
-    expect(listedPositions()).toEqual(["presidentHas contestants"]);
-    expect(
-      screen.queryByRole("button", { name: "Remove president" }),
-    ).not.toBeInTheDocument();
+    expect(listedPositions()).toEqual(["president1 contestant"]);
     expect(
       screen.queryByRole("button", { name: "Add President" }),
     ).not.toBeInTheDocument();
@@ -249,10 +339,129 @@ describe("Admin", () => {
     type("New name for Treasurer", "Bursar");
     await click("Save name");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    expect(listedPositions()).toEqual(["presidentHas contestants", "Bursar"]);
+    expect(listedPositions()).toEqual(["president1 contestant", "Bursar"]);
 
-    await click("Remove Bursar");
-    expect(listedPositions()).toEqual(["presidentHas contestants"]);
+    await click("Delete Bursar");
+    expect(await screen.findByRole("alertdialog")).toHaveAccessibleName(
+      "Are you sure you want to delete Bursar? This cannot be undone!",
+    );
+    await answer("Delete position");
+    expect(listedPositions()).toEqual(["president1 contestant"]);
+    await waitFor(() =>
+      expect(requests).toContainEqual(
+        expect.objectContaining({
+          method: "delete",
+          url: "/api/v1/election/positions",
+          data: { electionId: "e1", position: "Bursar" },
+        }),
+      ),
+    );
+  });
+
+  it("renames a position with contestants, but asks to remove them before deleting it", async () => {
+    await openPositions();
+    await click("Rename president");
+    type("New name for president", "Chairperson");
+    await click("Save name");
+    await waitFor(() =>
+      expect(listedPositions()).toEqual(["Chairperson1 contestant"]),
+    );
+    expect(requests).toContainEqual(
+      expect.objectContaining({
+        method: "patch",
+        url: "/api/v1/election/positions",
+        data: { electionId: "e1", position: "president", name: "Chairperson" },
+      }),
+    );
+
+    await click("Delete Chairperson");
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog).toHaveTextContent(
+      "Remove all contestants for this position first",
+    );
+    expect(
+      within(dialog).queryByRole("button", { name: "Delete position" }),
+    ).not.toBeInTheDocument();
+    await answer("Got it");
+    expect(listedPositions()).toEqual(["Chairperson1 contestant"]);
+  });
+
+  it("edits a contestant and keeps their picture unless another is chosen", async () => {
+    await openContestantForm();
+    type("Surname", "Unfinished");
+    await click("Edit Ben Obi");
+    expect(
+      screen.getByRole("heading", { name: "Editing Ben Obi" }),
+    ).toHaveFocus();
+    expect(screen.getByLabelText("Position")).toHaveValue("president");
+    type("First name", "Benjamin");
+    type("Position", "Vice President");
+    await click("Save changes");
+
+    expect(
+      await screen.findByText("Benjamin Obi was saved."),
+    ).toBeInTheDocument();
+    const { method, url, data } =
+      requests.find(({ data }) => data instanceof FormData) ?? {};
+    expect(method).toBe("patch");
+    expect(url).toBe(
+      "/api/v1/election/contestants/contestant-Ben?electionId=e1",
+    );
+    expect(Object.fromEntries(data as FormData)).toEqual({
+      surname: "Obi",
+      firstName: "Benjamin",
+      post: "Vice President",
+      manifesto: "Better meals",
+      election_id: "e1",
+    });
+    expect(
+      await screen.findByRole("button", { name: "Edit Benjamin Obi" }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Surname")).toHaveValue("Unfinished");
+  });
+
+  it("deletes a contestant once the admin confirms, and stops editing them", async () => {
+    await openPositions();
+    await click("Continue");
+    await click("Edit Ben Obi");
+    await click("Delete Ben Obi");
+    expect(await screen.findByRole("alertdialog")).toHaveTextContent(
+      "They will be taken off the ballot for president.",
+    );
+    await answer("Delete contestant");
+
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "Edit Ben Obi" }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(toast.success).toHaveBeenCalledWith("Ben Obi was deleted");
+    expect(requests).toContainEqual(
+      expect.objectContaining({
+        method: "delete",
+        url: "/api/v1/election/contestants/contestant-Ben",
+        data: { electionId: "e1" },
+      }),
+    );
+    expect(
+      screen.getByRole("heading", { name: "Add a contestant" }),
+    ).toBeInTheDocument();
+  });
+
+  it("does not let a concluded election's contestants be changed", async () => {
+    await openPositions(/^Past Council/);
+    expect(
+      screen.queryByRole("button", { name: "Rename Treasurer" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Delete Librarian" }),
+    ).toBeInTheDocument();
+    await click("Continue");
+    expect(screen.getByRole("button", { name: "Edit Cyn Obi" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Delete Cyn Obi" }),
+    ).toBeDisabled();
+    expect(screen.getByText(/Voting has closed/)).toBeInTheDocument();
   });
 
   it("reorders positions and saves each order in turn", async () => {
@@ -300,7 +509,7 @@ describe("Admin", () => {
     expect(listedPositions()).toEqual(["Treasurer", "President"]);
   });
 
-  it("locks a position once a contestant was added to it", async () => {
+  it("counts a contestant towards their position once they are added", async () => {
     await openContestantForm();
     fillContestantForm();
     await click("Add contestant");
@@ -308,9 +517,12 @@ describe("Admin", () => {
     expect(screen.getByLabelText("Position")).toHaveValue("");
 
     await click(/^Positions/);
-    expect(
-      screen.queryByRole("button", { name: "Rename Vice President" }),
-    ).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(listedPositions()).toEqual([
+        "president1 contestant",
+        "Vice President1 contestant",
+      ]),
+    );
   });
 
   it("keeps each election's positions apart", async () => {
@@ -344,12 +556,13 @@ describe("Admin", () => {
   });
 
   it("goes from a new organization to a new election to its contestants", async () => {
+    elections = [];
     await click("Create");
     type("Organization name", " Drama Society ");
     type("Election manager email", "manager@example.com");
     await click("Create organization");
     expect(
-      await screen.findByText(/No inactive or concluded elections/),
+      await screen.findByText(/No elections to set up/),
     ).toBeInTheDocument();
 
     type("New election name", "Treasurer Vote");

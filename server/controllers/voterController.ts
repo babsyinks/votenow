@@ -1,12 +1,9 @@
 import { Request, Response, NextFunction } from "express";
 
 import { readVoterFile } from "../helpers/readVoterFile";
+import { getAuthorizedElectionId } from "../helpers/requestData";
 import { electionVotersService } from "../services";
 import generateCustomError from "../utils/generateCustomError";
-
-/** Returns the election that checkAuthorizationStatus allowed the user to manage. */
-const getAuthorizedElectionId = (req: Request): string =>
-  req.electionId ?? generateCustomError("An election is required", 400);
 
 /**
  * Lists the emails of the people who may vote in an election.

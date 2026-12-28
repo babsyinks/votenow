@@ -53,8 +53,7 @@ export const getSetupSteps = (
 
 /** Says what is left to set up, e.g. "Contestants and voters still to finish." */
 export const describeRemainingSetup = (election: Election) => {
-  const savedPositions = election.ballot.map(({ position }) => position);
-  const titles = getSetupSteps(election, savedPositions)
+  const titles = getSetupSteps(election, election.positions)
     .filter(({ isDone }) => !isDone)
     .map(({ title }, index) => (index === 0 ? title : title.toLowerCase()));
   if (titles.length === 0) return "Everything is ready.";

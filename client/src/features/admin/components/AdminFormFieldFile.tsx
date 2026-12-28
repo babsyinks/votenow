@@ -11,6 +11,8 @@ export interface AdminFormFieldFileProps {
   name: string;
   /** The chosen picture */
   file: File | null;
+  /** The URL of the picture in use, shown until another one is chosen */
+  currentPicture?: string;
   onChange: (file: File | null) => void;
 }
 
@@ -20,10 +22,12 @@ export default function AdminFormFieldFile({
   hint,
   name,
   file,
+  currentPicture,
   onChange,
 }: AdminFormFieldFileProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState("");
+  const picture = preview || currentPicture;
 
   useEffect(() => {
     if (!file) {
@@ -42,8 +46,8 @@ export default function AdminFormFieldFile({
   return (
     <label className={styles.picker}>
       <span className={styles.circle}>
-        {preview ? (
-          <img src={preview} alt="" className={styles.preview} />
+        {picture ? (
+          <img src={picture} alt="" className={styles.preview} />
         ) : (
           <Camera size={30} aria-hidden="true" />
         )}

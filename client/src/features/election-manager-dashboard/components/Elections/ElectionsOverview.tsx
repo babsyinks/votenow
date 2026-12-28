@@ -1,4 +1,4 @@
-import { Button } from "features/election-manager-dashboard/components/ui/Button";
+import { OrganizationHeader } from "features/election-manager-dashboard/components/Organizations/OrganizationHeader";
 import {
   Tabs,
   TabsContent,
@@ -9,7 +9,6 @@ import {
 } from "features/election-manager-dashboard/helpers/electionStatuses";
 import type { Election } from "features/election-manager-dashboard/types/election.type";
 import type { Organization } from "features/election-manager-dashboard/types/organization.type";
-import { Plus } from "lucide-react";
 import { useState } from "react";
 
 import { CreateElectionDialog } from "./CreateElectionDialog";
@@ -22,6 +21,8 @@ interface ElectionsOverviewProps {
   organization: Organization;
   elections: Election[];
   onCreated: () => void;
+  /** Called after the organization is renamed or deleted. */
+  onOrganizationChange: () => void;
   onSelectElection: (election: Election) => void;
 }
 
@@ -29,6 +30,7 @@ export const ElectionsOverview = ({
   organization,
   elections,
   onCreated,
+  onOrganizationChange,
   onSelectElection,
 }: ElectionsOverviewProps) => {
   const [filter, setFilter] = useState<ElectionFilter>("all");
@@ -37,16 +39,12 @@ export const ElectionsOverview = ({
 
   return (
     <div className="flex animate-fade-in flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-3xl font-bold tracking-tight">Elections</h1>
-          <p className="text-muted-foreground">{organization.name}</p>
-        </div>
-        <Button onClick={() => setIsCreateDialogOpen(true)}>
-          <Plus aria-hidden="true" />
-          Create election
-        </Button>
-      </div>
+      <OrganizationHeader
+        organization={organization}
+        elections={elections}
+        onOrganizationChange={onOrganizationChange}
+        onCreateElection={() => setIsCreateDialogOpen(true)}
+      />
 
       <Tabs
         value={filter}

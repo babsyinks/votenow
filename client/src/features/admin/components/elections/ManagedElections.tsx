@@ -1,72 +1,49 @@
-import { Search } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { ElectionStatusBadge } from "features/election-manager-dashboard/components/Elections/ElectionStatusBadge";
+import { warnAboutElection } from "features/election-manager-dashboard/helpers/deletionWarnings";
+import { DISPLAY_STATUSES } from "features/election-manager-dashboard/helpers/toElections";
 
 import DeleteAllElections from "./DeleteAllElections";
-import ManagedElectionRow from "./ManagedElectionRow";
 import { useManagedElections } from "../../hooks/useManagedElections";
-import styles from "../users/AdminUsers.module.css";
+import ManagedList from "../managed/ManagedList";
+import ManagedRow from "../managed/ManagedRow";
 
-/** Lists elections to pick from or search, and deletes one or all of them. */
+/** Lists elections to pick from or search, renames them, and deletes one or all of them. */
 export default function ManagedElections() {
-  const [query, setQuery] = useState("");
-  const { list, error, name, isDeleting, search, ...actions } =
+  const { list, error, name, isSaving, search, ...actions } =
     useManagedElections();
-
-  const handleSearch = (event: FormEvent) => {
-    event.preventDefault();
-    search(query.trim());
-  };
 
   return (
     <>
-      <form onSubmit={handleSearch} role="search" className={styles.search}>
-        <label className={styles.field}>
-          Election name
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Leave empty to list all"
-            className={styles.input}
+      <ManagedList
+        items="elections"
+        searchLabel="Election name"
+        name={name}
+        total={list?.total}
+        errorMessage={error?.message}
+        onSearch={search}
+      >
+        {list?.elections.map((election) => (
+          <ManagedRow
+            key={election.electionId}
+            name={election.name}
+            details={election.organizationName}
+            badge={
+              <ElectionStatusBadge status={DISPLAY_STATUSES[election.status]} />
+            }
+            kind="election"
+            warning={warnAboutElection({
+              name: election.name,
+              isLive: election.status === "active_election_live",
+            })}
+            isSaving={isSaving}
+            onRename={(newName) => actions.renameElection(election, newName)}
+            onDelete={() => void actions.deleteElection(election)}
           />
-        </label>
-        <button type="submit" className={styles.primary}>
-          <Search size={18} aria-hidden="true" />
-          Search
-        </button>
-      </form>
-      {error && (
-        <p role="alert" className={styles.error}>
-          {error.message}
-        </p>
-      )}
-      {list && (
-        <section className={styles.card} aria-label="Elections">
-          <p role="status" className={styles.hint}>
-            {list.total === 0 &&
-              (name
-                ? "No elections found with that name."
-                : "There are no elections.")}
-            {list.total > 0 &&
-              `Showing ${list.elections.length} of ${list.total}`}
-          </p>
-          {list.total > 0 && (
-            <ul className={styles.rows}>
-              {list.elections.map((election) => (
-                <ManagedElectionRow
-                  key={election.electionId}
-                  election={election}
-                  isDeleting={isDeleting}
-                  onDelete={actions.deleteElection}
-                />
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
+        ))}
+      </ManagedList>
       <DeleteAllElections
-        isDeleting={isDeleting}
-        onDeleteAll={actions.deleteAllElections}
+        isDeleting={isSaving}
+        onDeleteAll={() => void actions.deleteAllElections()}
       />
     </>
   );

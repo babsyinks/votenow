@@ -1,10 +1,11 @@
 import BrandLogo from "components/ui/BrandLogo";
 import SignOutButton from "features/auth/components/SignOutButton";
 import {
+  Building2,
   CalendarClock,
   House,
   LayoutDashboard,
-  Trash2,
+  ListChecks,
   Users,
   Vote,
 } from "lucide-react";
@@ -15,7 +16,12 @@ import styles from "./AdminSidebar.module.css";
 const ADMIN_LINKS = [
   { to: "/admin", label: "Admin dashboard", icon: LayoutDashboard },
   { to: "/admin/users", label: "Manage users", icon: Users },
-  { to: "/admin/elections", label: "Delete elections", icon: Trash2 },
+  {
+    to: "/admin/organizations",
+    label: "Manage organizations",
+    icon: Building2,
+  },
+  { to: "/admin/elections", label: "Manage elections", icon: ListChecks },
 ];
 
 const OTHER_LINKS = [

@@ -30,6 +30,9 @@ vi.mock("pages/Admin", () => ({ default: () => <div>Admin Page</div> }));
 vi.mock("pages/AdminElections", () => ({
   default: () => <div>Admin Elections Page</div>,
 }));
+vi.mock("pages/AdminOrganizations", () => ({
+  default: () => <div>Admin Organizations Page</div>,
+}));
 vi.mock("pages/AdminUsers", () => ({
   default: () => <div>Admin Users Page</div>,
 }));
@@ -121,7 +124,12 @@ describe("AppRoutes", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders the page for deleting elections at '/admin/elections'", () => {
+  it("renders the page for managing organizations at '/admin/organizations'", () => {
+    renderWithRoute("/admin/organizations", true, "admin");
+    expect(screen.getByText("Admin Organizations Page")).toBeInTheDocument();
+  });
+
+  it("renders the page for managing elections at '/admin/elections'", () => {
     renderWithRoute("/admin/elections", true, "admin");
     expect(screen.getByText("Admin Elections Page")).toBeInTheDocument();
   });

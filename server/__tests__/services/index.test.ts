@@ -34,6 +34,12 @@ describe("services index.js", () => {
     jest.mock("../../services/electionService", () =>
       jest.fn(() => ({ electionService: true })),
     );
+    jest.mock("../../services/ballotService", () =>
+      jest.fn(() => ({ ballotService: true })),
+    );
+    jest.mock("../../services/organizationManagementService", () =>
+      jest.fn(() => ({ organizationManagementService: true })),
+    );
     jest.mock("../../services/electionManagementService", () =>
       jest.fn(() => ({ electionManagementService: true })),
     );
@@ -72,6 +78,16 @@ describe("services index.js", () => {
 
   it("should export userService", () => {
     expect(services.userService).toEqual({ userService: true });
+  });
+
+  it("should export ballotService", () => {
+    expect(services.ballotService).toEqual({ ballotService: true });
+  });
+
+  it("should export organizationManagementService", () => {
+    expect(services.organizationManagementService).toEqual({
+      organizationManagementService: true,
+    });
   });
 
   it("should export electionManagementService", () => {

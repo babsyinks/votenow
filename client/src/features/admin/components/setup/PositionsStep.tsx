@@ -23,12 +23,13 @@ export default function PositionsStep({
 }: PositionsStepProps) {
   const [problem, setProblem] = useState("");
   const [announcement, setAnnouncement] = useState("");
-  const { positions, isLocked, setPositions } = electionPositions;
+  const { positions, countContestants, isLocked, changePositions } =
+    electionPositions;
   const editor = createPositionEditor({
     positions,
-    onChange: (changed) => {
+    onChange: (...changes) => {
       setProblem("");
-      setPositions(changed);
+      changePositions(...changes);
     },
     onProblem: setProblem,
   });
@@ -36,8 +37,8 @@ export default function PositionsStep({
   return (
     <div className={setupStyles.stack}>
       <p className={`${adminStyles.hint} ${setupStyles.status}`}>
-        What people can stand for, in the order voters see it. A position is
-        saved once it has a contestant.
+        What people can stand for, in the order voters see it. Voters only see
+        positions that have a contestant.
       </p>
       {positions.length > 0 && (
         <ol className={styles.list} aria-label="Positions">
@@ -45,9 +46,10 @@ export default function PositionsStep({
             <PositionRow
               key={position}
               position={position}
+              contestantCount={countContestants(position)}
               isLocked={isLocked(position)}
               onRename={(name) => editor.rename(position, name)}
-              onRemove={() => editor.remove(position)}
+              onDelete={() => editor.remove(position)}
               isFirst={index === 0}
               isLast={index === positions.length - 1}
               onMove={(step) => setAnnouncement(editor.move(position, step))}

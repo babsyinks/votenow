@@ -4,6 +4,7 @@ import type { Election } from "features/election-manager-dashboard/types/electio
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useRef } from "react";
 
+import { ElectionActions } from "./ElectionActions";
 import { ElectionLinks } from "./ElectionLinks";
 import { ElectionProgress } from "./ElectionProgress";
 import { ElectionResults } from "./ElectionResults";
@@ -15,6 +16,7 @@ interface ElectionDetailProps {
   election: Election;
   /** Called after something about the election is saved. */
   onChange: () => void;
+  /** Leaves the election, also once it is deleted. */
   onBack: () => void;
 }
 
@@ -48,6 +50,11 @@ export const ElectionDetail = ({
             {name}
           </h1>
           <ElectionStatusBadge status={status} />
+          <ElectionActions
+            election={election}
+            onRenamed={onChange}
+            onDeleted={onBack}
+          />
         </div>
         <p className="text-muted-foreground">{describeSchedule(election)}</p>
       </header>

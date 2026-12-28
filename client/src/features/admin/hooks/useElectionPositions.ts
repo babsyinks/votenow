@@ -1,41 +1,35 @@
-import { isSamePosition } from "features/election-manager-dashboard/helpers/positionEditor";
+import {
+  countContestants,
+  type OnPositionsChange,
+} from "features/election-manager-dashboard/helpers/positionEditor";
 import { useListedPositions } from "features/election-manager-dashboard/hooks/useListedPositions";
-import { useState } from "react";
 
 import type { SetupElection } from "../types/electionSetupTypes";
 
-const withoutRepeats = (positions: string[]) =>
-  positions.filter(
-    (position, index) =>
-      positions.findIndex((other) => isSamePosition(other, position)) === index,
-  );
-
 /**
- * Holds what people can stand for in the chosen election, in the order voters see it. The server
- * only returns positions with contestants, so those without any are kept here, for each election.
+ * Holds what people can stand for in the chosen election, in the order voters see it. Calls onSaved
+ * after each change is saved.
  */
-export const useElectionPositions = (election: SetupElection | null) => {
-  const { listed, list } = useListedPositions();
-  const [filled, setFilled] = useState<Record<string, string[]>>({});
+export const useElectionPositions = (
+  election: SetupElection | null,
+  onSaved: () => void,
+) => {
+  const { listed, list } = useListedPositions(onSaved);
   const id = election?.election_id ?? "";
 
-  const lockedPositions = [
-    ...(election?.ballot ?? []).map(({ position }) => position),
-    ...(filled[id] ?? []),
-  ];
+  const count = (position: string) =>
+    countContestants(election?.ballot ?? [], position);
+
+  const changePositions: OnPositionsChange = (...changes) =>
+    void list(id, ...changes);
 
   return {
-    positions: withoutRepeats([...(listed[id] ?? []), ...lockedPositions]),
-    /** Whether a position has contestants, so it can no longer be renamed or removed. */
+    positions: listed[id] ?? election?.positions ?? [],
+    countContestants: count,
+    /** Whether a position can't change because it is part of an election's final results. */
     isLocked: (position: string) =>
-      lockedPositions.some((locked) => isSamePosition(locked, position)),
-    setPositions: (positions: string[]) => void list(id, positions),
-    /** Locks a position once a contestant was added to it. */
-    lockPosition: (position: string) =>
-      setFilled((current) => ({
-        ...current,
-        [id]: [...(current[id] ?? []), position],
-      })),
+      election?.status === "active_election_ended" && count(position) > 0,
+    changePositions,
   };
 };
 

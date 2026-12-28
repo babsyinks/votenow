@@ -1,5 +1,6 @@
-import { Op, UniqueConstraintError, type Transaction } from "sequelize";
+import { Op, type Transaction } from "sequelize";
 
+import { failIfTaken } from "../helpers/failIfTaken";
 import { sequelize } from "../models";
 import type { Election } from "../models/election";
 import type { Organization } from "../models/organization";
@@ -7,7 +8,7 @@ import type {
   OrganizationRole,
   UserOrganization,
 } from "../models/userOrganization";
-import generateCustomError from "../utils/generateCustomError";
+import type { Votes } from "../models/votes";
 
 export interface CreateOrganizationParams {
   userId: string;
@@ -31,26 +32,21 @@ export interface OrganizationService {
   deleteOrganization(organizationId: string): Promise<boolean>;
 }
 
-/** Explains a failed save when the cause is that the organization's name is taken. */
-const failIfNameTaken = (error: unknown): never => {
-  if (
-    error instanceof UniqueConstraintError &&
-    error.errors.some(({ path }) => path === "name")
-  ) {
-    generateCustomError("An organization with this name already exists", 409);
-  }
-  throw error;
-};
+const failIfNameTaken = failIfTaken(
+  "name",
+  "An organization with this name already exists",
+);
 
 /**
  * Organization service factory.
  *
- * Injects dependencies for Organization, UserOrganization, and Election models.
+ * Injects dependencies for Organization, UserOrganization, Election, and Votes models.
  */
 export const createOrganizationService = (
   OrganizationModel: typeof Organization,
   UserOrganizationModel: typeof UserOrganization,
   ElectionModel: typeof Election,
+  VotesModel: typeof Votes,
 ): OrganizationService => {
   return {
     /**
@@ -131,20 +127,32 @@ export const createOrganizationService = (
       organizationId: string,
       updates: Partial<Pick<Organization, "name" | "description">>,
     ): Promise<Organization | null> {
-      const [count, rows] = await OrganizationModel.update(updates, {
+      const [count] = await OrganizationModel.update(updates, {
         where: { organization_id: organizationId },
-        returning: true,
       }).catch(failIfNameTaken);
 
-      if (count === 0) return null;
-      return rows[0].toJSON() as Organization;
+      return count === 0 ? null : this.getOrganizationById(organizationId);
     },
 
     /**
-     * Delete organization and cascade delete elections and user organizations.
+     * Deletes an organization with its memberships and elections. The database removes the
+     * elections' contestants, dates and voter lists with them, but doesn't link votes to elections,
+     * so those are deleted here. The members keep their accounts.
      */
     async deleteOrganization(organizationId: string): Promise<boolean> {
       return sequelize.transaction(async (t: Transaction) => {
+        const elections = await ElectionModel.findAll({
+          where: { organization_id: organizationId },
+          attributes: ["election_id"],
+          transaction: t,
+        });
+        await VotesModel.destroy({
+          where: {
+            election_id: elections.map(({ election_id }) => election_id),
+          },
+          transaction: t,
+        });
+
         await ElectionModel.destroy({
           where: { organization_id: organizationId },
           transaction: t,
