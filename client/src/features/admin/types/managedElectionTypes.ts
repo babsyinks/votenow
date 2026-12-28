@@ -1,7 +1,8 @@
 import type { ElectionResponse } from "features/election-manager-dashboard/helpers/toElections";
+import type { ElectionSettings } from "features/election-manager-dashboard/types/election.type";
 
 /** An election as admins see it when they look for one. */
-export interface ManagedElection {
+export interface ManagedElection extends ElectionSettings {
   electionId: string;
   name: string;
   organizationName: string;

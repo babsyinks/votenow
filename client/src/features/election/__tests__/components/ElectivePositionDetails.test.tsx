@@ -7,6 +7,7 @@ import { useSelector } from "react-redux";
 import { vi, type Mock } from "vitest";
 
 import {
+  areVotesShown,
   getAllVotesInACategory,
   getAllContestantsInCategory,
 } from "../../electionSlice";
@@ -17,6 +18,7 @@ vi.mock("react-redux", () => ({
 }));
 
 vi.mock("../../electionSlice", () => ({
+  areVotesShown: vi.fn(),
   getAllVotesInACategory: vi.fn(),
   getAllContestantsInCategory: vi.fn(),
 }));
@@ -68,6 +70,7 @@ describe("ElectivePositionDetails", () => {
     vi.clearAllMocks();
 
     contestants = [...mockContestants];
+    vi.mocked(areVotesShown).mockReturnValue(true);
 
     mockedGetAllVotesInACategory.mockImplementation((pos: string) => {
       return () => {
@@ -117,6 +120,15 @@ describe("ElectivePositionDetails", () => {
         `listOfVotesCastInCategory - ${JSON.stringify(mockVotes)}`,
       ),
     ).toBe(true);
+  });
+
+  it("does not pass on the total votes when votes are hidden", () => {
+    vi.mocked(areVotesShown).mockReturnValue(false);
+    render(<ElectivePositionDetails {...mockProps} />);
+
+    expect(screen.getByTestId("summary")).toHaveTextContent(
+      "totalVotes - undefined",
+    );
   });
 
   it("renders summary and contestant components using default empty lists when lists are not set", () => {

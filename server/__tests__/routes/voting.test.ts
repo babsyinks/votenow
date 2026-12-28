@@ -112,6 +112,7 @@ describe("voting", () => {
       expect(res.body).toEqual({
         positionVotes: [ada.user_id],
         contestantVotes: [ada.user_id],
+        votesShown: true,
       });
       expect(await Votes.count()).toBe(2);
     });

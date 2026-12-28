@@ -43,6 +43,19 @@ describe("ElectivePositionDetailsSummary", () => {
     expect(screen.getByText(/Total Votes Cast: 1000/i)).toBeInTheDocument();
   });
 
+  it("shows a total of 0, but leaves out one that is hidden", () => {
+    const { rerender } = render(
+      <ElectivePositionDetailsSummary {...mockProps} totalVotes={0} />,
+    );
+    expect(screen.getByText(/Total Votes Cast: 0/i)).toBeInTheDocument();
+
+    rerender(
+      <ElectivePositionDetailsSummary {...mockProps} totalVotes={undefined} />,
+    );
+    expect(screen.queryByText(/Total Votes Cast/i)).not.toBeInTheDocument();
+    expect(screen.getAllByTestId("summary-part")).toHaveLength(2);
+  });
+
   it("renders wrapper with correct classes", () => {
     render(<ElectivePositionDetailsSummary {...mockProps} />);
     const wrapper = screen.getByTestId("mock-block");

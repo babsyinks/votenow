@@ -21,9 +21,11 @@ interface ManagedRowProps {
   /** Resolves to whether the new name was saved. */
   onRename: (name: string) => Promise<boolean>;
   onDelete: () => void;
+  /** Any other buttons, shown between these two. */
+  children?: ReactNode;
 }
 
-/** One organization or election on a list, with buttons to rename and delete it. */
+/** One organization or election on a list, with buttons to change and delete it. */
 export default function ManagedRow({
   name,
   details,
@@ -33,6 +35,7 @@ export default function ManagedRow({
   isSaving,
   onRename,
   onDelete,
+  children,
 }: ManagedRowProps) {
   return (
     <li className={adminStyles.row}>
@@ -58,6 +61,7 @@ export default function ManagedRow({
           kind={kind}
           onRename={onRename}
         />
+        {children}
         <DeleteDialog
           trigger={
             <button

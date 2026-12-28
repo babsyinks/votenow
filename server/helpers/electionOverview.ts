@@ -35,8 +35,15 @@ export const toElectionOverview = (
   votedCount: number,
   voterCount?: number,
 ): ElectionOverview => {
-  const { election_id, organization_id, name, mode, slug, short_link } =
-    election;
+  const {
+    election_id,
+    organization_id,
+    name,
+    mode,
+    slug,
+    short_link,
+    show_live_results,
+  } = election;
   const timer = election.get("Timer") as Timer | null;
   const contestants = (election.get("Contestants") as Contestants[]).map(
     (contestant) => contestant.toJSON(),
@@ -57,6 +64,7 @@ export const toElectionOverview = (
     mode,
     slug,
     short_link,
+    show_live_results,
     status: getElectionStatus(timer),
     startDate: timer?.startDate ?? null,
     endDate: timer?.endDate ?? null,

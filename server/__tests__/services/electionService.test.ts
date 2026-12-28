@@ -25,6 +25,7 @@ jest.mock("../../helpers/electionHelpers", () => ({
 
 describe("electionService", () => {
   let electionService: ReturnType<typeof createElectionService>;
+  let electionSettingsService: { areVotesShown: jest.Mock };
   let electionVotersService: { canVote: jest.Mock };
   let votesService: { getAllVotes: jest.Mock; castVote: jest.Mock };
   let contestantsService: {
@@ -36,6 +37,9 @@ describe("electionService", () => {
   let ElectionModel: { findAll: jest.Mock; findOne: jest.Mock };
 
   beforeEach(() => {
+    electionSettingsService = {
+      areVotesShown: jest.fn().mockResolvedValue(true),
+    };
     electionVotersService = { canVote: jest.fn().mockResolvedValue(true) };
     votesService = {
       getAllVotes: jest.fn(),
@@ -60,6 +64,7 @@ describe("electionService", () => {
     jest.clearAllMocks();
 
     electionService = createElectionService({
+      electionSettingsService,
       electionVotersService,
       votesService,
       contestantsService,
@@ -215,6 +220,7 @@ describe("electionService", () => {
       expect(result).toEqual({
         positionVotes: "posVotes",
         contestantVotes: "contestantVotes",
+        votesShown: true,
       });
     });
   });

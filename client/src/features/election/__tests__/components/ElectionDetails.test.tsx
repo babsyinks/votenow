@@ -9,6 +9,7 @@ import {
   activeElectionId,
   allElectionData,
   setAllElectionData,
+  setVotesShown,
 } from "features/election/electionSlice";
 import { ElectionCategory } from "features/election/types/electionCategoryType";
 import { setUserInfo } from "features/user/userSlice";
@@ -130,6 +131,7 @@ describe("ElectionDetails", () => {
 
     const mockResponse = {
       electionData,
+      votesShown: false,
       username: "testuser",
       userId: "123",
       role: "user",
@@ -141,6 +143,7 @@ describe("ElectionDetails", () => {
     await waitFor(() => expect(triggerRequest).toHaveBeenCalled());
 
     expect(screen.getByTestId("all-data")).toHaveTextContent("President");
+    expect(mockDispatch).toHaveBeenCalledWith(setVotesShown(false));
   });
 
   it("requests only the contestants for the active election", async () => {

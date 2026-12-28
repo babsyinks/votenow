@@ -9,6 +9,9 @@ import ContestantVotesInfoSummary from "./ContestantVotesInfoSummary";
 export interface ContestantMainInfoProps {
   contestant: ContestantType;
   totalVotes?: number;
+  /** Indicates if the lines for votes and vote percent appear at all. */
+  votesShown?: boolean;
+  /** Indicates if those lines have their values yet, e.g. because the user has voted. */
   showInfo: boolean;
   votePercentColor?: Record<string, string>;
   showExpandedStats?: boolean;
@@ -17,6 +20,7 @@ export interface ContestantMainInfoProps {
 const ContestantMainInfo: React.FC<ContestantMainInfoProps> = ({
   contestant,
   totalVotes,
+  votesShown = true,
   showInfo,
   votePercentColor,
   showExpandedStats = true,
@@ -30,13 +34,15 @@ const ContestantMainInfo: React.FC<ContestantMainInfoProps> = ({
         showFullPicture={!showExpandedStats}
       />
       <ContestantBasicInfo type="Name" value={`${surname} ${firstname}`} />
-      <ContestantVotesInfoSummary
-        showInfo={showInfo}
-        contestantVotes={votes.length}
-        totalVotes={totalVotes}
-        showExpandedStats={showExpandedStats}
-      />
-      {showExpandedStats && (
+      {votesShown && (
+        <ContestantVotesInfoSummary
+          showInfo={showInfo}
+          contestantVotes={votes.length}
+          totalVotes={totalVotes}
+          showExpandedStats={showExpandedStats}
+        />
+      )}
+      {votesShown && showExpandedStats && (
         <ContestantVotesInfoStat
           showInfo={showInfo}
           contestantVotes={votes.length}

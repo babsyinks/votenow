@@ -1,6 +1,7 @@
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import type { DeletionWarning } from "features/election-manager-dashboard/helpers/deletionWarnings";
 import { Pencil, Trash2 } from "lucide-react";
+import type { ReactNode } from "react";
 
 import DeleteDialog from "./DeleteDialog";
 import { RenameDialog, type RenameKind } from "./RenameDialog";
@@ -13,6 +14,8 @@ interface RenameAndDeleteProps {
   /** Resolves to whether the new name was saved. */
   onRename: (name: string) => Promise<boolean>;
   onDelete: () => void;
+  /** Any other buttons, shown between these two. */
+  children?: ReactNode;
 }
 
 /** The buttons for changing or deleting the organization or election that is open. */
@@ -23,6 +26,7 @@ export const RenameAndDelete = ({
   isSaving,
   onRename,
   onDelete,
+  children,
 }: RenameAndDeleteProps) => (
   <div className="flex flex-wrap gap-2">
     <RenameDialog
@@ -41,6 +45,7 @@ export const RenameAndDelete = ({
       kind={kind}
       onRename={onRename}
     />
+    {children}
     <DeleteDialog
       trigger={
         <Button

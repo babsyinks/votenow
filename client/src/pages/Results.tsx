@@ -19,6 +19,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 interface ElectionDetailsResponse {
   electionData: ElectionCategory[];
+  /** Whether everyone's votes are included, or only the user's own. */
+  votesShown: boolean;
 }
 
 interface ResultsProps {
@@ -144,7 +146,9 @@ function Results({ view = "results" }: ResultsProps) {
     return <p role="status">Loading results...</p>;
   }
 
-  if (statusOfElection === "active_election_ended") {
+  // The user's clock can be ahead of the server's, which then still leaves out votes.
+  const resultsAreHidden = response?.votesShown === false;
+  if (statusOfElection === "active_election_ended" && !resultsAreHidden) {
     if (result.length === 0) return <ResultsRemoved />;
     return view === "statistics" ? (
       <ElectionStatistics result={result} />

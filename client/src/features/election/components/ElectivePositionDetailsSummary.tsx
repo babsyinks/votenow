@@ -6,7 +6,8 @@ import { ElectivePositionDetailsSummaryPartProps } from "./ElectivePositionDetai
 
 export interface ElectivePositionDetailsSummaryProps {
   position: string;
-  totalVotes: number;
+  /** Missing when voters may not know it yet. */
+  totalVotes?: number;
   totalContestants: number;
 }
 
@@ -16,8 +17,10 @@ const ElectivePositionDetailsSummary: React.FC<
   const summaryParts: ElectivePositionDetailsSummaryPartProps[] = [
     { label: "Position", value: position },
     { label: "Number Of Contestants", value: totalContestants },
-    { label: "Total Votes Cast", value: totalVotes },
   ];
+  if (totalVotes !== undefined) {
+    summaryParts.push({ label: "Total Votes Cast", value: totalVotes });
+  }
 
   return (
     <Block

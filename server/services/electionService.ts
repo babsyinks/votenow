@@ -1,6 +1,7 @@
 import { Op } from "sequelize";
 
 import type { ContestantsService } from "./contestantsService";
+import type { ElectionSettingsService } from "./electionSettingsService";
 import type { ElectionVotersService } from "./electionVotersService";
 import type { TimerService } from "./timerService";
 import type { VotesService } from "./votesService";
@@ -15,6 +16,7 @@ import { toElectionOverview } from "../helpers/electionOverview";
 import type { ElectionOverview } from "../helpers/electionOverview";
 import { getElectionStatus, VOTING_REFUSALS } from "../helpers/electionStatus";
 import { failIfTaken } from "../helpers/failIfTaken";
+import { hideOthersVotes, keepOwnVote } from "../helpers/hideVotes";
 import type {
   ContestantsAttributes,
   ContestantsCreationAttributes,
@@ -26,12 +28,14 @@ import type { UserAttributes } from "../models/user";
 import generateCustomError from "../utils/generateCustomError";
 
 export const createElectionService = ({
+  electionSettingsService,
   electionVotersService,
   votesService,
   contestantsService,
   timerService,
   ElectionModel = Election,
 }: {
+  electionSettingsService: ElectionSettingsService;
   electionVotersService: ElectionVotersService;
   votesService: VotesService;
   contestantsService: ContestantsService;
@@ -108,11 +112,9 @@ export const createElectionService = ({
     /**
      * Returns a full summary of all contestants grouped by position with votes.
      *
-     * @returns Promise<Record<ElectionDetails[] | ContestantsAttributes[]>
+     * @returns Promise<ElectionDetails[]>
      */
-    async getElectionSummary(
-      electionId?: string,
-    ): Promise<ElectionDetails[] | ContestantsAttributes[]> {
+    async getElectionSummary(electionId?: string): Promise<ElectionDetails[]> {
       const contestants = electionId
         ? await contestantsService.getAllContestants(electionId)
         : await contestantsService.getAllContestants();
@@ -120,9 +122,7 @@ export const createElectionService = ({
         ? await votesService.getAllVotes(electionId)
         : await votesService.getAllVotes();
 
-      if (contestants.length === 0) {
-        return contestants;
-      }
+      if (contestants.length === 0) return [];
 
       const election = electionId
         ? await ElectionModel.findByPk(electionId)
@@ -135,13 +135,32 @@ export const createElectionService = ({
     },
 
     /**
+     * Returns an election's summary as a voter may see it. When votes aren't shown, the only votes
+     * in it are the voter's own.
+     */
+    async getElectionForVoter(
+      electionId: string,
+      voterId: string,
+    ): Promise<{ electionData: ElectionDetails[]; votesShown: boolean }> {
+      const [summary, votesShown] = await Promise.all([
+        this.getElectionSummary(electionId),
+        electionSettingsService.areVotesShown(electionId),
+      ]);
+      return {
+        electionData: votesShown ? summary : hideOthersVotes(summary, voterId),
+        votesShown,
+      };
+    },
+
+    /**
      * Casts a vote for a contestant if the election is open, the user may vote in it, and they
      * haven't already voted for the contestant's position.
      *
      * @param voter The user who is voting
      * @param contestantId Id of the contestant
      * @param electionId Id of the ongoing election
-     * @returns Object containing position and contestant vote counts
+     * @returns Object containing position and contestant votes. When votes aren't shown to voters,
+     * they only include the voter's own.
      */
     async castVote(
       { user_id: userId, email }: Pick<UserAttributes, "user_id" | "email">,
@@ -150,6 +169,7 @@ export const createElectionService = ({
     ): Promise<{
       positionVotes: string[]; // array of user ids that voted for contestants vying for a position
       contestantVotes: string[]; // array of user ids that voted for a contestant
+      votesShown: boolean;
     }> {
       const contestant =
         await contestantsService.findContestantById(contestantId);
@@ -185,10 +205,17 @@ export const createElectionService = ({
       });
 
       votes = await votesService.getAllVotes(electionId);
+      const votesShown =
+        await electionSettingsService.areVotesShown(electionId);
+      const toVisible = (voterIds: string[]) =>
+        votesShown ? voterIds : keepOwnVote(voterIds, userId);
 
       return {
-        positionVotes: getAllVotesForAPosition({ votes, position }),
-        contestantVotes: getVotesForAContestant({ votes, contestantId }),
+        positionVotes: toVisible(getAllVotesForAPosition({ votes, position })),
+        contestantVotes: toVisible(
+          getVotesForAContestant({ votes, contestantId }),
+        ),
+        votesShown,
       };
     },
   };

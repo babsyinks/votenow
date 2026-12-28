@@ -23,6 +23,7 @@ describe("electionHooks", () => {
       election_id: "eId",
       organization_id: "oId",
       mode: "live",
+      show_live_results: true,
     };
     process.env.CLIENT_URL = "http://client.test";
   });

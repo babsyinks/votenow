@@ -18,7 +18,13 @@ export interface BallotPosition {
   contestants: BallotContestant[];
 }
 
-export interface Election {
+/** What managers and admins can control about an election. */
+export interface ElectionSettings {
+  /** Whether voters see vote counts, for positions and contestants, while voting is open. */
+  showLiveResults: boolean;
+}
+
+export interface Election extends ElectionSettings {
   id: string;
   name: string;
   status: ElectionStatus;

@@ -8,7 +8,7 @@ import { electionManagementService, electionService } from "../../services";
 jest.mock("../../services", () => ({
   electionService: {
     createContestant: jest.fn(),
-    getElectionSummary: jest.fn(),
+    getElectionForVoter: jest.fn(),
     findElectionByShortLink: jest.fn(),
     castVote: jest.fn(),
   },
@@ -102,15 +102,16 @@ describe("electionController", () => {
   });
 
   describe("getElectionDetails", () => {
-    it("should return election summary with user info", async () => {
+    it("should return the election as the user may see it, with user info", async () => {
       req.user = {
         user_id: "5",
         username: "john",
         role: "user",
       } as UserAttributesWithRoles;
       req.query = { electionId: "election-1" };
-      (electionService.getElectionSummary as jest.Mock).mockResolvedValue({
-        totalVotes: 100,
+      (electionService.getElectionForVoter as jest.Mock).mockResolvedValue({
+        electionData: [{ position: "President" }],
+        votesShown: false,
       });
 
       await electionController.getElectionDetails(
@@ -119,11 +120,13 @@ describe("electionController", () => {
         next,
       );
 
-      expect(electionService.getElectionSummary).toHaveBeenCalledWith(
+      expect(electionService.getElectionForVoter).toHaveBeenCalledWith(
         "election-1",
+        "5",
       );
       expect(res.json).toHaveBeenCalledWith({
-        electionData: { totalVotes: 100 },
+        electionData: [{ position: "President" }],
+        votesShown: false,
         userId: "5",
         username: "john",
         role: "user",
@@ -141,12 +144,12 @@ describe("electionController", () => {
       expect(res.json).toHaveBeenCalledWith({
         message: "An election is required",
       });
-      expect(electionService.getElectionSummary).not.toHaveBeenCalled();
+      expect(electionService.getElectionForVoter).not.toHaveBeenCalled();
     });
 
     it("should call next on error", async () => {
       req.query = { electionId: "election-1" };
-      (electionService.getElectionSummary as jest.Mock).mockRejectedValue(
+      (electionService.getElectionForVoter as jest.Mock).mockRejectedValue(
         new Error("DB fail"),
       );
 

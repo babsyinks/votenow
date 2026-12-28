@@ -2,6 +2,7 @@ import express, { Router } from "express";
 
 import * as ballotController from "../controllers/ballotController";
 import * as electionController from "../controllers/electionController";
+import * as electionSettingsController from "../controllers/electionSettingsController";
 import * as voterController from "../controllers/voterController";
 import {
   checkAuthenticationStatus,
@@ -33,6 +34,12 @@ router
   .all(checkAuthorizationStatus)
   .post(electionController.createElection)
   .patch(electionController.renameElection);
+
+router.patch(
+  "/settings",
+  checkAuthorizationStatus,
+  electionSettingsController.updateSettings,
+);
 
 router.get(
   "/organization/:organizationId",

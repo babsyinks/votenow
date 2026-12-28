@@ -10,6 +10,7 @@ export interface ElectionResponse {
   election_id: string;
   name: string;
   short_link?: string;
+  show_live_results: boolean;
   status:
     | "inActive"
     | "active_preElectionCountdown"
@@ -38,6 +39,7 @@ const toElection = (election: ElectionResponse): Election => ({
   name: election.name,
   status: DISPLAY_STATUSES[election.status],
   url: election.short_link?.replace(/\/+$/, ""),
+  showLiveResults: election.show_live_results,
   startDate: election.startDate ?? undefined,
   endDate: election.endDate ?? undefined,
   ballot: election.ballot,

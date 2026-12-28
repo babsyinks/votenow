@@ -1,3 +1,4 @@
+import { areVotesShown } from "features/election/electionSlice";
 import { ContestantType } from "features/election/types/contestantType";
 import { ManifestoControl } from "features/election/types/manifestoControlType";
 import { useSelector } from "react-redux";
@@ -32,12 +33,14 @@ const ContestantMainView: React.FC<ContestantMainViewProps> = ({
 }) => {
   const { contestant_id: contestantId, votes } = contestant;
   const { userId } = useSelector(userInfo);
+  const votesShown = useSelector(areVotesShown);
 
   return (
     <ContestantFrame>
       <ContestantMainInfo
         contestant={contestant}
         totalVotes={totalVotes}
+        votesShown={votesShown}
         showInfo={isButtonDisabled}
         votePercentColor={votePercentColor}
       />

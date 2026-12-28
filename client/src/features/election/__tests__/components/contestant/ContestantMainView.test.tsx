@@ -4,6 +4,7 @@ import { ContestantButtonVoteCompletedProps } from "features/election/components
 import { ContestantFrameProps } from "features/election/components/contestant/ContestantFrame";
 import ContestantMainView from "features/election/components/contestant/ContestantMainView";
 import { ContestantMainInfoProps } from "features/election/components/contestant/info/ContestantMainInfo";
+import { areVotesShown } from "features/election/electionSlice";
 import { useSelector } from "react-redux";
 import { vi, type Mock } from "vitest";
 
@@ -125,6 +126,30 @@ describe("ContestantMainView", () => {
       "You didn't vote",
     );
   });
+
+  it.each([true, false])(
+    "tells ContestantMainInfo whether votes are shown: %s",
+    (votesShown) => {
+      mockedUseSelector.mockImplementation((selector) =>
+        selector === areVotesShown ? votesShown : { userId: "u1" },
+      );
+      const contestant = { ...baseProps.contestant, votes: ["u1"] };
+
+      render(
+        <ContestantMainView
+          {...baseProps}
+          isButtonDisabled={true}
+          contestant={contestant}
+        />,
+      );
+
+      const mainInfo = JSON.parse(screen.getByTestId("main-info").textContent);
+      expect(mainInfo.votesShown).toBe(votesShown);
+      expect(screen.getByTestId("button-vote-completed")).toHaveTextContent(
+        "You voted",
+      );
+    },
+  );
 
   it("passes correct props to ContestantMainInfo", () => {
     mockedUseSelector.mockReturnValue({ userId: "u1" });

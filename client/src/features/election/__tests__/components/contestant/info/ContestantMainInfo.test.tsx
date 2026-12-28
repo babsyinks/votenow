@@ -108,6 +108,14 @@ describe("ContestantMainInfo", () => {
     );
   });
 
+  it("leaves out the votes and vote percent together if votesShown is false", () => {
+    render(<ContestantMainInfo {...defaultProps} votesShown={false} />);
+
+    expect(screen.getByTestId("mock-basic-info")).toBeInTheDocument();
+    expect(screen.queryByTestId("mock-summary")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("mock-stat")).not.toBeInTheDocument();
+  });
+
   it("handles zero votes gracefully", () => {
     const contestant = {
       ...defaultProps.contestant,

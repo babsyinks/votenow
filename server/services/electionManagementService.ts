@@ -16,6 +16,7 @@ export interface ManagedElection {
   name: string;
   organizationName: string;
   status: ElectionStatus;
+  showLiveResults: boolean;
 }
 
 export interface ManagedElectionList {
@@ -38,6 +39,7 @@ const toManagedElection = (election: Election): ManagedElection => {
     name: election.name,
     organizationName: organization?.name ?? "",
     status: getElectionStatus(election.get("Timer") as Timer | null),
+    showLiveResults: election.show_live_results,
   };
 };
 

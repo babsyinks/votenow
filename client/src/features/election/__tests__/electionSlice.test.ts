@@ -4,6 +4,8 @@ import { vi } from "vitest";
 
 import reducer, {
   setAllElectionData,
+  setVotesShown,
+  areVotesShown,
   updateVotes,
   updateElectionStatusFromTimer,
   getAllVotesInACategory,
@@ -20,6 +22,7 @@ describe("electionSlice", () => {
     contestantsData: [],
     electionStatus: "inActive",
     activeElectionId: null,
+    votesShown: true,
   };
 
   const presidentPositionVotes = [
@@ -130,6 +133,7 @@ describe("electionSlice", () => {
       ],
       electionStatus: "inActive",
       activeElectionId: null,
+      votesShown: true,
     };
 
     const actionPayload = {
@@ -137,6 +141,7 @@ describe("electionSlice", () => {
       positionVotes: presidentPositionVotes,
       contestantId: "c1",
       contestantVotes: contestant1ForPresidentVotes,
+      votesShown: true,
     };
 
     const newState = reducer(prevState, updateVotes(actionPayload));
@@ -147,6 +152,30 @@ describe("electionSlice", () => {
       presidentCategory.contestants.find((c) => c.contestant_id === "c1")
         ?.votes,
     ).toEqual(contestant1ForPresidentVotes);
+  });
+
+  it("shows contestants' votes only when the server says so", () => {
+    expect(reducer(undefined, { type: "init" }).votesShown).toBe(false);
+    const election = reducer(initialState, setVotesShown(true));
+    expect(areVotesShown({ election })).toBe(true);
+  });
+
+  it("can hide votes when one is cast, but not show those that weren't loaded", () => {
+    const castVote = (shownBefore: boolean, votesShown: boolean) =>
+      reducer(
+        { ...initialState, votesShown: shownBefore },
+        updateVotes({
+          position: "President",
+          positionVotes: ["id1"],
+          contestantId: "c1",
+          contestantVotes: ["id1"],
+          votesShown,
+        }),
+      ).votesShown;
+
+    expect(castVote(true, true)).toBe(true);
+    expect(castVote(true, false)).toBe(false);
+    expect(castVote(false, true)).toBe(false);
   });
 
   it("should not fail if updateVotes is called with non-matching position", () => {
@@ -160,6 +189,7 @@ describe("electionSlice", () => {
       ],
       electionStatus: "inActive",
       activeElectionId: null,
+      votesShown: true,
     };
 
     const newState = reducer(
@@ -169,6 +199,7 @@ describe("electionSlice", () => {
         positionVotes: [],
         contestantId: "c99",
         contestantVotes: [],
+        votesShown: true,
       }),
     );
 
@@ -253,6 +284,7 @@ describe("electionSlice", () => {
         ],
         electionStatus: "active_election_live",
         activeElectionId: null,
+        votesShown: true,
       },
     };
 
@@ -321,6 +353,7 @@ describe("electionSlice", () => {
       ],
       electionStatus: "inActive",
       activeElectionId: null,
+      votesShown: true,
     };
 
     const newState = reducer(
@@ -330,6 +363,7 @@ describe("electionSlice", () => {
         positionVotes: presidentPositionVotes,
         contestantId: "not-found-id",
         contestantVotes: contestant1ForPresidentVotes,
+        votesShown: true,
       }),
     );
 
@@ -366,6 +400,7 @@ describe("electionSlice", () => {
         ],
         electionStatus: "active_election_live",
         activeElectionId: null,
+        votesShown: true,
       },
     };
 
@@ -379,6 +414,7 @@ describe("electionSlice", () => {
         contestantsData: [],
         electionStatus: "active_preElectionCountdown",
         activeElectionId: null,
+        votesShown: true,
       },
     };
 

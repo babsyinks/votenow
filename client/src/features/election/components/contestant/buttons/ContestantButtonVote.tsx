@@ -27,13 +27,20 @@ const ContestantButtonVote = ({
   const { response, error, triggerRequest } = useAxios<{
     positionVotes: string[];
     contestantVotes: string[];
+    votesShown: boolean;
   }>();
 
   useEffect(() => {
     if (response) {
-      const { positionVotes, contestantVotes } = response;
+      const { positionVotes, contestantVotes, votesShown } = response;
       dispatch(
-        updateVotes({ positionVotes, contestantVotes, contestantId, position }),
+        updateVotes({
+          positionVotes,
+          contestantVotes,
+          contestantId,
+          position,
+          votesShown,
+        }),
       );
       setDisableVote(false);
     }

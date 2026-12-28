@@ -9,6 +9,7 @@ import {
   allElectionData,
   activeElectionId,
   setAllElectionData,
+  setVotesShown,
 } from "features/election/electionSlice";
 import { setUserInfo } from "features/user/userSlice";
 import { useAxios } from "hooks/useAxios";
@@ -20,6 +21,8 @@ import { ElectionCategory } from "../types/electionCategoryType";
 
 interface ElectionResponse {
   electionData: ElectionCategory[];
+  /** Whether everyone's votes are included, or only the user's own. */
+  votesShown: boolean;
   userId: string;
   username: string;
   role: string;
@@ -69,9 +72,10 @@ const ElectionDetails = () => {
 
   useEffect(() => {
     if (response) {
-      const { electionData, userId, username, role } = response;
+      const { electionData, votesShown, userId, username, role } = response;
 
       dispatch(setAllElectionData(electionData));
+      dispatch(setVotesShown(votesShown));
       dispatch(userAuthenticated({ role }));
       dispatch(setUserInfo({ username, userId, role }));
 

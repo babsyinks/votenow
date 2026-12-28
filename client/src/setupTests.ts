@@ -16,6 +16,14 @@ if (typeof window.matchMedia !== "function") {
     }) as unknown as MediaQueryList;
 }
 
+if (typeof window.ResizeObserver !== "function") {
+  window.ResizeObserver = class {
+    observe = vi.fn();
+    unobserve = vi.fn();
+    disconnect = vi.fn();
+  };
+}
+
 if (typeof window.IntersectionObserver !== "function") {
   window.IntersectionObserver = class {
     observe = vi.fn();

@@ -129,6 +129,7 @@ describe("finding and deleting elections", () => {
           name: "Captain Election",
           organizationName: "Youth Club",
           status: "active_election_live",
+          showLiveResults: true,
         },
         expect.objectContaining({ name: "Executive Election" }),
       ],

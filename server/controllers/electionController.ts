@@ -47,7 +47,7 @@ export const addNewContestant = async (
 };
 
 /**
- * Fetches election summary and user details.
+ * Fetches election summary, as the user may see it, and user details.
  */
 export const getElectionDetails = async (
   req: Request,
@@ -65,10 +65,13 @@ export const getElectionDetails = async (
       return;
     }
 
-    const summary = await electionService.getElectionSummary(electionId);
+    const election = await electionService.getElectionForVoter(
+      electionId,
+      user.user_id,
+    );
 
     res.json({
-      electionData: summary,
+      ...election,
       userId: user.user_id,
       username: user.username,
       role: user.role,
@@ -188,13 +191,13 @@ export const castVote = async (
       return;
     }
 
-    const { positionVotes, contestantVotes } = await electionService.castVote(
+    const votes = await electionService.castVote(
       (req as AuthenticatedRequest).user,
       contestantId,
       electionId,
     );
 
-    res.json({ positionVotes, contestantVotes });
+    res.json(votes);
   } catch (error) {
     next(error);
   }

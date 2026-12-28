@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import ElectivePositionDetailsContestants from "./ElectivePositionDetailsContestants";
 import ElectivePositionDetailsSummary from "./ElectivePositionDetailsSummary";
 import {
+  areVotesShown,
   getAllVotesInACategory,
   getAllContestantsInCategory,
 } from "../electionSlice";
@@ -23,13 +24,16 @@ const ElectivePositionDetails: React.FC<ElectivePositionDetailsProps> = ({
     getAllVotesInACategory(position),
   );
   const contestantsList = useSelector(getAllContestantsInCategory(position));
+  const votesShown = useSelector(areVotesShown);
 
   return (
     <Block className="ta-center">
       <ElectivePositionDetailsSummary
         position={position}
         totalContestants={contestantsList?.length || 0}
-        totalVotes={listOfVotesCastInCategory?.length || 0}
+        totalVotes={
+          votesShown ? listOfVotesCastInCategory?.length || 0 : undefined
+        }
       />
       <ElectivePositionDetailsContestants
         contestantsList={contestantsList ?? []}

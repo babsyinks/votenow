@@ -1,4 +1,7 @@
-import type { BallotContestant } from "features/election-manager-dashboard/types/election.type";
+import type {
+  BallotContestant,
+  ElectionSettings,
+} from "features/election-manager-dashboard/types/election.type";
 
 import { useChangeRequest } from "./useChangeRequest";
 
@@ -6,11 +9,12 @@ const ORGANIZATION_URL = "/api/v1/organization/organization";
 const ELECTION_URL = "/api/v1/election";
 
 /**
- * Renames organizations and elections, and deletes them and contestants. Each action resolves to
- * whether it was done, and a toast says so.
+ * Renames organizations and elections, saves elections' settings, and deletes organizations,
+ * elections and contestants. Each action resolves to whether it was done, and a toast says so.
  */
 export const useManagementActions = () => {
   const renaming = useChangeRequest("The name was not changed");
+  const settingsChange = useChangeRequest("The settings were not changed");
   const deletion = useChangeRequest("Nothing was deleted");
 
   const rename = async (
@@ -21,6 +25,23 @@ export const useManagementActions = () => {
       await renaming.send(
         { params: { method: "PATCH", url, data } },
         `Renamed to ${data.name}`,
+      ),
+    );
+
+  const saveElectionSettings = async (
+    electionId: string,
+    settings: ElectionSettings,
+  ) =>
+    Boolean(
+      await settingsChange.send(
+        {
+          params: {
+            method: "PATCH",
+            url: `${ELECTION_URL}/settings`,
+            data: { electionId, ...settings },
+          },
+        },
+        "Settings saved",
       ),
     );
 
@@ -37,13 +58,14 @@ export const useManagementActions = () => {
     );
 
   return {
-    isSaving: renaming.isSaving || deletion.isSaving,
+    isSaving: renaming.isSaving || settingsChange.isSaving || deletion.isSaving,
     renameOrganization: (organizationId: string, name: string) =>
       rename(`${ORGANIZATION_URL}/${organizationId}`, { name }),
     deleteOrganization: (organizationId: string, name: string) =>
       remove(`${ORGANIZATION_URL}/${organizationId}`, name),
     renameElection: (electionId: string, name: string) =>
       rename(`${ELECTION_URL}/`, { electionId, name }),
+    saveElectionSettings,
     deleteElection: (electionId: string, name: string) =>
       remove(`${ELECTION_URL}/delete`, name, { electionId }),
     deleteContestant: (

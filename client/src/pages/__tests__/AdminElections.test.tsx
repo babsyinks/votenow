@@ -19,7 +19,7 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const LIST_URL = "/api/v1/admin/elections";
 let elections: ManagedElection[];
-let canDelete: boolean;
+let canChange: boolean;
 let requests: string[];
 const originalAdapter = axios.defaults.adapter;
 
@@ -41,14 +41,15 @@ const adapter = async (config: AxiosRequestConfig) => {
     );
     return reply(200, { elections: found, total: found.length });
   }
-  if (!canDelete) {
+  if (!canChange) {
     const response = reply(500, { error: { message: "Database is down" } });
     throw Object.assign(new Error("Failed"), { config, response });
   }
   if (method === "patch") {
+    const { electionId, ...changes } = body;
     elections = elections.map((election) =>
-      election.electionId === body.electionId
-        ? { ...election, name: body.name }
+      election.electionId === electionId
+        ? { ...election, ...changes }
         : election,
     );
     return reply(200, { message: "success" });
@@ -83,19 +84,21 @@ describe("AdminElections", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     requests = [];
-    canDelete = true;
+    canChange = true;
     elections = [
       {
         electionId: "e1",
         name: "Captain Election",
         organizationName: "Youth Club",
         status: "active_election_ended",
+        showLiveResults: true,
       },
       {
         electionId: "e2",
         name: "Executive Election",
         organizationName: "Student Union",
         status: "active_election_live",
+        showLiveResults: true,
       },
     ];
     axios.defaults.adapter = adapter as typeof axios.defaults.adapter;
@@ -134,6 +137,52 @@ describe("AdminElections", () => {
     );
     expect(requests).toContain("patch /api/v1/election/ e1");
     expect(toast.success).toHaveBeenCalledWith("Renamed to Team Captains");
+  });
+
+  it("hides an election's live vote results and remembers it", async () => {
+    renderPage();
+    await click("Settings for Executive Election");
+    const setting = await screen.findByRole("switch", {
+      name: "Show live vote results",
+    });
+    expect(setting).toBeChecked();
+    fireEvent.click(setting);
+    expect(setting).not.toBeChecked();
+
+    await waitFor(() =>
+      expect(requests).toEqual([
+        `get ${LIST_URL} `,
+        "patch /api/v1/election/settings e2",
+        `get ${LIST_URL} `,
+      ]),
+    );
+    expect(toast.success).toHaveBeenCalledWith("Settings saved");
+    expect(elections.map(({ showLiveResults }) => showLiveResults)).toEqual([
+      true,
+      false,
+    ]);
+
+    await click("Close");
+    await click("Settings for Executive Election");
+    expect(await screen.findByRole("switch")).not.toBeChecked();
+  });
+
+  it("switches a setting back when it can't be saved, and says why", async () => {
+    canChange = false;
+    renderPage();
+    await click("Settings for Executive Election");
+    const setting = await screen.findByRole("switch");
+    fireEvent.click(setting);
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        "The settings were not changed",
+        {
+          description: "Database is down",
+        },
+      ),
+    );
+    expect(setting).toBeChecked();
   });
 
   it("deletes the picked election once the admin confirms", async () => {
@@ -175,7 +224,7 @@ describe("AdminElections", () => {
   });
 
   it("says why nothing was deleted", async () => {
-    canDelete = false;
+    canChange = false;
     renderPage();
     await click("Delete Captain Election");
     await answer("Delete election");

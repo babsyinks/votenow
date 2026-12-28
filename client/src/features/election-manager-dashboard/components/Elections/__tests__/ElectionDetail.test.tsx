@@ -287,6 +287,35 @@ describe("ElectionDetail", () => {
     });
   });
 
+  it("explains live vote results, and shows them again while voting is open", async () => {
+    renderDetail({
+      status: "live",
+      startDate: hoursFromNow(-1),
+      endDate: hoursFromNow(5),
+      showLiveResults: false,
+    });
+    click("Settings for Student Union Election");
+    const setting = await screen.findByRole("switch", {
+      name: "Show live vote results",
+    });
+    expect(setting).not.toBeChecked();
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    click("About live vote results");
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      /On: voters see the total votes cast .*Off: total votes cast, votes and vote percent all stay hidden/,
+    );
+
+    fireEvent.click(setting);
+    await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
+    expect(triggerRequest).toHaveBeenCalledWith({
+      params: {
+        method: "PATCH",
+        url: "/api/v1/election/settings",
+        data: { electionId: "election-1", showLiveResults: true },
+      },
+    });
+  });
+
   it("leaves the election once it is deleted, and stays when it can't be", async () => {
     renderDetail({ ballot: [president] });
     triggerRequest.mockResolvedValueOnce(null);

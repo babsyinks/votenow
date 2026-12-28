@@ -163,6 +163,20 @@ describe("Results component", () => {
     });
   });
 
+  it("renders ResultsNotAvailable when the server still leaves out votes", async () => {
+    mockUseAxios.mockReturnValue({
+      triggerRequest: vi.fn(),
+      response: { electionData: [{ id: 1 }], votesShown: false },
+      error: null,
+      clearError: vi.fn(),
+    });
+
+    render(<Results />);
+
+    expect(await screen.findByTestId("results-na")).toBeInTheDocument();
+    expect(screen.queryByTestId("results-all")).not.toBeInTheDocument();
+  });
+
   it("dispatches userNotAuthenticated and redirects on error", async () => {
     mockUseAxios.mockReturnValue({
       triggerRequest: vi.fn(),

@@ -92,6 +92,7 @@ describe("ContestantButtonVote", () => {
     const mockResponse = {
       positionVotes: ["id1", "id2", "id3", "id4", "id5"],
       contestantVotes: ["id1", "id2", "id3"],
+      votesShown: true,
     };
 
     mockedUseAxios.mockReturnValue({
@@ -110,6 +111,7 @@ describe("ContestantButtonVote", () => {
           contestantVotes: mockResponse.contestantVotes,
           contestantId: defaultProps.contestantId,
           position: defaultProps.position,
+          votesShown: true,
         }),
       );
     });

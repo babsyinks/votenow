@@ -13,12 +13,15 @@ export interface ElectionState {
   contestantsData: ElectionCategory[];
   electionStatus: ElectionStatus;
   activeElectionId: string | null;
+  /** Whether voters may see how many votes each position and contestant has. */
+  votesShown: boolean;
 }
 
 const initialState: ElectionState = {
   contestantsData: [],
   electionStatus: "inActive",
   activeElectionId: null,
+  votesShown: false,
 };
 
 /**
@@ -36,6 +39,9 @@ const electionSlice = createSlice({
     setActiveElectionId(state, action: PayloadAction<string | null>) {
       state.activeElectionId = action.payload;
     },
+    setVotesShown(state, action: PayloadAction<boolean>) {
+      state.votesShown = action.payload;
+    },
     updateVotes(
       state,
       action: PayloadAction<{
@@ -43,10 +49,13 @@ const electionSlice = createSlice({
         contestantVotes: string[];
         contestantId: string;
         position: string;
+        votesShown: boolean;
       }>,
     ) {
       const { positionVotes, contestantVotes, contestantId, position } =
         action.payload;
+      // Voting can hide the votes but not reveal them, as others' may be missing until a reload.
+      state.votesShown = state.votesShown && action.payload.votesShown;
       const category = getByPosition(state.contestantsData, position);
       if (!category || !contestantId) return;
       if (updateContestantVote(category, contestantId, contestantVotes)) {
@@ -96,6 +105,7 @@ const getByPosition = (data: ElectionCategory[], targetPosition: string) =>
 export const {
   setAllElectionData,
   setActiveElectionId,
+  setVotesShown,
   updateVotes,
   updateElectionStatusFromTimer,
 } = electionSlice.actions;
@@ -108,6 +118,9 @@ export const electionStatus = (state: Pick<RootState, "election">) =>
 
 export const activeElectionId = (state: Pick<RootState, "election">) =>
   state.election.activeElectionId;
+
+export const areVotesShown = (state: Pick<RootState, "election">) =>
+  state.election.votesShown;
 
 export const getAllVotesInACategory =
   (targetPosition: string) => (state: Pick<RootState, "election">) =>

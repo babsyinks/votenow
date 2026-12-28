@@ -15,7 +15,7 @@ import { VotersSection } from "./VotersSection";
 interface ElectionDetailProps {
   election: Election;
   /** Called after something about the election is saved. */
-  onChange: () => void;
+  onChange: () => void | Promise<void>;
   /** Leaves the election, also once it is deleted. */
   onBack: () => void;
 }
@@ -52,7 +52,7 @@ export const ElectionDetail = ({
           <ElectionStatusBadge status={status} />
           <ElectionActions
             election={election}
-            onRenamed={onChange}
+            onChange={onChange}
             onDeleted={onBack}
           />
         </div>

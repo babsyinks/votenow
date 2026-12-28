@@ -1,13 +1,16 @@
+import { ElectionSettingsDialog } from "features/election-manager-dashboard/components/Dialogs/ElectionSettingsDialog";
 import { ElectionStatusBadge } from "features/election-manager-dashboard/components/Elections/ElectionStatusBadge";
 import { warnAboutElection } from "features/election-manager-dashboard/helpers/deletionWarnings";
 import { DISPLAY_STATUSES } from "features/election-manager-dashboard/helpers/toElections";
+import { Settings } from "lucide-react";
 
 import DeleteAllElections from "./DeleteAllElections";
 import { useManagedElections } from "../../hooks/useManagedElections";
 import ManagedList from "../managed/ManagedList";
 import ManagedRow from "../managed/ManagedRow";
+import adminStyles from "../users/AdminUsers.module.css";
 
-/** Lists elections to pick from or search, renames them, and deletes one or all of them. */
+/** Lists elections to pick from or search, changes them, and deletes one or all of them. */
 export default function ManagedElections() {
   const { list, error, name, isSaving, search, ...actions } =
     useManagedElections();
@@ -38,7 +41,26 @@ export default function ManagedElections() {
             isSaving={isSaving}
             onRename={(newName) => actions.renameElection(election, newName)}
             onDelete={() => void actions.deleteElection(election)}
-          />
+          >
+            <ElectionSettingsDialog
+              trigger={
+                <button
+                  type="button"
+                  className={adminStyles.secondary}
+                  disabled={isSaving}
+                  aria-label={`Settings for ${election.name}`}
+                >
+                  <Settings size={18} aria-hidden="true" />
+                  Settings
+                </button>
+              }
+              electionName={election.name}
+              settings={{ showLiveResults: election.showLiveResults }}
+              onSave={(settings) =>
+                actions.saveElectionSettings(election, settings)
+              }
+            />
+          </ManagedRow>
         ))}
       </ManagedList>
       <DeleteAllElections
