@@ -49,6 +49,17 @@ describe("SignOutButton", () => {
     });
   });
 
+  it("leaves the page before clearing authentication, so the page can't redirect to sign in", async () => {
+    render(<SignOutButton />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Sign Out" }));
+
+    await waitFor(() => expect(mockDispatch).toHaveBeenCalled());
+    expect(mockNavigate.mock.invocationCallOrder[0]).toBeLessThan(
+      mockDispatch.mock.invocationCallOrder[0],
+    );
+  });
+
   it("uses the election header button styling when requested", () => {
     render(<SignOutButton variant="election" />);
 

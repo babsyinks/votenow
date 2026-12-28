@@ -2,6 +2,7 @@ import Button from "components/ui/Button";
 import { userNotAuthenticated } from "features/auth/userAuthSlice";
 import { useAxios } from "hooks/useAxios";
 import { LogOut } from "lucide-react";
+import { flushSync } from "react-dom";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
@@ -26,8 +27,10 @@ export default function SignOutButton({
         url: "/api/v1/auth/signout",
       },
     });
+    // Leave the page before clearing authentication. Otherwise a page that needs a signed-in user
+    // sends them to sign in, which replaces the home page.
+    flushSync(() => navigate("/", { replace: true }));
     dispatch(userNotAuthenticated());
-    navigate("/", { replace: true });
   };
 
   const classNames = {

@@ -26,14 +26,14 @@ export default function SignInForm() {
   const location = useLocation();
   const dispatch = useDispatch();
   const { toast, triggerFailureToast, toastDetailsSet } = useToastMessage();
-  const redirect = useStatusOfElectionRedirect();
   const returnTo = (location.state as { from?: string } | null)?.from;
+  const redirect = useStatusOfElectionRedirect(returnTo);
 
   useEffect(() => {
     if (redirect.length > 0) {
-      navigate(returnTo || redirect, { replace: true });
+      navigate(redirect, { replace: true });
     }
-  }, [redirect, navigate, returnTo]);
+  }, [redirect, navigate]);
 
   useEffect(() => {
     if (response?.user) {

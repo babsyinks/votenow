@@ -43,4 +43,24 @@ describe("useStatusOfElectionRedirect", () => {
 
     expect(result.current).toBe("/admin");
   });
+
+  it.each([
+    [
+      "a user",
+      false,
+      "/election-manager-dashboard",
+      "/election-manager-dashboard",
+    ],
+    ["a user", false, "/abc/vote", "/abc/vote"],
+    ["an admin", true, "/abc/vote", "/abc/vote"],
+    ["an admin", true, "/election-manager-dashboard", "/admin"],
+  ])("sends %s (admin: %s) who came from %s to %s", (_, isAdmin, from, to) => {
+    mockUseSelector
+      .mockImplementationOnce(() => true)
+      .mockImplementationOnce(() => isAdmin);
+
+    const { result } = renderHook(() => useStatusOfElectionRedirect(from));
+
+    expect(result.current).toBe(to);
+  });
 });
