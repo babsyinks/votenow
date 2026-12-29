@@ -7,6 +7,7 @@ import {
   Election,
   ElectionVoter,
   Organization,
+  Timer,
   User,
   UserOrganization,
   sequelize,
@@ -17,6 +18,8 @@ import { generateAccessToken } from "../../utils/tokenGenerators";
 jest.mock("../../middleware/uploadMedia", () => ({
   upload: { single: () => jest.fn() },
 }));
+
+const HOUR = 3600000;
 
 /** Uses real tokens and models, so it covers the whole way from the request to the saved list. */
 describe("election voters", () => {
@@ -124,6 +127,47 @@ describe("election voters", () => {
 
     await send("delete").send({ electionId, email: "Ada@example.com" });
     expect((await list()).body.emails).toEqual(["ben@example.com"]);
+  });
+
+  describe("removing the last voter", () => {
+    const remove = (email: string) =>
+      send("delete").send({ electionId, email });
+
+    const schedule = (opens: number, closes: number) =>
+      Timer.create({
+        election_id: electionId,
+        startDate: new Date(Date.now() + opens * HOUR),
+        endDate: new Date(Date.now() + closes * HOUR),
+      });
+
+    it("is refused while voting is open, as anyone could vote then", async () => {
+      await schedule(-1, 1);
+      await save(["ada@example.com", "ben@example.com"]);
+      expect((await remove("ben@example.com")).status).toBe(200);
+
+      const res = await remove("ada@example.com");
+      expect(res.status).toBe(409);
+      expect(res.body.error.message).toMatch(
+        /^The last voter can't be removed/,
+      );
+      expect((await remove("stranger@example.com")).status).toBe(200);
+      expect(await getSavedEmails()).toEqual(["ada@example.com"]);
+
+      await save(["chi@example.com"]);
+      expect((await remove("ada@example.com")).status).toBe(200);
+      expect(await getSavedEmails()).toEqual(["chi@example.com"]);
+    });
+
+    it.each([
+      ["before voting opens", [1, 2]],
+      ["after voting has closed", [-2, -1]],
+      ["without voting dates", null],
+    ])("is allowed %s", async (_when, dates) => {
+      if (dates) await schedule(dates[0], dates[1]);
+      await save(["ada@example.com"]);
+      expect((await remove("ada@example.com")).status).toBe(200);
+      expect(await getSavedEmails()).toEqual([]);
+    });
   });
 
   it("saves the voters in an uploaded file", async () => {

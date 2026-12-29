@@ -175,7 +175,7 @@ Both options allow one vote per position, and use the same ballot and results pa
 1. Opens the voting link and signs in. New voters sign up with a code sent to their email address, which works for 10 minutes, or use Google, Facebook or GitHub.
 2. Votes. The account's email address must be on the voter list, if there is one.
 
-An election without a voter list is open to everyone with an account. Removing the last person from a list opens it to everyone again.
+An election without a voter list is open to everyone with an account. Removing the last person from a list opens it to everyone again, so the app refuses that while voting is open.
 
 ### Voter IDs and Keys
 

@@ -14,7 +14,10 @@ import createElectionVotersService from "../../services/electionVotersService";
 
 const HOUR = 3600000;
 const service = createDashboardService({
-  electionVotersService: createElectionVotersService(ElectionVoter),
+  electionVotersService: createElectionVotersService({
+    ElectionVoterModel: ElectionVoter,
+    TimerModel: Timer,
+  }),
   ElectionModel: Election,
   OrganizationModel: Organization,
   TimerModel: Timer,

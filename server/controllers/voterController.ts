@@ -78,7 +78,8 @@ export const importVoters = async (
 };
 
 /**
- * Takes a person off an election's voter list. Any votes they already cast still count.
+ * Takes a person off an election's voter list. Any votes they already cast still count. The last
+ * person can't be removed while voting is open.
  */
 export const removeVoter = async (
   req: Request,

@@ -38,7 +38,10 @@ export const contestantsService = createContestantsService(Contestants);
 export const timerService = createTimerService(Timer);
 export const codeService = createCodeService(Code);
 export const userService = createUserService(User);
-export const electionVotersService = createElectionVotersService(ElectionVoter);
+export const electionVotersService = createElectionVotersService({
+  ElectionVoterModel: ElectionVoter,
+  TimerModel: Timer,
+});
 export const electionSettingsService = createElectionSettingsService({
   ElectionModel: Election,
   timerService,

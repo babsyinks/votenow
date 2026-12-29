@@ -1,7 +1,10 @@
 import { fn, Op } from "sequelize";
 import isEmail from "validator/lib/isEmail";
 
+import { getElectionStatus } from "../helpers/electionStatus";
+import { sequelize } from "../models";
 import type { ElectionVoter } from "../models/electionVoter";
+import type { Timer } from "../models/timer";
 import generateCustomError from "../utils/generateCustomError";
 
 export interface SavedVoters {
@@ -9,6 +12,11 @@ export interface SavedVoters {
   addedCount: number;
   /** How many people are on the list now. */
   voterCount: number;
+}
+
+interface ElectionVotersServiceDependencies {
+  ElectionVoterModel: typeof ElectionVoter;
+  TimerModel: typeof Timer;
 }
 
 const normalize = (email: string) => email.trim().toLowerCase();
@@ -19,9 +27,10 @@ const normalize = (email: string) => email.trim().toLowerCase();
  * Manages who may vote in each election. An election without a list is open to every signed-in
  * user.
  */
-export const createElectionVotersService = (
-  ElectionVoterModel: typeof ElectionVoter,
-) => {
+export const createElectionVotersService = ({
+  ElectionVoterModel,
+  TimerModel,
+}: ElectionVotersServiceDependencies) => {
   return {
     /** Adds people to an election's list, skipping those already on it. */
     async addVoters(
@@ -53,9 +62,36 @@ export const createElectionVotersService = (
       return voters.map(({ email }) => email);
     },
 
+    /**
+     * Takes a person off an election's list. While voting is open it refuses to remove the last
+     * one, because without a list anyone with an account could vote.
+     */
     async removeVoter(electionId: string, email: string): Promise<void> {
-      await ElectionVoterModel.destroy({
-        where: { election_id: electionId, email: normalize(email) },
+      const where = { election_id: electionId };
+      await sequelize.transaction(async (transaction) => {
+        // The lock makes removals wait for each other. Otherwise two people could each remove one
+        // of the last two voters at the same time.
+        const timer = await TimerModel.findOne({
+          where,
+          transaction,
+          lock: transaction.LOCK.UPDATE,
+        });
+        const removedCount = await ElectionVoterModel.destroy({
+          where: { ...where, email: normalize(email) },
+          transaction,
+        });
+        if (
+          removedCount > 0 &&
+          getElectionStatus(timer) === "active_election_live" &&
+          (await ElectionVoterModel.count({ where, transaction })) === 0
+        ) {
+          // This also undoes the removal.
+          generateCustomError(
+            "The last voter can't be removed while voting is open, because anyone with an " +
+              "account could vote then",
+            409,
+          );
+        }
       });
     },
 
