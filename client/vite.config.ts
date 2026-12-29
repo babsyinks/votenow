@@ -54,6 +54,8 @@ export default defineConfig({
     globals: true,
     environment: "jsdom",
     setupFiles: "./src/setupTests.ts",
+    // Node 25 and newer have their own empty localStorage, which would hide the one from jsdom
+    execArgv: ["--no-experimental-webstorage"],
     css: {
       include: /.+/,
       // Keep class names as written, so tests can look for them
