@@ -146,28 +146,33 @@ docker rm -f votingapp-pg14
 
 ### Manual setup
 
-1. Install and start PostgreSQL 19.
-2. Create the development database `votingAppDB` and use the configured development credentials in `source/server/config/config.ts`.
-3. Create `source/server/.env` with the required variables above.
-4. Install and run the application from the repository root:
+This runs the client and server on your computer and only the database in Docker.
+
+1. Create `source/server/.env` with the required variables above and `DB_PORT=5433`.
+2. Start Docker. On Windows with WSL, wait until Docker Desktop has connected to your Linux distribution. Until then, `docker` "could not be found".
+3. Install the packages and create the tables. Run the migrations again whenever new ones are added:
 
 ```bash
 cd source
 npm install
-npm run dev
-```
-
-The root `dev` script starts `source/server` with nodemon, waits until it accepts connections on port 3001, then starts `source/client` with Vite on port 3000.
-
-To use the Compose database instead of installing PostgreSQL, skip steps 1 and 2. Set `DB_PORT=5433` in `source/server/.env`, then start only the database and apply the migrations before `npm run dev`:
-
-```bash
-cd source
+npm install --prefix client
+npm install --prefix server
 docker compose up -d --wait postgres
 cd server && npm run migrate
 ```
 
-Stop the Compose client and server first if they are running, because they use the same ports: `docker compose stop client myserver`.
+4. Run the application from the repository root:
+
+```bash
+cd source
+npm run dev
+```
+
+The root `dev` script starts the Compose database, then `source/server` with nodemon, waits until it accepts connections on port 3001, then starts `source/client` with Vite on port 3000.
+
+Ctrl+C stops the client and server. The database keeps running until `docker compose stop`. If the Compose client and server are running, stop them first, because they use the same ports: `docker compose stop client myserver`.
+
+To use a PostgreSQL 19 installed on your computer instead, create the database `votingAppDB` with the development credentials in `source/server/config/config.ts`, leave out `DB_PORT`, and run `npm run dev --ignore-scripts`, which skips starting the Compose database.
 
 To try the production build of the client, stop the dev client and run it in Cloudflare's local runtime. It uses the server on port 3001:
 
