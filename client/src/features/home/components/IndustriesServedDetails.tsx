@@ -2,21 +2,19 @@ import Block from "components/ui/Block";
 import Heading from "components/ui/Heading";
 import Paragraph from "components/ui/Paragraph";
 import Section from "components/ui/Section";
-import useWindowSize from "hooks/useWindowSize";
 
+import styles from "./IndustriesServedDetails.module.css";
 import IndustryList from "./IndustryList";
 
 export default function IndustriesServedDetails() {
-  const { width } = useWindowSize();
-  const isMidScreen = width >= 768;
   return (
     <Section
-      className={`text-white px-1p5r py-3r ${isMidScreen ? "px-4r" : ""} bg-gradient-translucent-blue`}
+      className={`text-white bg-gradient-translucent-blue ${styles.section}`}
     >
       <Block className="mxw-72r mx-auto ta-center">
         <Heading
           type="h2"
-          className={`text-3xl-r lh-2r ${isMidScreen ? "lh-2p5r" : ""} fw-700 mb-1r`}
+          className={`text-3xl-r fw-700 mb-1r ${styles.heading}`}
         >
           Who We Serve
         </Heading>

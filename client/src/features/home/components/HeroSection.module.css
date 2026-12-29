@@ -1,0 +1,13 @@
+/* The text is above the picture, and beside it where there is room */
+.hero {
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+@media (min-width: 768px) {
+  .hero {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}

@@ -4,7 +4,6 @@ import { HeadingProps } from "components/ui/Heading";
 import { ParagraphProps } from "components/ui/Paragraph";
 import { SectionProps } from "components/ui/Section";
 import IndustriesServedDetails from "features/home/components/IndustriesServedDetails";
-import useWindowSize from "hooks/useWindowSize";
 import { vi } from "vitest";
 
 vi.mock("features/home/components/IndustryList", () => ({
@@ -39,28 +38,14 @@ vi.mock("components/ui/Paragraph", () => ({
   ),
 }));
 
-vi.mock("hooks/useWindowSize", () => ({ default: vi.fn() }));
-
 describe("IndustriesServedDetails component", () => {
-  const mockUseWindowSize = vi.mocked(useWindowSize);
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("renders correctly on small screens (width < 768)", () => {
-    mockUseWindowSize.mockReturnValue({ width: 500, height: 800 });
-
+  it("says whom the app is for", () => {
     render(<IndustriesServedDetails />);
 
-    const section = screen.getByTestId("section");
-    expect(section).toHaveClass(
+    expect(screen.getByTestId("section")).toHaveClass(
       "text-white",
-      "px-1p5r",
-      "py-3r",
       "bg-gradient-translucent-blue",
     );
-    expect(section).not.toHaveClass("px-4r");
 
     expect(screen.getByTestId("heading")).toHaveTextContent("Who We Serve");
     expect(screen.getByTestId("paragraph")).toHaveTextContent(
@@ -68,17 +53,5 @@ describe("IndustriesServedDetails component", () => {
     );
 
     expect(screen.getByTestId("industry-list")).toBeInTheDocument();
-  });
-
-  it("renders correctly on mid/large screens (width >= 768)", () => {
-    mockUseWindowSize.mockReturnValue({ width: 1024, height: 800 });
-
-    render(<IndustriesServedDetails />);
-
-    const section = screen.getByTestId("section");
-    expect(section).toHaveClass("px-4r");
-
-    const heading = screen.getByTestId("heading");
-    expect(heading).toHaveClass("lh-2p5r");
   });
 });

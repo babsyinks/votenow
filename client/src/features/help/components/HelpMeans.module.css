@@ -1,0 +1,13 @@
+/* The help desks are below each other on phones, and beside each other on larger screens */
+.desks {
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+@media (min-width: 641px) {
+  .desks {
+    flex-direction: row;
+    justify-content: space-around;
+  }
+}

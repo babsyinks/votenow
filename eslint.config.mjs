@@ -34,7 +34,14 @@ const maxLen = [
 
 export default defineConfig([
   // --- Generated output ---
-  { ignores: ["**/dist/**", "**/coverage/**"] },
+  {
+    ignores: [
+      "**/dist/**",
+      "**/coverage/**",
+      "client/.react-router/**",
+      "client/.wrangler/**",
+    ],
+  },
 
   // --- Client (React) ---
   {

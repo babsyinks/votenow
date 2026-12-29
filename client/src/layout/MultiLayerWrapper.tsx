@@ -1,6 +1,7 @@
 import Block from "components/ui/Block";
-import useWindowSize from "hooks/useWindowSize";
 import React from "react";
+
+import styles from "./MultiLayerWrapper.module.css";
 
 /**
  * This component wraps its children in 2 layers. The first layer is the background while the
@@ -22,13 +23,10 @@ export interface MultiLayerWrapperProps {
  * @returns {JSX.Element} The rendered MultiLayerWrapper component.
  */
 const MultiLayerWrapper: React.FC<MultiLayerWrapperProps> = ({ children }) => {
-  const { width } = useWindowSize();
-  const pad = width < 800 ? "p-2r" : "";
-
   return (
     <Block
       type="flex-horz"
-      className={`mnh-100vh ${pad}`}
+      className={`mnh-100vh ${styles.background}`}
       data-testid="outer-block"
     >
       <Block

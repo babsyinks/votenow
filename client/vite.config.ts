@@ -1,10 +1,12 @@
 import path from "path";
 
+import { reactRouter } from "@react-router/dev/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  plugins: [react()],
+  // React Router's plugin builds the pages. Tests only need the JSX transform.
+  plugins: [process.env.VITEST ? react() : reactRouter()],
 
   resolve: {
     alias: {
@@ -19,6 +21,21 @@ export default defineConfig({
       routes: path.resolve(__dirname, "./src/routes"),
       layout: path.resolve(__dirname, "./src/layout"),
     },
+  },
+
+  build: {
+    // One stylesheet for all pages: they rely on Tailwind's resets, which only one page imports
+    cssCodeSplit: false,
+  },
+
+  ssr: {
+    // Pages are built as HTML in Node, which can't import these packages unless they are bundled
+    noExternal: ["react-countdown-circle-timer", "redux-persist"],
+  },
+
+  optimizeDeps: {
+    // Prepare the packages of all pages at the start, or the dev server reloads pages to add them
+    entries: ["src/{root,entry.client}.tsx", "src/{pages,layout}/*.tsx"],
   },
 
   server: {
@@ -42,7 +59,7 @@ export default defineConfig({
       // Keep class names as written, so tests can look for them
       modules: { classNameStrategy: "non-scoped" },
     },
-    include: ["src/**/*.{test,spec}.{js,jsx,ts,tsx}"],
+    include: ["{src,worker}/**/*.{test,spec}.{js,jsx,ts,tsx}"],
     coverage: {
       reporter: ["text", "lcov"],
     },

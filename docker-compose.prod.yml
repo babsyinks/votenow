@@ -2,7 +2,10 @@
 # See "Production with Docker" in README.md.
 services:
   client:
-    build: ./client
+    build:
+      context: ./client
+      args:
+        VITE_SITE_URL: ${CLIENT_URL}
     restart: unless-stopped
     environment:
       CLIENT_URL: ${CLIENT_URL:?set it in server/.env.production}

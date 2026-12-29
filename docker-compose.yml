@@ -5,8 +5,11 @@ services:
       dockerfile: Dockerfile.dev
     environment:
       - API_PROXY_TARGET=http://myserver:3001
-      # File changes on a Windows or macOS host are only seen by polling
+      # File changes on a Windows or macOS host are only seen by polling. Polling less often and
+      # with more threads leaves room to read files for the pages, which would never load otherwise.
       - CHOKIDAR_USEPOLLING=true
+      - CHOKIDAR_INTERVAL=1000
+      - UV_THREADPOOL_SIZE=32
     volumes:
       - ./client/src:/app/src
     depends_on:

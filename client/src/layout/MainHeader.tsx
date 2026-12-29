@@ -1,6 +1,7 @@
 import "./MainHeader.css";
 import BrandLogo from "components/ui/BrandLogo";
 import SignOutButton from "features/auth/components/SignOutButton";
+import { Mail, Phone } from "lucide-react";
 import React from "react";
 
 interface MainHeaderProps {
@@ -21,11 +22,11 @@ const MainHeader: React.FC<MainHeaderProps> = ({
         <BrandLogo />
         <div className="contact-info">
           <a href="mailto:multac@proton.me" className="contact-item">
-            <i className="fas fa-envelope icon" aria-hidden="true"></i>
+            <Mail className="icon" size={16} aria-hidden="true" />
             <span className="contact-text">multac@proton.me</span>
           </a>
           <a href="tel:+2348051750010" className="contact-item">
-            <i className="fas fa-phone icon" aria-hidden="true"></i>
+            <Phone className="icon" size={16} aria-hidden="true" />
             <span className="contact-text">+234 (805) 175-0010</span>
           </a>
           {userIsAuthenticated && <SignOutButton variant="on-dark" />}

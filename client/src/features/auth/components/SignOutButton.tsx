@@ -1,10 +1,7 @@
+import { persistor } from "app/rootReducer";
 import Button from "components/ui/Button";
-import { userNotAuthenticated } from "features/auth/userAuthSlice";
 import { useAxios } from "hooks/useAxios";
 import { LogOut } from "lucide-react";
-import { flushSync } from "react-dom";
-import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
 
 import styles from "./SignOutButton.module.css";
 
@@ -16,8 +13,6 @@ interface SignOutButtonProps {
 export default function SignOutButton({
   variant = "default",
 }: SignOutButtonProps) {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
   const { triggerRequest } = useAxios();
 
   const signOut = async (): Promise<void> => {
@@ -27,10 +22,12 @@ export default function SignOutButton({
         url: "/api/v1/auth/signout",
       },
     });
-    // Leave the page before clearing authentication. Otherwise a page that needs a signed-in user
-    // sends them to sign in, which replaces the home page.
-    flushSync(() => navigate("/", { replace: true }));
-    dispatch(userNotAuthenticated());
+    // Forget what is saved about the user, and load the home page from scratch to clear the rest.
+    // Changing the state here instead would make pages that need a user send them to sign in.
+    persistor.pause();
+    await persistor.flush();
+    await persistor.purge();
+    window.location.replace("/");
   };
 
   const classNames = {

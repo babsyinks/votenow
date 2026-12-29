@@ -16,6 +16,8 @@ coverage
 # production
 /build
 */dist
+/client/.react-router
+/client/.wrangler
 
 # misc
 .DS_Store

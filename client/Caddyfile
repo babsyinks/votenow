@@ -6,9 +6,16 @@
 		reverse_proxy myserver:3001
 	}
 
+	root * /srv
+
+	# After an update, open pages may still ask for scripts of the old version
+	handle /assets/* {
+		file_server
+	}
+
 	handle {
-		root * /srv
-		try_files {path} /index.html
+		# Public pages have their own HTML. All others start from the fallback page.
+		try_files {path} {path}/index.html /__spa-fallback.html
 		file_server
 	}
 }

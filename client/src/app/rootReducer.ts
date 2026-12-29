@@ -14,7 +14,7 @@ import {
   PURGE,
   REGISTER,
 } from "redux-persist";
-import storage from "redux-persist/lib/storage";
+import storage from "redux-persist/es/storage";
 
 import loaderReducer from "./loaderSlice";
 
@@ -44,6 +44,12 @@ export const store = configureStore({
       },
     }),
 });
+
+/**
+ * The state before anything saved in the browser is read. Public pages are built with it, so the
+ * browser has to start from it too.
+ */
+export const initialState = store.getState();
 
 export const persistor = persistStore(store);
 

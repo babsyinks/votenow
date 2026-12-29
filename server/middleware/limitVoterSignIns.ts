@@ -1,6 +1,7 @@
 import type { Request } from "express";
-import { rateLimit } from "express-rate-limit";
+import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 
+import { getVisitorIp } from "../helpers/getVisitorIp";
 import { normalizeCode } from "../helpers/voterCodes";
 
 const WINDOW = 15 * 60 * 1000;
@@ -17,7 +18,11 @@ const sharedSettings = {
 };
 
 /** Many voters can share one network, such as a school's, so this only stops mass guessing. */
-const limitByNetwork = rateLimit({ ...sharedSettings, limit: 100 });
+const limitByNetwork = rateLimit({
+  ...sharedSettings,
+  limit: 100,
+  keyGenerator: (req: Request) => ipKeyGenerator(getVisitorIp(req)),
+});
 
 /** Stops people from guessing one voter's key. */
 const limitByVoter = rateLimit({

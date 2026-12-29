@@ -1,4 +1,5 @@
 import FullScreenLoader from "components/loaders/FullScreenLoader";
+import RedirectToSignIn from "features/auth/components/RedirectToSignIn";
 import { userAuth } from "features/auth/userAuthSlice";
 import DashboardError from "features/dashboard/components/DashboardError";
 import { ElectionManagerDashboardContent } from "features/election-manager-dashboard/components/ElectionManagerDashboard/ElectionManagerDashboardContent";
@@ -6,7 +7,7 @@ import type { ManagementAccess } from "features/election-manager-dashboard/types
 import { useAxios } from "hooks/useAxios";
 import { useCallback, useEffect } from "react";
 import { useSelector } from "react-redux";
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 
 /**
  * Opens the election manager dashboard for users on a paid plan and for election managers. Everyone
@@ -14,7 +15,6 @@ import { Navigate, useLocation } from "react-router-dom";
  */
 const ElectionManagerDashboard = () => {
   const isAuthenticated = useSelector(userAuth);
-  const { pathname } = useLocation();
   const { response, error, triggerRequest } = useAxios<ManagementAccess>();
 
   const loadAccess = useCallback(() => {
@@ -27,9 +27,7 @@ const ElectionManagerDashboard = () => {
     if (isAuthenticated) loadAccess();
   }, [isAuthenticated, loadAccess]);
 
-  if (!isAuthenticated) {
-    return <Navigate to="/signin" replace state={{ from: pathname }} />;
-  }
+  if (!isAuthenticated) return <RedirectToSignIn />;
   if (error) return <DashboardError onRetry={loadAccess} />;
   if (!response) return <FullScreenLoader />;
   if (!response.canManageElections) return <Navigate to="/dashboard" replace />;

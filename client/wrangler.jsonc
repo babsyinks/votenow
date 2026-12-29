@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "votenow",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "dist/client",
+    "binding": "ASSETS",
+    // Serves /help itself, where the default would send people to /help/
+    "html_handling": "drop-trailing-slash"
+  },
+  // API_ORIGIN and PROXY_SECRET are set in Cloudflare. Keep them there on each deployment.
+  "keep_vars": true
+}

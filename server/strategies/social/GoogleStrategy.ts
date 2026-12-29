@@ -3,6 +3,7 @@ import { Strategy as GoogleStrategy, Profile } from "passport-google-oauth20";
 import type { VerifyCallback } from "passport-oauth2";
 
 import Social from "./Social";
+import { getOAuthCallbackUrl } from "../../helpers/getOAuthCallbackUrl";
 
 class GoogleSocial extends Social {
   constructor(profile: Profile) {
@@ -29,7 +30,7 @@ export default () =>
     {
       clientID: process.env.GOOGLE_CLIENT_ID as string,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
-      callbackURL: "/api/v1/oauth/google/callback",
+      callbackURL: getOAuthCallbackUrl("google"),
     },
     verify,
   );

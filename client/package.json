@@ -32,6 +32,7 @@
     "@radix-ui/react-toggle": "^1.1.9",
     "@radix-ui/react-toggle-group": "^1.1.10",
     "@radix-ui/react-tooltip": "^1.2.7",
+    "@react-router/node": "^7.18.8",
     "@reduxjs/toolkit": "^2.6.1",
     "axios": "^1.23.0",
     "class-variance-authority": "^0.7.1",
@@ -41,6 +42,7 @@
     "embla-carousel-react": "^8.6.0",
     "framer-motion": "^12.23.12",
     "input-otp": "^1.4.2",
+    "isbot": "^5.2.10",
     "lucide-react": "^0.539.0",
     "next-themes": "^0.3.0",
     "prop-types": "^15.8.1",
@@ -69,9 +71,9 @@
     "zod": "^4.6.7"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "npm run typecheck && vite build",
-    "preview": "vite preview",
+    "dev": "react-router dev",
+    "build": "npm run typecheck && react-router build",
+    "preview": "wrangler dev --port 3000 --var API_ORIGIN:http://localhost:3001",
     "typecheck": "tsc --noEmit",
     "test": "vitest"
   },
@@ -83,9 +85,9 @@
       "!src/**/*.d.ts",
       "!src/**/testData/**",
       "!src/**/types/**",
-      "!src/index.tsx",
+      "!src/entry.client.tsx",
       "!src/reportWebVitals.ts",
-      "!src/App.tsx"
+      "!src/routes.ts"
     ],
     "coverageReporters": [
       "text",
@@ -114,6 +116,7 @@
   },
   "devDependencies": {
     "@babel/preset-typescript": "^7.27.1",
+    "@react-router/dev": "^7.18.8",
     "@tailwindcss/typography": "^0.5.16",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.3.0",
@@ -133,8 +136,8 @@
     "tailwindcss": "^3.4.18",
     "typescript": "^6.0.3",
     "vite": "^7.1.11",
-    "vite-tsconfig-paths": "^6.1.1",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.10",
+    "wrangler": "^4.177.0"
   },
   "overrides": {
     "postcss-selector-parser": "^6.1.6"

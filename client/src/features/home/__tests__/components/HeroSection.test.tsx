@@ -3,8 +3,7 @@ import type { BlockProps } from "components/ui/Block";
 import type { SectionProps } from "components/ui/Section";
 import HeroSection from "features/home/components/HeroSection";
 import type { UserAuthStatus } from "features/home/types/userAuthStatus";
-import useWindowSize from "hooks/useWindowSize";
-import { vi, type Mock } from "vitest";
+import { vi } from "vitest";
 
 vi.mock("components/ui/Section", () => ({
   default: ({ children, type, className }: SectionProps) => (
@@ -34,21 +33,11 @@ vi.mock("features/home/components/HeroSectionImage", () => ({
   default: () => <div data-testid="hero-image" />,
 }));
 
-vi.mock("hooks/useWindowSize");
-
 describe("HeroSection", () => {
-  let mockUseWindowSize = useWindowSize as Mock;
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("renders with flex-vert on small screens", () => {
-    mockUseWindowSize.mockReturnValue({ width: 500 });
-
+  it("renders the message, link and image", () => {
     render(<HeroSection userIsAuthenticated={false} />);
 
     const section = screen.getByTestId("hero-section");
-    expect(section).toHaveAttribute("data-type", "flex-vert");
     expect(section).toHaveClass("px-1p5r-py-4r bg-gradient-blue text-white");
 
     expect(screen.getByTestId("hero-message")).toBeInTheDocument();
@@ -56,13 +45,8 @@ describe("HeroSection", () => {
     expect(screen.getByTestId("hero-image")).toBeInTheDocument();
   });
 
-  it("renders with flex-horz-sb on large screens", () => {
-    mockUseWindowSize.mockReturnValue({ width: 1024 });
-
+  it("tells the link if the user is signed in", () => {
     render(<HeroSection userIsAuthenticated={true} />);
-
-    const section = screen.getByTestId("hero-section");
-    expect(section).toHaveAttribute("data-type", "flex-horz-sb");
 
     expect(screen.getByTestId("hero-link")).toHaveTextContent("Authenticated");
   });

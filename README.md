@@ -13,6 +13,7 @@ VoteNow Voting App is a React and Express voting application for managing organi
 | Media and email | Cloudinary and Brevo | `source/server/middleware/uploadMedia.ts`, `source/server/config/brevo.ts` |
 | Tests | Jest and React Testing Library | `source/server/package.json`, `source/client/package.json` |
 | Containers | Docker Compose, Dockerfiles, Caddy | `source/docker-compose.yml`, `source/client/Dockerfile`, `source/server/Dockerfile` |
+| Website hosting | Cloudflare Worker, or Caddy | `source/client/wrangler.jsonc`, `source/client/worker/index.ts`, `source/client/Caddyfile` |
 
 ## Architecture / folder overview
 
@@ -22,12 +23,16 @@ source/
 ├── package.json             # Root development command
 ├── client/
 │   ├── src/
+│   │   ├── root.tsx         # The HTML document around every page
+│   │   ├── routes.ts        # Which address shows which page
 │   │   ├── pages/           # Route-level screens
-│   │   ├── routes/          # React Router configuration
+│   │   ├── routes/          # sitemap.xml and robots.txt
 │   │   ├── features/        # Auth, election, timer, and result features
 │   │   ├── components/      # Shared UI components
 │   │   └── hooks/           # Axios and application hooks
-│   └── Caddyfile            # Serves the client and proxies /api in production
+│   ├── react-router.config.ts # Which pages are built as HTML
+│   ├── worker/              # Serves the client and proxies /api on Cloudflare
+│   └── Caddyfile            # Does the same on your own server
 └── server/
     ├── server.ts            # Express startup and /api/v1 mounting
     ├── routes/              # Auth, OAuth, election, timer, and token routes
@@ -40,6 +45,19 @@ source/
 ```
 
 The client proxies API requests to `http://localhost:3001`, or to the server container under Docker Compose. Docker exposes the client on port 3000 and the server on port 3001.
+
+### Public pages and search engines
+
+The homepage and Help are built as HTML files, so search engines and link previews can read them without running JavaScript. All other pages run in the browser and start from one shared file, `__spa-fallback.html`. They have a `noindex` tag, which keeps them out of search results.
+
+To add a public page, such as pricing:
+
+1. Create the page in `source/client/src/pages`. Export a `meta` that calls `getPageMeta` with its title, description and path, as `Help.tsx` does.
+2. Add its route to the public pages at the top of `source/client/src/routes.ts`.
+3. Add its path to `source/client/src/util/publicPages.ts`. This builds it as HTML and lists it in the sitemap.
+4. Add it to `source/client/src/__tests__/prerender.test.tsx`, which checks that it renders without a browser.
+
+Public pages can't read `window` or `localStorage` while they render, because there is no browser during the build. Read them in an effect, and use CSS media queries for different screen sizes. Font Awesome icons don't work on them either; use Lucide icons.
 
 ## Prerequisites
 
@@ -79,6 +97,9 @@ Create `source/server/.env` before starting the server or Docker Compose. The va
 | `BULKSMSNIGERIA_SENDER_ID` | Approved sender name, at most 11 letters or numbers | For SMS | `<sender-name>` |
 | `BULKSMSNIGERIA_BASE_URL` | BulkSMSNigeria address. The sandbox sends nothing and is free | No; defaults to the live address | `https://www.bulksmsnigeria.com/api/sandbox/v2` |
 | `CLIENT_URL` | Browser base URL used in redirects and links | Yes | `http://localhost:3000` |
+| `VITE_SITE_URL` | The site's address in search and preview tags and the sitemap. Read when the client is built | For production builds; `docker-compose.prod.yml` sets it from `CLIENT_URL` | `https://vote.example.com` |
+| `API_ORIGIN` | Server address that the Cloudflare Worker passes `/api` on to. Set in Cloudflare | With Cloudflare | `https://<server-address>` |
+| `PROXY_SECRET` | Proves to the server that a request came through the Worker. Same value in Cloudflare and on the server | With Cloudflare | `<long-random-value>` |
 | `PORT` | Server listening port; defaults to 3001 | No | `3001` |
 | `NODE_ENV` | Selects development, test, or production configuration | No; defaults to development | `development` |
 | `POSTGRES_USER` | Local Compose PostgreSQL username | Compose-managed | `<compose-postgres-user>` |
@@ -136,6 +157,14 @@ npm run dev
 ```
 
 The root `dev` script starts `source/server` with nodemon, waits until it accepts connections on port 3001, then starts `source/client` with Vite on port 3000.
+
+To try the production build of the client, stop the dev client and run it in Cloudflare's local runtime. It uses the server on port 3001:
+
+```bash
+cd source/client
+npm run build
+npm run preview
+```
 
 To apply migrations separately, use the server startup command sequence:
 
@@ -242,6 +271,57 @@ The server test environment uses in-memory SQLite; the client suite uses React T
 
 ## Deployment notes
 
+### Free prototype hosting
+
+The website runs on a Cloudflare Worker, the server on Northflank and the database on Neon. All three have free plans. Visitors only see the website's address, and the Worker passes `/api` on to the server.
+
+**Before you start**
+
+- Northflank asks for a payment card. Turn on international online payments with your bank, and add the card first to see if it is accepted.
+- Use your own domain from the start if you have one. Elections store their full voting link, so links made on a `workers.dev` address keep pointing there.
+- In Cloudflare, open **Workers & Pages** and note your `workers.dev` subdomain. Without your own domain, the site's address is `https://votenow.<subdomain>.workers.dev`.
+- Make one long random value for `PROXY_SECRET`, for example with `openssl rand -hex 32`.
+
+**1. Database, on Neon**
+
+Create a PostgreSQL project in Frankfurt. Copy the direct connection string, not the pooled one.
+
+**2. Server, on Northflank**
+
+1. Create a project in Frankfurt, close to the database, because most requests query it.
+2. Add a service that builds from this repository, with the Dockerfile `/server/Dockerfile` and the build context `/server`.
+3. Use one instance. Voter keys are sent by the server process itself, and two would send some twice.
+4. Make port 3001 public over HTTP.
+5. Add the variables from `source/server/.env.production.example`, plus `NODE_ENV=production` and `PORT=3001`. `CLIENT_URL` is the site's address and `DATABASE_URL` is Neon's connection string.
+6. Note the address that Northflank gives the service. The server applies the migrations each time it starts.
+
+**3. Website, on Cloudflare**
+
+1. Create a Worker from this repository and name it `votenow`, as in `source/client/wrangler.jsonc`.
+2. Set the root directory to `client`, the build command to `npm run build` and the deploy command to `npx wrangler deploy`.
+3. Add the build variable `VITE_SITE_URL` with the site's address.
+4. After the first deployment, add two variables to the Worker itself: `API_ORIGIN` with Northflank's address, and `PROXY_SECRET` as a secret.
+5. If you have a domain, add it to the Worker as a custom domain.
+
+**4. Other services**
+
+- At Google, Facebook and GitHub, allow the callback address `<CLIENT_URL>/api/v1/oauth/<google, facebook or github>/callback`.
+- In Brevo, change the webhook to the new address. See "Delivery reports".
+
+**5. Check it**
+
+- Sign in with a password, and note how long it takes. Northflank's free plan has little processing power.
+- Sign in with a social account, send a voter key by email and look for its delivery report.
+- Submit `<CLIENT_URL>/sitemap.xml` in Google Search Console, and send yourself the homepage's link on WhatsApp to see the preview.
+
+**Limits**
+
+- Northflank's free plan isn't meant for production. Move to a paid plan or a VPS before a customer's real election.
+- Neon's free database sleeps after five minutes without use, so the next request is slower.
+- Don't deploy the server while voter keys are being sent. The old and new server can run at the same time for a moment, and send some keys twice.
+
+To move the server later, run the same Docker image elsewhere and change `API_ORIGIN`. To move everything to one VPS, follow the next section.
+
 ### Production with Docker
 
 You need a computer with Docker that is reachable on ports 80 and 443, a domain name pointing to it, and a hosted PostgreSQL database that accepts SSL connections.
@@ -254,7 +334,7 @@ cd source
 docker compose -f docker-compose.prod.yml --env-file server/.env.production up -d --build
 ```
 
-Caddy serves the client, passes `/api` on to the server, and gets the HTTPS certificate for `CLIENT_URL`. The server is not reachable from outside. It applies the migrations to `DATABASE_URL` each time it starts.
+Caddy serves the client, passes `/api` on to the server, and gets the HTTPS certificate for `CLIENT_URL`. The server is not reachable from outside. It applies the migrations to `DATABASE_URL` each time it starts. The client is built with `CLIENT_URL` in its search and preview tags, so run the same command again after changing it.
 
 To try it on your own computer, set `CLIENT_URL=https://localhost` and accept the browser's certificate warning. If port 80 is taken, add `HTTP_PORT=8080` to the same file.
 
@@ -262,7 +342,7 @@ To try it on your own computer, set `CLIENT_URL=https://localhost` and accept th
 
 `source/.travis.yml` defines a CI pipeline that builds a server image, runs server tests in Docker, builds the client image, logs in to Docker Hub, and pushes both images. It requires `DOCKER_ID` and `DOCKER_PASSWORD`.
 
-The server package also contains `render-postbuild`, which installs and builds the client before a Render-style deployment. Production hosting details and the final live hosting provider are UNVERIFIED.
+The server package also contains `render-postbuild`, which installs and builds the client before a Render-style deployment. The steps under "Free prototype hosting" have not been tried on live accounts yet.
 
 ## Known limitations
 

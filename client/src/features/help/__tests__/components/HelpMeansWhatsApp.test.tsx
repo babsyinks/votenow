@@ -1,7 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import { AProps } from "components/ui/A";
 import { BlockProps } from "components/ui/Block";
-import { IProps } from "components/ui/I";
 import HelpMeansWhatsApp from "features/help/components/HelpMeansWhatsApp";
 import { vi } from "vitest";
 
@@ -18,12 +17,6 @@ vi.mock("components/ui/A", () => ({
     <a data-testid="link" {...props}>
       {children}
     </a>
-  ),
-}));
-
-vi.mock("components/ui/I", () => ({
-  default: ({ className }: IProps) => (
-    <i data-testid="icon" className={className}></i>
   ),
 }));
 
@@ -48,8 +41,7 @@ describe("HelpMeansWhatsApp component", () => {
     });
     expect(button).toBeInTheDocument();
 
-    const icon = screen.getByTestId("icon");
-    expect(icon).toHaveClass("fab", "fa-whatsapp");
+    expect(button.querySelector("svg")).toBeInTheDocument();
   });
 
   it("renders slideInRight for slot 2", () => {

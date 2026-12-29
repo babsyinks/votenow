@@ -1,13 +1,11 @@
 import { render, screen } from "@testing-library/react";
-import heroImage from "assets/images/vote-hero.png";
+import heroImage from "assets/images/vote-hero.webp";
 import { ImgProps } from "components/ui/Img";
 import HeroSectionImage from "features/home/components/HeroSectionImage";
 import { vi } from "vitest";
 
 vi.mock("components/ui/Img", () => ({
-  default: ({ src, alt, className }: ImgProps) => (
-    <img data-testid="hero-img" src={src} alt={alt} className={className} />
-  ),
+  default: (props: ImgProps) => <img data-testid="hero-img" {...props} />,
 }));
 
 describe("HeroSectionImage", () => {
@@ -19,5 +17,8 @@ describe("HeroSectionImage", () => {
     expect(img).toHaveAttribute("src", heroImage);
     expect(img).toHaveAttribute("alt", "Voting illustration");
     expect(img).toHaveClass("border-rounded-1r");
+    // Keeps its place on the page free while it loads
+    expect(img).toHaveAttribute("width", "1024");
+    expect(img).toHaveAttribute("height", "1024");
   });
 });

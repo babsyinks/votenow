@@ -200,10 +200,14 @@ describe("UserDashboard", () => {
   });
 
   it("goes to the home page, not sign in, after signing out", async () => {
+    const loadPage = vi.fn();
+    vi.stubGlobal("location", { replace: loadPage });
     renderDashboard({ response: dashboard });
 
     fireEvent.click(screen.getByRole("button", { name: "Sign Out" }));
 
-    await waitFor(() => expect(screen.getByText("/ null")).toBeInTheDocument());
+    await waitFor(() => expect(loadPage).toHaveBeenCalledWith("/"));
+    expect(screen.queryByText(/signin/)).not.toBeInTheDocument();
+    vi.unstubAllGlobals();
   });
 });

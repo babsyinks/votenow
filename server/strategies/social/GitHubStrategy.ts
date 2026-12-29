@@ -1,6 +1,7 @@
 import { Strategy as GitHubStrategy, Profile } from "passport-github2";
 
 import Social from "./Social";
+import { getOAuthCallbackUrl } from "../../helpers/getOAuthCallbackUrl";
 
 class GitHubSocial extends Social {
   constructor(profile: Profile) {
@@ -27,7 +28,7 @@ export default () =>
     {
       clientID: process.env.GITHUB_CLIENT_ID as string,
       clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
-      callbackURL: "/api/v1/oauth/github/callback",
+      callbackURL: getOAuthCallbackUrl("github"),
       scope: ["user:email"], // To access verified email and profile info
     },
     verify,

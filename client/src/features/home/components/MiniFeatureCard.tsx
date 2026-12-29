@@ -15,8 +15,9 @@ export default function MiniFeatureCard({
   return (
     <motion.div
       className="p-2r bg-white transition-bg transition-color bs-black-mixed-mild border-rounded-10"
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      // Visible from the start, so the card can be read before the animations have loaded
+      initial={{ y: 30 }}
+      whileInView={{ y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
       whileHover={{ scale: 1.05 }}

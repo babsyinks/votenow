@@ -2,14 +2,11 @@ import { render, screen } from "@testing-library/react";
 import { BlockProps } from "components/ui/Block";
 import HelpMeans from "features/help/components/HelpMeans";
 import { HelpMeansWhatsAppProps } from "features/help/components/HelpMeansWhatsApp";
-import useBreakpoint from "hooks/useBreakpoint";
-import { vi, type Mock } from "vitest";
+import { vi } from "vitest";
 
 vi.mock("features/help/data/helpNums", () => ({
   default: ["2348051750010", "2349154549010"],
 }));
-
-vi.mock("hooks/useBreakpoint", () => ({ default: vi.fn() }));
 
 vi.mock("components/ui/Block", () => ({
   default: ({ children, type, className }: BlockProps) => (
@@ -32,34 +29,10 @@ vi.mock("features/help/components/HelpMeansEmail", () => ({
 }));
 
 describe("HelpMeans component", () => {
-  const mockUseBreakpoint = useBreakpoint as Mock;
-  afterEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("renders WhatsApp help with vertical layout on mobile", () => {
-    mockUseBreakpoint.mockReturnValue("mobile");
+  it("renders both WhatsApp help desks and the email address", () => {
     render(<HelpMeans />);
 
-    const block = screen.getByTestId("block");
-    expect(block).toHaveAttribute("data-type", "flex-vert");
-    expect(block).toHaveClass("gap-1p5r mb-1p5r");
-
-    const whatsapp1 = screen.getByTestId("whatsapp-1");
-    const whatsapp2 = screen.getByTestId("whatsapp-2");
-    expect(whatsapp1).toHaveTextContent("WhatsApp 1: 2348051750010");
-    expect(whatsapp2).toHaveTextContent("WhatsApp 2: 2349154549010");
-
-    const email = screen.getByTestId("email");
-    expect(email).toBeInTheDocument();
-  });
-
-  it("renders WhatsApp help with horizontal layout on tablet/desktop", () => {
-    mockUseBreakpoint.mockReturnValue("tablet");
-    render(<HelpMeans />);
-
-    const block = screen.getByTestId("block");
-    expect(block).toHaveAttribute("data-type", "flex-horz-sa");
+    expect(screen.getByTestId("block")).toHaveClass("gap-1p5r mb-1p5r");
 
     const whatsapp1 = screen.getByTestId("whatsapp-1");
     const whatsapp2 = screen.getByTestId("whatsapp-2");

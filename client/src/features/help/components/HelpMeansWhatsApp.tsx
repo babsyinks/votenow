@@ -1,7 +1,7 @@
+import WhatsAppIcon from "components/icons/WhatsAppIcon";
 import A from "components/ui/A";
 import Block from "components/ui/Block";
 import Button from "components/ui/Button";
-import I from "components/ui/I";
 
 import type { helpNumsTypes } from "../data/helpNums";
 
@@ -25,7 +25,7 @@ function HelpMeansWhatsApp({
           >
             <Button className="primary-btn-2">
               {`Chat Help Desk ${helpDeskSlot}`}
-              <I className="fab fa-whatsapp"></I>
+              <WhatsAppIcon />
             </Button>
           </A>
         </Block>
