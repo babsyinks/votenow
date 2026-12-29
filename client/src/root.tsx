@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { Provider } from "react-redux";
 import { Links, Meta, Outlet, Scripts } from "react-router-dom";
 
-import "./assets/global.css";
+import "./assets/styles";
 
 /** For every page without its own `meta`, which replaces all of this. */
 export const meta = getPrivatePageMeta;
