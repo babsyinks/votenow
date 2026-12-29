@@ -1,11 +1,14 @@
 import Block from "components/ui/Block";
 import { BlockProps } from "components/ui/Block";
 import SignOutButton from "features/auth/components/SignOutButton";
+import { usesVoterKeys } from "features/election/electionSlice";
 import useOrientation from "hooks/useOrientation";
 import { ShieldCheck } from "lucide-react";
+import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
 import ElectionDetailsHeaderButton from "./ElectionDetailsHeaderButton";
+import FinishVotingButton from "./voterKey/FinishVotingButton";
 
 interface ElectionDetailsHeaderButtonsProps {
   role: string;
@@ -16,6 +19,7 @@ const ElectionDetailsHeaderButtons: React.FC<
 > = ({ role }) => {
   const navigate = useNavigate();
   const isPortrait = useOrientation();
+  const isKeyVoter = useSelector(usesVoterKeys);
 
   const styleToApply: { type: BlockProps["type"]; class: string } = isPortrait
     ? { type: "flex-vert-sb", class: "mb-5p" }
@@ -31,7 +35,11 @@ const ElectionDetailsHeaderButtons: React.FC<
           className={styleToApply.class}
         />
       )}
-      <SignOutButton variant="election" />
+      {isKeyVoter ? (
+        <FinishVotingButton />
+      ) : (
+        <SignOutButton variant="election" />
+      )}
     </Block>
   );
 };

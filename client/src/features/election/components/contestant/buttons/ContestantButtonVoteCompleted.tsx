@@ -3,7 +3,10 @@ import I from "components/ui/I";
 import React from "react";
 
 export interface ContestantButtonVoteCompletedProps {
-  /** Indicates if the current user has already voted for this contestant */
+  /**
+   * Indicates if the current user has already voted for this contestant. Left out when they voted
+   * for the position but whom they chose is not shown.
+   */
   votedFor?: boolean;
 }
 
@@ -14,7 +17,15 @@ export interface ContestantButtonVoteCompletedProps {
  */
 const ContestantButtonVoteCompleted: React.FC<
   ContestantButtonVoteCompletedProps
-> = ({ votedFor = false }) => {
+> = ({ votedFor }) => {
+  if (votedFor === undefined) {
+    return (
+      <Button className="contestant-btn bg-black cs-not-allowed text-white">
+        You have voted
+      </Button>
+    );
+  }
+
   const iTagDetails = votedFor
     ? { color: "text-lime", class: "fa-check-circle" }
     : { color: "text-red", class: "fa-times-circle" };

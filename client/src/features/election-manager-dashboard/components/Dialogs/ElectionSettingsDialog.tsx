@@ -19,6 +19,8 @@ interface ElectionSettingsDialogProps {
   settings: ElectionSettings;
   /** Resolves once `settings` is up to date again, whether or not they could be saved. */
   onSave: (settings: ElectionSettings) => Promise<unknown>;
+  /** Any settings that only some people may change, shown below the others. */
+  children?: ReactNode;
 }
 
 /** Lets managers and admins control an election. Every change is saved right away. */
@@ -27,6 +29,7 @@ export const ElectionSettingsDialog = ({
   electionName,
   settings,
   onSave,
+  children,
 }: ElectionSettingsDialogProps) => {
   // Shown until they are saved, and dropped if they can't be.
   const [unsaved, setUnsaved] = useState<ElectionSettings | null>(null);
@@ -43,7 +46,7 @@ export const ElectionSettingsDialog = ({
   return (
     <Dialog>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="dash sm:max-w-[500px]">
+      <DialogContent className="dash max-h-[90vh] overflow-y-auto sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>Settings for {electionName}</DialogTitle>
           <DialogDescription>Changes are saved right away.</DialogDescription>
@@ -72,6 +75,7 @@ export const ElectionSettingsDialog = ({
             </p>
           </InfoTooltip>
         </div>
+        {children}
       </DialogContent>
     </Dialog>
   );

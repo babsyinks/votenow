@@ -10,6 +10,7 @@ import {
   activeElectionId,
   setAllElectionData,
   setVotesShown,
+  usesVoterKeys,
 } from "features/election/electionSlice";
 import { setUserInfo } from "features/user/userSlice";
 import { useAxios } from "hooks/useAxios";
@@ -37,20 +38,23 @@ const ElectionDetails = () => {
   const userIsAuthenticated: boolean = useSelector(userAuth);
   const listOfElectionData = useSelector(allElectionData);
   const electionId = useSelector(activeElectionId);
+  // VoterKeyGate has already let them in, and any account on this device is not theirs.
+  const isKeyVoter: boolean = useSelector(usesVoterKeys);
+  const hasAccess = isKeyVoter || userIsAuthenticated;
 
   const { response, error, triggerRequest } = useAxios<ElectionResponse>();
 
   useEffect(() => {
-    if (!userIsAuthenticated) {
+    if (!hasAccess) {
       navigate("/signin", {
         replace: true,
         state: { from: location.pathname },
       });
     }
-  }, [location.pathname, navigate, userIsAuthenticated]);
+  }, [hasAccess, location.pathname, navigate]);
 
   useEffect(() => {
-    if (!userIsAuthenticated) return;
+    if (!hasAccess) return;
 
     dispatch(setAllElectionData([]));
     if (!electionId) {
@@ -68,7 +72,7 @@ const ElectionDetails = () => {
       });
     };
     void fetch();
-  }, [dispatch, electionId, triggerRequest, userIsAuthenticated]);
+  }, [dispatch, electionId, hasAccess, triggerRequest]);
 
   useEffect(() => {
     if (response) {
@@ -76,24 +80,26 @@ const ElectionDetails = () => {
 
       dispatch(setAllElectionData(electionData));
       dispatch(setVotesShown(votesShown));
-      dispatch(userAuthenticated({ role }));
+      if (!isKeyVoter) dispatch(userAuthenticated({ role }));
       dispatch(setUserInfo({ username, userId, role }));
 
       if (electionData.length === 0) {
         setFailedFetch(true);
       }
     }
-  }, [response, dispatch]);
+  }, [response, dispatch, isKeyVoter]);
 
   useEffect(() => {
-    if (error) {
+    if (error && isKeyVoter) {
+      setFailedFetch(true);
+    } else if (error) {
       dispatch(userNotAuthenticated());
       navigate("/signin", {
         replace: true,
         state: { from: location.pathname },
       });
     }
-  }, [error, dispatch, location.pathname, navigate]);
+  }, [error, dispatch, isKeyVoter, location.pathname, navigate]);
 
   if (failedFetch) {
     return <ElectionDetailsNoData />;

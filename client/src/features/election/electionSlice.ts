@@ -9,12 +9,21 @@ import {
   ElectionStatus,
 } from "./utils/mapTimerStatusToElectionStatus";
 
+/**
+ * Whether this device has a voter's session for the election. It is "unknown" until the server says
+ * so, and "finished" once a voter ended theirs.
+ */
+export type VoterSession = "unknown" | "active" | "none" | "finished";
+
 export interface ElectionState {
   contestantsData: ElectionCategory[];
   electionStatus: ElectionStatus;
   activeElectionId: string | null;
   /** Whether voters may see how many votes each position and contestant has. */
   votesShown: boolean;
+  /** Whether voters need a Voter ID and Key instead of an account. */
+  usesVoterKeys: boolean;
+  voterSession: VoterSession;
 }
 
 const initialState: ElectionState = {
@@ -22,6 +31,8 @@ const initialState: ElectionState = {
   electionStatus: "inActive",
   activeElectionId: null,
   votesShown: false,
+  usesVoterKeys: false,
+  voterSession: "unknown",
 };
 
 /**
@@ -41,6 +52,14 @@ const electionSlice = createSlice({
     },
     setVotesShown(state, action: PayloadAction<boolean>) {
       state.votesShown = action.payload;
+    },
+    /** Called when an election is opened, so the session has to be looked up again. */
+    setUsesVoterKeys(state, action: PayloadAction<boolean>) {
+      state.usesVoterKeys = action.payload;
+      state.voterSession = "unknown";
+    },
+    setVoterSession(state, action: PayloadAction<VoterSession>) {
+      state.voterSession = action.payload;
     },
     updateVotes(
       state,
@@ -106,6 +125,8 @@ export const {
   setAllElectionData,
   setActiveElectionId,
   setVotesShown,
+  setUsesVoterKeys,
+  setVoterSession,
   updateVotes,
   updateElectionStatusFromTimer,
 } = electionSlice.actions;
@@ -121,6 +142,12 @@ export const activeElectionId = (state: Pick<RootState, "election">) =>
 
 export const areVotesShown = (state: Pick<RootState, "election">) =>
   state.election.votesShown;
+
+export const usesVoterKeys = (state: Pick<RootState, "election">) =>
+  state.election.usesVoterKeys;
+
+export const voterSession = (state: Pick<RootState, "election">) =>
+  state.election.voterSession;
 
 export const getAllVotesInACategory =
   (targetPosition: string) => (state: Pick<RootState, "election">) =>

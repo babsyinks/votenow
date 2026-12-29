@@ -14,6 +14,7 @@ export interface ManagedOrganization {
   electionCount: number;
   /** Whether people are voting in one of its elections now. */
   hasLiveElection: boolean;
+  smsCredits: number;
 }
 
 export interface ManagedOrganizationList {
@@ -41,6 +42,7 @@ const toManagedOrganization = (
         getElectionStatus(election.get("Timer") as Timer | null) ===
         "active_election_live",
     ),
+    smsCredits: organization.sms_credits,
   };
 };
 

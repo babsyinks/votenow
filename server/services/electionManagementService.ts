@@ -1,9 +1,10 @@
 import { Op, col, fn, where } from "sequelize";
 
+import type { KeyChannel } from "../config/keyChannels";
 import { getElectionStatus } from "../helpers/electionStatus";
 import type { ElectionStatus } from "../helpers/electionStatus";
 import { sequelize } from "../models";
-import type { Election } from "../models/election";
+import type { Election, SignInMethod } from "../models/election";
 import type { Organization } from "../models/organization";
 import type { Timer } from "../models/timer";
 import type { Votes } from "../models/votes";
@@ -17,6 +18,9 @@ export interface ManagedElection {
   organizationName: string;
   status: ElectionStatus;
   showLiveResults: boolean;
+  signInMethod: SignInMethod;
+  /** The ways managers can give voters their Voter ID and Key. */
+  keyChannels: KeyChannel[];
 }
 
 export interface ManagedElectionList {
@@ -40,6 +44,8 @@ const toManagedElection = (election: Election): ManagedElection => {
     organizationName: organization?.name ?? "",
     status: getElectionStatus(election.get("Timer") as Timer | null),
     showLiveResults: election.show_live_results,
+    signInMethod: election.sign_in_method,
+    keyChannels: election.key_channels,
   };
 };
 

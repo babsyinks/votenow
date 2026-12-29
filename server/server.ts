@@ -12,6 +12,7 @@ import helmetConfig from "./config/helmet";
 import errorHandler from "./middleware/errorHandler";
 import { sequelize } from "./models";
 import routes from "./routes";
+import { keySendingService } from "./services";
 import logger from "./utils/logger";
 
 const port = Number(process.env.PORT) || 3001;
@@ -68,6 +69,8 @@ app.listen(port, async () => {
     await sequelize.authenticate();
     logger.info("Database connection successful");
     logger.info(`Server listening on port ${port}`);
+    // Continue with any voters who were still waiting for a key when the server stopped.
+    void keySendingService.processQueue();
   } catch (err) {
     logger.error("Failed to connect to database:", err);
     process.exit(1);

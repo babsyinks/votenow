@@ -1,22 +1,60 @@
+import { createHmac, randomBytes } from "crypto";
+
 import type { ElectionDetails } from "./electionHelpers";
 
-/** Leaves only the viewer's own id among the people who voted. */
-export const keepOwnVote = (votes: string[], viewerId: string): string[] =>
-  votes.filter((voterId) => voterId === viewerId);
+/** Who is looking at an election's votes, and what they may see. */
+export interface VoteViewer {
+  /** The id that their own votes are saved under. */
+  voterId: string;
+  /** Whether they may know how many people voted for each position and contestant. */
+  votesShown: boolean;
+  /** Whether to leave out whom they voted for, as someone else may have their Voter Key. */
+  isOwnChoiceHidden: boolean;
+}
+
+const HIDDEN_VOTER = "hidden";
+const ALIAS_SECRET = randomBytes(32);
+
+/** Returns a stand-in for a voter's id. It is always the same, so voters can still be counted. */
+const toAlias = (voterId: string): string =>
+  createHmac("sha256", ALIAS_SECRET)
+    .update(voterId)
+    .digest("base64url")
+    .slice(0, 16);
+
+/** Hides who else voted for a position, or that anyone did. */
+export const hidePositionVotes = (
+  votes: string[],
+  { voterId, votesShown }: VoteViewer,
+): string[] =>
+  votes
+    .filter((id) => votesShown || id === voterId)
+    .map((id) => (id === voterId ? id : toAlias(id)));
 
 /**
- * Hides how many people voted for each position and contestant. Viewers can still tell what they
- * voted for themselves.
+ * Hides who else voted for a contestant, or that anyone did. The others all look the same, so
+ * they can't be matched with those who voted for the position.
  */
-export const hideOthersVotes = (
+export const hideContestantVotes = (
+  votes: string[],
+  { voterId, votesShown, isOwnChoiceHidden }: VoteViewer,
+): string[] => {
+  const isOwnVisible = (id: string) => id === voterId && !isOwnChoiceHidden;
+  return votes
+    .filter((id) => votesShown || isOwnVisible(id))
+    .map((id) => (isOwnVisible(id) ? id : HIDDEN_VOTER));
+};
+
+/** Hides what a viewer may not know about the votes on a whole ballot. */
+export const hideVotes = (
   ballot: ElectionDetails[],
-  viewerId: string,
+  viewer: VoteViewer,
 ): ElectionDetails[] =>
   ballot.map(({ position, positionVotes, contestants }) => ({
     position,
-    positionVotes: keepOwnVote(positionVotes, viewerId),
+    positionVotes: hidePositionVotes(positionVotes, viewer),
     contestants: contestants.map((contestant) => ({
       ...contestant,
-      votes: keepOwnVote(contestant.votes, viewerId),
+      votes: hideContestantVotes(contestant.votes, viewer),
     })),
   }));

@@ -1,9 +1,11 @@
 import type { AppDispatch } from "app/rootReducer";
 import ElectionDetails from "features/election/components/ElectionDetails";
+import VoterKeyGate from "features/election/components/voterKey/VoterKeyGate";
 import {
   activeElectionId,
   setActiveElectionId,
   setAllElectionData,
+  setUsesVoterKeys,
 } from "features/election/electionSlice";
 import useElectionShortLink from "features/election/hooks/useElectionShortLink";
 import PreElectionCountDown from "features/timer/components/preElectionTimer/PreElectionCountDown";
@@ -19,7 +21,14 @@ function VotingProcess() {
   const dispatch = useDispatch<AppDispatch>();
   const timer = useSelector(timerData);
   const currentElectionId = useSelector(activeElectionId);
-  const { shortLink, electionId, isLoading, error } = useElectionShortLink();
+  const {
+    shortLink,
+    electionId,
+    electionName,
+    needsVoterKey,
+    isLoading,
+    error,
+  } = useElectionShortLink();
   const [timerLoadedForElection, setTimerLoadedForElection] = useState<
     string | null
   >(null);
@@ -41,6 +50,7 @@ function VotingProcess() {
     setTimerLoadedForElection(null);
     setTimerLoadErrorForElection(null);
     dispatch(setActiveElectionId(electionId));
+    dispatch(setUsesVoterKeys(needsVoterKey));
     dispatch(setAllElectionData([]));
     dispatch(fetchThenSetCurrentTimerStatus(electionId))
       .unwrap()
@@ -54,7 +64,7 @@ function VotingProcess() {
     return () => {
       isCurrentRequest = false;
     };
-  }, [dispatch, electionId, shortLink]);
+  }, [dispatch, electionId, needsVoterKey, shortLink]);
 
   if (!shortLink) {
     return <p>Open this election using its election-specific voting link.</p>;
@@ -63,7 +73,7 @@ function VotingProcess() {
   if (shortLink && error) {
     return <p role="alert">{error.message || "Election link not found."}</p>;
   }
-  if (shortLink && !electionId) {
+  if (!electionId) {
     return <p role="alert">Election link not found.</p>;
   }
   if (timerLoadErrorForElection === electionId) {
@@ -78,7 +88,14 @@ function VotingProcess() {
 
   if (timer.startDate && timer.startDate > Date.now())
     return <PreElectionCountDown endTime={timer.startDate} />;
-  else return <ElectionDetails />;
+  if (needsVoterKey) {
+    return (
+      <VoterKeyGate electionId={electionId} electionName={electionName}>
+        <ElectionDetails />
+      </VoterKeyGate>
+    );
+  }
+  return <ElectionDetails />;
 }
 
 export default VotingProcess;

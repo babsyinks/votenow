@@ -2,6 +2,7 @@ import type {
   BallotPosition,
   Election,
   ElectionStatus,
+  SignInMethod,
 } from "features/election-manager-dashboard/types/election.type";
 
 import { STATUS_ORDER } from "./electionStatuses";
@@ -11,6 +12,7 @@ export interface ElectionResponse {
   name: string;
   short_link?: string;
   show_live_results: boolean;
+  sign_in_method: SignInMethod;
   status:
     | "inActive"
     | "active_preElectionCountdown"
@@ -40,6 +42,7 @@ const toElection = (election: ElectionResponse): Election => ({
   status: DISPLAY_STATUSES[election.status],
   url: election.short_link?.replace(/\/+$/, ""),
   showLiveResults: election.show_live_results,
+  signInMethod: election.sign_in_method,
   startDate: election.startDate ?? undefined,
   endDate: election.endDate ?? undefined,
   ballot: election.ballot,

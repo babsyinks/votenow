@@ -35,7 +35,7 @@ describe("ContestantButtonVoteCompleted", () => {
   });
 
   it("always has base button and icon classes", () => {
-    render(<ContestantButtonVoteCompleted />);
+    render(<ContestantButtonVoteCompleted votedFor={false} />);
     const button = screen.getByRole("button");
     const icon = screen.getByTestId("vote-icon");
 
@@ -46,5 +46,11 @@ describe("ContestantButtonVoteCompleted", () => {
     expect(icon).toHaveClass("far");
     expect(icon).toHaveClass("fa-lg");
     expect(icon).toHaveClass("cs-not-allowed");
+  });
+
+  it("only says that a vote was cast when the choice is not shown", () => {
+    render(<ContestantButtonVoteCompleted />);
+    expect(screen.getByRole("button")).toHaveTextContent("You have voted");
+    expect(screen.queryByTestId("vote-icon")).not.toBeInTheDocument();
   });
 });

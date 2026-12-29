@@ -1,44 +1,33 @@
 import type { AppDispatch } from "app/rootReducer";
-import { userAuth, userNotAuthenticated } from "features/auth/userAuthSlice";
+import { userAuth } from "features/auth/userAuthSlice";
+import VoterKeyGate from "features/election/components/voterKey/VoterKeyGate";
 import {
   activeElectionId,
   electionStatus,
   setActiveElectionId,
+  setUsesVoterKeys,
 } from "features/election/electionSlice";
 import useElectionShortLink from "features/election/hooks/useElectionShortLink";
-import type { ElectionCategory } from "features/election/types/electionCategoryType";
-import ElectionStatistics from "features/results/components/ElectionStatistics";
-import ResultsAll from "features/results/components/ResultsAll";
-import ResultsNotAvailable from "features/results/components/ResultsNotAvailable";
-import ResultsRemoved from "features/results/components/ResultsRemoved";
+import ElectionResults, {
+  type ResultsView,
+} from "features/results/components/ElectionResults";
 import { fetchThenSetCurrentTimerStatus } from "features/timer/timerSlice";
-import { useAxios } from "hooks/useAxios";
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 
-interface ElectionDetailsResponse {
-  electionData: ElectionCategory[];
-  /** Whether everyone's votes are included, or only the user's own. */
-  votesShown: boolean;
-}
-
 interface ResultsProps {
   /** Which view of the concluded election to show. */
-  view?: "results" | "statistics";
+  view?: ResultsView;
 }
 
 function Results({ view = "results" }: ResultsProps) {
-  const [result, setResult] = useState<ElectionCategory[]>([]);
-  const [resultsLoaded, setResultsLoaded] = useState(false);
   const [timerLoadedForElection, setTimerLoadedForElection] = useState<
     string | null
   >(null);
   const [timerLoadErrorForElection, setTimerLoadErrorForElection] = useState<
     string | null
   >(null);
-  const { response, triggerRequest, error } =
-    useAxios<ElectionDetailsResponse>();
   const statusOfElection = useSelector(electionStatus);
   const currentElectionId = useSelector(activeElectionId);
   const dispatch = useDispatch<AppDispatch>();
@@ -48,80 +37,53 @@ function Results({ view = "results" }: ResultsProps) {
   const {
     shortLink,
     electionId,
+    electionName,
+    needsVoterKey,
     isLoading,
     error: shortLinkError,
   } = useElectionShortLink();
-  const selectedElectionId = shortLink ? electionId : undefined;
+  // People with an account, such as the election's manager, can see the results without a key.
+  const isKeyVoter = needsVoterKey && !userIsAuthenticated;
 
   useEffect(() => {
-    if (!userIsAuthenticated) {
-      navigate("/signin", {
-        replace: true,
-        state: { from: location.pathname },
-      });
-    }
-  }, [location.pathname, navigate, userIsAuthenticated]);
+    if (userIsAuthenticated || isLoading || needsVoterKey) return;
+    navigate("/signin", {
+      replace: true,
+      state: { from: location.pathname },
+    });
+  }, [
+    isLoading,
+    location.pathname,
+    navigate,
+    needsVoterKey,
+    userIsAuthenticated,
+  ]);
 
   useEffect(() => {
     if (!shortLink) {
       dispatch(setActiveElectionId(null));
       return;
     }
-    if (!selectedElectionId) return;
+    if (!electionId) return;
 
     let isCurrentRequest = true;
-    const timerRequestKey = selectedElectionId;
     setTimerLoadedForElection(null);
     setTimerLoadErrorForElection(null);
-    dispatch(setActiveElectionId(selectedElectionId));
-    dispatch(fetchThenSetCurrentTimerStatus(selectedElectionId))
+    dispatch(setActiveElectionId(electionId));
+    dispatch(setUsesVoterKeys(needsVoterKey));
+    dispatch(fetchThenSetCurrentTimerStatus(electionId))
       .unwrap()
       .then(() => {
-        if (isCurrentRequest) setTimerLoadedForElection(timerRequestKey);
+        if (isCurrentRequest) setTimerLoadedForElection(electionId);
       })
       .catch(() => {
-        if (isCurrentRequest) {
-          setTimerLoadErrorForElection(timerRequestKey);
-          setTimerLoadedForElection(null);
-        }
+        if (isCurrentRequest) setTimerLoadErrorForElection(electionId);
       });
 
     return () => {
       isCurrentRequest = false;
     };
-  }, [dispatch, selectedElectionId, shortLink]);
-
-  useEffect(() => {
-    if (!userIsAuthenticated || !shortLink || !selectedElectionId) return;
-
-    setResultsLoaded(false);
-    const url = `/api/v1/election/details?electionId=${encodeURIComponent(
-      selectedElectionId,
-    )}`;
-    void triggerRequest({
-      params: {
-        method: "GET",
-        url,
-      },
-    });
-  }, [selectedElectionId, shortLink, triggerRequest, userIsAuthenticated]);
-
-  useEffect(() => {
-    if (response) {
-      setResult(response.electionData);
-      setResultsLoaded(true);
-    }
-  }, [response]);
-
-  useEffect(() => {
-    if (error) {
-      dispatch(userNotAuthenticated());
-      navigate("/signin", {
-        replace: true,
-        state: { from: location.pathname },
-      });
-    }
-  }, [dispatch, error, location.pathname, navigate]);
+  }, [dispatch, electionId, needsVoterKey, shortLink]);
 
   if (!shortLink) {
     return <p>Open this election using its election-specific results link.</p>;
@@ -132,32 +94,33 @@ function Results({ view = "results" }: ResultsProps) {
       <p role="alert">{shortLinkError.message || "Election link not found."}</p>
     );
   }
-  if (!selectedElectionId) {
+  if (!electionId) {
     return <p role="alert">Election link not found.</p>;
   }
-  if (timerLoadErrorForElection === selectedElectionId) {
+  if (timerLoadErrorForElection === electionId) {
     return <p role="alert">Unable to load this election&apos;s timer.</p>;
   }
   if (
-    !resultsLoaded ||
-    timerLoadedForElection !== selectedElectionId ||
-    currentElectionId !== selectedElectionId
+    timerLoadedForElection !== electionId ||
+    currentElectionId !== electionId
   ) {
     return <p role="status">Loading results...</p>;
   }
 
-  // The user's clock can be ahead of the server's, which then still leaves out votes.
-  const resultsAreHidden = response?.votesShown === false;
-  if (statusOfElection === "active_election_ended" && !resultsAreHidden) {
-    if (result.length === 0) return <ResultsRemoved />;
-    return view === "statistics" ? (
-      <ElectionStatistics result={result} />
-    ) : (
-      <ResultsAll result={result} />
-    );
-  }
-
-  return <ResultsNotAvailable />;
+  const results = (
+    <ElectionResults
+      electionId={electionId}
+      hasEnded={statusOfElection === "active_election_ended"}
+      view={view}
+      isKeyVoter={isKeyVoter}
+    />
+  );
+  if (!isKeyVoter) return results;
+  return (
+    <VoterKeyGate electionId={electionId} electionName={electionName}>
+      {results}
+    </VoterKeyGate>
+  );
 }
 
 export default Results;

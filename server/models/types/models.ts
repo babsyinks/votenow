@@ -2,6 +2,8 @@ import { Code } from "../code";
 import { Contestants } from "../contestants";
 import { Election } from "../election";
 import { ElectionVoter } from "../electionVoter";
+import { KeyVoter } from "../keyVoter";
+import { KeyVoterEvent } from "../keyVoterEvent";
 import { Organization } from "../organization";
 import { Timer } from "../timer";
 import { User } from "../user";
@@ -14,6 +16,8 @@ export interface Models {
   UserOrganization: typeof UserOrganization;
   Election: typeof Election;
   ElectionVoter: typeof ElectionVoter;
+  KeyVoter: typeof KeyVoter;
+  KeyVoterEvent: typeof KeyVoterEvent;
   Contestants: typeof Contestants;
   Timer: typeof Timer;
   Votes: typeof Votes;

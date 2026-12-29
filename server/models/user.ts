@@ -43,7 +43,7 @@ export class User
       foreignKey: "user_id",
       otherKey: "organization_id",
     });
-    User.hasMany(models.Votes, { foreignKey: "user_id" });
+    User.hasMany(models.Votes, { foreignKey: "user_id", constraints: false });
   }
 
   // Override toJSON for cleaner output

@@ -90,7 +90,8 @@ export const createDashboardService = ({
     /**
      * Groups by status the elections of every organization the user belongs to, together with any
      * other election they have voted in or are on the voter list of. Elections without a schedule
-     * are left out, and so are those that haven't concluded and won't let the user vote.
+     * are left out, and so are those that haven't concluded and won't let the user vote. Nobody can
+     * vote with an account where a Voter ID and Key are needed.
      */
     async getDashboardForUser(user: DashboardUser): Promise<DashboardOverview> {
       const userId = user.user_id;
@@ -141,8 +142,9 @@ export const createDashboardService = ({
         if (!timer || status === "inActive") return;
 
         const isShutOut =
-          voterCounts.has(election.election_id) &&
-          !ownElectionIds.includes(election.election_id);
+          election.sign_in_method === "voter_key" ||
+          (voterCounts.has(election.election_id) &&
+            !ownElectionIds.includes(election.election_id));
         if (isShutOut && status !== "active_election_ended") return;
 
         const item = toDashboardElection(election, timer);

@@ -43,6 +43,15 @@ const adapter = async (config: AxiosRequestConfig) => {
     const response = reply(409, { error: { message: refusal } });
     throw Object.assign(new Error("Failed"), { config, response });
   }
+  if (method === "post") {
+    const { amount } = JSON.parse(config.data);
+    organizations = organizations.map((organization) =>
+      url.includes(organization.organizationId)
+        ? { ...organization, smsCredits: organization.smsCredits + amount }
+        : organization,
+    );
+    return reply(200, { message: "success" });
+  }
   const id = url.split("/").pop();
   organizations =
     method === "delete"
@@ -69,12 +78,14 @@ describe("AdminOrganizations", () => {
         name: "Student Union",
         electionCount: 2,
         hasLiveElection: true,
+        smsCredits: 1200,
       },
       {
         organizationId: "o2",
         name: "Youth Club",
         electionCount: 0,
         hasLiveElection: false,
+        smsCredits: 1,
       },
     ];
     axios.defaults.adapter = adapter as typeof axios.defaults.adapter;
@@ -92,7 +103,9 @@ describe("AdminOrganizations", () => {
 
   it("lists all organizations, then only those found by name", async () => {
     expect(await screen.findByText("Showing 2 of 2")).toBeInTheDocument();
-    expect(screen.getByText("2 elections")).toBeInTheDocument();
+    expect(
+      screen.getByText("2 elections, 1,200 SMS credits"),
+    ).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Organization name"), {
       target: { value: "chess" },
     });
@@ -112,6 +125,23 @@ describe("AdminOrganizations", () => {
     expect(await screen.findByText(name)).toBeInTheDocument();
     expect(requests).toContain(
       `patch /api/v1/organization/organization/o2 ${JSON.stringify({ name })}`,
+    );
+  });
+
+  it("adds SMS credits that an organization paid for", async () => {
+    await click("Add SMS credits for Youth Club");
+    const field = await screen.findByLabelText("Credits to add");
+    expect(screen.getByRole("button", { name: "Add credits" })).toBeDisabled();
+    fireEvent.change(field, { target: { value: "500" } });
+    await click("Add credits");
+    expect(
+      await screen.findByText("0 elections, 501 SMS credits"),
+    ).toBeInTheDocument();
+    expect(requests).toContain(
+      'post /api/v1/admin/organizations/o2/sms-credits {"amount":500}',
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
   });
 

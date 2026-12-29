@@ -12,7 +12,8 @@ type CookieSettings = {
   maxAge?: number;
 };
 
-const cookieSettings: CookieSettings = {
+/** What every cookie has in common. Without a maxAge, it goes when the browser closes. */
+export const cookieSettings: CookieSettings = {
   httpOnly: true,
   secure: false,
   sameSite: "lax",

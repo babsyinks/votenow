@@ -4,6 +4,8 @@ import { Code } from "./code";
 import { Contestants } from "./contestants";
 import { Election } from "./election";
 import { ElectionVoter } from "./electionVoter";
+import { KeyVoter } from "./keyVoter";
+import { KeyVoterEvent } from "./keyVoterEvent";
 import { Organization } from "./organization";
 import { Timer } from "./timer";
 import type { Models } from "./types/models";
@@ -48,6 +50,8 @@ const models: Models = {
   UserOrganization: UserOrganization.initModel(sequelize),
   Election: Election.initModel(sequelize),
   ElectionVoter: ElectionVoter.initModel(sequelize),
+  KeyVoter: KeyVoter.initModel(sequelize),
+  KeyVoterEvent: KeyVoterEvent.initModel(sequelize),
   Contestants: Contestants.initModel(sequelize),
   Timer: Timer.initModel(sequelize),
   Votes: Votes.initModel(sequelize),
@@ -68,6 +72,8 @@ export {
   UserOrganization,
   Election,
   ElectionVoter,
+  KeyVoter,
+  KeyVoterEvent,
   Contestants,
   Timer,
   Votes,

@@ -1,6 +1,11 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import ContestantButtonVote from "features/election/components/contestant/buttons/ContestantButtonVote";
-import { activeElectionId, updateVotes } from "features/election/electionSlice";
+import {
+  activeElectionId,
+  setVoterSession,
+  updateVotes,
+  usesVoterKeys,
+} from "features/election/electionSlice";
 import { useAxios } from "hooks/useAxios";
 import { useSelector, useDispatch } from "react-redux";
 import { toast } from "sonner";
@@ -18,6 +23,8 @@ vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 vi.mock("features/election/electionSlice", () => ({
   activeElectionId: vi.fn(),
   updateVotes: vi.fn(),
+  usesVoterKeys: vi.fn(),
+  setVoterSession: vi.fn((payload) => ({ type: "SET_SESSION", payload })),
 }));
 
 describe("ContestantButtonVote", () => {
@@ -58,6 +65,28 @@ describe("ContestantButtonVote", () => {
     expect(button).toBeInTheDocument();
     expect(button).toBeEnabled();
   });
+
+  it.each([true, false])(
+    "looks up a voter's session again when a vote fails, if they have no account: %s",
+    (isKeyVoter) => {
+      mockedUseSelector.mockImplementation((selector) =>
+        selector === usesVoterKeys ? isKeyVoter : "election-1",
+      );
+      mockedUseAxios.mockReturnValue({
+        response: null,
+        error: { message: "Your session has ended" },
+        triggerRequest: mockTriggerRequest,
+        clearError: vi.fn(),
+      });
+      render(<ContestantButtonVote {...defaultProps} />);
+      expect(toast.error).toHaveBeenCalledWith("Your vote was not counted", {
+        description: "Your session has ended",
+      });
+      expect(mockDispatch.mock.calls).toEqual(
+        isKeyVoter ? [[setVoterSession("unknown")]] : [],
+      );
+    },
+  );
 
   it("disables button when clicked and calls triggerRequest", async () => {
     render(<ContestantButtonVote {...defaultProps} />);

@@ -1,4 +1,4 @@
-import { areVotesShown } from "features/election/electionSlice";
+import { areVotesShown, usesVoterKeys } from "features/election/electionSlice";
 import { ContestantType } from "features/election/types/contestantType";
 import { ManifestoControl } from "features/election/types/manifestoControlType";
 import { useSelector } from "react-redux";
@@ -34,6 +34,8 @@ const ContestantMainView: React.FC<ContestantMainViewProps> = ({
   const { contestant_id: contestantId, votes } = contestant;
   const { userId } = useSelector(userInfo);
   const votesShown = useSelector(areVotesShown);
+  // The server doesn't say whom they chose, as someone else may have their key.
+  const isChoiceHidden = useSelector(usesVoterKeys);
 
   return (
     <ContestantFrame>
@@ -47,10 +49,10 @@ const ContestantMainView: React.FC<ContestantMainViewProps> = ({
       <ContestantButtonManifesto manifestoControl={manifestoControl} />
       {!isButtonDisabled ? (
         <ContestantButtonVote contestantId={contestantId} position={position} />
-      ) : votes.includes(userId) ? (
-        <ContestantButtonVoteCompleted votedFor={true} />
+      ) : isChoiceHidden ? (
+        <ContestantButtonVoteCompleted />
       ) : (
-        <ContestantButtonVoteCompleted votedFor={false} />
+        <ContestantButtonVoteCompleted votedFor={votes.includes(userId)} />
       )}
     </ContestantFrame>
   );

@@ -25,7 +25,10 @@ jest.mock("../../helpers/electionHelpers", () => ({
 
 describe("electionService", () => {
   let electionService: ReturnType<typeof createElectionService>;
-  let electionSettingsService: { areVotesShown: jest.Mock };
+  let electionSettingsService: {
+    areVotesShown: jest.Mock;
+    usesVoterKeys: jest.Mock;
+  };
   let electionVotersService: { canVote: jest.Mock };
   let votesService: { getAllVotes: jest.Mock; castVote: jest.Mock };
   let contestantsService: {
@@ -39,6 +42,7 @@ describe("electionService", () => {
   beforeEach(() => {
     electionSettingsService = {
       areVotesShown: jest.fn().mockResolvedValue(true),
+      usesVoterKeys: jest.fn().mockResolvedValue(false),
     };
     electionVotersService = { canVote: jest.fn().mockResolvedValue(true) };
     votesService = {
@@ -200,8 +204,8 @@ describe("electionService", () => {
         .mockResolvedValueOnce(finalVotes); // after vote
 
       (userHasVoted as jest.Mock).mockReturnValue(false);
-      (getAllVotesForAPosition as jest.Mock).mockReturnValue("posVotes");
-      (getVotesForAContestant as jest.Mock).mockReturnValue("contestantVotes");
+      (getAllVotesForAPosition as jest.Mock).mockReturnValue(["user1"]);
+      (getVotesForAContestant as jest.Mock).mockReturnValue(["user1"]);
 
       const result = await electionService.castVote(
         voter,
@@ -218,8 +222,8 @@ describe("electionService", () => {
       expect(votesService.getAllVotes).toHaveBeenNthCalledWith(1, "ele1");
       expect(votesService.getAllVotes).toHaveBeenNthCalledWith(2, "ele1");
       expect(result).toEqual({
-        positionVotes: "posVotes",
-        contestantVotes: "contestantVotes",
+        positionVotes: ["user1"],
+        contestantVotes: ["user1"],
         votesShown: true,
       });
     });

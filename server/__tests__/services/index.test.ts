@@ -14,6 +14,8 @@ describe("services index.js", () => {
       UserOrganization: jest.fn(),
       Election: jest.fn(),
       ElectionVoter: jest.fn(),
+      KeyVoter: jest.fn(),
+      KeyVoterEvent: jest.fn(),
     }));
 
     jest.mock("../../services/votesService", () =>
@@ -58,6 +60,21 @@ describe("services index.js", () => {
 
     jest.mock("../../services/userManagementService", () =>
       jest.fn(() => ({ userManagementService: true })),
+    );
+    jest.mock("../../services/keyVotersService", () =>
+      jest.fn(() => ({ keyVotersService: true })),
+    );
+    jest.mock("../../services/keyVoterEventsService", () =>
+      jest.fn(() => ({ keyVoterEventsService: true })),
+    );
+    jest.mock("../../services/smsCreditsService", () =>
+      jest.fn(() => ({ smsCreditsService: true })),
+    );
+    jest.mock("../../services/keyDeliveryService", () =>
+      jest.fn(() => ({ keyDeliveryService: true })),
+    );
+    jest.mock("../../services/keySendingService", () =>
+      jest.fn(() => ({ keySendingService: true })),
     );
 
     services = await import("../../services");
@@ -126,6 +143,36 @@ describe("services index.js", () => {
   it("should export userManagementService", () => {
     expect(services.userManagementService).toEqual({
       userManagementService: true,
+    });
+  });
+
+  it("should export keyVotersService", () => {
+    expect(services.keyVotersService).toEqual({
+      keyVotersService: true,
+    });
+  });
+
+  it("should export keyVoterEventsService", () => {
+    expect(services.keyVoterEventsService).toEqual({
+      keyVoterEventsService: true,
+    });
+  });
+
+  it("should export smsCreditsService", () => {
+    expect(services.smsCreditsService).toEqual({
+      smsCreditsService: true,
+    });
+  });
+
+  it("should export keyDeliveryService", () => {
+    expect(services.keyDeliveryService).toEqual({
+      keyDeliveryService: true,
+    });
+  });
+
+  it("should export keySendingService", () => {
+    expect(services.keySendingService).toEqual({
+      keySendingService: true,
     });
   });
 

@@ -3,6 +3,7 @@ import { Op } from "sequelize";
 import type { ContestantsService } from "./contestantsService";
 import type { ElectionSettingsService } from "./electionSettingsService";
 import type { ElectionVotersService } from "./electionVotersService";
+import type { KeyVotersService } from "./keyVotersService";
 import type { TimerService } from "./timerService";
 import type { VotesService } from "./votesService";
 import {
@@ -15,8 +16,17 @@ import type { ElectionDetails } from "../helpers/electionHelpers";
 import { toElectionOverview } from "../helpers/electionOverview";
 import type { ElectionOverview } from "../helpers/electionOverview";
 import { getElectionStatus, VOTING_REFUSALS } from "../helpers/electionStatus";
+import {
+  getVoterId,
+  isKeyVoter,
+  type ElectionVoter,
+} from "../helpers/electionVoter";
 import { failIfTaken } from "../helpers/failIfTaken";
-import { hideOthersVotes, keepOwnVote } from "../helpers/hideVotes";
+import {
+  hideContestantVotes,
+  hidePositionVotes,
+  hideVotes,
+} from "../helpers/hideVotes";
 import type {
   ContestantsAttributes,
   ContestantsCreationAttributes,
@@ -24,12 +34,12 @@ import type {
 import { Contestants } from "../models/contestants";
 import type { ElectionCreationAttributes } from "../models/election";
 import { Election } from "../models/election";
-import type { UserAttributes } from "../models/user";
 import generateCustomError from "../utils/generateCustomError";
 
 export const createElectionService = ({
   electionSettingsService,
   electionVotersService,
+  keyVotersService,
   votesService,
   contestantsService,
   timerService,
@@ -37,11 +47,30 @@ export const createElectionService = ({
 }: {
   electionSettingsService: ElectionSettingsService;
   electionVotersService: ElectionVotersService;
+  keyVotersService: KeyVotersService;
   votesService: VotesService;
   contestantsService: ContestantsService;
   timerService: TimerService;
   ElectionModel?: typeof Election;
 }) => {
+  /** Refuses people who signed in another way than the election asks, or aren't on its list. */
+  const failIfNotAllowed = async (
+    voter: ElectionVoter,
+    electionId: string,
+  ): Promise<void> => {
+    // Being signed in with a Voter ID and Key means they are on this election's list.
+    if (isKeyVoter(voter)) return;
+    if (await electionSettingsService.usesVoterKeys(electionId)) {
+      generateCustomError("Voting here needs a Voter ID and Key", 403);
+    }
+    if (!(await electionVotersService.canVote(electionId, voter.email))) {
+      generateCustomError(
+        "Your email is not on this election's voter list",
+        403,
+      );
+    }
+  };
+
   return {
     async createElection(data: ElectionCreationAttributes): Promise<Election> {
       return ElectionModel.create(data);
@@ -67,17 +96,22 @@ export const createElectionService = ({
         include: [{ association: "Timer" }, { association: "Contestants" }],
       });
       const electionIds = elections.map(({ election_id }) => election_id);
-      const [votedCounts, voterCounts] = await Promise.all([
+      const [votedCounts, emailCounts, keyCounts] = await Promise.all([
         votesService.countVotersByElection(electionIds),
         electionVotersService.countByElection(electionIds),
+        keyVotersService.countByElection(electionIds),
       ]);
-      return elections.map((election) =>
-        toElectionOverview(
+      return elections.map((election) => {
+        const { election_id: id, sign_in_method } = election;
+        return toElectionOverview(
           election,
-          votedCounts.get(election.election_id) ?? 0,
-          voterCounts.get(election.election_id),
-        ),
-      );
+          votedCounts.get(id) ?? 0,
+          // Without a Voter ID and Key nobody can vote there, so an empty list counts too.
+          sign_in_method === "voter_key"
+            ? (keyCounts.get(id) ?? 0)
+            : emailCounts.get(id),
+        );
+      });
     },
 
     async findElectionByShortLink(shortLink: string): Promise<Election | null> {
@@ -135,40 +169,44 @@ export const createElectionService = ({
     },
 
     /**
-     * Returns an election's summary as a voter may see it. When votes aren't shown, the only votes
-     * in it are the voter's own.
+     * Returns an election's summary as a voter may see it. It never says who else voted. When votes
+     * aren't shown, the only votes in it are the voter's own.
      */
     async getElectionForVoter(
       electionId: string,
-      voterId: string,
+      voter: ElectionVoter,
     ): Promise<{ electionData: ElectionDetails[]; votesShown: boolean }> {
       const [summary, votesShown] = await Promise.all([
         this.getElectionSummary(electionId),
         electionSettingsService.areVotesShown(electionId),
       ]);
       return {
-        electionData: votesShown ? summary : hideOthersVotes(summary, voterId),
+        electionData: hideVotes(summary, {
+          voterId: getVoterId(voter),
+          votesShown,
+          isOwnChoiceHidden: isKeyVoter(voter),
+        }),
         votesShown,
       };
     },
 
     /**
-     * Casts a vote for a contestant if the election is open, the user may vote in it, and they
+     * Casts a vote for a contestant if the election is open, the voter may vote in it, and they
      * haven't already voted for the contestant's position.
      *
-     * @param voter The user who is voting
+     * @param voter Who is voting
      * @param contestantId Id of the contestant
      * @param electionId Id of the ongoing election
      * @returns Object containing position and contestant votes. When votes aren't shown to voters,
-     * they only include the voter's own.
+     * they only include the voter's own. Other voters' ids are always replaced.
      */
     async castVote(
-      { user_id: userId, email }: Pick<UserAttributes, "user_id" | "email">,
+      voter: ElectionVoter,
       contestantId: string,
       electionId: string,
     ): Promise<{
-      positionVotes: string[]; // array of user ids that voted for contestants vying for a position
-      contestantVotes: string[]; // array of user ids that voted for a contestant
+      positionVotes: string[]; // one id for everyone who voted for the position
+      contestantVotes: string[]; // one id for everyone who voted for the contestant
       votesShown: boolean;
     }> {
       const contestant =
@@ -184,21 +222,17 @@ export const createElectionService = ({
       const refusal = VOTING_REFUSALS[getElectionStatus(timer)];
       if (refusal) generateCustomError(refusal, 403);
 
-      if (!(await electionVotersService.canVote(electionId, email))) {
-        generateCustomError(
-          "Your email is not on this election's voter list",
-          403,
-        );
-      }
+      await failIfNotAllowed(voter, electionId);
 
+      const voterId = getVoterId(voter);
       const { position } = contestant;
       let votes = await votesService.getAllVotes(electionId);
-      if (userHasVoted(votes, userId, position)) {
+      if (userHasVoted(votes, voterId, position)) {
         generateCustomError("You have already voted for this position", 403);
       }
 
       await votesService.castVote({
-        userId,
+        userId: voterId,
         contestantId,
         position,
         electionId,
@@ -207,13 +241,20 @@ export const createElectionService = ({
       votes = await votesService.getAllVotes(electionId);
       const votesShown =
         await electionSettingsService.areVotesShown(electionId);
-      const toVisible = (voterIds: string[]) =>
-        votesShown ? voterIds : keepOwnVote(voterIds, userId);
+      const viewer = {
+        voterId,
+        votesShown,
+        isOwnChoiceHidden: isKeyVoter(voter),
+      };
 
       return {
-        positionVotes: toVisible(getAllVotesForAPosition({ votes, position })),
-        contestantVotes: toVisible(
+        positionVotes: hidePositionVotes(
+          getAllVotesForAPosition({ votes, position }),
+          viewer,
+        ),
+        contestantVotes: hideContestantVotes(
           getVotesForAContestant({ votes, contestantId }),
+          viewer,
         ),
         votesShown,
       };

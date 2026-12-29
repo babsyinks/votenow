@@ -38,6 +38,9 @@ vi.mock("features/election/electionSlice", () => ({
     type: "SET_ACTIVE_ELECTION",
     payload: id,
   })),
+  setUsesVoterKeys: vi.fn(),
+  setVoterSession: vi.fn(),
+  voterSession: vi.fn(),
   setAllElectionData: vi.fn((data) => ({
     type: "SET_ELECTION_DATA",
     payload: data,

@@ -1,7 +1,11 @@
 import { Model, DataTypes, Sequelize, Optional } from "sequelize";
 
 import type { Models } from "./types/models";
+import { DEFAULT_KEY_CHANNELS, type KeyChannel } from "../config/keyChannels";
 import electionHooks from "../hooks/electionHooks";
+
+/** How people prove who they are: with an account, or with a Voter ID and Key. */
+export type SignInMethod = "email" | "voter_key";
 
 export interface ElectionAttributes {
   election_id: string;
@@ -14,6 +18,9 @@ export interface ElectionAttributes {
   position_order?: string[] | null;
   /** Whether voters see vote counts, for positions and contestants, while voting is open. */
   show_live_results: boolean;
+  sign_in_method: SignInMethod;
+  /** The ways an admin allows for giving voters their Voter ID and Key. */
+  key_channels: KeyChannel[];
 }
 
 export type ElectionCreationAttributes = Optional<
@@ -24,6 +31,8 @@ export type ElectionCreationAttributes = Optional<
   | "short_link"
   | "position_order"
   | "show_live_results"
+  | "sign_in_method"
+  | "key_channels"
 >;
 
 export class Election
@@ -38,6 +47,8 @@ export class Election
   public short_link?: string;
   public position_order?: string[] | null;
   public show_live_results!: boolean;
+  public sign_in_method!: SignInMethod;
+  public key_channels!: KeyChannel[];
 
   static associate(models: Models) {
     Election.belongsTo(models.Organization, { foreignKey: "organization_id" });
@@ -72,6 +83,16 @@ export class Election
           type: DataTypes.BOOLEAN,
           allowNull: false,
           defaultValue: true,
+        },
+        sign_in_method: {
+          type: DataTypes.ENUM("email", "voter_key"),
+          allowNull: false,
+          defaultValue: "email",
+        },
+        key_channels: {
+          type: DataTypes.JSON,
+          allowNull: false,
+          defaultValue: DEFAULT_KEY_CHANNELS,
         },
       },
       {

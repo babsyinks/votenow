@@ -24,6 +24,8 @@ describe("electionHooks", () => {
       organization_id: "oId",
       mode: "live",
       show_live_results: true,
+      sign_in_method: "email",
+      key_channels: ["email", "sms"],
     };
     process.env.CLIENT_URL = "http://client.test";
   });

@@ -131,12 +131,14 @@ describe("renaming and deleting organizations and elections", () => {
           name: "Student Union",
           electionCount: 2,
           hasLiveElection: true,
+          smsCredits: 0,
         },
         {
           organizationId: club.organization_id,
           name: "Youth Club",
           electionCount: 0,
           hasLiveElection: false,
+          smsCredits: 0,
         },
       ],
     });

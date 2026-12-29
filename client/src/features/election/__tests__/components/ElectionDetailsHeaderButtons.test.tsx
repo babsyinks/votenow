@@ -3,11 +3,18 @@ import { BlockProps } from "components/ui/Block";
 import { ElectionDetailsHeaderButtonProps } from "features/election/components/ElectionDetailsHeaderButton";
 import ElectionDetailsHeaderButtons from "features/election/components/ElectionDetailsHeaderButtons";
 import useOrientation from "hooks/useOrientation";
+import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { vi, type Mock } from "vitest";
 
 vi.mock("react-router-dom", () => ({
   useNavigate: vi.fn(),
+}));
+
+vi.mock("react-redux", () => ({ useSelector: vi.fn() }));
+
+vi.mock("features/election/components/voterKey/FinishVotingButton", () => ({
+  default: () => <button>Finish</button>,
 }));
 
 vi.mock("hooks/useOrientation", () => ({ default: vi.fn() }));
@@ -46,6 +53,15 @@ describe("ElectionDetailsHeaderButtons", () => {
 
     (useNavigate as Mock).mockReturnValue(mockNavigate);
     (useOrientation as Mock).mockReturnValue(true); // portrait
+    vi.mocked(useSelector).mockReturnValue(false);
+  });
+
+  it("lets voters without an account finish instead of signing out", () => {
+    vi.mocked(useSelector).mockReturnValue(true);
+    render(<ElectionDetailsHeaderButtons role="user" />);
+
+    expect(screen.getByText("Finish")).toBeInTheDocument();
+    expect(screen.queryByText("Sign Out")).not.toBeInTheDocument();
   });
 
   it("renders the admin button for admin role", () => {

@@ -1,0 +1,233 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import axios, { type AxiosRequestConfig } from "axios";
+import { userAuthenticated } from "features/auth/userAuthSlice";
+import { Provider } from "react-redux";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { vi } from "vitest";
+
+import Results from "../Results";
+import VotingProcess from "../VotingProcess";
+
+import { store } from "@/app/rootReducer";
+
+vi.mock("react-tsparticles", () => ({ default: () => null }));
+
+const HOUR = 3600000;
+const originalAdapter = axios.defaults.adapter;
+
+/** Stands in for the server and the session cookie on this device. */
+let server: {
+  session: string | null;
+  voted: Set<string>;
+  keys: Record<string, string>;
+  hasEnded: boolean;
+  requests: string[];
+};
+
+const getBallot = (voterId: string) => [
+  {
+    position: "President",
+    positionVotes: server.voted.has(voterId) ? [`ballot-${voterId}`] : [],
+    contestants: ["Chidi", "Halima"].map((firstname) => ({
+      contestant_id: firstname,
+      firstname,
+      surname: "Eze",
+      manifesto: "",
+      picture: "",
+      votes: [],
+    })),
+  },
+];
+
+const handle = (route: string, body: Record<string, string>) => {
+  const { session } = server;
+  switch (route) {
+    case "get /api/v1/election/short-link/Ab3dE6gH":
+      return {
+        election_id: "election-1",
+        name: "Executive Election",
+        signInMethod: "voter_key",
+      };
+    case "get /api/v1/timer/status":
+      return {
+        startDate: Date.now() - 2 * HOUR,
+        endDate: Date.now() + (server.hasEnded ? -HOUR : HOUR),
+      };
+    case "get /api/v1/voter/session":
+      return { isSignedIn: session !== null };
+    case "post /api/v1/voter/signin":
+      if (server.keys[body.voterId] !== body.key) return null;
+      server.session = body.voterId;
+      return {};
+    case "post /api/v1/voter/signout":
+      server.session = null;
+      return {};
+    case "get /api/v1/election/details":
+      return {
+        electionData: getBallot(session as string),
+        votesShown: server.hasEnded,
+        userId: `ballot-${session}`,
+        username: `voter ${session}`,
+        role: "user",
+      };
+    case "post /api/v1/election/vote":
+      if (!session) return null;
+      server.voted.add(session);
+      return {
+        positionVotes: [`ballot-${session}`],
+        contestantVotes: [],
+        votesShown: false,
+      };
+    default:
+      throw new Error(`Unexpected request: ${route}`);
+  }
+};
+
+const adapter = async (config: AxiosRequestConfig) => {
+  const route = `${config.method} ${config.url?.replace(/\?.*/, "")}`;
+  server.requests.push(route);
+  const data = handle(route, config.data ? JSON.parse(config.data) : {});
+  if (!data) {
+    const response = {
+      status: route.endsWith("signin") ? 401 : 403,
+      data: { error: { message: "Wrong Voter ID or Key" } },
+    };
+    throw Object.assign(new Error("Failed"), { config, response });
+  }
+  return { status: 200, data, statusText: "", headers: {}, config };
+};
+
+const Address = () => {
+  const { pathname, hash } = useLocation();
+  return <p data-testid="address">{pathname + hash}</p>;
+};
+
+const open = (address: string) =>
+  render(
+    <Provider store={store}>
+      <MemoryRouter initialEntries={[address]}>
+        <Address />
+        <Routes>
+          <Route path="/:shortLink/vote" element={<VotingProcess />} />
+          <Route path="/:shortLink/results" element={<Results />} />
+          <Route path="/signin" element={<p>Account sign-in</p>} />
+        </Routes>
+      </MemoryRouter>
+    </Provider>,
+  );
+
+const click = async (name: string) =>
+  fireEvent.click(await screen.findByRole("button", { name }));
+
+const type = async (label: string, value: string) =>
+  fireEvent.change(await screen.findByLabelText(label), { target: { value } });
+
+describe("voting with a Voter ID and Key", () => {
+  beforeEach(() => {
+    server = {
+      session: null,
+      voted: new Set(),
+      keys: { "48217730": "K7PM9QXT", "55512345": "ABCD2345" },
+      hasEnded: false,
+      requests: [],
+    };
+    axios.defaults.adapter = adapter as typeof axios.defaults.adapter;
+  });
+
+  afterEach(() => {
+    axios.defaults.adapter = originalAdapter;
+  });
+
+  it("takes one tap to continue from a personal link, which leaves the address bar", async () => {
+    open("/Ab3dE6gH/vote#48217730-K7PM9QXT");
+    expect(await screen.findByLabelText("Voter ID")).toHaveValue("48217730");
+    expect(screen.getByLabelText("Voter Key")).toHaveValue("K7PM9QXT");
+    await waitFor(() =>
+      expect(screen.getByTestId("address")).toHaveTextContent(
+        /^\/Ab3dE6gH\/vote$/,
+      ),
+    );
+    await click("Continue");
+    expect(await screen.findAllByRole("button", { name: "Vote" })).toHaveLength(
+      2,
+    );
+  });
+
+  it("votes, hides the choice, and makes room for the next voter", async () => {
+    server.session = "48217730";
+    open("/Ab3dE6gH/vote");
+    fireEvent.click(
+      (await screen.findAllByRole("button", { name: "Vote" }))[0],
+    );
+    expect(
+      await screen.findAllByRole("button", { name: "You have voted" }),
+    ).toHaveLength(2);
+
+    await click("Finish");
+    expect(
+      await screen.findByText(/You have finished and can close this page/),
+    ).toBeInTheDocument();
+    expect(server.session).toBeNull();
+
+    await type("Voter ID", "55512345");
+    await type("Voter Key", "ABCD2345");
+    await click("Continue");
+    expect(await screen.findAllByRole("button", { name: "Vote" })).toHaveLength(
+      2,
+    );
+  });
+
+  it("asks again when another voter's link is opened on the same device", async () => {
+    server.session = "48217730";
+    server.voted.add("48217730");
+    open("/Ab3dE6gH/vote#55512345-ABCD2345");
+    await click("Continue");
+    expect(await screen.findAllByRole("button", { name: "Vote" })).toHaveLength(
+      2,
+    );
+    expect(server.session).toBe("55512345");
+  });
+
+  it("says when a code is wrong, without trying to renew an account's session", async () => {
+    open("/Ab3dE6gH/vote");
+    expect(
+      await screen.findByRole("button", { name: "Continue" }),
+    ).toBeDisabled();
+    await type("Voter ID", "48217730");
+    await type("Voter Key", "WRONGKEY");
+    await click("Continue");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Wrong Voter ID or Key",
+    );
+    expect(server.requests).not.toContain("post /api/v1/token/refresh");
+  });
+
+  it("goes back to the form when the session ended before voting", async () => {
+    server.session = "48217730";
+    open("/Ab3dE6gH/vote");
+    const [voteButton] = await screen.findAllByRole("button", { name: "Vote" });
+    server.session = null;
+    fireEvent.click(voteButton);
+    expect(await screen.findByLabelText("Voter ID")).toBeInTheDocument();
+  });
+
+  it("shows the results to voters with a key once voting has closed", async () => {
+    server.hasEnded = true;
+    open("/Ab3dE6gH/results");
+    await type("Voter ID", "48217730");
+    await type("Voter Key", "K7PM9QXT");
+    await click("Continue");
+    await waitFor(() =>
+      expect(server.requests).toContain("get /api/v1/election/details"),
+    );
+    expect(await screen.findByText(/Chidi/)).toBeInTheDocument();
+  });
+
+  it("shows the results to people with an account without asking for a key", async () => {
+    store.dispatch(userAuthenticated({ role: "user" }));
+    server.hasEnded = true;
+    open("/Ab3dE6gH/results");
+    expect(await screen.findByText(/Chidi/)).toBeInTheDocument();
+    expect(server.requests).not.toContain("get /api/v1/voter/session");
+  });
+});

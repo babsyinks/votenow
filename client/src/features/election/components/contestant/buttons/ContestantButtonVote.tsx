@@ -1,5 +1,10 @@
 import Button from "components/ui/Button";
-import { activeElectionId, updateVotes } from "features/election/electionSlice";
+import {
+  activeElectionId,
+  setVoterSession,
+  updateVotes,
+  usesVoterKeys,
+} from "features/election/electionSlice";
 import { useAxios } from "hooks/useAxios";
 import { Vote } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -24,6 +29,7 @@ const ContestantButtonVote = ({
   const [disableVote, setDisableVote] = useState(false);
   const dispatch = useDispatch();
   const electionId = useSelector(activeElectionId);
+  const isKeyVoter = useSelector(usesVoterKeys);
   const { response, error, triggerRequest } = useAxios<{
     positionVotes: string[];
     contestantVotes: string[];
@@ -50,8 +56,10 @@ const ContestantButtonVote = ({
     if (error) {
       toast.error("Your vote was not counted", { description: error.message });
       setDisableVote(false);
+      // Their session may have ended. If not, this loads what they already voted for elsewhere.
+      if (isKeyVoter) dispatch(setVoterSession("unknown"));
     }
-  }, [error]);
+  }, [dispatch, error, isKeyVoter]);
 
   const voteForContestant = async () => {
     if (!electionId) {

@@ -144,15 +144,23 @@ describe("election settings", () => {
 
   it("shows voters each contestant's votes until told otherwise", async () => {
     const { body } = await vote(ben, chidi);
-    const everyone = [ada.user_id, ben.user_id].sort();
     expect(body.votesShown).toBe(true);
-    expect([...body.contestantVotes].sort()).toEqual(everyone);
-    expect(await getSeenBy(ben)).toEqual({
-      votesShown: true,
-      positionVotes: everyone,
-      chidi: everyone,
-      halima: [],
-    });
+    expect(body.contestantVotes).toHaveLength(2);
+    const seen = await getSeenBy(ben);
+    expect(seen).toMatchObject({ votesShown: true, halima: [] });
+    expect(seen.positionVotes).toHaveLength(2);
+    expect(seen.chidi).toHaveLength(2);
+  });
+
+  it("never tells anyone who else voted, or that the same person did twice", async () => {
+    const { body } = await vote(ben, chidi);
+    const seen = await getSeenBy(ben);
+    expect(JSON.stringify([body, seen])).not.toContain(ada.user_id);
+    // The people who voted for a position can be counted, but not matched with a contestant.
+    expect(new Set(seen.positionVotes).size).toBe(2);
+    expect(seen.positionVotes).toContain(ben.user_id);
+    expect(seen.positionVotes).toEqual([...body.positionVotes].sort());
+    expect(seen.chidi).toEqual([ben.user_id, "hidden"].sort());
   });
 
   it("sends voters only their own votes while live results are hidden", async () => {
@@ -187,11 +195,9 @@ describe("election settings", () => {
       { endDate: new Date(Date.now() - 1000) },
       { where: { election_id: electionId } },
     );
-    expect(await getSeenBy(ben)).toMatchObject({
-      votesShown: true,
-      positionVotes: [ada.user_id],
-      chidi: [ada.user_id],
-    });
+    const seen = await getSeenBy(ben);
+    expect(seen).toMatchObject({ votesShown: true, chidi: ["hidden"] });
+    expect(seen.positionVotes).toHaveLength(1);
   });
 
   it("tells both dashboards what is saved, and lets admins turn it back on", async () => {

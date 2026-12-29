@@ -13,6 +13,8 @@ import reducer, {
   getContestantById,
   allElectionData,
   electionStatus,
+  setUsesVoterKeys,
+  setVoterSession,
 } from "../electionSlice";
 import { ElectionState } from "../electionSlice";
 import * as utils from "../utils/mapTimerStatusToElectionStatus";
@@ -23,6 +25,8 @@ describe("electionSlice", () => {
     electionStatus: "inActive",
     activeElectionId: null,
     votesShown: true,
+    usesVoterKeys: false,
+    voterSession: "unknown",
   };
 
   const presidentPositionVotes = [
@@ -134,6 +138,8 @@ describe("electionSlice", () => {
       electionStatus: "inActive",
       activeElectionId: null,
       votesShown: true,
+      usesVoterKeys: false,
+      voterSession: "unknown",
     };
 
     const actionPayload = {
@@ -190,6 +196,8 @@ describe("electionSlice", () => {
       electionStatus: "inActive",
       activeElectionId: null,
       votesShown: true,
+      usesVoterKeys: false,
+      voterSession: "unknown",
     };
 
     const newState = reducer(
@@ -285,6 +293,8 @@ describe("electionSlice", () => {
         electionStatus: "active_election_live",
         activeElectionId: null,
         votesShown: true,
+        usesVoterKeys: false,
+        voterSession: "unknown",
       },
     };
 
@@ -354,6 +364,8 @@ describe("electionSlice", () => {
       electionStatus: "inActive",
       activeElectionId: null,
       votesShown: true,
+      usesVoterKeys: false,
+      voterSession: "unknown",
     };
 
     const newState = reducer(
@@ -401,6 +413,8 @@ describe("electionSlice", () => {
         electionStatus: "active_election_live",
         activeElectionId: null,
         votesShown: true,
+        usesVoterKeys: false,
+        voterSession: "unknown",
       },
     };
 
@@ -415,10 +429,21 @@ describe("electionSlice", () => {
         electionStatus: "active_preElectionCountdown",
         activeElectionId: null,
         votesShown: true,
+        usesVoterKeys: false,
+        voterSession: "unknown",
       },
     };
 
     const result = electionStatus(mockState);
     expect(result).toBe("active_preElectionCountdown");
+  });
+
+  it("forgets a voter's session when another election is opened", () => {
+    const active = reducer(initialState, setVoterSession("active"));
+    expect(active.voterSession).toBe("active");
+    expect(reducer(active, setUsesVoterKeys(true))).toMatchObject({
+      usesVoterKeys: true,
+      voterSession: "unknown",
+    });
   });
 });

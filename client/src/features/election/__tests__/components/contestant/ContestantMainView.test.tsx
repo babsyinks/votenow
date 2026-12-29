@@ -4,7 +4,7 @@ import { ContestantButtonVoteCompletedProps } from "features/election/components
 import { ContestantFrameProps } from "features/election/components/contestant/ContestantFrame";
 import ContestantMainView from "features/election/components/contestant/ContestantMainView";
 import { ContestantMainInfoProps } from "features/election/components/contestant/info/ContestantMainInfo";
-import { areVotesShown } from "features/election/electionSlice";
+import { areVotesShown, usesVoterKeys } from "features/election/electionSlice";
 import { useSelector } from "react-redux";
 import { vi, type Mock } from "vitest";
 
@@ -48,7 +48,9 @@ vi.mock(
   () => ({
     default: ({ votedFor }: ContestantButtonVoteCompletedProps) => (
       <span data-testid="button-vote-completed">
-        {votedFor ? "You voted" : "You didn't vote"}
+        {votedFor === undefined && "Choice hidden"}
+        {votedFor === true && "You voted"}
+        {votedFor === false && "You didn't vote"}
       </span>
     ),
   }),
@@ -74,14 +76,19 @@ describe("ContestantMainView", () => {
     },
   };
 
-  const mockedUseSelector = useSelector as Mock;
+  const mockSelectors = ({ votesShown = true, isKeyVoter = false } = {}) =>
+    (useSelector as unknown as Mock).mockImplementation((selector) => {
+      if (selector === areVotesShown) return votesShown;
+      if (selector === usesVoterKeys) return isKeyVoter;
+      return { userId: "u1" };
+    });
 
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it("renders all base components inside ContestantFrame", () => {
-    mockedUseSelector.mockReturnValue({ userId: "u1" });
+    mockSelectors();
 
     render(<ContestantMainView {...baseProps} />);
 
@@ -94,7 +101,7 @@ describe("ContestantMainView", () => {
   });
 
   it("renders ContestantButtonVoteCompleted with votedFor=true when user has voted", () => {
-    mockedUseSelector.mockReturnValue({ userId: "u1" });
+    mockSelectors();
 
     render(
       <ContestantMainView
@@ -111,7 +118,7 @@ describe("ContestantMainView", () => {
   });
 
   it("renders ContestantButtonVoteCompleted with votedFor=false when user has NOT voted", () => {
-    mockedUseSelector.mockReturnValue({ userId: "u1" });
+    mockSelectors();
 
     render(
       <ContestantMainView
@@ -130,9 +137,7 @@ describe("ContestantMainView", () => {
   it.each([true, false])(
     "tells ContestantMainInfo whether votes are shown: %s",
     (votesShown) => {
-      mockedUseSelector.mockImplementation((selector) =>
-        selector === areVotesShown ? votesShown : { userId: "u1" },
-      );
+      mockSelectors({ votesShown });
       const contestant = { ...baseProps.contestant, votes: ["u1"] };
 
       render(
@@ -151,8 +156,24 @@ describe("ContestantMainView", () => {
     },
   );
 
+  it("only says that a voter without an account voted, not for whom", () => {
+    mockSelectors({ isKeyVoter: true });
+
+    render(
+      <ContestantMainView
+        {...baseProps}
+        isButtonDisabled={true}
+        contestant={{ ...baseProps.contestant, votes: ["hidden"] }}
+      />,
+    );
+
+    expect(screen.getByTestId("button-vote-completed")).toHaveTextContent(
+      "Choice hidden",
+    );
+  });
+
   it("passes correct props to ContestantMainInfo", () => {
-    mockedUseSelector.mockReturnValue({ userId: "u1" });
+    mockSelectors();
 
     render(<ContestantMainView {...baseProps} />);
 

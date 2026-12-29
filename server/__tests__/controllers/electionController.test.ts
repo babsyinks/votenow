@@ -122,7 +122,7 @@ describe("electionController", () => {
 
       expect(electionService.getElectionForVoter).toHaveBeenCalledWith(
         "election-1",
-        "5",
+        req.user,
       );
       expect(res.json).toHaveBeenCalledWith({
         electionData: [{ position: "President" }],

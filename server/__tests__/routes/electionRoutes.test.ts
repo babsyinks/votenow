@@ -35,6 +35,10 @@ jest.mock("../../middleware/auth", () => ({
   checkAuthorizationStatus: ((_req, _res, next) => next()) as RequestHandler,
 }));
 
+jest.mock("../../middleware/voterAuth", () => ({
+  checkVoterStatus: ((_req, _res, next) => next()) as RequestHandler,
+}));
+
 const electionController = jest.requireMock(
   "../../controllers/electionController",
 ) as jest.Mocked<typeof ElectionControllerType>;

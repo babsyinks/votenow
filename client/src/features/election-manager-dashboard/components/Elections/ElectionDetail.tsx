@@ -26,6 +26,8 @@ export const ElectionDetail = ({
   onBack,
 }: ElectionDetailProps) => {
   const { name, status, url } = election;
+  const hasVoterList =
+    election.signInMethod === "voter_key" || Boolean(election.voterCount);
   const headerRef = useRef<HTMLElement>(null);
 
   // Brings the top of the page into view, and tells screen readers it changed.
@@ -61,8 +63,8 @@ export const ElectionDetail = ({
 
       {url && <ElectionLinks url={url} status={status} />}
       {status === "live" && <ElectionProgress election={election} />}
-      {status === "live" && Boolean(election.voterCount) && (
-        <VotersSection electionId={election.id} onVotersChanged={onChange} />
+      {status === "live" && hasVoterList && (
+        <VotersSection election={election} onChange={onChange} />
       )}
       {status === "concluded" && <ElectionResults election={election} />}
       {(status === "upcoming" || status === "not-scheduled") && (

@@ -24,12 +24,16 @@ export interface ElectionSettings {
   showLiveResults: boolean;
 }
 
+/** How voters prove who they are: with an account's email, or a Voter ID and Key. */
+export type SignInMethod = "email" | "voter_key";
+
 export interface Election extends ElectionSettings {
   id: string;
   name: string;
   status: ElectionStatus;
   /** The election's own page. Add /vote or /results to it. */
   url?: string;
+  signInMethod: SignInMethod;
   startDate?: string;
   endDate?: string;
   /** Positions with contestants, in the order voters see them. */
@@ -37,6 +41,6 @@ export interface Election extends ElectionSettings {
   /** Every position in that order, including those without contestants. */
   positions: string[];
   votedCount: number;
-  /** How many people are on the voter list. Missing when everyone can vote. */
+  /** How many people are on the voter list. Missing when everyone with an account can vote. */
   voterCount?: number;
 }

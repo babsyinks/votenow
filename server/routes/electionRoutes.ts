@@ -4,12 +4,10 @@ import * as ballotController from "../controllers/ballotController";
 import * as electionController from "../controllers/electionController";
 import * as electionSettingsController from "../controllers/electionSettingsController";
 import * as voterController from "../controllers/voterController";
-import {
-  checkAuthenticationStatus,
-  checkAuthorizationStatus,
-} from "../middleware/auth";
+import { checkAuthorizationStatus } from "../middleware/auth";
 import { upload } from "../middleware/uploadMedia";
 import { uploadVoterFile } from "../middleware/uploadVoterFile";
+import { checkVoterStatus } from "../middleware/voterAuth";
 
 const router: Router = express.Router();
 const uploadPicture = upload.single("picture");
@@ -39,6 +37,12 @@ router.patch(
   "/settings",
   checkAuthorizationStatus,
   electionSettingsController.updateSettings,
+);
+
+router.patch(
+  "/sign-in-method",
+  checkAuthorizationStatus,
+  electionSettingsController.setSignInMethod,
 );
 
 router.get(
@@ -76,13 +80,9 @@ router.post(
   voterController.importVoters,
 );
 
-router.get(
-  "/details",
-  checkAuthenticationStatus,
-  electionController.getElectionDetails,
-);
+router.get("/details", checkVoterStatus, electionController.getElectionDetails);
 
-router.post("/vote", checkAuthenticationStatus, electionController.castVote);
+router.post("/vote", checkVoterStatus, electionController.castVote);
 
 router.delete(
   "/delete",

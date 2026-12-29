@@ -58,7 +58,7 @@ export const ElectionSetup = ({ election, onChange }: ElectionSetupProps) => {
           />
         )}
         {currentKey === "voters" && (
-          <VotersSection electionId={id} onVotersChanged={onChange} />
+          <VotersSection election={election} onChange={onChange} />
         )}
         {nextStep && (
           <Button

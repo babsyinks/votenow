@@ -3,6 +3,7 @@ import { useAxios } from "hooks/useAxios";
 import { toast } from "sonner";
 import { vi } from "vitest";
 
+import { createElection } from "../../../__tests__/testData";
 import { VotersSection } from "../VotersSection";
 
 vi.mock("hooks/useAxios");
@@ -25,7 +26,7 @@ const renderSection = (
     clearError: vi.fn(),
   });
   render(
-    <VotersSection electionId="election-1" onVotersChanged={onVotersChanged} />,
+    <VotersSection election={createElection()} onChange={onVotersChanged} />,
   );
 };
 
@@ -64,6 +65,22 @@ describe("VotersSection", () => {
     ]);
     expect(toast.success).toHaveBeenCalledWith("ada@example.com can now vote");
     expect(screen.getByLabelText("Voter's email")).toHaveValue("");
+  });
+
+  it("switches to Voter IDs and Keys", async () => {
+    renderSection([]);
+    const choice = screen.getByRole("radio", { name: "Voter ID and Key" });
+    expect(screen.getByRole("radio", { name: "Email account" })).toBeChecked();
+    fireEvent.click(choice);
+
+    await waitFor(() => expect(onVotersChanged).toHaveBeenCalled());
+    expect(triggerRequest).toHaveBeenCalledWith({
+      params: {
+        method: "PATCH",
+        url: "/api/v1/election/sign-in-method",
+        data: { electionId: "election-1", signInMethod: "voter_key" },
+      },
+    });
   });
 
   it("removes a voter", async () => {

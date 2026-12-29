@@ -47,7 +47,11 @@ export const useAxios = <T = unknown>(): UseAxiosReturn<T> => {
         const originalRequest = err.config;
 
         // Don't retry if it's a login request or already retried or a refresh attempt
-        const dontRetryList = ["/api/v1/auth/signin", "/api/v1/token/refresh"];
+        const dontRetryList = [
+          "/api/v1/auth/signin",
+          "/api/v1/token/refresh",
+          "/api/v1/voter/signin",
+        ];
         if (
           err.response?.status === 401 &&
           !originalRequest._retry &&

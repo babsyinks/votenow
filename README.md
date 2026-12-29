@@ -73,6 +73,11 @@ Create `source/server/.env` before starting the server or Docker Compose. The va
 | `GITHUB_CLIENT_SECRET` | GitHub OAuth client secret | For GitHub OAuth | `<github-client-secret>` |
 | `BREVO_API_KEY` | Brevo transactional email authentication | For email delivery | `<brevo-api-key>` |
 | `BREVO_VERIFIED_SENDER_EMAIL` | Verified sender used for application email | For email delivery | `<verified-sender-email>` |
+| `VOTER_KEY_SECRET` | Protects the Voter Keys in the database. Changing it makes every key that was sent stop working | For elections with Voter IDs and Keys | `<long-random-value>` |
+| `MESSAGE_REPORT_SECRET` | Proves that delivery reports come from the email or SMS provider | For delivery reports | `<long-random-value>` |
+| `BULKSMSNIGERIA_API_TOKEN` | BulkSMSNigeria authentication | For SMS | `<bulksmsnigeria-api-token>` |
+| `BULKSMSNIGERIA_SENDER_ID` | Approved sender name, at most 11 letters or numbers | For SMS | `<sender-name>` |
+| `BULKSMSNIGERIA_BASE_URL` | BulkSMSNigeria address. The sandbox sends nothing and is free | No; defaults to the live address | `https://www.bulksmsnigeria.com/api/sandbox/v2` |
 | `CLIENT_URL` | Browser base URL used in redirects and links | Yes | `http://localhost:3000` |
 | `PORT` | Server listening port; defaults to 3001 | No | `3001` |
 | `NODE_ENV` | Selects development, test, or production configuration | No; defaults to development | `development` |
@@ -139,6 +144,76 @@ cd source/server
 npm run migrate
 npm start
 ```
+
+## Voting setup options
+
+Each election uses one of two ways for voters to sign in. Its manager picks one in the election's **Voters** step, under "How voters sign in". New elections start with email accounts.
+
+| | Email-based | Voter IDs and Keys |
+|---|---|---|
+| Name in the app | Email account | Voter ID and Key |
+| What voters need | An account with their email address | The two codes they are sent. No account |
+| Best for | Voters who all have a working email address | Voters without email, or who won't create an account |
+| Voter list | Email addresses | Names with a phone number, an email address or both |
+| If the list is empty | Anyone with an account can vote | Nobody can vote |
+| How voters hear about it | The manager shares the election's voting link | The app sends each voter a personal link and their codes |
+| When voters come back | They see whom they voted for | They see that they voted, but not for whom |
+| Settings needed | `BREVO_*` for sign-up codes, or a social sign-in provider | `VOTER_KEY_SECRET`, and `BREVO_*` or `BULKSMSNIGERIA_*` to send keys |
+
+Both options allow one vote per position, and use the same ballot and results page. The choice is locked once voting opens or anyone has voted. Each option keeps its own voter list, so switching doesn't copy voters over.
+
+### Email-based
+
+**Manager**
+
+1. In the Voters step, keep "Email account".
+2. Add voters by email address, or import an Excel (.xlsx) or CSV file with a column titled "Email". The responses to a Google Form work too, downloaded as CSV.
+3. Copy or share the election's voting link. The app doesn't email the people on the list.
+
+**Voter**
+
+1. Opens the voting link and signs in. New voters sign up with a code sent to their email address, which works for 10 minutes, or use Google, Facebook or GitHub.
+2. Votes. The account's email address must be on the voter list, if there is one.
+
+An election without a voter list is open to everyone with an account. Removing the last person from a list opens it to everyone again.
+
+### Voter IDs and Keys
+
+**Manager**
+
+1. In the Voters step, choose "Voter ID and Key".
+2. Add voters by hand, or import an Excel (.xlsx) or CSV file with columns titled "Name", "Phone" and "Email". Numbers outside Nigeria need a country code, such as +44. The app lists every row it skips, and why.
+3. Select **Send keys**, then email, SMS or both. The list shows which messages were sent, delivered or failed.
+4. If a voter loses their key, send a new one. The old key stops working.
+
+**Voter**
+
+1. Opens their personal link, which fills in both codes, or opens the election's voting link and types them.
+2. Votes, then selects **Finish** so that the next person can use the same device.
+
+**Who sees the codes**
+
+- **Managers don't.** The app makes each key when it sends it and stores only a hash. A lost key can't be looked up, only replaced.
+- **WhatsApp and the Excel download are exceptions.** They show the codes to the manager, so they are off until a VoteNow admin turns them on for an election, in its settings on the admin Elections page. Email and SMS are on by default.
+
+**SMS credits:** each text takes one credit from the organization. An admin adds credits on the admin Organizations page.
+
+#### Server setup
+
+Set `VOTER_KEY_SECRET` to a long random value first, for example from `openssl rand -hex 32`. Managers can't choose this option without it.
+
+Keys are sent one voter at a time by the server process itself, so run only one server. If it restarts, it carries on with the voters who were still waiting.
+
+#### Texts
+
+Texts go through BulkSMSNigeria's corporate route, which also reaches numbers on Do Not Disturb. Open an account, register a sender name and request that route before the first election, because approval can take days. `server/config/smsProvider.ts` is the only file that knows about the provider.
+
+#### Delivery reports
+
+Reports show managers which messages arrived. The provider must be able to reach `CLIENT_URL`, so they don't work on `localhost`. Set `MESSAGE_REPORT_SECRET`, then:
+
+- **Brevo:** add a webhook for transactional email with the address `<CLIENT_URL>/api/v1/message-reports/email`. Choose token authentication with `MESSAGE_REPORT_SECRET` as the token, and the events delivered, soft bounce, hard bounce, blocked, invalid email and error.
+- **BulkSMSNigeria:** nothing to set up. The app gives it the address with every text.
 
 ## Running tests
 

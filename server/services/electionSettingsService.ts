@@ -1,6 +1,13 @@
 import type { TimerService } from "./timerService";
+import type { VotesService } from "./votesService";
+import { KEY_CHANNEL_NAMES, type KeyChannel } from "../config/keyChannels";
 import { getElectionStatus } from "../helpers/electionStatus";
-import type { Election } from "../models/election";
+import { canMakeKeys } from "../helpers/voterCodes";
+import type {
+  Election,
+  ElectionAttributes,
+  SignInMethod,
+} from "../models/election";
 import generateCustomError from "../utils/generateCustomError";
 
 /** What managers and admins can control about an election. */
@@ -12,23 +19,101 @@ export interface ElectionSettings {
 interface ElectionSettingsServiceDependencies {
   ElectionModel: typeof Election;
   timerService: TimerService;
+  votesService: VotesService;
 }
 
 export const createElectionSettingsService = ({
   ElectionModel,
   timerService,
+  votesService,
 }: ElectionSettingsServiceDependencies) => {
+  const save = async (
+    electionId: string,
+    values: Partial<ElectionAttributes>,
+  ): Promise<void> => {
+    const [updatedCount] = await ElectionModel.update(values, {
+      where: { election_id: electionId },
+    });
+    if (updatedCount === 0) generateCustomError("Election not found", 404);
+  };
+
   return {
     /** Changes an election's settings, also while people are voting in it. */
     async updateSettings(
       electionId: string,
       { showLiveResults }: ElectionSettings,
     ): Promise<void> {
-      const [updatedCount] = await ElectionModel.update(
-        { show_live_results: showLiveResults },
-        { where: { election_id: electionId } },
+      await save(electionId, { show_live_results: showLiveResults });
+    },
+
+    /**
+     * Chooses how voters prove who they are. It can't change once people may have voted, because
+     * they could then vote again the other way.
+     */
+    async setSignInMethod(
+      electionId: string,
+      signInMethod: SignInMethod,
+    ): Promise<void> {
+      if (signInMethod === "voter_key" && !canMakeKeys()) {
+        generateCustomError("Voter IDs and Keys are not set up yet", 503);
+      }
+      const [timer, votedCounts] = await Promise.all([
+        timerService.findTimerByElectionId(electionId),
+        votesService.countVotersByElection([electionId]),
+      ]);
+      const status = getElectionStatus(timer);
+      const hasOpened =
+        status === "active_election_live" || status === "active_election_ended";
+      if (hasOpened || votedCounts.has(electionId)) {
+        generateCustomError(
+          "How voters sign in can't be changed once voting has opened",
+          409,
+        );
+      }
+      await save(electionId, { sign_in_method: signInMethod });
+    },
+
+    /** Chooses the ways managers can give voters their Voter ID and Key. Only admins may. */
+    async setKeyChannels(
+      electionId: string,
+      keyChannels: KeyChannel[],
+    ): Promise<void> {
+      await save(electionId, { key_channels: keyChannels });
+    },
+
+    /** Tells if voters need a Voter ID and Key instead of an account. */
+    async usesVoterKeys(electionId: string): Promise<boolean> {
+      const election = await ElectionModel.findByPk(electionId);
+      return election?.sign_in_method === "voter_key";
+    },
+
+    /**
+     * Finds an election that uses Voter IDs and Keys. It refuses if any of the given ways to give
+     * them out is turned off for this election.
+     */
+    async getKeyElection(
+      electionId: string,
+      channels: readonly KeyChannel[] = [],
+    ): Promise<Election> {
+      const election = await ElectionModel.findByPk(electionId);
+      if (!election) return generateCustomError("Election not found", 404);
+      if (election.sign_in_method !== "voter_key") {
+        generateCustomError(
+          "Voters sign in to this election with an account",
+          409,
+        );
+      }
+      const blocked = channels.find(
+        (channel) => !election.key_channels.includes(channel),
       );
-      if (updatedCount === 0) generateCustomError("Election not found", 404);
+      if (blocked) {
+        generateCustomError(
+          `${KEY_CHANNEL_NAMES[blocked]} is turned off for this election. ` +
+            "Contact VoteNow to turn it on.",
+          403,
+        );
+      }
+      return election;
     },
 
     /**

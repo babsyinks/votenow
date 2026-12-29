@@ -47,7 +47,7 @@ export const addNewContestant = async (
 };
 
 /**
- * Fetches election summary, as the user may see it, and user details.
+ * Fetches election summary, as the voter may see it, and the voter's details.
  */
 export const getElectionDetails = async (
   req: Request,
@@ -55,7 +55,6 @@ export const getElectionDetails = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const user = (req as AuthenticatedRequest).user;
     const electionId =
       typeof req.query?.electionId === "string"
         ? req.query.electionId
@@ -65,13 +64,20 @@ export const getElectionDetails = async (
       return;
     }
 
-    const election = await electionService.getElectionForVoter(
-      electionId,
-      user.user_id,
-    );
+    const { keyVoter } = req;
+    if (keyVoter) {
+      res.json({
+        ...(await electionService.getElectionForVoter(electionId, keyVoter)),
+        userId: keyVoter.ballot_id,
+        username: keyVoter.name ?? "voter",
+        role: "user",
+      });
+      return;
+    }
 
+    const { user } = req as AuthenticatedRequest;
     res.json({
-      ...election,
+      ...(await electionService.getElectionForVoter(electionId, user)),
       userId: user.user_id,
       username: user.username,
       role: user.role,
@@ -102,6 +108,7 @@ export const getElectionByShortLink = async (
     res.json({
       election_id: election.election_id,
       name: election.name,
+      signInMethod: election.sign_in_method,
     });
   } catch (error) {
     next(error);
@@ -176,7 +183,7 @@ export const renameElection = async (
 };
 
 /**
- * Handles casting of votes by the signed-in user.
+ * Handles casting of votes by a signed-in user, or a person with a Voter ID and Key.
  */
 export const castVote = async (
   req: Request,
@@ -192,7 +199,7 @@ export const castVote = async (
     }
 
     const votes = await electionService.castVote(
-      (req as AuthenticatedRequest).user,
+      req.keyVoter ?? (req as AuthenticatedRequest).user,
       contestantId,
       electionId,
     );

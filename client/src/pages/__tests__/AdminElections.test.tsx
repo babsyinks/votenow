@@ -46,7 +46,7 @@ const adapter = async (config: AxiosRequestConfig) => {
     throw Object.assign(new Error("Failed"), { config, response });
   }
   if (method === "patch") {
-    const { electionId, ...changes } = body;
+    const { electionId = url?.split("/").slice(-2)[0], ...changes } = body;
     elections = elections.map((election) =>
       election.electionId === electionId
         ? { ...election, ...changes }
@@ -92,6 +92,8 @@ describe("AdminElections", () => {
         organizationName: "Youth Club",
         status: "active_election_ended",
         showLiveResults: true,
+        signInMethod: "email",
+        keyChannels: ["email", "sms"],
       },
       {
         electionId: "e2",
@@ -99,6 +101,8 @@ describe("AdminElections", () => {
         organizationName: "Student Union",
         status: "active_election_live",
         showLiveResults: true,
+        signInMethod: "voter_key",
+        keyChannels: ["email", "sms"],
       },
     ];
     axios.defaults.adapter = adapter as typeof axios.defaults.adapter;
@@ -164,13 +168,37 @@ describe("AdminElections", () => {
 
     await click("Close");
     await click("Settings for Executive Election");
-    expect(await screen.findByRole("switch")).not.toBeChecked();
+    expect(
+      await screen.findByRole("switch", { name: "Show live vote results" }),
+    ).not.toBeChecked();
+  });
+
+  it("turns on a way for managers to give out keys, where voters need one", async () => {
+    renderPage();
+    await click("Settings for Executive Election");
+    const download = await screen.findByRole("switch", {
+      name: "File download",
+    });
+    expect(screen.getByRole("switch", { name: "SMS" })).toBeChecked();
+    expect(download).not.toBeChecked();
+    expect(download).toHaveAccessibleDescription(/every voter's codes/);
+    fireEvent.click(download);
+
+    await waitFor(() =>
+      expect(elections[1].keyChannels).toEqual(["email", "sms", "file"]),
+    );
+    expect(requests).toContain(`patch ${LIST_URL}/e2/key-channels `);
+    expect(toast.success).toHaveBeenCalledWith("Settings saved");
+
+    await click("Close");
+    await click("Settings for Captain Election");
+    expect(await screen.findAllByRole("switch")).toHaveLength(1);
   });
 
   it("switches a setting back when it can't be saved, and says why", async () => {
     canChange = false;
     renderPage();
-    await click("Settings for Executive Election");
+    await click("Settings for Captain Election");
     const setting = await screen.findByRole("switch");
     fireEvent.click(setting);
 

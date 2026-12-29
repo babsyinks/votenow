@@ -5,6 +5,7 @@ import { DISPLAY_STATUSES } from "features/election-manager-dashboard/helpers/to
 import { Settings } from "lucide-react";
 
 import DeleteAllElections from "./DeleteAllElections";
+import KeyChannelSettings from "./KeyChannelSettings";
 import { useManagedElections } from "../../hooks/useManagedElections";
 import ManagedList from "../managed/ManagedList";
 import ManagedRow from "../managed/ManagedRow";
@@ -59,7 +60,17 @@ export default function ManagedElections() {
               onSave={(settings) =>
                 actions.saveElectionSettings(election, settings)
               }
-            />
+            >
+              {election.signInMethod === "voter_key" && (
+                <KeyChannelSettings
+                  electionId={election.electionId}
+                  keyChannels={election.keyChannels}
+                  onSave={(keyChannels) =>
+                    actions.saveKeyChannels(election, keyChannels)
+                  }
+                />
+              )}
+            </ElectionSettingsDialog>
           </ManagedRow>
         ))}
       </ManagedList>

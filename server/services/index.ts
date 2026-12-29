@@ -9,6 +9,8 @@ import {
   UserOrganization,
   Election,
   ElectionVoter,
+  KeyVoter,
+  KeyVoterEvent,
 } from "../models";
 
 import createVotesService from "../services/votesService";
@@ -21,6 +23,11 @@ import createElectionService from "./electionService";
 import createElectionManagementService from "./electionManagementService";
 import createElectionSettingsService from "./electionSettingsService";
 import createElectionVotersService from "./electionVotersService";
+import createKeyDeliveryService from "./keyDeliveryService";
+import createKeySendingService from "./keySendingService";
+import createKeyVoterEventsService from "./keyVoterEventsService";
+import createKeyVotersService from "./keyVotersService";
+import createSmsCreditsService from "./smsCreditsService";
 import createOrganizationManagementService from "./organizationManagementService";
 import createOrganizationService from "./organizationService";
 import createDashboardService from "./dashboardService";
@@ -35,10 +42,37 @@ export const electionVotersService = createElectionVotersService(ElectionVoter);
 export const electionSettingsService = createElectionSettingsService({
   ElectionModel: Election,
   timerService,
+  votesService,
+});
+export const keyVotersService = createKeyVotersService({
+  KeyVoterModel: KeyVoter,
+  ElectionModel: Election,
+  VotesModel: Votes,
+});
+export const keyVoterEventsService = createKeyVoterEventsService({
+  KeyVoterEventModel: KeyVoterEvent,
+  UserModel: User,
+});
+export const smsCreditsService = createSmsCreditsService({
+  OrganizationModel: Organization,
+  ElectionModel: Election,
+  KeyVoterModel: KeyVoter,
+});
+export const keyDeliveryService = createKeyDeliveryService({
+  KeyVoterModel: KeyVoter,
+  keyVotersService,
+  smsCreditsService,
+});
+export const keySendingService = createKeySendingService({
+  KeyVoterModel: KeyVoter,
+  ElectionModel: Election,
+  keyVotersService,
+  smsCreditsService,
 });
 export const electionService = createElectionService({
   electionSettingsService,
   electionVotersService,
+  keyVotersService,
   votesService,
   contestantsService,
   timerService,
@@ -94,6 +128,11 @@ export default {
   userService,
   electionVotersService,
   electionSettingsService,
+  keyVotersService,
+  keyVoterEventsService,
+  smsCreditsService,
+  keyDeliveryService,
+  keySendingService,
   electionService,
   ballotService,
   electionManagementService,

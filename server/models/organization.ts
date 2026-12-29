@@ -6,11 +6,13 @@ export interface OrganizationAttributes {
   organization_id: string;
   name: string;
   description?: string;
+  /** How many texts it can still send. Admins add these once they are paid for. */
+  sms_credits: number;
 }
 
 export type OrganizationCreationAttributes = Optional<
   OrganizationAttributes,
-  "organization_id"
+  "organization_id" | "sms_credits"
 >;
 
 export class Organization
@@ -20,6 +22,7 @@ export class Organization
   public organization_id!: string;
   public name!: string;
   public description?: string;
+  public sms_credits!: number;
 
   static associate(models: Models) {
     Organization.hasMany(models.Election, { foreignKey: "organization_id" });
@@ -44,6 +47,11 @@ export class Organization
         },
         name: { type: DataTypes.STRING, allowNull: false, unique: true },
         description: { type: DataTypes.TEXT },
+        sms_credits: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
       },
       {
         sequelize,

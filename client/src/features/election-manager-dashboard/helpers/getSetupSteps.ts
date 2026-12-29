@@ -16,7 +16,9 @@ export const getSetupSteps = (
   election: Election,
   positions: string[],
 ): SetupStep[] => {
-  const { voterCount } = election;
+  const { voterCount, signInMethod } = election;
+  const noVoters =
+    signInMethod === "voter_key" ? "None yet" : "Open to everyone";
   const contestantCount = election.ballot.reduce(
     (count, { contestants }) => count + contestants.length,
     0,
@@ -45,7 +47,7 @@ export const getSetupSteps = (
     {
       key: "voters",
       title: "Voters",
-      details: voterCount ? `${voterCount} added` : "Open to everyone",
+      details: voterCount ? `${voterCount} added` : noVoters,
       isDone: Boolean(voterCount),
     },
   ];

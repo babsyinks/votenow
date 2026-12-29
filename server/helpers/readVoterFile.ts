@@ -42,13 +42,13 @@ const parseCsv = (text: string): string[][] => {
   return rows;
 };
 
+export type VoterFile = Pick<Express.Multer.File, "originalname" | "buffer">;
+
 /** Reads a spreadsheet's first sheet, whatever kind of file it is in. */
-const readRows = async ({
+export const readRows = async ({
   originalname,
   buffer,
-}: Pick<Express.Multer.File, "originalname" | "buffer">): Promise<
-  string[][]
-> => {
+}: VoterFile): Promise<string[][]> => {
   if (/\.csv$/i.test(originalname)) {
     return parseCsv(buffer.toString("utf8").replace(/^\uFEFF/, ""));
   }
@@ -68,7 +68,7 @@ const readRows = async ({
  * such a title, in the first column that has any.
  */
 export const readVoterFile = async (
-  file: Pick<Express.Multer.File, "originalname" | "buffer">,
+  file: VoterFile,
 ): Promise<VoterFileContents> => {
   const rows = (await readRows(file))
     .map((row) => row.map((cell) => cell.trim()))

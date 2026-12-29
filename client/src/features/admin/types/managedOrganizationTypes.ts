@@ -5,6 +5,8 @@ export interface ManagedOrganization {
   electionCount: number;
   /** Whether people are voting in one of its elections now. */
   hasLiveElection: boolean;
+  /** How many texts it can still send. */
+  smsCredits: number;
 }
 
 export interface ManagedOrganizationList {

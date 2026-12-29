@@ -10,6 +10,7 @@ import {
   allElectionData,
   setAllElectionData,
   setVotesShown,
+  usesVoterKeys,
 } from "features/election/electionSlice";
 import { ElectionCategory } from "features/election/types/electionCategoryType";
 import { setUserInfo } from "features/user/userSlice";
@@ -164,6 +165,34 @@ describe("ElectionDetails", () => {
         },
       });
     });
+  });
+
+  it("leaves the account on this device alone for voters without one", async () => {
+    mockUseSelector.mockImplementation((selectorFn) => {
+      if (selectorFn === usesVoterKeys) return true;
+      if (selectorFn === userAuth) return false;
+      if (selectorFn === allElectionData) return [];
+      if (selectorFn === activeElectionId) return "election-1";
+    });
+    const triggerRequest = mockUseAxios({
+      response: {
+        electionData: [{ position: "President", contestants: [] }],
+        votesShown: true,
+        username: "Ada",
+        userId: "ballot-1",
+        role: "user",
+      },
+    });
+
+    render(<ElectionDetails />);
+    await waitFor(() => expect(triggerRequest).toHaveBeenCalled());
+    expect(mockDispatch).toHaveBeenCalledWith(
+      setUserInfo({ username: "Ada", userId: "ballot-1", role: "user" }),
+    );
+    expect(mockDispatch).not.toHaveBeenCalledWith(
+      userAuthenticated({ role: "user" }),
+    );
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   it("dispatches userNotAuthenticated and preserves election path on error", async () => {

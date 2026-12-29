@@ -1,48 +1,48 @@
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { Input } from "features/election-manager-dashboard/components/ui/Input";
 import { Label } from "features/election-manager-dashboard/components/ui/Label";
-import {
-  VOTERS_URL,
-  type SaveVoters,
-} from "features/election-manager-dashboard/hooks/useElectionVoters";
+import type { UseAxiosReturn } from "hooks/useAxios";
 import { Upload } from "lucide-react";
 import { toast } from "sonner";
 
-interface VoterFileFormProps {
-  electionId: string;
+type SaveRequest = Parameters<UseAxiosReturn["triggerRequest"]>[0];
+
+interface VoterFileFormProps<TSaved extends { addedCount: number }> {
+  /** Where to send the file. */
+  url: string;
+  /** Says what the file should look like. */
+  hint: string;
   isSaving: boolean;
-  onSave: SaveVoters;
+  /** Resolves to null when the file could not be imported. */
+  onSave: (request: SaveRequest) => Promise<TSaved | null>;
+  /** Says which rows were left out, if any. */
+  describeSkipped: (saved: TSaved) => string | undefined;
 }
 
-export const VoterFileForm = ({
-  electionId,
+export const VoterFileForm = <TSaved extends { addedCount: number }>({
+  url,
+  hint,
   isSaving,
   onSave,
-}: VoterFileFormProps) => {
+  describeSkipped,
+}: VoterFileFormProps<TSaved>) => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const saved = await onSave({
-      params: {
-        method: "POST",
-        url: `${VOTERS_URL}/import?electionId=${encodeURIComponent(electionId)}`,
-        data: new FormData(form),
-      },
+      params: { method: "POST", url, data: new FormData(form) },
       useDefaultJsonHeader: false,
     });
     if (!saved) return;
 
-    const { addedCount, skippedCount } = saved;
-    toast.success(
-      addedCount === 0
-        ? "Everyone in this file is already on the list"
-        : `${addedCount} ${addedCount === 1 ? "voter" : "voters"} added`,
-      {
-        description: skippedCount
-          ? `Rows skipped because they have no valid email: ${skippedCount}`
-          : undefined,
-      },
-    );
+    const { addedCount } = saved;
+    const description = describeSkipped(saved);
+    if (addedCount > 0) {
+      const voters = addedCount === 1 ? "voter" : "voters";
+      toast.success(`${addedCount} ${voters} added`, { description });
+    } else {
+      toast.info("Nobody new was added from this file", { description });
+    }
     form.reset();
   };
 
@@ -64,8 +64,7 @@ export const VoterFileForm = ({
         </Button>
       </div>
       <p id="voterFileHint" className="text-sm text-muted-foreground">
-        Voters are read from the column titled &quot;Email&quot;. The responses
-        to a Google Form work too: download them as a CSV file.
+        {hint}
       </p>
     </form>
   );

@@ -25,7 +25,7 @@ export interface ElectionOverview extends Omit<
   positions: string[];
   /** How many people have voted, not who they are or how they voted. */
   votedCount: number;
-  /** How many people are on the voter list. Missing when everyone can vote. */
+  /** How many people are on the voter list. Missing when everyone with an account can vote. */
   voterCount?: number;
 }
 
@@ -43,6 +43,8 @@ export const toElectionOverview = (
     slug,
     short_link,
     show_live_results,
+    sign_in_method,
+    key_channels,
   } = election;
   const timer = election.get("Timer") as Timer | null;
   const contestants = (election.get("Contestants") as Contestants[]).map(
@@ -65,6 +67,8 @@ export const toElectionOverview = (
     slug,
     short_link,
     show_live_results,
+    sign_in_method,
+    key_channels,
     status: getElectionStatus(timer),
     startDate: timer?.startDate ?? null,
     endDate: timer?.endDate ?? null,
