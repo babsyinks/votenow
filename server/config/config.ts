@@ -8,6 +8,7 @@ interface DevTestConfig extends BaseConfig {
   password: string;
   database: string;
   host: string;
+  port?: number;
 }
 
 interface ProdConfig extends BaseConfig {
@@ -33,6 +34,7 @@ const databaseCredentials: DBConfig = {
     password: "postgres",
     database: "votingAppDB",
     host: process.env.DB_HOST || "127.0.0.1",
+    port: Number(process.env.DB_PORT) || 5432,
     dialect: "postgres",
   },
   test: {

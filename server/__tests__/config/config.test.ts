@@ -13,6 +13,7 @@ describe("Database config", () => {
       password: "postgres",
       database: "votingAppDB",
       host: "127.0.0.1",
+      port: 5432,
       dialect: "postgres",
     });
   });
@@ -24,6 +25,15 @@ describe("Database config", () => {
       expect(config.development.host).toBe("postgres");
     });
     delete process.env.DB_HOST;
+  });
+
+  it("takes the development port from DB_PORT when it is set", () => {
+    process.env.DB_PORT = "5433";
+    jest.isolateModules(() => {
+      const { default: config } = jest.requireActual("../../config/config");
+      expect(config.development.port).toBe(5433);
+    });
+    delete process.env.DB_PORT;
   });
 
   it("should have correct test config", () => {

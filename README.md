@@ -106,6 +106,7 @@ Create `source/server/.env` before starting the server or Docker Compose. The va
 | `POSTGRES_PASSWORD` | Local Compose PostgreSQL password | Compose-managed | `<compose-postgres-password>` |
 | `POSTGRES_DB` | Local Compose PostgreSQL database name | Compose-managed | `<compose-postgres-database>` |
 | `DB_HOST` | Development PostgreSQL host; defaults to `127.0.0.1` | Compose-managed | `postgres` |
+| `DB_PORT` | Development PostgreSQL port; defaults to 5432 | Only to reach the Compose database from outside Docker | `5433` |
 | `API_PROXY_TARGET` | Server address the client dev server proxies to; defaults to `http://localhost:3001` | Compose-managed | `http://myserver:3001` |
 | `DOCKER_ID` | Docker Hub username used by CI | For Docker image pushes | `<docker-hub-username>` |
 | `DOCKER_PASSWORD` | Docker Hub credential used by CI | For Docker image pushes | `<docker-hub-credential>` |
@@ -157,6 +158,16 @@ npm run dev
 ```
 
 The root `dev` script starts `source/server` with nodemon, waits until it accepts connections on port 3001, then starts `source/client` with Vite on port 3000.
+
+To use the Compose database instead of installing PostgreSQL, skip steps 1 and 2. Set `DB_PORT=5433` in `source/server/.env`, then start only the database and apply the migrations before `npm run dev`:
+
+```bash
+cd source
+docker compose up -d --wait postgres
+cd server && npm run migrate
+```
+
+Stop the Compose client and server first if they are running, because they use the same ports: `docker compose stop client myserver`.
 
 To try the production build of the client, stop the dev client and run it in Cloudflare's local runtime. It uses the server on port 3001:
 
