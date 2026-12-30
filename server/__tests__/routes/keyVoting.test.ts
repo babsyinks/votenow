@@ -23,6 +23,7 @@ import {
 /** Uses real sessions and models, so it covers the whole way from a key to the saved vote. */
 describe("voting with a Voter ID and Key", () => {
   const environment = { ...process.env };
+  let manager: User;
   let stranger: User;
   let election: Election;
   let electionId: string;
@@ -66,7 +67,7 @@ describe("voting with a Voter ID and Key", () => {
 
   beforeEach(async () => {
     network += 1;
-    ({ stranger, election } = await setUpKeyElection());
+    ({ manager, stranger, election } = await setUpKeyElection());
     electionId = election.election_id;
     await schedule(election, -1, 1);
     chidi = await addContestant(election, "Chidi");
@@ -203,7 +204,7 @@ describe("voting with a Voter ID and Key", () => {
     expect((await getDetails(cookies, other.election_id)).status).toBe(403);
   });
 
-  it("refuses votes from accounts, though they can still look", async () => {
+  it("refuses votes from accounts, and doesn't show them the ballot", async () => {
     const res = await sendAs(stranger, "post", "/election/vote", {
       contestantId: chidi.contestant_id,
       electionId,
@@ -211,11 +212,13 @@ describe("voting with a Voter ID and Key", () => {
     expect(res.status).toBe(403);
     expect(res.body.error.message).toContain("needs a Voter ID and Key");
     const path = `/election/details?electionId=${electionId}`;
-    expect((await sendAs(stranger, "get", path)).status).toBe(200);
+    const details = await sendAs(stranger, "get", path);
+    expect(details.status).toBe(403);
+    expect(details.body.error.code).toBe("NOT_A_VOTER");
   });
 
   it("keeps the account on this device signed in, before and after", async () => {
-    const account = `access_token=${generateAccessToken(stranger)}`;
+    const account = `access_token=${generateAccessToken(manager)}`;
     const cookies = [...(await getCookies(ada, key)), account];
     expect((await getDetails(cookies)).body.userId).toBe(ada.ballot_id);
     expect((await vote(cookies, chidi)).status).toBe(200);
@@ -226,7 +229,7 @@ describe("voting with a Voter ID and Key", () => {
     expect(signedOut.get("Set-Cookie")).toEqual([
       expect.stringMatching(/^voter_token=;/),
     ]);
-    expect((await getDetails([account])).body.userId).toBe(stranger.user_id);
+    expect((await getDetails([account])).body.userId).toBe(manager.user_id);
   });
 
   it("is closed before and after voting, but still shows the final results", async () => {
@@ -252,22 +255,24 @@ describe("voting with a Voter ID and Key", () => {
     expect(res.status).toBe(403);
   });
 
-  it("tells the voting page how to sign in, and dashboards leave it out until it ends", async () => {
+  it("tells the voting page how to sign in, and only its managers' dashboards list it once it ends", async () => {
     const shortLink = election.short_link?.split("/").pop();
     const { body } = await request(app).get(
       `/election/short-link/${shortLink}`,
     );
     expect(body.signInMethod).toBe("voter_key");
 
-    const getListed = async () =>
-      (await sendAs(stranger, "get", "/dashboard")).body.elections;
+    const getListed = async (user: User) =>
+      (await sendAs(user, "get", "/dashboard")).body.elections;
     await UserOrganization.create({
       user_id: stranger.user_id,
       organization_id: election.organization_id,
       role: "user",
     });
-    expect((await getListed()).active).toEqual([]);
+    expect((await getListed(stranger)).active).toEqual([]);
+    expect((await getListed(manager)).active).toEqual([]);
     await schedule(election, -2, -1);
-    expect((await getListed()).concluded).toHaveLength(1);
+    expect((await getListed(stranger)).concluded).toEqual([]);
+    expect((await getListed(manager)).concluded).toHaveLength(1);
   });
 });

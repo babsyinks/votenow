@@ -8,12 +8,16 @@ import { useDispatch } from "react-redux";
 
 interface ErrorState {
   message: string;
+  /** Tells apart errors that need their own handling, such as "NOT_A_VOTER". Most have none. */
+  code?: string;
 }
 
 /** What a failed request may say about itself. The server puts its message in one of two places. */
 interface RequestError {
   message?: string;
-  response?: { data?: { message?: string; error?: { message?: string } } };
+  response?: {
+    data?: { message?: string; error?: { message?: string; code?: string } };
+  };
 }
 
 interface TriggerRequestArgs {
@@ -153,7 +157,7 @@ export const useAxios = <T = unknown>(): UseAxiosReturn<T> => {
         requestError.response?.data?.message ||
         requestError.message ||
         "Something went wrong";
-      setError({ message });
+      setError({ message, code: requestError.response?.data?.error?.code });
       dispatch({ type: "loader/rejected" });
     }
   };

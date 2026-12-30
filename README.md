@@ -205,7 +205,7 @@ Each election uses one of two ways for voters to sign in. Its manager picks one 
 | When voters come back | They see whom they voted for | They see that they voted, but not for whom |
 | Settings needed | `BREVO_*` for sign-up codes, or a social sign-in provider | `VOTER_KEY_SECRET`, and `BREVO_*` or `BULKSMSNIGERIA_*` to send keys |
 
-Both options allow one vote per position, and use the same ballot and results page. The choice is locked once voting opens or anyone has voted. Each option keeps its own voter list, so switching doesn't copy voters over.
+Both options allow one vote per position, and use the same ballot and results page. The results are for the same people as the ballot: those on the voter list, the election's managers and admins. Managers and admins need no Voter ID and Key to see them. The choice is locked once voting opens or anyone has voted. Each option keeps its own voter list, so switching doesn't copy voters over.
 
 ### Email-based
 
@@ -218,7 +218,7 @@ Both options allow one vote per position, and use the same ballot and results pa
 **Voter**
 
 1. Opens the voting link and signs in. New voters sign up with a code sent to their email address, which works for 10 minutes, or use Google, Facebook or GitHub.
-2. Votes. The account's email address must be on the voter list, if there is one.
+2. Votes. The account's email address must be on the voter list, if there is one. Anyone else is sent to a page that says they are not authorized, without seeing the contestants or, later, the results. The election's managers and admins can open the voting page to check it, but not vote unless they are on the list.
 
 An election without a voter list is open to everyone with an account. Removing the last person from a list opens it to everyone again, so the app refuses that while voting is open.
 

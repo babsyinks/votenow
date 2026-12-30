@@ -5,6 +5,7 @@ import {
 } from "features/auth/userAuthSlice";
 import ElectionDetailsAllData from "features/election/components/ElectionDetailsAllData";
 import ElectionDetailsNoData from "features/election/components/ElectionDetailsNoData";
+import RedirectToNotAuthorized from "features/election/components/notAuthorized/RedirectToNotAuthorized";
 import {
   allElectionData,
   activeElectionId,
@@ -29,7 +30,12 @@ interface ElectionResponse {
   role: string;
 }
 
-const ElectionDetails = () => {
+interface ElectionDetailsProps {
+  electionName: string;
+}
+
+/** The voting page. People who may not vote in the election are sent to another page instead. */
+const ElectionDetails = ({ electionName }: ElectionDetailsProps) => {
   const [failedFetch, setFailedFetch] = useState<boolean>(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -43,6 +49,7 @@ const ElectionDetails = () => {
   const hasAccess = isKeyVoter || userIsAuthenticated;
 
   const { response, error, triggerRequest } = useAxios<ElectionResponse>();
+  const isRefused = !isKeyVoter && error?.code === "NOT_A_VOTER";
 
   useEffect(() => {
     if (!hasAccess) {
@@ -92,18 +99,21 @@ const ElectionDetails = () => {
   useEffect(() => {
     if (error && isKeyVoter) {
       setFailedFetch(true);
-    } else if (error) {
+    } else if (error && !isRefused) {
       dispatch(userNotAuthenticated());
       navigate("/signin", {
         replace: true,
         state: { from: location.pathname },
       });
     }
-  }, [error, dispatch, isKeyVoter, location.pathname, navigate]);
+  }, [error, dispatch, isKeyVoter, isRefused, location.pathname, navigate]);
 
   if (failedFetch) {
     return <ElectionDetailsNoData />;
   }
+  if (isRefused) return <RedirectToNotAuthorized electionName={electionName} />;
+  // Nothing of the election is shown until the server has said that they may see it.
+  if (!response) return <p role="status">Loading election...</p>;
 
   return <ElectionDetailsAllData listOfElectionData={listOfElectionData} />;
 };

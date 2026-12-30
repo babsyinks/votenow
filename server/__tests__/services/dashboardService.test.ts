@@ -133,8 +133,8 @@ describe("dashboardService", () => {
     },
   );
 
-  it("shows only listed voters an election that has a voter list, until it has concluded", async () => {
-    await UserOrganization.create({
+  it("shows only listed voters an election that has a voter list, and managers its results", async () => {
+    const membership = await UserOrganization.create({
       user_id: user.user_id,
       organization_id: organization.organization_id,
       role: "user",
@@ -157,7 +157,12 @@ describe("dashboardService", () => {
 
     expect(names(elections.active)).toEqual(["open-to-all"]);
     expect(names(elections.upcoming)).toEqual(["invited"]);
-    expect(names(elections.concluded)).toEqual(["ended"]);
+    expect(names(elections.concluded)).toEqual([]);
+
+    await membership.update({ role: "election-manager" });
+    const managed = (await service.getDashboardForUser(user)).elections;
+    expect(names(managed.active)).toEqual(["open-to-all"]);
+    expect(names(managed.concluded)).toEqual(["ended"]);
   });
 
   it("includes an election the user voted in without belonging to its organization", async () => {
@@ -180,7 +185,14 @@ describe("dashboardService", () => {
     }
 
     const { elections } = await service.getDashboardForUser(user);
-
     expect(names(elections.concluded)).toEqual(["voted"]);
+
+    // Someone who was taken off the list after voting can't open the election anymore.
+    await ElectionVoter.create({
+      election_id: election.election_id,
+      email: "ben@example.com",
+    });
+    const later = (await service.getDashboardForUser(user)).elections;
+    expect(names(later.concluded)).toEqual([]);
   });
 });

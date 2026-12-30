@@ -47,7 +47,8 @@ export const addNewContestant = async (
 };
 
 /**
- * Fetches election summary, as the voter may see it, and the voter's details.
+ * Fetches the election, as the voter may see it, and the voter's details. People who may not vote
+ * in it are refused, and that includes its results.
  */
 export const getElectionDetails = async (
   req: Request,

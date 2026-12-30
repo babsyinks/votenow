@@ -91,11 +91,11 @@ function VotingProcess() {
   if (needsVoterKey) {
     return (
       <VoterKeyGate electionId={electionId} electionName={electionName}>
-        <ElectionDetails />
+        <ElectionDetails electionName={electionName} />
       </VoterKeyGate>
     );
   }
-  return <ElectionDetails />;
+  return <ElectionDetails electionName={electionName} />;
 }
 
 export default VotingProcess;

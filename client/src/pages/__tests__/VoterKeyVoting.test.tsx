@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import axios, { type AxiosRequestConfig } from "axios";
-import { userAuthenticated } from "features/auth/userAuthSlice";
+import { userAuth, userAuthenticated } from "features/auth/userAuthSlice";
 import { Provider } from "react-redux";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { vi } from "vitest";
@@ -21,6 +21,8 @@ let server: {
   voted: Set<string>;
   keys: Record<string, string>;
   hasEnded: boolean;
+  /** Whether the account on this device, if any, manages the election. */
+  isManager: boolean;
   requests: string[];
 };
 
@@ -63,6 +65,7 @@ const handle = (route: string, body: Record<string, string>) => {
       server.session = null;
       return {};
     case "get /api/v1/election/details":
+      if (!session && !server.isManager) return null;
       return {
         electionData: getBallot(session as string),
         votesShown: server.hasEnded,
@@ -90,7 +93,9 @@ const adapter = async (config: AxiosRequestConfig) => {
   if (!data) {
     const response = {
       status: route.endsWith("signin") ? 401 : 403,
-      data: { error: { message: "Wrong Voter ID or Key" } },
+      data: route.endsWith("details")
+        ? { error: { message: "Needs a key", code: "NOT_A_VOTER" } }
+        : { error: { message: "Wrong Voter ID or Key" } },
     };
     throw Object.assign(new Error("Failed"), { config, response });
   }
@@ -129,6 +134,7 @@ describe("voting with a Voter ID and Key", () => {
       voted: new Set(),
       keys: { "48217730": "K7PM9QXT", "55512345": "ABCD2345" },
       hasEnded: false,
+      isManager: false,
       requests: [],
     };
     axios.defaults.adapter = adapter as typeof axios.defaults.adapter;
@@ -225,9 +231,22 @@ describe("voting with a Voter ID and Key", () => {
     expect(await screen.findByText(/Chidi/)).toBeInTheDocument();
   });
 
-  it("shows the results to people with an account without asking for a key", async () => {
+  it("asks people with an account for a key too before it shows the results", async () => {
     store.dispatch(userAuthenticated({ role: "user" }));
     server.hasEnded = true;
+    open("/Ab3dE6gH/results");
+    await type("Voter ID", "48217730");
+    expect(screen.queryByText(/Chidi/)).not.toBeInTheDocument();
+    await type("Voter Key", "K7PM9QXT");
+    await click("Continue");
+    expect(await screen.findByText(/Chidi/)).toBeInTheDocument();
+    expect(userAuth(store.getState())).toBe(true);
+  });
+
+  it("shows the results to the election's managers without asking for a key", async () => {
+    store.dispatch(userAuthenticated({ role: "user" }));
+    server.hasEnded = true;
+    server.isManager = true;
     open("/Ab3dE6gH/results");
     expect(await screen.findByText(/Chidi/)).toBeInTheDocument();
     expect(server.requests).not.toContain("get /api/v1/voter/session");

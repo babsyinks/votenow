@@ -5,7 +5,7 @@ import ResultsAll from "features/results/components/ResultsAll";
 import ResultsNotAvailable from "features/results/components/ResultsNotAvailable";
 import ResultsRemoved from "features/results/components/ResultsRemoved";
 import { useAxios } from "hooks/useAxios";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useDispatch } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -23,6 +23,8 @@ interface ElectionResultsProps {
   view: ResultsView;
   /** Whether the viewer signed in with a Voter ID and Key instead of an account. */
   isKeyVoter: boolean;
+  /** Shown instead to people whose account may not see the election. */
+  refusal?: ReactNode;
 }
 
 /** Loads an election's results and shows them once voting has closed. */
@@ -31,12 +33,14 @@ export default function ElectionResults({
   hasEnded,
   view,
   isKeyVoter,
+  refusal,
 }: ElectionResultsProps) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
   const { response, error, triggerRequest } =
     useAxios<ElectionDetailsResponse>();
+  const isRefused = !isKeyVoter && error?.code === "NOT_A_VOTER";
 
   useEffect(() => {
     void triggerRequest({
@@ -48,11 +52,12 @@ export default function ElectionResults({
   }, [electionId, triggerRequest]);
 
   useEffect(() => {
-    if (!error || isKeyVoter) return;
+    if (!error || isKeyVoter || isRefused) return;
     dispatch(userNotAuthenticated());
     navigate("/signin", { replace: true, state: { from: location.pathname } });
-  }, [dispatch, error, isKeyVoter, location.pathname, navigate]);
+  }, [dispatch, error, isKeyVoter, isRefused, location.pathname, navigate]);
 
+  if (isRefused) return <>{refusal}</>;
   if (error && isKeyVoter) return <p role="alert">{error.message}</p>;
   if (!response) return <p role="status">Loading results...</p>;
 

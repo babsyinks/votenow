@@ -90,8 +90,9 @@ export const createDashboardService = ({
     /**
      * Groups by status the elections of every organization the user belongs to, together with any
      * other election they have voted in or are on the voter list of. Elections without a schedule
-     * are left out, and so are those that haven't concluded and won't let the user vote. Nobody can
-     * vote with an account where a Voter ID and Key are needed.
+     * are left out, and so are those that won't let the user vote, as they can't open those either.
+     * Nobody can vote with an account where a Voter ID and Key are needed. Managers still get the
+     * results of every election they manage.
      */
     async getDashboardForUser(user: DashboardUser): Promise<DashboardOverview> {
       const userId = user.user_id;
@@ -100,7 +101,7 @@ export const createDashboardService = ({
           this.getManagementAccess(user),
           UserOrganizationModel.findAll({
             where: { user_id: userId },
-            attributes: ["organization_id"],
+            attributes: ["organization_id", "role"],
           }),
           VotesModel.findAll({
             where: { user_id: userId },
@@ -110,6 +111,9 @@ export const createDashboardService = ({
         ],
       );
       const organizationIds = memberships.map((m) => m.organization_id);
+      const managedOrganizationIds = memberships
+        .filter(({ role }) => role === "election-manager")
+        .map((m) => m.organization_id);
       const ownElectionIds = [
         ...new Set([...votes.map((v) => v.election_id), ...listedElectionIds]),
       ];
@@ -144,8 +148,11 @@ export const createDashboardService = ({
         const isShutOut =
           election.sign_in_method === "voter_key" ||
           (voterCounts.has(election.election_id) &&
-            !ownElectionIds.includes(election.election_id));
-        if (isShutOut && status !== "active_election_ended") return;
+            !listedElectionIds.includes(election.election_id));
+        const canCheckResults =
+          status === "active_election_ended" &&
+          managedOrganizationIds.includes(election.organization_id);
+        if (isShutOut && !canCheckResults) return;
 
         const item = toDashboardElection(election, timer);
         if (status === "active_election_live") groups.active.push(item);

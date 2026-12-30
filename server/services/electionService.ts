@@ -6,6 +6,7 @@ import type { ElectionVotersService } from "./electionVotersService";
 import type { KeyVotersService } from "./keyVotersService";
 import type { TimerService } from "./timerService";
 import type { VotesService } from "./votesService";
+import { createElectionAccess } from "../helpers/electionAccess";
 import {
   userHasVoted,
   getAllVotesForAPosition,
@@ -53,23 +54,11 @@ export const createElectionService = ({
   timerService: TimerService;
   ElectionModel?: typeof Election;
 }) => {
-  /** Refuses people who signed in another way than the election asks, or aren't on its list. */
-  const failIfNotAllowed = async (
-    voter: ElectionVoter,
-    electionId: string,
-  ): Promise<void> => {
-    // Being signed in with a Voter ID and Key means they are on this election's list.
-    if (isKeyVoter(voter)) return;
-    if (await electionSettingsService.usesVoterKeys(electionId)) {
-      generateCustomError("Voting here needs a Voter ID and Key", 403);
-    }
-    if (!(await electionVotersService.canVote(electionId, voter.email))) {
-      generateCustomError(
-        "Your email is not on this election's voter list",
-        403,
-      );
-    }
-  };
+  const { failIfCannotOpen, failIfCannotVote } = createElectionAccess({
+    electionSettingsService,
+    electionVotersService,
+    ElectionModel,
+  });
 
   return {
     async createElection(data: ElectionCreationAttributes): Promise<Election> {
@@ -170,12 +159,14 @@ export const createElectionService = ({
 
     /**
      * Returns an election's summary as a voter may see it. It never says who else voted. When votes
-     * aren't shown, the only votes in it are the voter's own.
+     * aren't shown, the only votes in it are the voter's own. It refuses people who can't vote,
+     * also once voting has closed, unless they run the election.
      */
     async getElectionForVoter(
       electionId: string,
       voter: ElectionVoter,
     ): Promise<{ electionData: ElectionDetails[]; votesShown: boolean }> {
+      await failIfCannotOpen(voter, electionId);
       const [summary, votesShown] = await Promise.all([
         this.getElectionSummary(electionId),
         electionSettingsService.areVotesShown(electionId),
@@ -222,7 +213,7 @@ export const createElectionService = ({
       const refusal = VOTING_REFUSALS[getElectionStatus(timer)];
       if (refusal) generateCustomError(refusal, 403);
 
-      await failIfNotAllowed(voter, electionId);
+      await failIfCannotVote(voter, electionId);
 
       const voterId = getVoterId(voter);
       const { position } = contestant;

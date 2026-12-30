@@ -1,5 +1,6 @@
 import type { AppDispatch } from "app/rootReducer";
 import { userAuth } from "features/auth/userAuthSlice";
+import RedirectToNotAuthorized from "features/election/components/notAuthorized/RedirectToNotAuthorized";
 import VoterKeyGate from "features/election/components/voterKey/VoterKeyGate";
 import {
   activeElectionId,
@@ -42,8 +43,6 @@ function Results({ view = "results" }: ResultsProps) {
     isLoading,
     error: shortLinkError,
   } = useElectionShortLink();
-  // People with an account, such as the election's manager, can see the results without a key.
-  const isKeyVoter = needsVoterKey && !userIsAuthenticated;
 
   useEffect(() => {
     if (userIsAuthenticated || isLoading || needsVoterKey) return;
@@ -107,19 +106,30 @@ function Results({ view = "results" }: ResultsProps) {
     return <p role="status">Loading results...</p>;
   }
 
-  const results = (
-    <ElectionResults
-      electionId={electionId}
-      hasEnded={statusOfElection === "active_election_ended"}
-      view={view}
-      isKeyVoter={isKeyVoter}
-    />
-  );
-  if (!isKeyVoter) return results;
-  return (
+  const election = {
+    electionId,
+    hasEnded: statusOfElection === "active_election_ended",
+    view,
+  };
+  const resultsForKeyVoters = (
     <VoterKeyGate electionId={electionId} electionName={electionName}>
-      {results}
+      <ElectionResults {...election} isKeyVoter />
     </VoterKeyGate>
+  );
+  if (needsVoterKey && !userIsAuthenticated) return resultsForKeyVoters;
+  return (
+    <ElectionResults
+      {...election}
+      isKeyVoter={false}
+      // The election's managers need no key, but everyone else with an account does.
+      refusal={
+        needsVoterKey ? (
+          resultsForKeyVoters
+        ) : (
+          <RedirectToNotAuthorized electionName={electionName} />
+        )
+      }
+    />
   );
 }
 

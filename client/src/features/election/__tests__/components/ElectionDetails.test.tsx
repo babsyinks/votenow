@@ -29,6 +29,15 @@ vi.mock("react-router-dom", () => ({
   useLocation: () => ({ pathname: "/_wZCZdux/vote" }),
 }));
 
+vi.mock(
+  "features/election/components/notAuthorized/RedirectToNotAuthorized",
+  () => ({
+    default: ({ electionName }: { electionName: string }) => (
+      <p>Not authorized for {electionName}</p>
+    ),
+  }),
+);
+
 vi.mock("hooks/useAxios", () => ({
   useAxios: vi.fn(),
 }));
@@ -84,7 +93,7 @@ describe("ElectionDetails", () => {
 
     mockUseAxios({});
 
-    render(<ElectionDetails />);
+    render(<ElectionDetails electionName="Executive Election" />);
     expect(mockNavigate).toHaveBeenCalledWith("/signin", {
       replace: true,
       state: { from: "/_wZCZdux/vote" },
@@ -107,7 +116,7 @@ describe("ElectionDetails", () => {
 
     const triggerRequest = mockUseAxios({ response: mockResponse });
 
-    render(<ElectionDetails />);
+    render(<ElectionDetails electionName="Executive Election" />);
     await waitFor(() => expect(triggerRequest).toHaveBeenCalled());
 
     expect(mockDispatch).toHaveBeenCalledWith(setAllElectionData([]));
@@ -140,7 +149,7 @@ describe("ElectionDetails", () => {
 
     const triggerRequest = mockUseAxios({ response: mockResponse });
 
-    render(<ElectionDetails />);
+    render(<ElectionDetails electionName="Executive Election" />);
     await waitFor(() => expect(triggerRequest).toHaveBeenCalled());
 
     expect(screen.getByTestId("all-data")).toHaveTextContent("President");
@@ -155,7 +164,7 @@ describe("ElectionDetails", () => {
     });
 
     const triggerRequest = mockUseAxios({});
-    render(<ElectionDetails />);
+    render(<ElectionDetails electionName="Executive Election" />);
 
     await waitFor(() => {
       expect(triggerRequest).toHaveBeenCalledWith({
@@ -184,7 +193,7 @@ describe("ElectionDetails", () => {
       },
     });
 
-    render(<ElectionDetails />);
+    render(<ElectionDetails electionName="Executive Election" />);
     await waitFor(() => expect(triggerRequest).toHaveBeenCalled());
     expect(mockDispatch).toHaveBeenCalledWith(
       setUserInfo({ username: "Ada", userId: "ballot-1", role: "user" }),
@@ -193,6 +202,36 @@ describe("ElectionDetails", () => {
       userAuthenticated({ role: "user" }),
     );
     expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it("shows nothing of the election before the server has answered", () => {
+    mockUseSelector.mockImplementation((selectorFn) => {
+      if (selectorFn === userAuth) return true;
+      if (selectorFn === allElectionData) return [{ position: "President" }];
+      if (selectorFn === activeElectionId) return "election-1";
+    });
+    mockUseAxios({});
+
+    render(<ElectionDetails electionName="Executive Election" />);
+    expect(screen.getByRole("status")).toHaveTextContent("Loading election");
+    expect(screen.queryByTestId("all-data")).not.toBeInTheDocument();
+  });
+
+  it("sends people who may not vote to another page, still signed in", () => {
+    mockUseSelector.mockImplementation((selectorFn) => {
+      if (selectorFn === userAuth) return true;
+      if (selectorFn === allElectionData) return [];
+      if (selectorFn === activeElectionId) return "election-1";
+    });
+    mockUseAxios({ error: { message: "Not listed", code: "NOT_A_VOTER" } });
+
+    render(<ElectionDetails electionName="Executive Election" />);
+    expect(
+      screen.getByText("Not authorized for Executive Election"),
+    ).toBeInTheDocument();
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(mockDispatch).not.toHaveBeenCalledWith(userNotAuthenticated());
+    expect(screen.queryByTestId("all-data")).not.toBeInTheDocument();
   });
 
   it("dispatches userNotAuthenticated and preserves election path on error", async () => {
@@ -204,7 +243,7 @@ describe("ElectionDetails", () => {
 
     const triggerRequest = mockUseAxios({ error: "Some error" });
 
-    render(<ElectionDetails />);
+    render(<ElectionDetails electionName="Executive Election" />);
     await waitFor(() => expect(triggerRequest).toHaveBeenCalled());
 
     expect(mockDispatch).toHaveBeenCalledWith(userNotAuthenticated());

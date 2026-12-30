@@ -2,7 +2,8 @@ import type { Request, Response, NextFunction } from "express";
 import jwt, { JwtPayload } from "jsonwebtoken";
 
 import { canCreateOrganizations } from "../config/plans";
-import { Election, User, UserOrganization } from "../models";
+import { isElectionManager } from "../helpers/isElectionManager";
+import { Election, User } from "../models";
 import type { UserAttributesWithRoles } from "../models/user";
 
 // Define a type for the decoded JWT payload
@@ -137,8 +138,9 @@ async function _denyAuthorizationIfNotManager({
   req.electionId = targetElectionId;
   if (user.role === "admin") return false;
 
-  const organizationId =
-    req.params.id || req.params.organizationId || body?.organizationId;
+  const organizationId = (req.params.id ||
+    req.params.organizationId ||
+    body?.organizationId) as string | undefined;
   let resourceOrganizationId = organizationId;
 
   if (targetElectionId) {
@@ -160,15 +162,7 @@ async function _denyAuthorizationIfNotManager({
     return true;
   }
 
-  const membership = await UserOrganization.findOne({
-    where: {
-      user_id: user.user_id,
-      organization_id: resourceOrganizationId,
-      role: "election-manager",
-    },
-  });
-
-  if (!membership) {
+  if (!(await isElectionManager(user.user_id, resourceOrganizationId))) {
     return _denyAuthorization({ res, user });
   }
 

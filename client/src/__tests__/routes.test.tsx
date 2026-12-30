@@ -60,6 +60,9 @@ vi.mock("pages/Results", () => ({
 vi.mock("pages/UserDashboard", () => ({
   default: () => <div>User Dashboard Page</div>,
 }));
+vi.mock("pages/NotAuthorized", () => ({
+  default: () => <div>Not Authorized Page</div>,
+}));
 vi.mock("pages/NotFound", () => ({ default: () => <div>404 Not Found</div> }));
 vi.mock("pages/ElectionManagerDashboard", () => ({
   default: () => <div>Election Manager Dashboard Page</div>,
@@ -112,6 +115,7 @@ describe("routes", () => {
     ["/oauth-success", "OAuth Success Page"],
     ["/forgot-password", "Forgot Password Page"],
     ["/reset-password/abc123", "Reset Password Page"],
+    ["/not-authorized", "Not Authorized Page"],
     ["/some/unknown/path", "404 Not Found"],
   ])("shows %s to everyone as the %s", async (address, page) => {
     open(address);

@@ -1,9 +1,9 @@
 import type { KeyVoterAttributes } from "../models/keyVoter";
-import type { UserAttributes } from "../models/user";
+import type { UserAttributesWithRoles } from "../models/user";
 
 /** Someone who votes: a user, or a person who signed in with a Voter ID and Key. */
 export type ElectionVoter =
-  | Pick<UserAttributes, "user_id" | "email">
+  | Pick<UserAttributesWithRoles, "user_id" | "email" | "role">
   | Pick<KeyVoterAttributes, "ballot_id">;
 
 /** Tells if someone signed in with a Voter ID and Key instead of an account. */

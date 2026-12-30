@@ -168,7 +168,11 @@ describe("electionService", () => {
   });
 
   describe("castVote", () => {
-    const voter = { user_id: "user1", email: "voter@example.com" };
+    const voter = {
+      user_id: "user1",
+      email: "voter@example.com",
+      role: "user" as const,
+    };
 
     beforeEach(() => {
       contestantsService.findContestantById.mockResolvedValue({

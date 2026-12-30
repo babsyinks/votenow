@@ -129,6 +129,21 @@ describe("errorHandler middleware", () => {
     );
   });
 
+  it("passes on the code of the app's own errors, but not of others", () => {
+    errorHandler(new CustomError("No", 403, "NOT_A_VOTER"), req, res, next);
+    expect(res.json).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        error: { message: "No", code: "NOT_A_VOTER" },
+      }),
+    );
+
+    const other = Object.assign(new Error("Refused"), { code: "ECONNREFUSED" });
+    errorHandler(other, req, res, next);
+    expect(res.json).toHaveBeenLastCalledWith(
+      expect.objectContaining({ error: { message: "Refused" } }),
+    );
+  });
+
   it("omits stack trace in production mode", () => {
     process.env.NODE_ENV = "production";
     const err = new Error("Prod error");

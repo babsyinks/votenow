@@ -41,6 +41,7 @@ export default [
     route(":shortLink/vote", "pages/VotingProcess.tsx", {
       id: "election-voting",
     }),
+    route("not-authorized", "pages/NotAuthorized.tsx"),
     route(":shortLink", "pages/ShortLinkRedirect.tsx"),
     route("*", "pages/NotFound.tsx"),
   ]),
