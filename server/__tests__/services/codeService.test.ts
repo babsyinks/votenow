@@ -157,4 +157,15 @@ describe("codeService", () => {
       expect(result).toBeNull();
     });
   });
+
+  it.each(["createSignupCode", "createResetCode"] as const)(
+    "%s should delete the expired codes of every email",
+    async (create) => {
+      await codeService[create]("test@example.com");
+
+      expect(Code.destroy).toHaveBeenCalledWith({
+        where: { expiresAt: { [Op.lt]: expect.any(Date) } },
+      });
+    },
+  );
 });

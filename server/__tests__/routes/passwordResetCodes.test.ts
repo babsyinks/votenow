@@ -67,4 +67,29 @@ describe("password reset codes", () => {
     expect((await resetPassword(code, "weak")).status).toBe(400);
     expect(await countCodes(ada)).toBe(1);
   });
+
+  it("make way for new ones once they expire, whatever they were for", async () => {
+    const ada = await createUser("ada");
+    const createCode = (
+      email: string,
+      type: "signup" | "password_reset",
+      minutesLeft: number,
+    ) =>
+      Code.create({
+        email,
+        codeHash: "hashed",
+        type,
+        expiresAt: new Date(Date.now() + minutesLeft * 60000),
+      });
+    await createCode("expired@example.com", "signup", -1);
+    await createCode("expired@example.com", "password_reset", -1);
+    await createCode("valid@example.com", "signup", 1);
+
+    await requestCode(ada);
+    const codes = await Code.findAll({ order: ["email"] });
+    expect(codes.map(({ email }) => email)).toEqual([
+      ada.email,
+      "valid@example.com",
+    ]);
+  });
 });

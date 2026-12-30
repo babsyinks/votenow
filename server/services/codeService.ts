@@ -9,6 +9,10 @@ import {
 } from "../utils/randomCodeGenerator";
 
 export const createCodeService = (CodeModel: typeof Code) => {
+  /** Deletes the codes of any email that expired, as those that are never used would pile up. */
+  const deleteExpiredCodes = () =>
+    CodeModel.destroy({ where: { expiresAt: { [Op.lt]: new Date() } } });
+
   return {
     /**
      * Create and return a new signup code (raw form). Every signup code sent to the email before
@@ -20,6 +24,7 @@ export const createCodeService = (CodeModel: typeof Code) => {
     async createSignupCode(email: string): Promise<string> {
       const code = generateRandomDigitsCode();
       const codeHash = await getHashedDigitCode(code);
+      await deleteExpiredCodes();
       await CodeModel.destroy({ where: { email, type: "signup" } });
       await CodeModel.create({
         email,
@@ -56,6 +61,7 @@ export const createCodeService = (CodeModel: typeof Code) => {
      */
     async createResetCode(email: string): Promise<string> {
       const code = generateRandomHexCode();
+      await deleteExpiredCodes();
       await CodeModel.create({
         email,
         codeHash: getHashedHexCode(code),
