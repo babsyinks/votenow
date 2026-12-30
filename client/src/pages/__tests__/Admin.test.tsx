@@ -327,6 +327,23 @@ describe("Admin", () => {
     ).toEqual(["Select a position", "Time Keeper", "Treasurer"]);
   });
 
+  it("says under a new position why it can't be added until it is changed", async () => {
+    await openPositions();
+    const field = screen.getByLabelText("New position");
+    type("New position", "PRESIDENT");
+    await click("Add");
+    expect(field).toBeInvalid();
+    expect(field).toHaveValue("PRESIDENT");
+    expect(field.closest("form")).toContainElement(screen.getByRole("alert"));
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "This position already exists",
+    );
+
+    type("New position", "Bursar");
+    expect(field).toBeValid();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("renames positions, and deletes them once the admin confirms", async () => {
     await openPositions();
     expect(listedPositions()).toEqual(["president1 contestant"]);
@@ -338,12 +355,15 @@ describe("Admin", () => {
     await click("Rename Treasurer");
     type("New name for Treasurer", "President");
     await click("Save name");
+    const newName = screen.getByLabelText("New name for Treasurer");
+    expect(newName).toBeInvalid();
+    expect(newName.closest("form")).toContainElement(screen.getByRole("alert"));
     expect(screen.getByRole("alert")).toHaveTextContent(
       "This position already exists",
     );
     type("New name for Treasurer", "Bursar");
-    await click("Save name");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await click("Save name");
     expect(listedPositions()).toEqual(["president1 contestant", "Bursar"]);
 
     await click("Delete Bursar");
@@ -580,6 +600,8 @@ describe("Admin", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(refusal);
     expect(screen.getByLabelText("Surname")).toHaveValue("Obi");
     expect(screen.getByText("ada.png")).toBeInTheDocument();
+    type("Surname", "Obiora");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("goes from a new organization to a new election to its contestants", async () => {
@@ -631,5 +653,26 @@ describe("Admin", () => {
     expect(
       screen.getByRole("heading", { name: "Choose an organization" }),
     ).toBeInTheDocument();
+
+    type("Election manager email", "somebody@example.com");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("says why an election could not be created until its name is changed", async () => {
+    await click("Create");
+    type("Organization name", "Drama Society");
+    type("Election manager email", "manager@example.com");
+    await click("Create organization");
+    const field = await screen.findByLabelText("New election name");
+    refusal = "This organization already has an election with this name";
+    type("New election name", "Treasurer Vote");
+    await click("Create election");
+    expect(await screen.findByRole("alert")).toHaveTextContent(refusal);
+    expect(field).toBeInvalid();
+    expect(field).toHaveValue("Treasurer Vote");
+
+    type("New election name", "Treasurer Vote 2");
+    expect(field).toBeValid();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

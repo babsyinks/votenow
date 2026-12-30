@@ -1,3 +1,5 @@
+import FormError from "components/ui/FormError";
+
 import AddUserToOrganization from "./AddUserToOrganization";
 import styles from "./AdminUsers.module.css";
 import UserOrganizationList from "./UserOrganizationList";
@@ -29,11 +31,7 @@ export default function UserCard({ user, onUserChange }: UserCardProps) {
           onChangePlan={actions.changePlan}
         />
       </div>
-      {errorMessage && (
-        <p role="alert" className={styles.error}>
-          {errorMessage}
-        </p>
-      )}
+      <FormError message={errorMessage} />
       <p role="status" className={styles.success}>
         {successMessage}
       </p>

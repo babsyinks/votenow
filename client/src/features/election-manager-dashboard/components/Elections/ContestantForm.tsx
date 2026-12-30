@@ -1,10 +1,10 @@
+import FormError from "components/ui/FormError";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { isSamePosition } from "features/election-manager-dashboard/helpers/positionEditor";
 import { useChangeRequest } from "features/election-manager-dashboard/hooks/useChangeRequest";
 import type { StandingContestant } from "features/election-manager-dashboard/types/election.type";
 import { Save, UserPlus, X } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { ContestantFields } from "./ContestantFields";
 
@@ -36,9 +36,8 @@ export const ContestantForm = ({
         (name) => contestant && isSamePosition(name, contestant.position),
       ) ?? "",
   );
-  const { isSaving, send } = useChangeRequest(
-    contestant ? "Could not save contestant" : "Could not add contestant",
-  );
+  const { isSaving, send, errorMessage, showError, clearError } =
+    useChangeRequest();
   const SubmitIcon = contestant ? Save : UserPlus;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -51,7 +50,7 @@ export const ContestantForm = ({
       data.set(field, String(data.get(field)).trim()),
     );
     if (!data.get("firstName") || !data.get("surname") || !position) {
-      toast.error("Please fill in all required fields");
+      showError("Please fill in all required fields");
       return;
     }
     data.set("post", position);
@@ -84,6 +83,7 @@ export const ContestantForm = ({
   return (
     <form
       onSubmit={handleSubmit}
+      onChange={clearError}
       className="grid gap-4 rounded-2xl bg-blue-50 p-5 lg:grid-cols-2"
     >
       <ContestantFields
@@ -92,6 +92,7 @@ export const ContestantForm = ({
         onPositionChange={setPosition}
         contestant={contestant}
       />
+      <FormError message={errorMessage} className="lg:col-span-2" />
       <div className="flex flex-wrap gap-3 lg:col-span-2">
         <Button type="submit" disabled={isSaving}>
           <SubmitIcon aria-hidden="true" />

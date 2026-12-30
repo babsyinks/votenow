@@ -5,6 +5,7 @@ export default function AuthFieldCode({
   value,
   onChange,
   maxLength = 6,
+  isInvalid,
 }: AuthFieldBaseProps) {
   return (
     <AuthFieldWithIcon
@@ -15,6 +16,7 @@ export default function AuthFieldCode({
       placeholder="Code"
       maxLength={maxLength}
       iconClass="fa-key"
+      aria-invalid={isInvalid}
     />
   );
 }

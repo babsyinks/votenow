@@ -22,9 +22,8 @@ export const KeyVoterImport = ({
   onAdded,
 }: KeyVoterImportProps) => {
   const [skipped, setSkipped] = useState<SkippedRow[]>([]);
-  const { isSaving, send } = useChangeRequest<ImportedVoters>(
-    "The file was not imported",
-  );
+  const { isSaving, send, errorMessage, clearError } =
+    useChangeRequest<ImportedVoters>();
 
   const handleSave = async (request: Parameters<typeof send>[0]) => {
     setSkipped([]);
@@ -45,6 +44,8 @@ export const KeyVoterImport = ({
           "email. Numbers outside Nigeria need a country code, such as +44."
         }
         isSaving={isSaving}
+        errorMessage={errorMessage}
+        onFileChange={clearError}
         onSave={handleSave}
         describeSkipped={(saved) =>
           saved.skipped.length > 0

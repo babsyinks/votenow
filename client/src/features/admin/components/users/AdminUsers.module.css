@@ -21,19 +21,11 @@
   overflow-wrap: anywhere;
 }
 
-.error,
 .success {
   margin: 0;
+  color: #166534;
   font-size: 0.9375rem;
   font-weight: 500;
-}
-
-.error {
-  color: #b91c1c;
-}
-
-.success {
-  color: #166534;
 }
 
 .success:empty {
@@ -50,6 +42,13 @@
 
 .search .field {
   flex: 1 1 260px;
+}
+
+/* On a line of its own, in line with the text in the field above it */
+.search .fieldError {
+  flex: 1 0 100%;
+  margin-top: -8px;
+  padding: 0 20px;
 }
 
 .field {
@@ -75,6 +74,12 @@
   font-size: 1rem;
   font-weight: 500;
   box-shadow: var(--shadow-pressed);
+}
+
+.input[aria-invalid="true"] {
+  box-shadow:
+    0 0 0 1px var(--palette-red-cool),
+    var(--shadow-pressed);
 }
 
 .input::placeholder {

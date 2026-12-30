@@ -6,11 +6,9 @@ import { mockResponseType, mockErrorType } from "../types/authResults";
 
 const mockDispatch = vi.fn();
 const mockTriggerRequest = vi.fn();
-const mockTriggerFailureToast = vi.fn();
+const mockClearError = vi.fn();
 let mockResponse: mockResponseType = null;
 let mockError: mockErrorType = null;
-let mockToast = { status: "failure", message: "Something went wrong" };
-let mockToastDetailsSet = () => false;
 
 type nonNullmockResponseType = NonNullable<mockResponseType>;
 
@@ -23,14 +21,7 @@ vi.mock("hooks/useAxios", () => ({
     triggerRequest: mockTriggerRequest,
     response: mockResponse,
     error: mockError,
-  }),
-}));
-
-vi.mock("hooks/useToastMessage", () => ({
-  useToastMessage: () => ({
-    toast: mockToast,
-    triggerFailureToast: mockTriggerFailureToast,
-    toastDetailsSet: mockToastDetailsSet,
+    clearError: mockClearError,
   }),
 }));
 
@@ -58,7 +49,7 @@ beforeEach(() => {
   mockTriggerRequest.mockClear();
   mockResponse = null;
   mockError = null;
-  mockToastDetailsSet = () => false;
+  mockClearError.mockClear();
 });
 
 describe("SignUpRegistrationForm", () => {
@@ -179,9 +170,8 @@ describe("SignUpRegistrationForm", () => {
     });
   });
 
-  it("dispatches userNotAuthenticated and shows toast on error", async () => {
-    const errorMessage = "Email already taken";
-    mockError = { message: errorMessage };
+  it("dispatches userNotAuthenticated and shows the error until a field is changed", async () => {
+    mockError = { message: "Username already taken" };
 
     render(<SignUpRegistrationForm email="test@example.com" />);
     await waitFor(() => {
@@ -189,16 +179,14 @@ describe("SignUpRegistrationForm", () => {
         type: "user/notAuthenticated",
       });
     });
-    await waitFor(() => {
-      expect(mockTriggerFailureToast).toHaveBeenCalledWith(errorMessage);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Username already taken",
+    );
+
+    expect(mockClearError).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByPlaceholderText("Username"), {
+      target: { value: "ada" },
     });
-  });
-
-  it("renders ToastMessage when toastDetailsSet returns true", () => {
-    mockToastDetailsSet = () => true;
-    mockToast = { status: "failure", message: "Registration failed" };
-
-    render(<SignUpRegistrationForm email="test@example.com" />);
-    expect(screen.getByText(/registration failed/i)).toBeInTheDocument();
+    expect(mockClearError).toHaveBeenCalled();
   });
 });

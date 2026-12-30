@@ -1,5 +1,4 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { ToastMessageProps } from "components/ui/ToastMessage";
 import { AuthAlternativeAccessMeansProps } from "features/auth/components/AuthAlternativeAccessMeans";
 import { AuthButtonProps } from "features/auth/components/AuthButton";
 import SignInForm from "features/auth/components/signIn/SignInForm";
@@ -28,22 +27,14 @@ const mockTriggerRequest = vi.fn();
 const mockUser = { username: "john", userId: "1", role: "user" };
 let mockResponse: mockResponseType = { user: mockUser };
 let mockError: mockErrorType = null;
-const mockTriggerFailureToast = vi.fn();
-let mockToastDetailsSet = vi.fn(() => false);
+const mockClearError = vi.fn();
 
 vi.mock("hooks/useAxios", () => ({
   useAxios: () => ({
     triggerRequest: mockTriggerRequest,
     response: mockResponse,
     error: mockError,
-  }),
-}));
-
-vi.mock("hooks/useToastMessage", () => ({
-  useToastMessage: () => ({
-    toast: { status: "failure", message: "Invalid credentials" },
-    triggerFailureToast: mockTriggerFailureToast,
-    toastDetailsSet: mockToastDetailsSet,
+    clearError: mockClearError,
   }),
 }));
 
@@ -54,9 +45,6 @@ vi.mock("features/auth/hooks/useStatusOfElectionRedirect", () => ({
   default: () => mockRedirect,
 }));
 
-vi.mock("components/ui/ToastMessage", () => ({
-  default: ({ toast }: ToastMessageProps) => <div>Toast: {toast.message}</div>,
-}));
 vi.mock("features/auth/components/AuthFieldUser", () => ({
   default: ({ value, onChange, placeholder }: AuthFieldBaseProps) => (
     <input value={value} onChange={onChange} placeholder={placeholder} />
@@ -90,6 +78,7 @@ describe("SignInForm", () => {
     mockTriggerRequest.mockClear();
     mockDispatch.mockClear();
     mockNavigate.mockClear();
+    mockClearError.mockClear();
   });
 
   it("renders all fields and buttons", () => {
@@ -187,7 +176,7 @@ describe("SignInForm", () => {
     });
   });
 
-  it("dispatches userNotAuthenticated and shows error toast on sign-in failure", async () => {
+  it("dispatches userNotAuthenticated and shows the error until a field is changed", async () => {
     mockResponse = null;
     mockError = { message: "Invalid credentials" };
 
@@ -196,18 +185,12 @@ describe("SignInForm", () => {
     await waitFor(() => {
       expect(mockDispatch).toHaveBeenCalledWith(userNotAuthenticated());
     });
-    await waitFor(() => {
-      expect(mockTriggerFailureToast).toHaveBeenCalledWith(
-        "Invalid credentials",
-      );
+    expect(screen.getByRole("alert")).toHaveTextContent("Invalid credentials");
+
+    expect(mockClearError).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByPlaceholderText(/password/i), {
+      target: { value: "Another1!" },
     });
-  });
-
-  it("renders ToastMessage when toastDetailsSet returns true", () => {
-    mockToastDetailsSet.mockReturnValueOnce(true);
-
-    render(<SignInForm />);
-
-    expect(screen.getByText(/invalid credentials/i)).toBeInTheDocument();
+    expect(mockClearError).toHaveBeenCalled();
   });
 });

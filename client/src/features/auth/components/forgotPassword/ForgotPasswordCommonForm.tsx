@@ -8,6 +8,7 @@ import { useState, useEffect, ReactNode } from "react";
 
 import AuthAlternativeAccessMeans from "../AuthAlternativeAccessMeans";
 import AuthButton from "../AuthButton";
+import AuthFormError from "../AuthFormError";
 
 export interface ForgotPasswordCommonFormProps {
   path: string;
@@ -16,7 +17,8 @@ export interface ForgotPasswordCommonFormProps {
   buttonIcon: LucideIcon;
   buttonDisabled?: boolean;
   clearField: () => void;
-  children: ReactNode;
+  /** The fields. A function gets whether the server refused what was entered. */
+  children: ReactNode | ((isInvalid: boolean) => ReactNode);
 }
 
 export default function ForgotPasswordCommonForm({
@@ -30,11 +32,10 @@ export default function ForgotPasswordCommonForm({
 }: ForgotPasswordCommonFormProps) {
   const [message, setMessage] = useState<string>("");
 
-  const { response, triggerRequest, error } = useAxios<{
+  const { response, triggerRequest, error, clearError } = useAxios<{
     message: string;
   }>();
-  const { toast, triggerSuccessToast, triggerFailureToast, toastDetailsSet } =
-    useToastMessage();
+  const { toast, triggerSuccessToast, toastDetailsSet } = useToastMessage();
 
   useEffect(() => {
     if (response?.message) {
@@ -48,13 +49,8 @@ export default function ForgotPasswordCommonForm({
     }
   }, [response, clearField, path, triggerSuccessToast]);
 
-  useEffect(() => {
-    if (error) {
-      triggerFailureToast(error.message);
-    }
-  }, [error, triggerFailureToast]);
-
   const forgotPasswordHandler = async () => {
+    clearError();
     await triggerRequest({
       params: {
         method: "POST",
@@ -67,7 +63,10 @@ export default function ForgotPasswordCommonForm({
   return (
     <Block className="mt-1r">
       {toastDetailsSet() && <ToastMessage toast={toast} />}
-      {children}
+      <Block onChange={clearError}>
+        {typeof children === "function" ? children(Boolean(error)) : children}
+      </Block>
+      <AuthFormError message={error?.message} />
       <AuthButton onClick={forgotPasswordHandler} disabled={buttonDisabled}>
         <ButtonIcon aria-hidden="true" />
         {buttonLabel}

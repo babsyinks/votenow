@@ -1,7 +1,6 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { setUserJustVerified } from "features/auth/verificationSlice";
 import { useAxios } from "hooks/useAxios";
-import { useToastMessage } from "hooks/useToastMessage";
 import VerifyCode from "pages/VerifyCode";
 import { useDispatch } from "react-redux";
 import { useSearchParams, useNavigate } from "react-router-dom";
@@ -21,20 +20,15 @@ vi.mock("hooks/useAxios", () => ({
   useAxios: vi.fn(),
 }));
 
-vi.mock("hooks/useToastMessage", () => ({
-  useToastMessage: vi.fn(),
-}));
-
 describe("VerifyCode component", () => {
   const mockNavigate = vi.fn();
   const mockDispatch = vi.fn();
   const mockTriggerRequest = vi.fn();
-  const mockTriggerFailureToast = vi.fn();
+  const mockClearError = vi.fn();
   const mockedUseNavigate = vi.mocked(useNavigate);
   const mockUseSearchParams = vi.mocked(useSearchParams);
   const mockUseDispatch = vi.mocked(useDispatch);
   const mockUseAxios = vi.mocked(useAxios);
-  const mockUseToastMessage = vi.mocked(useToastMessage);
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -50,12 +44,6 @@ describe("VerifyCode component", () => {
       error: null,
       triggerRequest: mockTriggerRequest,
       clearError: vi.fn(),
-    });
-    mockUseToastMessage.mockReturnValue({
-      toast: { status: "failure", message: "Some error" },
-      triggerFailureToast: mockTriggerFailureToast,
-      toastDetailsSet: () => false,
-      triggerSuccessToast: vi.fn(),
     });
   });
 
@@ -107,25 +95,24 @@ describe("VerifyCode component", () => {
     expect(mockNavigate).toHaveBeenCalledWith("/signup-start");
   });
 
-  it("shows toast and calls triggerFailureToast when there's an error", () => {
+  it("marks a refused code and says that it is invalid until it is changed", () => {
     mockUseAxios.mockReturnValue({
       response: null,
-      error: { message: "Invalid sign up code!" },
+      error: { message: "Invalid or expired code" },
       triggerRequest: mockTriggerRequest,
-      clearError: vi.fn(),
-    });
-    mockUseToastMessage.mockReturnValue({
-      toast: { status: "failure", message: "Invalid sign up code!" },
-      triggerFailureToast: mockTriggerFailureToast,
-      toastDetailsSet: () => true,
-      triggerSuccessToast: vi.fn(),
+      clearError: mockClearError,
     });
 
     render(<VerifyCode />);
-    expect(mockTriggerFailureToast).toHaveBeenCalledWith(
+    const input = screen.getByPlaceholderText("Code");
+    expect(screen.getByRole("alert")).toHaveTextContent(
       "Invalid sign up code!",
     );
-    expect(screen.getByText("Invalid sign up code!")).toBeInTheDocument();
+    expect(input).toBeInvalid();
+
+    expect(mockClearError).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: "1" } });
+    expect(mockClearError).toHaveBeenCalled();
   });
 
   it("dispatches setUserJustVerified and navigates to /register on success", () => {

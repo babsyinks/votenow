@@ -12,7 +12,6 @@ import {
 } from "features/election-manager-dashboard/__tests__/testData";
 import type { Election } from "features/election-manager-dashboard/types/election.type";
 import { useAxios } from "hooks/useAxios";
-import { toast } from "sonner";
 import { vi } from "vitest";
 
 import { ElectionDetail } from "../ElectionDetail";
@@ -110,10 +109,15 @@ describe("ElectionDetail", () => {
     });
     openStep(/Schedule/);
     fireEvent.click(screen.getByRole("button", { name: "Save schedule" }));
-    expect(toast.error).toHaveBeenCalledWith(
+    expect(screen.getByRole("alert")).toHaveTextContent(
       "End date must be after start date",
     );
     expect(triggerRequest).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText("Voting closes"), {
+      target: { value: "2099-01-14T18:00" },
+    });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("shows which positions still need a contestant", () => {
@@ -141,12 +145,56 @@ describe("ElectionDetail", () => {
   it("does not list the same position twice", () => {
     renderDetail({ ballot: [president] });
     openStep(/Positions/);
-    fireEvent.change(screen.getByLabelText("New position"), {
-      target: { value: "president" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Add" }));
-    expect(toast.error).toHaveBeenCalledWith("This position already exists");
+    const field = screen.getByLabelText("New position");
+    fireEvent.change(field, { target: { value: "president" } });
+    click("Add");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "This position already exists",
+    );
+    expect(field).toBeInvalid();
+    expect(field).toHaveValue("president");
     expect(screen.getAllByText("President")).toHaveLength(1);
+
+    fireEvent.change(field, { target: { value: "Bursar" } });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    click("Add");
+    expect(listedPositions()).toEqual(["President", "Bursar"]);
+    expect(field).toHaveValue("");
+  });
+
+  it("says next to a position why it can't be renamed", () => {
+    renderDetail({ positions: ["President", "Bursar"] });
+    openStep(/Positions/);
+    click("Rename Bursar");
+    const field = screen.getByLabelText("New name for Bursar");
+    fireEvent.change(field, { target: { value: "President" } });
+    click("Save name");
+    expect(field.closest("form")).toContainElement(screen.getByRole("alert"));
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "This position already exists",
+    );
+    expect(screen.getByLabelText("New position")).toBeValid();
+    expect(triggerRequest).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("asks for a contestant's position before saving them", () => {
+    renderDetail({ positions: ["President"] });
+    openStep(/Contestants/);
+    click("Add contestant");
+    fireEvent.change(screen.getByLabelText("First name"), {
+      target: { value: "Ada" },
+    });
+    fireEvent.change(screen.getByLabelText("Surname"), {
+      target: { value: "Obi" },
+    });
+    fireEvent.submit(screen.getByLabelText("Surname").closest("form")!);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Please fill in all required fields",
+    );
+    expect(triggerRequest).not.toHaveBeenCalled();
   });
 
   it("reorders positions, including those with contestants, and saves the order", async () => {

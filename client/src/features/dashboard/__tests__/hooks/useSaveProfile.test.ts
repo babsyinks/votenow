@@ -77,9 +77,10 @@ describe("useSaveProfile", () => {
       expect(await result.current.saveProfile(createForm(picture))).toBeNull();
     });
 
-    expect(toast.error).toHaveBeenCalledWith("Could not save your profile", {
-      description: "This picture can't be opened. Choose another one.",
-    });
+    expect(result.current.errorMessage).toBe(
+      "This picture can't be opened. Choose another one.",
+    );
+    expect(toast.error).not.toHaveBeenCalled();
     expect(triggerRequest).not.toHaveBeenCalled();
     expect(result.current.isSaving).toBe(false);
   });

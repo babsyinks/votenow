@@ -19,8 +19,13 @@ const ELECTIONS_URL = "/api/v1/admin/elections";
 export const useManagedElections = () => {
   const { reloadAfter, ...list } =
     useManagedList<ManagedElectionList>(ELECTIONS_URL);
-  const { isSaving, renameElection, saveElectionSettings, deleteElection } =
-    useManagementActions();
+  const {
+    isSaving,
+    renameError,
+    renameElection,
+    saveElectionSettings,
+    deleteElection,
+  } = useManagementActions();
   const { isSaving: isDeletingAll, send } = useChangeRequest<{
     deletedCount: number;
   }>("Nothing was deleted");
@@ -54,6 +59,7 @@ export const useManagedElections = () => {
   return {
     ...list,
     isSaving: isSaving || isDeletingAll || channelChange.isSaving,
+    renameError,
     renameElection: ({ electionId }: ManagedElection, name: string) =>
       reloadAfter(renameElection(electionId, name)),
     saveElectionSettings: (

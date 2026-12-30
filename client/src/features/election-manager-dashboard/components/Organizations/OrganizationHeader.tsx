@@ -20,7 +20,7 @@ export const OrganizationHeader = ({
   onOrganizationChange,
   onCreateElection,
 }: OrganizationHeaderProps) => {
-  const { isSaving, renameOrganization, deleteOrganization } =
+  const { isSaving, renameError, renameOrganization, deleteOrganization } =
     useManagementActions();
 
   const handleRename = async (newName: string) => {
@@ -51,6 +51,7 @@ export const OrganizationHeader = ({
             })}
             isSaving={isSaving}
             onRename={handleRename}
+            renameError={renameError}
             onDelete={handleDelete}
           />
         </div>

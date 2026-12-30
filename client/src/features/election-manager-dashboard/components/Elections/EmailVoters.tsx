@@ -25,23 +25,20 @@ export const EmailVoters = ({
   electionId,
   onVotersChanged,
 }: EmailVotersProps) => {
-  const { emails, hasError, isSaving, reload, save } = useElectionVoters(
-    electionId,
-    onVotersChanged,
-  );
-
-  const removeVoter = (email: string) =>
-    save({
-      params: {
-        method: "DELETE",
-        url: VOTERS_URL,
-        data: { electionId, email },
-      },
-    });
+  const {
+    emails,
+    hasError,
+    isSaving,
+    reload,
+    addError,
+    clearAddError,
+    add,
+    remove,
+  } = useElectionVoters(electionId, onVotersChanged);
 
   return (
     <>
-      <Tabs defaultValue="email">
+      <Tabs defaultValue="email" onValueChange={clearAddError}>
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="email">Add by email</TabsTrigger>
           <TabsTrigger value="file">Import a file</TabsTrigger>
@@ -50,7 +47,9 @@ export const EmailVoters = ({
           <VoterEmailForm
             electionId={electionId}
             isSaving={isSaving}
-            onSave={save}
+            errorMessage={addError}
+            onEmailChange={clearAddError}
+            onSave={add}
           />
         </TabsContent>
         <TabsContent value="file" className="mt-4">
@@ -61,7 +60,9 @@ export const EmailVoters = ({
               "work too: download them as a CSV file."
             }
             isSaving={isSaving}
-            onSave={save}
+            errorMessage={addError}
+            onFileChange={clearAddError}
+            onSave={add}
             describeSkipped={({ skippedCount }) =>
               skippedCount
                 ? `Rows skipped because they have no valid email: ${skippedCount}`
@@ -71,7 +72,7 @@ export const EmailVoters = ({
         </TabsContent>
       </Tabs>
       {emails ? (
-        <VoterList emails={emails} isSaving={isSaving} onRemove={removeVoter} />
+        <VoterList emails={emails} isSaving={isSaving} onRemove={remove} />
       ) : (
         <LoadStatus
           label="the voter list"

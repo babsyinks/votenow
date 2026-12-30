@@ -5,6 +5,7 @@ import type { AdminFormFieldBaseProps } from "../types/adminFormFieldTypes";
 export interface AdminFormFieldTextProps extends AdminFormFieldBaseProps<HTMLInputElement> {
   type?: "text" | "email" | "search" | "date" | "time";
   required?: boolean;
+  "aria-invalid"?: boolean;
 }
 
 /** Renders a single-line text field with its label. */

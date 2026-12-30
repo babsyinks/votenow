@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
   Dialog,
@@ -31,12 +32,17 @@ export default function EditProfileDialog({
   onSaved,
 }: EditProfileDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const { isSaving, saveProfile } = useSaveProfile();
+  const { isSaving, errorMessage, clearError, saveProfile } = useSaveProfile();
   const id = useId();
   const nameFields = [
     { name: "firstname", label: "First name", value: user.firstname },
     { name: "lastname", label: "Last name", value: user.lastname },
   ];
+
+  const handleOpenChange = (open: boolean) => {
+    clearError();
+    setIsOpen(open);
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -47,7 +53,7 @@ export default function EditProfileDialog({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
           <Pencil aria-hidden="true" />
@@ -61,7 +67,11 @@ export default function EditProfileDialog({
             Your username and email stay the same.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className={styles.form}>
+        <form
+          onSubmit={handleSubmit}
+          onChange={clearError}
+          className={styles.form}
+        >
           {nameFields.map(({ name, label, value }) => (
             <div key={name} className={styles.field}>
               <Label htmlFor={`${id}${name}`}>{label}</Label>
@@ -75,6 +85,7 @@ export default function EditProfileDialog({
             </div>
           ))}
           <ProfilePictureField user={user} />
+          <FormError message={errorMessage} />
           <Button type="submit" className={styles.save} disabled={isSaving}>
             <Save aria-hidden="true" />
             {isSaving ? "Saving..." : "Save changes"}

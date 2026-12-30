@@ -20,6 +20,8 @@ interface ManagedRowProps {
   isSaving: boolean;
   /** Resolves to whether the new name was saved. */
   onRename: (name: string) => Promise<boolean>;
+  /** Why the last name was not saved, for this row or another. */
+  renameError?: string;
   onDelete: () => void;
   /** Any other buttons, shown between these two. */
   children?: ReactNode;
@@ -34,6 +36,7 @@ export default function ManagedRow({
   warning,
   isSaving,
   onRename,
+  renameError,
   onDelete,
   children,
 }: ManagedRowProps) {
@@ -60,6 +63,7 @@ export default function ManagedRow({
           name={name}
           kind={kind}
           onRename={onRename}
+          renameError={renameError}
         />
         {children}
         <DeleteDialog

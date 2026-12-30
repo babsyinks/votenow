@@ -34,6 +34,11 @@
   padding-right: 8px;
 }
 
+/* In line with the text in the field above it */
+.renameError {
+  padding: 0 20px 6px;
+}
+
 .name {
   flex: 1;
   min-width: 0;

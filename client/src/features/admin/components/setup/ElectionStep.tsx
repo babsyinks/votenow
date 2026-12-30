@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import { Vote } from "lucide-react";
 
 import CreateElection from "./CreateElection";
@@ -22,11 +23,7 @@ export default function ElectionStep({
 
   return (
     <div className={styles.stack}>
-      {electionsError && (
-        <p role="alert" className={adminStyles.error}>
-          {electionsError.message}
-        </p>
-      )}
+      <FormError message={electionsError?.message} />
       <p role="status" className={`${adminStyles.hint} ${styles.status}`}>
         {!elections && !electionsError && "Loading elections…"}
         {elections?.length === 0 &&

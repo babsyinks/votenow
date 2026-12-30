@@ -118,8 +118,14 @@ describe("EditProfileDialog", () => {
     expect(triggerRequest).not.toHaveBeenCalled();
   });
 
-  it("stays open with the new details when saving fails", async () => {
+  it("stays open with the new details and says why when saving fails", async () => {
     triggerRequest.mockResolvedValue(null);
+    vi.mocked(useAxios).mockReturnValue({
+      response: null,
+      error: { message: "Database is down" },
+      triggerRequest,
+      clearError: vi.fn(),
+    });
     openDialog();
     type("First name", "Adaeze");
     save();
@@ -130,5 +136,6 @@ describe("EditProfileDialog", () => {
       ).toBeEnabled(),
     );
     expect(screen.getByLabelText("First name")).toHaveValue("Adaeze");
+    expect(screen.getByRole("alert")).toHaveTextContent("Database is down");
   });
 });

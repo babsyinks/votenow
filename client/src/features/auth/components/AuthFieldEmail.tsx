@@ -4,6 +4,7 @@ import { AuthFieldBaseProps } from "../types/authFieldTypes";
 export default function AuthFieldEmail({
   value,
   onChange,
+  isInvalid,
 }: AuthFieldBaseProps) {
   return (
     <AuthFieldWithIcon
@@ -12,6 +13,7 @@ export default function AuthFieldEmail({
       onChange={onChange}
       placeholder="Email"
       iconClass="fa-at"
+      aria-invalid={isInvalid}
     />
   );
 }

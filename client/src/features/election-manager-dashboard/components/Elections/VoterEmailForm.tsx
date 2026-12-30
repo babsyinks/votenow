@@ -1,9 +1,10 @@
+import FormError from "components/ui/FormError";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { Input } from "features/election-manager-dashboard/components/ui/Input";
 import { Label } from "features/election-manager-dashboard/components/ui/Label";
 import {
   VOTERS_URL,
-  type SaveVoters,
+  type AddVoters,
 } from "features/election-manager-dashboard/hooks/useElectionVoters";
 import { Plus } from "lucide-react";
 import { useState } from "react";
@@ -12,12 +13,17 @@ import { toast } from "sonner";
 interface VoterEmailFormProps {
   electionId: string;
   isSaving: boolean;
-  onSave: SaveVoters;
+  /** Why the last voter could not be added. */
+  errorMessage?: string;
+  onEmailChange: () => void;
+  onSave: AddVoters;
 }
 
 export const VoterEmailForm = ({
   electionId,
   isSaving,
+  errorMessage,
+  onEmailChange,
   onSave,
 }: VoterEmailFormProps) => {
   const [email, setEmail] = useState("");
@@ -46,13 +52,18 @@ export const VoterEmailForm = ({
           type="email"
           required
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => {
+            onEmailChange();
+            setEmail(e.target.value);
+          }}
+          aria-invalid={Boolean(errorMessage)}
         />
         <Button type="submit" disabled={isSaving}>
           <Plus aria-hidden="true" />
           Add
         </Button>
       </div>
+      <FormError message={errorMessage} />
     </form>
   );
 };

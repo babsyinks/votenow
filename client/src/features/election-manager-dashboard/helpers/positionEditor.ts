@@ -14,11 +14,17 @@ export type OnPositionsChange = (
   change?: PositionChange,
 ) => void;
 
+type OnProblem = (message: string) => void;
+
+/** Returns whether a position's name was accepted. If it wasn't, onProblem gets what is wrong. */
+export type SubmitPositionName = (
+  name: string,
+  onProblem: OnProblem,
+) => boolean;
+
 interface PositionEditorOptions {
   positions: string[];
   onChange: OnPositionsChange;
-  /** Called with what is wrong when a name can't be used. */
-  onProblem: (message: string) => void;
 }
 
 /** What a position's row needs for moving it up (-1) or down (1) the list. */
@@ -46,23 +52,29 @@ export const describePlace = (
   positions: string[],
 ) => `${position} is ${index + 1} of ${positions.length}`;
 
-/**
- * The changes that can be made to an election's list of positions. Adding and renaming return
- * whether the name was accepted.
- */
+/** The changes that can be made to an election's list of positions. */
 export const createPositionEditor = ({
   positions,
   onChange,
-  onProblem,
 }: PositionEditorOptions) => {
   const withoutPosition = (position: string) =>
     positions.filter((other) => other !== position);
 
-  const isValid = (name: string, otherPositions: string[]) => {
+  const isValid = (
+    name: string,
+    otherPositions: string[],
+    onProblem: OnProblem,
+  ) => {
     const isTaken = isListed(name, otherPositions);
     if (!name) onProblem("Position name cannot be empty");
     else if (isTaken) onProblem("This position already exists");
     return Boolean(name) && !isTaken;
+  };
+
+  const add: SubmitPositionName = (name, onProblem) => {
+    if (!isValid(name, positions, onProblem)) return false;
+    onChange([...positions, name]);
+    return true;
   };
 
   /**
@@ -84,13 +96,10 @@ export const createPositionEditor = ({
     commonPositions: COMMON_POSITIONS.filter(
       (name) => !isListed(name, positions),
     ),
-    add: (name: string) => {
-      if (!isValid(name, positions)) return false;
-      onChange([...positions, name]);
-      return true;
-    },
-    rename: (position: string, name: string) => {
-      if (!isValid(name, withoutPosition(position))) return false;
+    add,
+    /** Returns the same as add. */
+    rename: (position: string, name: string, onProblem: OnProblem) => {
+      if (!isValid(name, withoutPosition(position), onProblem)) return false;
       if (name === position) return true;
       onChange(
         positions.map((other) => (other === position ? name : other)),

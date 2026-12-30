@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import { format } from "date-fns";
 import electionStyles from "features/admin/components/managed/Managed.module.css";
 import setupStyles from "features/admin/components/setup/Setup.module.css";
@@ -32,6 +33,7 @@ export default function ElectionTimerSettingsSummary({
           </div>
         ))}
       </dl>
+      <FormError message={timer.errorMessage} />
       <button
         type="button"
         className={electionStyles.danger}

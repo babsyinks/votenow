@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import { Search } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 
@@ -51,12 +52,8 @@ export default function ManagedList({
           <Search size={18} aria-hidden="true" />
           Search
         </button>
+        <FormError message={errorMessage} className={styles.fieldError} />
       </form>
-      {errorMessage && (
-        <p role="alert" className={styles.error}>
-          {errorMessage}
-        </p>
-      )}
       {total !== undefined && (
         <section
           className={styles.card}

@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import { useAxios } from "hooks/useAxios";
 import { Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -50,12 +51,8 @@ export default function UserSearch() {
           <Search size={18} aria-hidden="true" />
           Search
         </button>
+        <FormError message={error?.message} className={styles.fieldError} />
       </form>
-      {error && (
-        <p role="alert" className={styles.error}>
-          {error.message}
-        </p>
-      )}
       {users?.length === 0 && (
         <p role="status" className={styles.hint}>
           No users found with that email.

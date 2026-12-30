@@ -145,5 +145,16 @@ describe("ElectionTimerSettings", () => {
     await click("Set schedule");
     expect(await screen.findByRole("alert")).toHaveTextContent(refusal);
     expect(screen.getByLabelText("Start day")).toHaveValue("2099-08-10");
+    type("End time", "18:00");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("says why the schedule could not be cancelled", async () => {
+    schedule = { startDate: START, endDate: END };
+    refusal = "Database is down";
+    await openSchedule();
+    await click("Cancel schedule");
+    expect(await screen.findByRole("alert")).toHaveTextContent(refusal);
+    expect(screen.getByText("11 August 2099")).toBeInTheDocument();
   });
 });

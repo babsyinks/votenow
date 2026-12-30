@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { Input } from "features/election-manager-dashboard/components/ui/Input";
 import { Label } from "features/election-manager-dashboard/components/ui/Label";
@@ -26,7 +27,7 @@ interface KeyVoterFormProps {
 export const KeyVoterForm = ({ electionId, onAdded }: KeyVoterFormProps) => {
   const id = useId();
   const [voter, setVoter] = useState(EMPTY);
-  const { isSaving, send } = useChangeRequest("The voter was not added");
+  const { isSaving, send, errorMessage, clearError } = useChangeRequest();
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -47,7 +48,11 @@ export const KeyVoterForm = ({ electionId, onAdded }: KeyVoterFormProps) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form
+      onSubmit={handleSubmit}
+      onChange={clearError}
+      className="flex flex-col gap-4"
+    >
       <div className="grid gap-4 sm:grid-cols-3">
         {FIELDS.map(({ key, label, type }) => (
           <div key={key} className="flex flex-col gap-2">
@@ -63,6 +68,7 @@ export const KeyVoterForm = ({ electionId, onAdded }: KeyVoterFormProps) => {
           </div>
         ))}
       </div>
+      <FormError message={errorMessage} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
           Add a phone number, an email or both. They get their codes there.

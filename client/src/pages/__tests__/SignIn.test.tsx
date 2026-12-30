@@ -1,11 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import type { HrProps } from "components/ui/Hr";
-import type { ToastMessageProps } from "components/ui/ToastMessage";
 import type { AuthFrameProps } from "features/auth/components/AuthFrame";
 import type { AuthHeadingProps } from "features/auth/components/AuthHeading";
 import { userNotAuthenticated } from "features/auth/userAuthSlice";
-import { useToastMessage } from "hooks/useToastMessage";
-import type { Toast } from "hooks/useToastMessage";
 import useWindowSize from "hooks/useWindowSize";
 import SignIn from "pages/SignIn";
 import { useDispatch } from "react-redux";
@@ -14,14 +11,8 @@ import { vi } from "vitest";
 vi.mock("react-redux", () => ({
   useDispatch: vi.fn(),
 }));
-vi.mock("hooks/useToastMessage");
 vi.mock("hooks/useWindowSize");
 
-vi.mock("components/ui/ToastMessage", () => ({
-  default: ({ toast }: ToastMessageProps) => (
-    <div data-testid="toast">{toast?.message || "Mock Toast"}</div>
-  ),
-}));
 vi.mock("components/ui/Hr", () => ({
   default: (props: HrProps) => (
     <div data-testid="hr" {...props}>
@@ -53,24 +44,12 @@ vi.mock("features/auth/components/signIn/SignInAccountDoesNotExist", () => ({
 
 describe("SignIn component", () => {
   const mockDispatch = vi.fn();
-  const mockTriggerFailureToast = vi.fn();
-  const mockToast: Toast = {
-    message: "Something went wrong",
-    status: "failure",
-  };
   const mockUseDispatch = vi.mocked(useDispatch);
-  const mockedUseToastMessage = vi.mocked(useToastMessage);
   const mockUseWindowSize = vi.mocked(useWindowSize);
 
   beforeEach(() => {
     vi.clearAllMocks();
     mockUseDispatch.mockReturnValue(mockDispatch);
-    mockedUseToastMessage.mockReturnValue({
-      toast: mockToast,
-      toastDetailsSet: vi.fn().mockReturnValue(false),
-      triggerFailureToast: mockTriggerFailureToast,
-      triggerSuccessToast: vi.fn(),
-    });
     mockUseWindowSize.mockReturnValue({ height: 700, width: 1024 });
 
     window.history.pushState({}, "", "/");
@@ -84,39 +63,21 @@ describe("SignIn component", () => {
     expect(screen.getByTestId("social-buttons")).toBeInTheDocument();
     expect(screen.getByTestId("account-does-not-exist")).toBeInTheDocument();
     expect(screen.getByTestId("hr")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("dispatches userNotAuthenticated and triggers toast if error param is present", () => {
+  it("dispatches userNotAuthenticated and says why signing in with an account elsewhere failed", () => {
     window.history.pushState({}, "", "/?error=Session+expired");
 
     render(<SignIn />);
 
     expect(mockDispatch).toHaveBeenCalledWith(userNotAuthenticated());
-    expect(mockTriggerFailureToast).toHaveBeenCalledWith("Session expired");
+    expect(screen.getByRole("alert")).toHaveTextContent("Session expired");
   });
 
   it("adds mb-1p5r class if window height is less than 650", () => {
     mockUseWindowSize.mockReturnValueOnce({ height: 600, width: 1024 });
     render(<SignIn />);
     expect(screen.getByTestId("auth-frame")).toHaveClass("mb-1p5r");
-  });
-
-  it("does not render ToastMessage if toastDetailsSet returns false", () => {
-    render(<SignIn />);
-    expect(screen.queryByTestId("toast")).not.toBeInTheDocument();
-  });
-
-  it("renders ToastMessage if toastDetailsSet returns true", () => {
-    mockedUseToastMessage.mockReturnValueOnce({
-      toast: mockToast,
-      triggerFailureToast: mockTriggerFailureToast,
-      toastDetailsSet: () => true,
-      triggerSuccessToast: vi.fn(),
-    });
-
-    render(<SignIn />);
-    expect(screen.getByTestId("toast")).toHaveTextContent(
-      "Something went wrong",
-    );
   });
 });

@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import { ArrowRight, Building2, Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
@@ -39,12 +40,11 @@ export default function FindOrganization({
           <Search size={18} aria-hidden="true" />
           Search
         </button>
+        <FormError
+          message={searchError?.message}
+          className={adminStyles.fieldError}
+        />
       </form>
-      {searchError && (
-        <p role="alert" className={adminStyles.error}>
-          {searchError.message}
-        </p>
-      )}
       {organizations?.length === 0 && (
         <p role="status" className={adminStyles.hint}>
           No organizations found with that name.

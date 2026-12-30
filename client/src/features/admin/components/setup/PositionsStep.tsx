@@ -22,17 +22,12 @@ export default function PositionsStep({
   onBack,
   onContinue,
 }: PositionsStepProps) {
-  const [problem, setProblem] = useState("");
   const [announcement, setAnnouncement] = useState("");
   const { positions, countContestants, isLocked, changePositions } =
     electionPositions;
   const editor = createPositionEditor({
     positions,
-    onChange: (...changes) => {
-      setProblem("");
-      changePositions(...changes);
-    },
-    onProblem: setProblem,
+    onChange: changePositions,
   });
 
   return (
@@ -55,7 +50,9 @@ export default function PositionsStep({
               position={position}
               contestantCount={countContestants(position)}
               isLocked={isLocked(position)}
-              onRename={(name) => editor.rename(position, name)}
+              onRename={(name, onProblem) =>
+                editor.rename(position, name, onProblem)
+              }
               onDelete={() => editor.remove(position)}
               isFirst={index === 0}
               isLast={index === positions.length - 1}
@@ -67,11 +64,6 @@ export default function PositionsStep({
       <p role="status" className={styles.announcement}>
         {announcement}
       </p>
-      {problem && (
-        <p role="alert" className={adminStyles.error}>
-          {problem}
-        </p>
-      )}
       <AddPosition
         commonPositions={editor.commonPositions}
         onAdd={editor.add}

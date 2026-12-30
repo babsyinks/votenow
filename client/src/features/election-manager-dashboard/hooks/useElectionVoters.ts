@@ -1,8 +1,7 @@
-import { useAxios, type UseAxiosReturn } from "hooks/useAxios";
-import { useCallback, useEffect, useState } from "react";
-import { toast } from "sonner";
+import { useAxios } from "hooks/useAxios";
+import { useCallback, useEffect } from "react";
 
-type SaveRequest = Parameters<UseAxiosReturn["triggerRequest"]>[0];
+import { useChangeRequest } from "./useChangeRequest";
 
 interface SavedVoters {
   /** How many people were not on the list before. */
@@ -15,16 +14,17 @@ export const VOTERS_URL = "/api/v1/election/voters";
 
 /**
  * Loads the emails on an election's voter list, and saves changes to it. They are null until they
- * have loaded. Calls onChange after each save, and shows why a save failed.
+ * have loaded. Calls onChange after each save. `addError` says why nobody could be added, and a
+ * toast says why someone could not be removed.
  */
 export const useElectionVoters = (electionId: string, onChange: () => void) => {
-  const [isSaving, setIsSaving] = useState(false);
   const {
     response,
     error: loadError,
     triggerRequest: requestVoters,
   } = useAxios<{ emails: string[] }>();
-  const { error: saveError, triggerRequest } = useAxios<SavedVoters>();
+  const addition = useChangeRequest<SavedVoters>();
+  const removal = useChangeRequest("The voter list was not changed");
 
   const reload = useCallback(() => {
     void requestVoters({
@@ -37,19 +37,8 @@ export const useElectionVoters = (electionId: string, onChange: () => void) => {
 
   useEffect(reload, [reload]);
 
-  useEffect(() => {
-    if (saveError) {
-      toast.error("The voter list was not changed", {
-        description: saveError.message,
-      });
-    }
-  }, [saveError]);
-
-  /** Resolves to null when the change could not be saved. */
-  const save = async (request: SaveRequest) => {
-    setIsSaving(true);
-    const saved = await triggerRequest(request);
-    setIsSaving(false);
+  const reloadAfter = async <T>(change: Promise<T | null>) => {
+    const saved = await change;
     if (saved) {
       reload();
       onChange();
@@ -60,10 +49,24 @@ export const useElectionVoters = (electionId: string, onChange: () => void) => {
   return {
     emails: response?.emails ?? null,
     hasError: Boolean(loadError),
-    isSaving,
+    isSaving: addition.isSaving || removal.isSaving,
     reload,
-    save,
+    addError: addition.errorMessage,
+    clearAddError: addition.clearError,
+    /** Resolves to null when the voters could not be added. */
+    add: (request: Parameters<typeof addition.send>[0]) =>
+      reloadAfter(addition.send(request)),
+    remove: (email: string) =>
+      reloadAfter(
+        removal.send({
+          params: {
+            method: "DELETE",
+            url: VOTERS_URL,
+            data: { electionId, email },
+          },
+        }),
+      ),
   };
 };
 
-export type SaveVoters = ReturnType<typeof useElectionVoters>["save"];
+export type AddVoters = ReturnType<typeof useElectionVoters>["add"];

@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
   Dialog,
@@ -27,6 +28,8 @@ interface RenameDialogProps {
   kind: RenameKind;
   /** Resolves to whether the new name was saved. */
   onRename: (name: string) => Promise<boolean>;
+  /** Why the last name was not saved, which may have been for something else on the page. */
+  renameError?: string;
 }
 
 /** Asks for a new name. It stays open when the name can't be saved, so another can be tried. */
@@ -35,23 +38,29 @@ export const RenameDialog = ({
   name,
   kind,
   onRename,
+  renameError,
 }: RenameDialogProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState(name);
   const [isSaving, setIsSaving] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
   const inputId = useId();
   const newName = draft.trim();
+  const errorMessage = hasFailed ? renameError : undefined;
 
   const handleOpenChange = (open: boolean) => {
     setDraft(name);
+    setHasFailed(false);
     setIsOpen(open);
   };
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    setHasFailed(false);
     setIsSaving(true);
     const isRenamed = await onRename(newName);
     setIsSaving(false);
+    setHasFailed(!isRenamed);
     if (isRenamed) setIsOpen(false);
   };
 
@@ -69,9 +78,14 @@ export const RenameDialog = ({
             <Input
               id={inputId}
               value={draft}
-              onChange={(event) => setDraft(event.target.value)}
+              onChange={(event) => {
+                setHasFailed(false);
+                setDraft(event.target.value);
+              }}
+              aria-invalid={Boolean(errorMessage)}
               required
             />
+            <FormError message={errorMessage} />
           </div>
           <Button
             type="submit"

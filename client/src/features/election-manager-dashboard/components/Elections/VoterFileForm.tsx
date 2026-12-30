@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { Input } from "features/election-manager-dashboard/components/ui/Input";
 import { Label } from "features/election-manager-dashboard/components/ui/Label";
@@ -13,6 +14,9 @@ interface VoterFileFormProps<TSaved extends { addedCount: number }> {
   /** Says what the file should look like. */
   hint: string;
   isSaving: boolean;
+  /** Why the last file could not be imported. */
+  errorMessage?: string;
+  onFileChange: () => void;
   /** Resolves to null when the file could not be imported. */
   onSave: (request: SaveRequest) => Promise<TSaved | null>;
   /** Says which rows were left out, if any. */
@@ -23,6 +27,8 @@ export const VoterFileForm = <TSaved extends { addedCount: number }>({
   url,
   hint,
   isSaving,
+  errorMessage,
+  onFileChange,
   onSave,
   describeSkipped,
 }: VoterFileFormProps<TSaved>) => {
@@ -56,6 +62,8 @@ export const VoterFileForm = <TSaved extends { addedCount: number }>({
           type="file"
           accept=".xlsx,.csv"
           required
+          onChange={onFileChange}
+          aria-invalid={Boolean(errorMessage)}
           aria-describedby="voterFileHint"
         />
         <Button type="submit" disabled={isSaving}>
@@ -63,6 +71,7 @@ export const VoterFileForm = <TSaved extends { addedCount: number }>({
           {isSaving ? "Importing..." : "Import"}
         </Button>
       </div>
+      <FormError message={errorMessage} />
       <p id="voterFileHint" className="text-sm text-muted-foreground">
         {hint}
       </p>

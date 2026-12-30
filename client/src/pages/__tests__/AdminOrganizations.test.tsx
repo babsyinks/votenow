@@ -151,13 +151,39 @@ describe("AdminOrganizations", () => {
     const field = await screen.findByLabelText("New name");
     fireEvent.change(field, { target: { value: "Student Union" } });
     await click("Save name");
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith("The name was not changed", {
-        description: refusal,
-      }),
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(refusal);
+    expect(field).toBeInvalid();
     expect(field).toHaveValue("Student Union");
+    expect(toast.error).not.toHaveBeenCalled();
+
+    fireEvent.change(field, { target: { value: "Student Unions" } });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("doesn't show why a name was refused when another one is renamed", async () => {
+    refusal = "An organization with this name already exists";
+    await click("Rename Youth Club");
+    fireEvent.change(await screen.findByLabelText("New name"), {
+      target: { value: "Student Union" },
+    });
+    await click("Save name");
+    await screen.findByRole("alert");
+    await click("Close");
+    await click("Rename Student Union");
+    expect(await screen.findByLabelText("New name")).toBeValid();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("says why SMS credits were not added", async () => {
+    refusal = "An organization can't have fewer than 0 credits";
+    await click("Add SMS credits for Youth Club");
+    fireEvent.change(await screen.findByLabelText("Credits to add"), {
+      target: { value: "5" },
+    });
+    await click("Add credits");
+    expect(await screen.findByRole("alert")).toHaveTextContent(refusal);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(toast.error).not.toHaveBeenCalled();
   });
 
   it("warns about everything that goes with an organization before deleting it", async () => {

@@ -1,7 +1,6 @@
-import { useAxios } from "hooks/useAxios";
+import FormError from "components/ui/FormError";
 import { Plus, X } from "lucide-react";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { useState } from "react";
 
 import { Button } from "@/features/election-manager-dashboard/components/ui/Button";
 import {
@@ -14,6 +13,7 @@ import {
 import { Input } from "@/features/election-manager-dashboard/components/ui/Input";
 import { Label } from "@/features/election-manager-dashboard/components/ui/Label";
 import { Textarea } from "@/features/election-manager-dashboard/components/ui/Textarea";
+import { useChangeRequest } from "@/features/election-manager-dashboard/hooks/useChangeRequest";
 
 interface CreateOrganizationDialogProps {
   open: boolean;
@@ -32,54 +32,49 @@ export const CreateOrganizationDialog = ({
 }: CreateOrganizationDialogProps) => {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const { error, triggerRequest } = useAxios<{
-    organization_id: string;
-    name: string;
-    description?: string;
-  }>();
+  const { isSaving, send, errorMessage, showError, clearError } =
+    useChangeRequest<{
+      organization_id: string;
+      name: string;
+      description?: string;
+    }>();
 
-  useEffect(() => {
-    if (error) {
-      toast.error("Could not create organization", {
-        description: error.message,
-      });
-    }
-  }, [error]);
+  const handleOpenChange = (isOpen: boolean) => {
+    clearError();
+    onOpenChange(isOpen);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!name.trim()) {
-      toast.error("Please enter an organization name");
+      showError("Please enter an organization name");
       return;
     }
 
-    setIsSubmitting(true);
-
-    const created = await triggerRequest({
-      params: {
-        method: "POST",
-        url: "/api/v1/organization",
-        data: { name: name.trim(), description: description.trim() },
+    const created = await send(
+      {
+        params: {
+          method: "POST",
+          url: "/api/v1/organization",
+          data: { name: name.trim(), description: description.trim() },
+        },
       },
+      "Organization created successfully!",
+    );
+    if (!created) return;
+    onCreateOrganization({
+      id: created.organization_id,
+      name: created.name,
+      description: created.description || "",
     });
-    if (created) {
-      onCreateOrganization({
-        id: created.organization_id,
-        name: created.name,
-        description: created.description || "",
-      });
-      toast.success("Organization created successfully!");
-      setName("");
-      setDescription("");
-      onOpenChange(false);
-    }
-    setIsSubmitting(false);
+    setName("");
+    setDescription("");
+    onOpenChange(false);
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[500px] dash">
         <DialogHeader>
           <DialogTitle>Create New Organization</DialogTitle>
@@ -87,7 +82,11 @@ export const CreateOrganizationDialog = ({
             Enter the details for your new organization
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+        <form
+          onSubmit={handleSubmit}
+          onChange={clearError}
+          className="space-y-4 mt-4"
+        >
           <div className="space-y-2">
             <Label htmlFor="name">Organization Name *</Label>
             <Input
@@ -108,19 +107,20 @@ export const CreateOrganizationDialog = ({
               rows={4}
             />
           </div>
+          <FormError message={errorMessage} />
           <div className="flex gap-3 pt-4">
             <Button
               type="button"
               variant="outline"
-              onClick={() => onOpenChange(false)}
+              onClick={() => handleOpenChange(false)}
               className="flex-1"
             >
               <X aria-hidden="true" />
               Cancel
             </Button>
-            <Button type="submit" disabled={isSubmitting} className="flex-1">
+            <Button type="submit" disabled={isSaving} className="flex-1">
               <Plus aria-hidden="true" />
-              {isSubmitting ? "Creating..." : "Create Organization"}
+              {isSaving ? "Creating..." : "Create Organization"}
             </Button>
           </div>
         </form>

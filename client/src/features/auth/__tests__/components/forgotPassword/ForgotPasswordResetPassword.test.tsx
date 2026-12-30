@@ -27,7 +27,7 @@ vi.mock(
       children,
     }: ForgotPasswordCommonFormProps) => (
       <div data-testid="forgot-password-common-form">
-        <div>{children}</div>
+        <div>{typeof children === "function" ? children(false) : children}</div>
         <button onClick={clearField} data-testid="clear-field-button">
           {buttonLabel}
         </button>

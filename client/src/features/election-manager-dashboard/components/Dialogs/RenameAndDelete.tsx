@@ -13,6 +13,8 @@ interface RenameAndDeleteProps {
   isSaving: boolean;
   /** Resolves to whether the new name was saved. */
   onRename: (name: string) => Promise<boolean>;
+  /** Why the last name was not saved. */
+  renameError?: string;
   onDelete: () => void;
   /** Any other buttons, shown between these two. */
   children?: ReactNode;
@@ -25,6 +27,7 @@ export const RenameAndDelete = ({
   warning,
   isSaving,
   onRename,
+  renameError,
   onDelete,
   children,
 }: RenameAndDeleteProps) => (
@@ -44,6 +47,7 @@ export const RenameAndDelete = ({
       name={name}
       kind={kind}
       onRename={onRename}
+      renameError={renameError}
     />
     {children}
     <DeleteDialog

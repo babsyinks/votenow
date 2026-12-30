@@ -1,13 +1,12 @@
 import Block from "components/ui/Block";
-import ToastMessage from "components/ui/ToastMessage";
 import { useAxios } from "hooks/useAxios";
-import { useToastMessage } from "hooks/useToastMessage";
 import { ArrowRight } from "lucide-react";
 import { useState, useEffect, ChangeEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
 import AuthButton from "../AuthButton";
 import AuthFieldEmail from "../AuthFieldEmail";
+import AuthFormError from "../AuthFormError";
 
 /**
  * This component requests the email of the user signing up so that the sign up code can be
@@ -17,10 +16,9 @@ export default function SignUpStartAccountDoesNotExist(): JSX.Element {
   const [email, setEmail] = useState<string>("");
 
   const navigate = useNavigate();
-  const { response, triggerRequest, error } = useAxios<{
+  const { response, triggerRequest, error, clearError } = useAxios<{
     success: boolean;
   }>();
-  const { toast, triggerFailureToast, toastDetailsSet } = useToastMessage();
 
   useEffect(() => {
     if (response?.success) {
@@ -28,13 +26,8 @@ export default function SignUpStartAccountDoesNotExist(): JSX.Element {
     }
   }, [response, email, navigate]);
 
-  useEffect(() => {
-    if (error) {
-      triggerFailureToast(error.message);
-    }
-  }, [error, triggerFailureToast]);
-
   const requestSignUpCode = async (): Promise<void> => {
+    clearError();
     await triggerRequest({
       params: {
         method: "POST",
@@ -45,13 +38,18 @@ export default function SignUpStartAccountDoesNotExist(): JSX.Element {
   };
 
   const handleEmailChange = (e: ChangeEvent<HTMLInputElement>): void => {
+    clearError();
     setEmail(e.target.value);
   };
 
   return (
     <Block className="mt-1r">
-      {toastDetailsSet() && <ToastMessage toast={toast} />}
-      <AuthFieldEmail value={email} onChange={handleEmailChange} />
+      <AuthFieldEmail
+        value={email}
+        onChange={handleEmailChange}
+        isInvalid={Boolean(error)}
+      />
+      <AuthFormError message={error?.message} />
       <AuthButton onClick={requestSignUpCode}>
         Next
         <ArrowRight aria-hidden="true" />

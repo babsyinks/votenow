@@ -1,6 +1,7 @@
 import Button from "components/ui/Button";
 import Paragraph from "components/ui/Paragraph";
 import AuthFieldWithIcon from "features/auth/components/AuthFieldWithIcon";
+import AuthFormError from "features/auth/components/AuthFormError";
 import AuthFrame from "features/auth/components/AuthFrame";
 import AuthHeading from "features/auth/components/AuthHeading";
 import type { VoterCodes } from "features/election/hooks/useLinkCodes";
@@ -29,7 +30,7 @@ export default function VoterKeySignIn({
   const [voterId, setVoterId] = useState(linkCodes?.voterId ?? "");
   const [key, setKey] = useState(linkCodes?.key ?? "");
   const [isSigningIn, setIsSigningIn] = useState(false);
-  const { error, triggerRequest } = useAxios();
+  const { error, triggerRequest, clearError } = useAxios();
 
   const getHint = () => {
     if (hasFinished && !linkCodes) {
@@ -42,6 +43,7 @@ export default function VoterKeySignIn({
 
   const signIn = async (event: FormEvent) => {
     event.preventDefault();
+    clearError();
     setIsSigningIn(true);
     const signedIn = await triggerRequest({
       params: {
@@ -58,7 +60,7 @@ export default function VoterKeySignIn({
     <AuthFrame>
       <AuthHeading>{electionName}</AuthHeading>
       <Paragraph className="ta-center">{getHint()}</Paragraph>
-      <form onSubmit={signIn}>
+      <form onSubmit={signIn} onChange={clearError}>
         <AuthFieldWithIcon
           value={voterId}
           onChange={(event) => setVoterId(event.target.value)}
@@ -79,11 +81,7 @@ export default function VoterKeySignIn({
           spellCheck={false}
           iconClass="fa-lock"
         />
-        {error && !isSigningIn && (
-          <p role="alert" className="text-red ta-center">
-            {error.message}
-          </p>
-        )}
+        <AuthFormError message={error?.message} />
         <Button
           type="submit"
           className="neumorphic-button mb-1r"

@@ -1,9 +1,13 @@
+import FormError from "components/ui/FormError";
 import DeleteDialog from "features/election-manager-dashboard/components/Dialogs/DeleteDialog";
 import {
   describeContestantCount,
   warnAboutPosition,
 } from "features/election-manager-dashboard/helpers/deletionWarnings";
-import type { MoveControls } from "features/election-manager-dashboard/helpers/positionEditor";
+import type {
+  MoveControls,
+  SubmitPositionName,
+} from "features/election-manager-dashboard/helpers/positionEditor";
 import { useDraggablePosition } from "features/election-manager-dashboard/hooks/useDraggablePosition";
 import { Check, GripVertical, Pencil, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -17,8 +21,7 @@ interface PositionRowProps extends MoveControls {
   contestantCount: number;
   /** Whether it can't be renamed or deleted any more. */
   isLocked: boolean;
-  /** Returns whether the new name was accepted. */
-  onRename: (name: string) => boolean;
+  onRename: SubmitPositionName;
   onDelete: () => void;
 }
 
@@ -32,28 +35,42 @@ export default function PositionRow({
   ...moveControls
 }: PositionRowProps) {
   const [draft, setDraft] = useState<string | null>(null);
+  const [problem, setProblem] = useState("");
   const { isDragging, rowProps, handleProps } = useDraggablePosition(position);
+
+  const changeDraft = (name: string | null) => {
+    setProblem("");
+    setDraft(name);
+  };
 
   const save = (event: FormEvent) => {
     event.preventDefault();
-    if (draft !== null && onRename(draft.trim())) setDraft(null);
+    if (draft !== null && onRename(draft.trim(), setProblem)) changeDraft(null);
   };
 
   if (draft !== null) {
     return (
       <li {...rowProps}>
-        <form onSubmit={save} className={styles.rename}>
-          <input
-            aria-label={`New name for ${position}`}
-            className={adminStyles.input}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={(event) => event.key === "Escape" && setDraft(null)}
-            autoFocus
-          />
-          <button type="submit" className={styles.icon} aria-label="Save name">
-            <Check size={18} aria-hidden="true" />
-          </button>
+        <form onSubmit={save}>
+          <div className={styles.rename}>
+            <input
+              aria-label={`New name for ${position}`}
+              aria-invalid={Boolean(problem)}
+              className={adminStyles.input}
+              value={draft}
+              onChange={(event) => changeDraft(event.target.value)}
+              onKeyDown={(event) => event.key === "Escape" && changeDraft(null)}
+              autoFocus
+            />
+            <button
+              type="submit"
+              className={styles.icon}
+              aria-label="Save name"
+            >
+              <Check size={18} aria-hidden="true" />
+            </button>
+          </div>
+          <FormError message={problem} className={styles.renameError} />
         </form>
       </li>
     );

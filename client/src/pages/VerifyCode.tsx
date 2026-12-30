@@ -1,12 +1,11 @@
 import Paragraph from "components/ui/Paragraph";
-import ToastMessage from "components/ui/ToastMessage";
 import AuthButton from "features/auth/components/AuthButton";
 import AuthFieldCode from "features/auth/components/AuthFieldCode";
+import AuthFormError from "features/auth/components/AuthFormError";
 import AuthFrame from "features/auth/components/AuthFrame";
 import AuthHeading from "features/auth/components/AuthHeading";
 import { setUserJustVerified } from "features/auth/verificationSlice";
 import { useAxios } from "hooks/useAxios";
-import { useToastMessage } from "hooks/useToastMessage";
 import { ShieldCheck } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
@@ -18,10 +17,9 @@ export default function VerifyCode() {
   const email = params.get("email");
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { response, triggerRequest, error } = useAxios<{
+  const { response, triggerRequest, error, clearError } = useAxios<{
     success: boolean;
   }>();
-  const { toast, triggerFailureToast, toastDetailsSet } = useToastMessage();
 
   useEffect(() => {
     if (!email) {
@@ -38,13 +36,8 @@ export default function VerifyCode() {
     }
   }, [response, email, navigate, dispatch]);
 
-  useEffect(() => {
-    if (error) {
-      triggerFailureToast("Invalid sign up code!");
-    }
-  }, [error, triggerFailureToast]);
-
   async function verify() {
+    clearError();
     await triggerRequest({
       params: {
         method: "POST",
@@ -56,12 +49,19 @@ export default function VerifyCode() {
 
   return (
     <AuthFrame>
-      {toastDetailsSet() && <ToastMessage toast={toast} />}
       <AuthHeading>Enter the 6-digit code sent to</AuthHeading>
       {email && (
         <Paragraph className="text-2xl-r fw-600 fs-italic">{email}</Paragraph>
       )}
-      <AuthFieldCode value={code} onChange={(e) => setCode(e.target.value)} />
+      <AuthFieldCode
+        value={code}
+        onChange={(e) => {
+          clearError();
+          setCode(e.target.value);
+        }}
+        isInvalid={Boolean(error)}
+      />
+      <AuthFormError message={error ? "Invalid sign up code!" : undefined} />
       <AuthButton onClick={verify} disabled={code.length !== 6}>
         <ShieldCheck aria-hidden="true" />
         Verify

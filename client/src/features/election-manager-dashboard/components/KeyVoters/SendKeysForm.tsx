@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
   countMessages,
@@ -40,9 +41,9 @@ export const SendKeysForm = ({
     list.keyChannels.includes("email") ? ["email"] : [],
   );
   const [onlyTextWithoutEmail, setOnlyTextWithoutEmail] = useState(false);
-  const { isSaving, send } = useChangeRequest<{ queuedCount: number }>(
-    "No keys were sent",
-  );
+  const { isSaving, send, errorMessage, clearError } = useChangeRequest<{
+    queuedCount: number;
+  }>();
   const recipients = voter ? [voter] : getGroup(voters, group);
   const counts = countMessages(recipients, channels, onlyTextWithoutEmail);
   const messageCount = counts.emails + counts.texts;
@@ -69,7 +70,11 @@ export const SendKeysForm = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+    <form
+      onSubmit={handleSubmit}
+      onChange={clearError}
+      className="flex flex-col gap-5"
+    >
       {!voter && (
         <VoterGroupField voters={voters} group={group} onChange={setGroup} />
       )}
@@ -87,6 +92,7 @@ export const SendKeysForm = ({
       />
       <MessagePreview preview={preview} channels={channels} />
       <MessageSummary counts={counts} smsCredits={smsCredits} />
+      <FormError message={errorMessage} />
       <Button
         type="submit"
         className="self-end"

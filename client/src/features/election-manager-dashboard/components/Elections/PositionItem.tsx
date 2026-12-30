@@ -4,7 +4,10 @@ import {
   describeContestantCount,
   warnAboutPosition,
 } from "features/election-manager-dashboard/helpers/deletionWarnings";
-import type { MoveControls } from "features/election-manager-dashboard/helpers/positionEditor";
+import type {
+  MoveControls,
+  SubmitPositionName,
+} from "features/election-manager-dashboard/helpers/positionEditor";
 import { useDraggablePosition } from "features/election-manager-dashboard/hooks/useDraggablePosition";
 import { cn } from "features/election-manager-dashboard/lib/utils";
 import { GripVertical, Pencil, Trash2 } from "lucide-react";
@@ -16,8 +19,7 @@ import { PositionRenameForm } from "./PositionRenameForm";
 interface PositionItemProps extends MoveControls {
   position: string;
   contestantCount: number;
-  /** Returns whether the new name was accepted. */
-  onRename: (name: string) => boolean;
+  onRename: SubmitPositionName;
   onDelete: () => void;
 }
 

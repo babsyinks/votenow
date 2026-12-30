@@ -5,11 +5,12 @@ import { AuthFieldBaseProps } from "features/auth/types/authFieldTypes";
 import { vi } from "vitest";
 
 vi.mock("features/auth/components/AuthFieldEmail", () => ({
-  default: ({ value, onChange }: AuthFieldBaseProps) => (
+  default: ({ value, onChange, isInvalid }: AuthFieldBaseProps) => (
     <input
       type="email"
       value={value}
       onChange={onChange}
+      aria-invalid={isInvalid}
       data-testid="email-input"
     />
   ),
@@ -25,7 +26,7 @@ vi.mock(
       children,
     }: ForgotPasswordCommonFormProps) => (
       <div data-testid="forgot-password-common-form">
-        <div>{children}</div>
+        <div>{typeof children === "function" ? children(true) : children}</div>
         <button onClick={clearField} data-testid="clear-field-button">
           {buttonLabel}
         </button>
@@ -40,7 +41,7 @@ vi.mock(
 describe("ForgotPasswordStartForm", () => {
   it("renders AuthFieldEmail and ForgotPasswordCommonForm with correct props", () => {
     render(<ForgotPasswordStartForm />);
-    expect(screen.getByTestId("email-input")).toBeInTheDocument();
+    expect(screen.getByTestId("email-input")).toBeInvalid();
     expect(
       screen.getByTestId("forgot-password-common-form"),
     ).toBeInTheDocument();

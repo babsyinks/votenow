@@ -12,8 +12,10 @@ import { vi } from "vitest";
 vi.mock("hooks/useAxios");
 vi.mock("hooks/useToastMessage");
 vi.mock("components/ui/Block", () => ({
-  default: ({ children, className }: BlockProps) => (
-    <div className={className}>{children}</div>
+  default: ({ children, className, onChange }: BlockProps) => (
+    <div className={className} onChange={onChange}>
+      {children}
+    </div>
   ),
 }));
 vi.mock("components/ui/Paragraph", () => ({
@@ -50,7 +52,6 @@ const mockUseAxios: UseAxiosReturn = {
 const mockUseToastMessage = {
   toast: { message: "", type: "" },
   triggerSuccessToast: vi.fn(),
-  triggerFailureToast: vi.fn(),
   toastDetailsSet: vi.fn(() => false),
 };
 
@@ -157,14 +158,20 @@ describe("ForgotPasswordCommonForm", () => {
     });
   });
 
-  it("displays error toast when error is received", async () => {
-    mockUseAxios.error = { message: "Request failed" };
-    render(<ForgotPasswordCommonForm {...defaultProps} />);
-    await waitFor(() => {
-      expect(mockUseToastMessage.triggerFailureToast).toHaveBeenCalledWith(
-        "Request failed",
-      );
-    });
+  it("marks the field and says what is wrong until it is changed", () => {
+    mockUseAxios.error = { message: "User not found" };
+    render(
+      <ForgotPasswordCommonForm {...defaultProps}>
+        {(isInvalid) => <input aria-label="Email" aria-invalid={isInvalid} />}
+      </ForgotPasswordCommonForm>,
+    );
+    const input = screen.getByLabelText("Email");
+    expect(screen.getByRole("alert")).toHaveTextContent("User not found");
+    expect(input).toBeInvalid();
+
+    expect(mockUseAxios.clearError).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: "ada@example.com" } });
+    expect(mockUseAxios.clearError).toHaveBeenCalled();
   });
 
   it("renders ToastMessage when toastDetailsSet returns true", () => {

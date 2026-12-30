@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import { Input } from "features/election-manager-dashboard/components/ui/Input";
 import { Label } from "features/election-manager-dashboard/components/ui/Label";
 import UserAvatar from "features/user/components/UserAvatar";
@@ -42,11 +43,7 @@ export default function ProfilePictureField({ user }: { user: Profile }) {
       <p id={`${id}hint`} className={styles.hint}>
         JPG, PNG or WebP. Large pictures are made smaller for you.
       </p>
-      {problem && (
-        <p role="alert" className={styles.problem}>
-          {problem}
-        </p>
-      )}
+      <FormError message={problem} />
     </div>
   );
 }

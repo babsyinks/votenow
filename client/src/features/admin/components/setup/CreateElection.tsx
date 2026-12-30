@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import { Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
@@ -15,33 +16,36 @@ export default function CreateElection({
   onCreated,
 }: CreateElectionProps) {
   const [name, setName] = useState("");
-  const { electionError } = setup;
+  const [hasFailed, setHasFailed] = useState(false);
+  const errorMessage = hasFailed ? setup.electionError?.message : undefined;
 
   const create = async (event: FormEvent) => {
     event.preventDefault();
-    if (name.trim() && (await setup.createElection(name.trim()))) onCreated();
+    if (!name.trim()) return;
+    setHasFailed(false);
+    const isCreated = await setup.createElection(name.trim());
+    setHasFailed(!isCreated);
+    if (isCreated) onCreated();
   };
 
   return (
-    <>
-      <form onSubmit={create} className={styles.search}>
-        <AdminFormFieldText
-          label="New election name"
-          name="new-election-name"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          required
-        />
-        <button type="submit" className={styles.secondary}>
-          <Plus size={18} aria-hidden="true" />
-          Create election
-        </button>
-      </form>
-      {electionError && (
-        <p role="alert" className={styles.error}>
-          {electionError.message}
-        </p>
-      )}
-    </>
+    <form onSubmit={create} className={styles.search}>
+      <AdminFormFieldText
+        label="New election name"
+        name="new-election-name"
+        value={name}
+        onChange={(event) => {
+          setHasFailed(false);
+          setName(event.target.value);
+        }}
+        aria-invalid={Boolean(errorMessage)}
+        required
+      />
+      <button type="submit" className={styles.secondary}>
+        <Plus size={18} aria-hidden="true" />
+        Create election
+      </button>
+      <FormError message={errorMessage} className={styles.fieldError} />
+    </form>
   );
 }

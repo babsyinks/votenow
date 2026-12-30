@@ -41,6 +41,7 @@ export default function ManagedElections() {
             })}
             isSaving={isSaving}
             onRename={(newName) => actions.renameElection(election, newName)}
+            renameError={actions.renameError}
             onDelete={() => void actions.deleteElection(election)}
           >
             <ElectionSettingsDialog

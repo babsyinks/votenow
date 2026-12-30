@@ -10,10 +10,11 @@ const ELECTION_URL = "/api/v1/election";
 
 /**
  * Renames organizations and elections, saves elections' settings, and deletes organizations,
- * elections and contestants. Each action resolves to whether it was done, and a toast says so.
+ * elections and contestants. Each action resolves to whether it was done, and a toast says so. Only
+ * `renameError` says why a name was not changed, for the dialog that asks for the name.
  */
 export const useManagementActions = () => {
-  const renaming = useChangeRequest("The name was not changed");
+  const renaming = useChangeRequest();
   const settingsChange = useChangeRequest("The settings were not changed");
   const deletion = useChangeRequest("Nothing was deleted");
 
@@ -59,6 +60,7 @@ export const useManagementActions = () => {
 
   return {
     isSaving: renaming.isSaving || settingsChange.isSaving || deletion.isSaving,
+    renameError: renaming.errorMessage,
     renameOrganization: (organizationId: string, name: string) =>
       rename(`${ORGANIZATION_URL}/${organizationId}`, { name }),
     deleteOrganization: (organizationId: string, name: string) =>

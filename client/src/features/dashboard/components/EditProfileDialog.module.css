@@ -23,19 +23,11 @@
   font-size: 1.25rem;
 }
 
-.hint,
-.problem {
+.hint {
   margin: 0;
+  color: #475569;
   font-size: 0.875rem;
   line-height: 1.4;
-}
-
-.hint {
-  color: #475569;
-}
-
-.problem {
-  color: #b91c1c;
 }
 
 .save {

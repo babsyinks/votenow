@@ -21,9 +21,9 @@ const describe = ({ electionCount, smsCredits }: ManagedOrganization) =>
 export default function ManagedOrganizations() {
   const { list, error, name, search, reloadAfter } =
     useManagedList<ManagedOrganizationList>(ORGANIZATIONS_URL);
-  const { isSaving, renameOrganization, deleteOrganization } =
+  const { isSaving, renameError, renameOrganization, deleteOrganization } =
     useManagementActions();
-  const topUp = useChangeRequest("The SMS credits were not changed");
+  const topUp = useChangeRequest();
 
   const addSmsCredits = async (organizationId: string, amount: number) =>
     Boolean(
@@ -61,6 +61,7 @@ export default function ManagedOrganizations() {
             onRename={(newName) =>
               reloadAfter(renameOrganization(organizationId, newName))
             }
+            renameError={renameError}
             onDelete={() =>
               void reloadAfter(
                 deleteOrganization(organizationId, organization.name),
@@ -73,6 +74,7 @@ export default function ManagedOrganizations() {
               onAdd={(amount) =>
                 reloadAfter(addSmsCredits(organizationId, amount))
               }
+              addError={topUp.errorMessage}
             />
           </ManagedRow>
         );

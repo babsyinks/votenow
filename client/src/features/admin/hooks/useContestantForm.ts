@@ -64,6 +64,7 @@ export const useContestantForm = ({
     : Object.values(contestant);
 
   const change = (changes: Partial<ContestantDetails>) => {
+    clearError();
     setSuccessMessage("");
     setDetails((current) => ({ ...current, ...changes }));
   };

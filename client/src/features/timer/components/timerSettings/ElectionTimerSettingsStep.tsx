@@ -13,15 +13,10 @@ interface ElectionTimerSettingsStepProps {
 export default function ElectionTimerSettingsStep({
   timer,
 }: ElectionTimerSettingsStepProps) {
-  const { startDate, endDate, errorMessage, successMessage } = timer;
+  const { startDate, endDate, successMessage } = timer;
 
   return (
     <div className={setupStyles.stack}>
-      {errorMessage && (
-        <p role="alert" className={styles.error}>
-          {errorMessage}
-        </p>
-      )}
       <p role="status" className={styles.success}>
         {successMessage}
       </p>

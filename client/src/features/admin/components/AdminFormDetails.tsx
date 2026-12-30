@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import { Save, UserPlus, X } from "lucide-react";
 import { useEffect, useRef, type FormEvent } from "react";
 
@@ -78,11 +79,7 @@ export default function AdminFormDetails({ form }: AdminFormDetailsProps) {
           value={contestant.manifesto}
           onChange={(event) => change({ manifesto: event.target.value })}
         />
-        {form.errorMessage && (
-          <p role="alert" className={styles.error}>
-            {form.errorMessage}
-          </p>
-        )}
+        <FormError message={form.errorMessage} />
         <p role="status" className={styles.success}>
           {form.successMessage}
         </p>

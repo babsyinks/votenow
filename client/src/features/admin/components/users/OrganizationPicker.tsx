@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import { useAxios } from "hooks/useAxios";
 import { Search } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
@@ -56,12 +57,8 @@ export default function OrganizationPicker({
           <Search size={18} aria-hidden="true" />
           Find organization
         </button>
+        <FormError message={error?.message} className={styles.fieldError} />
       </form>
-      {error && (
-        <p role="alert" className={styles.error}>
-          {error.message}
-        </p>
-      )}
       {response?.length === 0 && (
         <p role="status" className={styles.hint}>
           No organizations found with that name.

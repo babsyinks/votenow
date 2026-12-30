@@ -1,4 +1,3 @@
-import ToastMessage from "components/ui/ToastMessage";
 import {
   userAuthenticated,
   userNotAuthenticated,
@@ -6,7 +5,6 @@ import {
 import { resetUserJustVerified } from "features/auth/verificationSlice";
 import { setUserInfo, type UserState } from "features/user/userSlice";
 import { useAxios } from "hooks/useAxios";
-import { useToastMessage } from "hooks/useToastMessage";
 import { UserPlus } from "lucide-react";
 import { useState, useEffect, ChangeEvent } from "react";
 import { useDispatch } from "react-redux";
@@ -14,6 +12,7 @@ import { useDispatch } from "react-redux";
 import AuthButton from "../AuthButton";
 import AuthFieldPassword from "../AuthFieldPassword";
 import AuthFieldUser from "../AuthFieldUser";
+import AuthFormError from "../AuthFormError";
 import AuthPasswordValidator from "../AuthPasswordValidator";
 
 export interface SignUpRegistrationFormProps {
@@ -33,11 +32,10 @@ export default function SignUpRegistrationForm({
   const [lastname, setLastname] = useState<string>("");
   const [passwordValid, setPasswordValid] = useState<boolean>(false);
 
-  const { triggerRequest, response, error } = useAxios<{
+  const { triggerRequest, response, error, clearError } = useAxios<{
     user: UserState;
   }>();
   const dispatch = useDispatch();
-  const { toast, triggerFailureToast, toastDetailsSet } = useToastMessage();
 
   useEffect(() => {
     if (response?.user) {
@@ -50,11 +48,11 @@ export default function SignUpRegistrationForm({
   useEffect(() => {
     if (error) {
       dispatch(userNotAuthenticated());
-      triggerFailureToast(error.message);
     }
-  }, [error, triggerFailureToast, dispatch]);
+  }, [error, dispatch]);
 
   const register = async (): Promise<void> => {
+    clearError();
     await triggerRequest({
       params: {
         method: "POST",
@@ -66,12 +64,13 @@ export default function SignUpRegistrationForm({
 
   const handleChange =
     (setter: React.Dispatch<React.SetStateAction<string>>) =>
-    (e: ChangeEvent<HTMLInputElement>) =>
+    (e: ChangeEvent<HTMLInputElement>) => {
+      clearError();
       setter(e.target.value);
+    };
 
   return (
     <>
-      {toastDetailsSet() && <ToastMessage toast={toast} />}
       <AuthFieldUser
         value={firstname}
         onChange={handleChange(setFirstname)}
@@ -91,6 +90,7 @@ export default function SignUpRegistrationForm({
         value={password}
         onChange={handleChange(setPassword)}
       />
+      <AuthFormError message={error?.message} />
       <AuthButton onClick={register} disabled={!passwordValid}>
         <UserPlus aria-hidden="true" />
         Register

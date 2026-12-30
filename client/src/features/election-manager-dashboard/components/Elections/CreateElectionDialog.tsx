@@ -1,7 +1,6 @@
-import { useAxios } from "hooks/useAxios";
+import FormError from "components/ui/FormError";
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { Button } from "@/features/election-manager-dashboard/components/ui/Button";
 import {
@@ -13,6 +12,7 @@ import {
 } from "@/features/election-manager-dashboard/components/ui/Dialog";
 import { Input } from "@/features/election-manager-dashboard/components/ui/Input";
 import { Label } from "@/features/election-manager-dashboard/components/ui/Label";
+import { useChangeRequest } from "@/features/election-manager-dashboard/hooks/useChangeRequest";
 
 interface CreateElectionDialogProps {
   open: boolean;
@@ -28,45 +28,45 @@ export const CreateElectionDialog = ({
   onCreated,
 }: CreateElectionDialogProps) => {
   const [name, setName] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const { triggerRequest } = useAxios<{ election_id: string }>();
+  const { isSaving, send, errorMessage, showError, clearError } =
+    useChangeRequest();
+
+  const handleOpenChange = (isOpen: boolean) => {
+    clearError();
+    onOpenChange(isOpen);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!name.trim()) {
-      toast.error("Please enter an election name");
+      showError("Please enter an election name");
       return;
     }
-
-    setIsSubmitting(true);
 
     if (!organizationId) {
-      toast.error("Please select an organization");
-      setIsSubmitting(false);
+      showError("Please select an organization");
       return;
     }
 
-    const created = await triggerRequest({
-      params: {
-        method: "POST",
-        url: "/api/v1/election/",
-        data: { organizationId, name: name.trim(), mode: "demo" },
+    const created = await send(
+      {
+        params: {
+          method: "POST",
+          url: "/api/v1/election/",
+          data: { organizationId, name: name.trim(), mode: "demo" },
+        },
       },
-    });
-    if (created) {
-      onCreated();
-      toast.success("Election created successfully!");
-      setName("");
-      onOpenChange(false);
-    } else {
-      toast.error("Could not create election");
-    }
-    setIsSubmitting(false);
+      "Election created successfully!",
+    );
+    if (!created) return;
+    onCreated();
+    setName("");
+    onOpenChange(false);
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[500px] dash">
         <DialogHeader>
           <DialogTitle>Create New Election</DialogTitle>
@@ -74,7 +74,11 @@ export const CreateElectionDialog = ({
             Enter the name for your new election
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+        <form
+          onSubmit={handleSubmit}
+          onChange={clearError}
+          className="space-y-4 mt-4"
+        >
           <div className="space-y-2">
             <Label htmlFor="name">Election Name *</Label>
             <Input
@@ -82,22 +86,24 @@ export const CreateElectionDialog = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Enter election name"
+              aria-invalid={Boolean(errorMessage)}
               required
             />
+            <FormError message={errorMessage} />
           </div>
           <div className="flex gap-3 pt-4">
             <Button
               type="button"
               variant="outline"
-              onClick={() => onOpenChange(false)}
+              onClick={() => handleOpenChange(false)}
               className="flex-1"
             >
               <X aria-hidden="true" />
               Cancel
             </Button>
-            <Button type="submit" disabled={isSubmitting} className="flex-1">
+            <Button type="submit" disabled={isSaving} className="flex-1">
               <Plus aria-hidden="true" />
-              {isSubmitting ? "Creating..." : "Create Election"}
+              {isSaving ? "Creating..." : "Create Election"}
             </Button>
           </div>
         </form>

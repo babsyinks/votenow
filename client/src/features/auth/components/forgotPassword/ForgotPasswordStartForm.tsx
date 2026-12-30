@@ -19,7 +19,13 @@ export default function ForgotPasswordStartForm(): JSX.Element {
       buttonIcon={Mail}
       clearField={() => setEmail("")}
     >
-      <AuthFieldEmail value={email} onChange={handleEmailChange} />
+      {(isInvalid) => (
+        <AuthFieldEmail
+          value={email}
+          onChange={handleEmailChange}
+          isInvalid={isInvalid}
+        />
+      )}
     </ForgotPasswordCommonForm>
   );
 }

@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
   Card,
@@ -16,7 +17,6 @@ import {
 import type { Election } from "features/election-manager-dashboard/types/election.type";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { PositionItem } from "./PositionItem";
 import { PositionList } from "./PositionList";
@@ -33,17 +33,18 @@ export const PositionsSection = ({
   onPositionsChange,
 }: PositionsSectionProps) => {
   const [newPosition, setNewPosition] = useState("");
+  const [problem, setProblem] = useState("");
   const [announcement, setAnnouncement] = useState("");
 
   const editor = createPositionEditor({
     positions,
     onChange: onPositionsChange,
-    onProblem: (message) => toast.error(message),
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    editor.add(newPosition.trim());
+    if (!editor.add(newPosition.trim(), setProblem)) return;
+    setProblem("");
     setNewPosition("");
   };
 
@@ -70,7 +71,9 @@ export const PositionsSection = ({
                 key={position}
                 position={position}
                 contestantCount={countContestants(ballot, position)}
-                onRename={(name) => editor.rename(position, name)}
+                onRename={(name, onProblem) =>
+                  editor.rename(position, name, onProblem)
+                }
                 onDelete={() => editor.remove(position)}
                 isFirst={index === 0}
                 isLast={index === positions.length - 1}
@@ -88,13 +91,18 @@ export const PositionsSection = ({
             <Input
               id="newPosition"
               value={newPosition}
-              onChange={(e) => setNewPosition(e.target.value)}
+              onChange={(e) => {
+                setProblem("");
+                setNewPosition(e.target.value);
+              }}
+              aria-invalid={Boolean(problem)}
             />
             <Button type="submit">
               <Plus aria-hidden="true" />
               Add
             </Button>
           </div>
+          <FormError message={problem} />
         </form>
         <div className="flex flex-col gap-3">
           <h3 className="text-sm font-bold">Common positions</h3>
@@ -105,7 +113,7 @@ export const PositionsSection = ({
                 variant="outline"
                 size="sm"
                 aria-label={`Add ${name}`}
-                onClick={() => editor.add(name)}
+                onClick={() => editor.add(name, setProblem)}
               >
                 <Plus aria-hidden="true" />
                 {name}

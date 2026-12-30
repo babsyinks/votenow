@@ -137,10 +137,11 @@ describe("VotersSection", () => {
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Add" })).toBeEnabled(),
     );
-    expect(toast.error).toHaveBeenCalledWith("The voter list was not changed", {
-      description: '"ada" is not an email address',
-    });
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      '"ada" is not an email address',
+    );
     expect(screen.getByLabelText("Voter's email")).toHaveValue("ada");
+    expect(screen.getByLabelText("Voter's email")).toBeInvalid();
     expect(onVotersChanged).not.toHaveBeenCalled();
   });
 

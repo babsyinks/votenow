@@ -199,6 +199,8 @@ describe("voting with a Voter ID and Key", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Wrong Voter ID or Key",
     );
+    await type("Voter Key", "K7PM");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(server.requests).not.toContain("post /api/v1/token/refresh");
   });
 

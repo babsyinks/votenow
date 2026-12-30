@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
   getGroup,
@@ -32,9 +33,9 @@ export const DownloadKeysForm = ({
   onDownloaded,
 }: DownloadKeysFormProps) => {
   const [group, setGroup] = useState(() => getFirstGroup(voters));
-  const { isSaving, send } = useChangeRequest<{ keys: HandedOverKey[] }>(
-    "No keys were made",
-  );
+  const { isSaving, send, errorMessage, clearError } = useChangeRequest<{
+    keys: HandedOverKey[];
+  }>();
   const recipients = voter ? [voter] : getGroup(voters, group);
 
   const handleSubmit = async (event: FormEvent) => {
@@ -62,11 +63,16 @@ export const DownloadKeysForm = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+    <form
+      onSubmit={handleSubmit}
+      onChange={clearError}
+      className="flex flex-col gap-5"
+    >
       {!voter && (
         <VoterGroupField voters={voters} group={group} onChange={setGroup} />
       )}
       <KeyWarning voters={recipients} />
+      <FormError message={errorMessage} />
       <Button
         type="submit"
         className="self-end"

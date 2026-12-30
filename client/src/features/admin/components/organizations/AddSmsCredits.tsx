@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
   Dialog,
@@ -20,6 +21,8 @@ interface AddSmsCreditsProps {
   isSaving: boolean;
   /** Resolves to whether the credits were added. */
   onAdd: (amount: number) => Promise<boolean>;
+  /** Why the last credits were not added, to this organization or another. */
+  addError?: string;
 }
 
 /** Tops up the SMS credits that an organization paid for. */
@@ -27,19 +30,26 @@ export default function AddSmsCredits({
   organization: { name, smsCredits },
   isSaving,
   onAdd,
+  addError,
 }: AddSmsCreditsProps) {
   const inputId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [amount, setAmount] = useState("");
+  const [hasFailed, setHasFailed] = useState(false);
+  const errorMessage = hasFailed ? addError : undefined;
 
   const handleOpenChange = (open: boolean) => {
     setAmount("");
+    setHasFailed(false);
     setIsOpen(open);
   };
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    if (await onAdd(Number(amount))) setIsOpen(false);
+    setHasFailed(false);
+    const isAdded = await onAdd(Number(amount));
+    setHasFailed(!isAdded);
+    if (isAdded) setIsOpen(false);
   };
 
   return (
@@ -73,8 +83,13 @@ export default function AddSmsCredits({
               required
               value={amount}
               aria-describedby={`${inputId}-hint`}
-              onChange={(event) => setAmount(event.target.value)}
+              aria-invalid={Boolean(errorMessage)}
+              onChange={(event) => {
+                setHasFailed(false);
+                setAmount(event.target.value);
+              }}
             />
+            <FormError message={errorMessage} />
             <p id={`${inputId}-hint`} className="text-sm text-muted-foreground">
               To correct a mistake, enter a number below zero, such as -50.
             </p>

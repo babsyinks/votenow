@@ -21,8 +21,13 @@ export const ElectionActions = ({
   onChange,
   onDeleted,
 }: ElectionActionsProps) => {
-  const { isSaving, renameElection, saveElectionSettings, deleteElection } =
-    useManagementActions();
+  const {
+    isSaving,
+    renameError,
+    renameElection,
+    saveElectionSettings,
+    deleteElection,
+  } = useManagementActions();
 
   const handleRename = async (newName: string) => {
     const isRenamed = await renameElection(id, newName);
@@ -45,6 +50,7 @@ export const ElectionActions = ({
       warning={warnAboutElection({ name, isLive: status === "live" })}
       isSaving={isSaving}
       onRename={handleRename}
+      renameError={renameError}
       onDelete={handleDelete}
     >
       <ElectionSettingsDialog

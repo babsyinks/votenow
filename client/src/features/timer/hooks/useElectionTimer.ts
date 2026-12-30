@@ -49,6 +49,7 @@ export const useElectionTimer = (electionId?: string) => {
     endDate,
     isSaving,
     errorMessage: error?.message,
+    clearError,
     successMessage,
     setTimer: (dates: Required<TimerState>) =>
       save("POST", "/api/v1/timer/set", dates, "The schedule was set."),

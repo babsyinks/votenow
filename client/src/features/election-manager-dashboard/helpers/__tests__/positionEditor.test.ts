@@ -5,8 +5,15 @@ import { createPositionEditor } from "../positionEditor";
 const createEditor = (positions: string[]) => {
   const onChange = vi.fn();
   const onProblem = vi.fn();
-  const editor = createPositionEditor({ positions, onChange, onProblem });
-  return { ...editor, onChange, onProblem };
+  const editor = createPositionEditor({ positions, onChange });
+  return {
+    ...editor,
+    add: (name: string) => editor.add(name, onProblem),
+    rename: (position: string, name: string) =>
+      editor.rename(position, name, onProblem),
+    onChange,
+    onProblem,
+  };
 };
 
 describe("createPositionEditor", () => {

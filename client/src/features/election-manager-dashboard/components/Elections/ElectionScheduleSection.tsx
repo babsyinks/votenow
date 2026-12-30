@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import { format } from "date-fns";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
@@ -9,11 +10,10 @@ import {
 } from "features/election-manager-dashboard/components/ui/Card";
 import { Input } from "features/election-manager-dashboard/components/ui/Input";
 import { Label } from "features/election-manager-dashboard/components/ui/Label";
+import { useChangeRequest } from "features/election-manager-dashboard/hooks/useChangeRequest";
 import type { Election } from "features/election-manager-dashboard/types/election.type";
-import { useAxios } from "hooks/useAxios";
 import { Save } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 interface ElectionScheduleSectionProps {
   election: Pick<Election, "id" | "startDate" | "endDate">;
@@ -29,40 +29,36 @@ export const ElectionScheduleSection = ({
 }: ElectionScheduleSectionProps) => {
   const [startDate, setStartDate] = useState(toInputValue(election.startDate));
   const [endDate, setEndDate] = useState(toInputValue(election.endDate));
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const { triggerRequest } = useAxios<{ startDate: string; endDate: string }>();
+  const { isSaving, send, errorMessage, showError, clearError } =
+    useChangeRequest();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!startDate || !endDate) {
-      toast.error("Please select both start and end dates");
+      showError("Please select both start and end dates");
       return;
     }
     if (new Date(startDate) >= new Date(endDate)) {
-      toast.error("End date must be after start date");
+      showError("End date must be after start date");
       return;
     }
 
-    setIsSubmitting(true);
-    const response = await triggerRequest({
-      params: {
-        method: "POST",
-        url: "/api/v1/timer/set",
-        data: {
-          electionId: election.id,
-          startDate: new Date(startDate).toISOString(),
-          endDate: new Date(endDate).toISOString(),
+    const saved = await send(
+      {
+        params: {
+          method: "POST",
+          url: "/api/v1/timer/set",
+          data: {
+            electionId: election.id,
+            startDate: new Date(startDate).toISOString(),
+            endDate: new Date(endDate).toISOString(),
+          },
         },
       },
-    });
-    setIsSubmitting(false);
-    if (!response) {
-      toast.error("Could not set election schedule");
-      return;
-    }
-    toast.success("Election schedule set successfully!");
-    onScheduled();
+      "Election schedule set successfully!",
+    );
+    if (saved) onScheduled();
   };
 
   return (
@@ -74,7 +70,11 @@ export const ElectionScheduleSection = ({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        <form
+          onSubmit={handleSubmit}
+          onChange={clearError}
+          className="flex flex-col gap-6"
+        >
           <div className="grid gap-4 lg:grid-cols-2">
             <div className="flex flex-col gap-2">
               <Label htmlFor="startDate">Voting opens</Label>
@@ -97,9 +97,10 @@ export const ElectionScheduleSection = ({
               />
             </div>
           </div>
-          <Button type="submit" disabled={isSubmitting} className="self-start">
+          <FormError message={errorMessage} />
+          <Button type="submit" disabled={isSaving} className="self-start">
             <Save aria-hidden="true" />
-            {isSubmitting ? "Saving..." : "Save schedule"}
+            {isSaving ? "Saving..." : "Save schedule"}
           </Button>
         </form>
       </CardContent>

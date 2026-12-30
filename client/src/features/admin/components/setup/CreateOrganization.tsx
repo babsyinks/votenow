@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import { Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
@@ -19,20 +20,26 @@ export default function CreateOrganization({
   const [name, setName] = useState("");
   const [managerEmail, setManagerEmail] = useState("");
   const [description, setDescription] = useState("");
-  const { organizationError } = setup;
+  const [hasFailed, setHasFailed] = useState(false);
 
   const create = async (event: FormEvent) => {
     event.preventDefault();
+    setHasFailed(false);
     const isCreated = await setup.createOrganization({
       name: name.trim(),
       description: description.trim(),
       managerEmail: managerEmail.trim(),
     });
+    setHasFailed(!isCreated);
     if (isCreated) onCreated();
   };
 
   return (
-    <form onSubmit={create} className={styles.stack}>
+    <form
+      onSubmit={create}
+      onChange={() => setHasFailed(false)}
+      className={styles.stack}
+    >
       <AdminFormFieldText
         label="Organization name"
         name="new-organization-name"
@@ -54,11 +61,7 @@ export default function CreateOrganization({
         value={description}
         onChange={(event) => setDescription(event.target.value)}
       />
-      {organizationError && (
-        <p role="alert" className={adminStyles.error}>
-          {organizationError.message}
-        </p>
-      )}
+      {hasFailed && <FormError message={setup.organizationError?.message} />}
       <button type="submit" className={adminStyles.secondary}>
         <Plus size={18} aria-hidden="true" />
         Create organization

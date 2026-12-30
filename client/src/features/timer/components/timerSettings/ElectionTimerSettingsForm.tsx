@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import AdminFormFieldText from "features/admin/components/AdminFormFieldText";
 import setupStyles from "features/admin/components/setup/Setup.module.css";
 import styles from "features/admin/components/users/AdminUsers.module.css";
@@ -23,7 +24,7 @@ export default function ElectionTimerSettingsForm({
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit} onChange={timer.clearError}>
       <fieldset disabled={timer.isSaving} className={setupStyles.stack}>
         <div className={setupStyles.columns}>
           {mergedTimerState.map(({ label, ...field }) => (
@@ -36,11 +37,7 @@ export default function ElectionTimerSettingsForm({
             />
           ))}
         </div>
-        {problem && (
-          <p role="alert" className={styles.error}>
-            {problem}
-          </p>
-        )}
+        <FormError message={problem || timer.errorMessage} />
         <button
           type="submit"
           className={styles.primary}

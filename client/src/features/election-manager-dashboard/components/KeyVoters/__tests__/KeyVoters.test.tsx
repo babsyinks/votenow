@@ -55,6 +55,7 @@ const ben = createVoter({
 
 let list: KeyVoterList;
 let answers: Record<string, unknown>;
+let refusal: string;
 let requests: { route: string; data: unknown }[];
 
 /** Stands in for the server. `answers` has what it replies to each request that isn't the list. */
@@ -65,6 +66,10 @@ const adapter = async (config: AxiosRequestConfig) => {
     route,
     data: isJson ? JSON.parse(config.data) : config.data,
   });
+  if (refusal && route !== "get ") {
+    const response = { status: 400, data: { error: { message: refusal } } };
+    throw Object.assign(new Error("Failed"), { config, response });
+  }
   const data = route === "get " ? list : (answers[route] ?? {});
   return { status: 200, data, statusText: "", headers: {}, config };
 };
@@ -100,6 +105,7 @@ describe("KeyVoters", () => {
     vi.clearAllMocks();
     requests = [];
     answers = {};
+    refusal = "";
     list = {
       voters: [ada, ben],
       keyChannels: ["email", "sms"],
@@ -162,6 +168,37 @@ describe("KeyVoters", () => {
     expect(getSent("get ")).toHaveLength(2);
     expect(toast.success).toHaveBeenCalledWith("Chi was added");
     expect(screen.getByLabelText("Name")).toHaveValue("");
+  });
+
+  it("says why a voter was not added until their details are changed", async () => {
+    refusal = "This phone number is not valid";
+    await renderVoters();
+    const phone = screen.getByLabelText("Phone number");
+    fireEvent.change(phone, { target: { value: "080" } });
+    click("Add");
+    expect(await screen.findByRole("alert")).toHaveTextContent(refusal);
+    expect(phone).toHaveValue("080");
+    expect(toast.error).not.toHaveBeenCalled();
+
+    fireEvent.change(phone, { target: { value: "0803" } });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["Send keys", "Send"],
+    ["Download keys", "Download Excel file"],
+    ["Give Ada Obi a new key on WhatsApp", "Make a key"],
+  ])("says in the dialog why this failed: %s", async (opener, action) => {
+    list.keyChannels = ["email", "file", "whatsapp"];
+    refusal = "Voting has ended";
+    await renderVoters();
+    click(opener);
+    const dialog = within(await screen.findByRole("dialog"));
+    const everyone = dialog.queryByRole("radio", { name: "Everyone (2)" });
+    if (everyone) fireEvent.click(everyone);
+    fireEvent.click(dialog.getByRole("button", { name: action }));
+    expect(await dialog.findByRole("alert")).toHaveTextContent(refusal);
+    expect(toast.error).not.toHaveBeenCalled();
   });
 
   it("lists the rows of a file that were skipped, and why", async () => {

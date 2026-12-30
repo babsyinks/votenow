@@ -1,3 +1,4 @@
+import FormError from "components/ui/FormError";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
   buildWhatsAppLink,
@@ -28,10 +29,10 @@ export const WhatsAppMessage = ({
   onOpened,
 }: WhatsAppMessageProps) => {
   const [link, setLink] = useState("");
-  const { isSaving, send } = useChangeRequest<{
+  const { isSaving, send, errorMessage } = useChangeRequest<{
     phone: string;
     message: string;
-  }>("No key was made");
+  }>();
 
   const makeKey = async () => {
     const made = await send({
@@ -62,6 +63,7 @@ export const WhatsAppMessage = ({
   return (
     <div className="flex flex-col gap-5">
       <KeyWarning voters={[voter]} />
+      <FormError message={errorMessage} />
       <Button
         className="self-end"
         disabled={isSaving}
