@@ -1,13 +1,19 @@
-import express from "express";
+import express, { type Request, type Response } from "express";
 import request from "supertest";
 
-import { limitSignupCodes } from "../../middleware/limitSignupCodes";
+import {
+  limitResetLinks,
+  limitSignupCodes,
+} from "../../middleware/limitEmailRequests";
 
 const app = express();
 app.set("trust proxy", 1);
-app.use(express.json(), limitSignupCodes);
-app.post("/", (req, res) => {
+app.use(express.json());
+app.post("/codes", limitSignupCodes, (req: Request, res: Response) => {
   res.sendStatus(req.body.isRefused ? 403 : 200);
+});
+app.post("/links", limitResetLinks, (_req: Request, res: Response) => {
+  res.sendStatus(200);
 });
 
 let nextNetwork = 0;
@@ -20,7 +26,7 @@ const requestCode = async (
   { network = newNetwork(), isRefused = false } = {},
 ) => {
   const { status } = await request(app)
-    .post("/")
+    .post("/codes")
     .set("X-Forwarded-For", network)
     .send({ email, isRefused });
   return status;
@@ -52,5 +58,28 @@ describe("limitSignupCodes", () => {
 
     expect(await requestCode(newEmail(), { network })).toBe(429);
     expect(await requestCode(newEmail())).toBe(200);
+  });
+});
+
+describe("limitResetLinks", () => {
+  const requestLink = (email: string) =>
+    request(app)
+      .post("/links")
+      .set("X-Forwarded-For", newNetwork())
+      .send({ email });
+
+  it("allows five reset links for an email, without counting its sign up codes", async () => {
+    const email = newEmail();
+    for (let i = 0; i < 5; i++) await requestCode(email);
+    for (let i = 0; i < 5; i++) {
+      expect((await requestLink(email)).status).toBe(200);
+    }
+
+    const { status, body } = await requestLink(email);
+    expect(status).toBe(429);
+    expect(body.error.message).toBe(
+      "Too many reset links were requested. Wait 15 minutes, then try again",
+    );
+    expect((await requestLink(newEmail())).status).toBe(200);
   });
 });

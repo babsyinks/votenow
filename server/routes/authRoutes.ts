@@ -1,7 +1,10 @@
 import express, { Router } from "express";
 
 import * as authController from "../controllers/authController";
-import { limitSignupCodes } from "../middleware/limitSignupCodes";
+import {
+  limitResetLinks,
+  limitSignupCodes,
+} from "../middleware/limitEmailRequests";
 
 const router: Router = express.Router();
 router.use(express.json());
@@ -18,7 +21,7 @@ router.post("/register", authController.register);
 
 router.post("/signin", authController.signin);
 
-router.post("/forgot-password", authController.forgotPassword);
+router.post("/forgot-password", limitResetLinks, authController.forgotPassword);
 
 router.post("/reset-password", authController.resetPassword);
 
