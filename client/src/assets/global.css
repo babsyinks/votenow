@@ -1164,19 +1164,23 @@ button:disabled {
   }
 }
 
-/* ========== BUSY BUTTONS ========== */
+/* ========== BUSY BUTTONS AND LINKS ========== */
 
-/* While what a button started is still going, a spinner takes the place of its icon. */
+/* While what a button started is still going, a spinner takes the place of its icon. The same goes
+   for a NavLink while the page it opens is loading, which is when it has the class "pending". */
 button[aria-busy="true"],
-button[aria-busy="true"]:hover {
+button[aria-busy="true"]:hover,
+a.pending {
   cursor: progress;
 }
 
-button[aria-busy="true"] > svg {
+button[aria-busy="true"] > svg,
+a.pending > svg {
   display: none;
 }
 
-button[aria-busy="true"]::before {
+button[aria-busy="true"]::before,
+a.pending::before {
   content: "";
   display: inline-block;
   flex: none;
