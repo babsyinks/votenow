@@ -1,0 +1,43 @@
+/* The names are beside the pie, and below it where there is no room */
+.chart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 32px 48px;
+}
+
+.pie {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.names {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  font-size: 1.0625rem;
+  list-style: none;
+}
+
+.names li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.color {
+  flex-shrink: 0;
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

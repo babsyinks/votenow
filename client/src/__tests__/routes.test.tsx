@@ -2,7 +2,7 @@ import { publicPages } from "util/publicPages";
 
 import type { RouteConfigEntry } from "@react-router/dev/routes";
 import { configureStore } from "@reduxjs/toolkit";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userAuthReducer, {
   userAuthenticated,
 } from "features/auth/userAuthSlice";
@@ -52,10 +52,9 @@ vi.mock("pages/ElectionTimerSettings", () => ({
   default: () => <div>Election Timer Settings Page</div>,
 }));
 vi.mock("pages/Help", () => ({ default: () => <div>Help Page</div> }));
-vi.mock("pages/Results", () => ({
-  default: ({ view }: { view?: string }) => (
-    <div>{view === "statistics" ? "Statistics Page" : "Results Page"}</div>
-  ),
+vi.mock("pages/Results", () => ({ default: () => <div>Results Page</div> }));
+vi.mock("pages/ElectionStatistics", () => ({
+  default: () => <div>Statistics Page</div>,
 }));
 vi.mock("pages/UserDashboard", () => ({
   default: () => <div>User Dashboard Page</div>,
@@ -68,6 +67,16 @@ vi.mock("pages/ElectionManagerDashboard", () => ({
   default: () => <div>Election Manager Dashboard Page</div>,
 }));
 vi.mock("util/loadFontAwesome", () => ({ default: vi.fn() }));
+vi.mock("hooks/useAxios", () => {
+  const request = { response: null, error: null, triggerRequest: vi.fn() };
+  return { useAxios: () => request };
+});
+
+const sources = import.meta.glob<string>("../pages/*.tsx", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+});
 
 const files = import.meta.glob<{ default: ComponentType }>(
   "../{pages,layout}/*.tsx",
@@ -180,10 +189,25 @@ describe("routes", () => {
     expect(querySignOut()).not.toBeInTheDocument();
   });
 
+  it("shows the logo above the results, which leads to the homepage", async () => {
+    const router = open("/abc12345/results");
+    fireEvent.click(
+      await screen.findByRole("link", { name: "VoteNow homepage" }),
+    );
+    expect(await screen.findByText("Home Page")).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/");
+  });
+
   it("doesn't show a Sign Out button on the sign-in page", async () => {
     open("/signin", "user");
     expect(await screen.findByText("Sign In Page")).toBeInTheDocument();
     expect(querySignOut()).not.toBeInTheDocument();
+  });
+
+  it("has no page that shows another page, as its props would be lost", () => {
+    Object.values(sources).forEach((source) =>
+      expect(source).not.toMatch(/from "(\.|@?\/?pages)\/[A-Z]\w*"/),
+    );
   });
 
   it("only leaves public pages out of the layout that waits for saved state", () => {

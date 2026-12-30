@@ -1,0 +1,26 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(22px, 3vw, 38px) clamp(16px, 3vw, 38px);
+  border-radius: 40px;
+  box-shadow: var(--shadow-raised-lg);
+}
+
+.title {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin: 0;
+  color: #475569;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}

@@ -4,6 +4,7 @@ import { userAuth, userAuthenticated } from "features/auth/userAuthSlice";
 import { Provider } from "react-redux";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 
+import ElectionStatistics from "../ElectionStatistics";
 import NotAuthorized from "../NotAuthorized";
 import Results from "../Results";
 import VotingProcess from "../VotingProcess";
@@ -51,7 +52,7 @@ const open = (address: string) =>
           <Route path="/:shortLink/results" element={<Results />} />
           <Route
             path="/:shortLink/statistics"
-            element={<Results view="statistics" />}
+            element={<ElectionStatistics />}
           />
           <Route path="/not-authorized" element={<NotAuthorized />} />
           <Route path="/signin" element={<SignIn />} />

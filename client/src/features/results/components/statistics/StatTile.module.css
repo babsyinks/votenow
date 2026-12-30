@@ -1,0 +1,43 @@
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 26px 28px;
+  border-radius: 32px;
+  box-shadow: var(--shadow-raised);
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #475569;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.label svg {
+  flex-shrink: 0;
+  color: #1d4ed8;
+}
+
+.value,
+.caption {
+  margin: 0;
+}
+
+.value {
+  font-size: clamp(1.5rem, 2.6vw, 1.875rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.caption {
+  color: #475569;
+  font-size: 1rem;
+  line-height: 1.45;
+}

@@ -27,7 +27,7 @@ export default [
       route("admin/users", "pages/AdminUsers.tsx"),
       route("time", "pages/ElectionTimerSettings.tsx"),
     ]),
-    layout("layout/AuthenticatedPageLayout.tsx", [
+    layout("layout/ResultsLayout.tsx", [
       // A file that is used for two paths needs an id for the second one
       route("results", "pages/Results.tsx"),
       route(":shortLink/results", "pages/Results.tsx", {

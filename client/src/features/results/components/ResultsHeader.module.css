@@ -1,0 +1,57 @@
+.header,
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.header {
+  justify-content: space-between;
+}
+
+/* The same shape as the Sign Out button beside it */
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 18px;
+  border-radius: 999px;
+  color: var(--palette-black-cool);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: var(--shadow-raised);
+  transition: box-shadow 0.2s ease-in-out;
+}
+
+.link:hover {
+  color: #1d4ed8;
+  text-decoration: none;
+  box-shadow: var(--shadow-pressed-sm);
+}
+
+.link:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+/* Only the icons fit beside the logo on phones. Screen readers still read the labels. */
+@media (max-width: 760px) {
+  .link {
+    padding: 0;
+  }
+
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

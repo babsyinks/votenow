@@ -1,5 +1,5 @@
+import PageFooter from "layout/PageFooter";
 import { useState } from "react";
-import { Link } from "react-router-dom";
 
 import DashboardBanner from "./DashboardBanner";
 import DashboardCard from "./DashboardCard";
@@ -64,12 +64,7 @@ export default function DashboardContent({
           <DashboardPromotion />
         )}
       </main>
-      <footer className={styles.footer}>
-        <span>© {new Date().getFullYear()} Corestack Technologies</span>
-        <span>
-          Need assistance? <Link to="/help">Visit our Help Center</Link>
-        </span>
-      </footer>
+      <PageFooter />
     </div>
   );
 }

@@ -1,0 +1,29 @@
+.dial,
+.groove,
+.ring,
+.center {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.dial {
+  max-width: 348px;
+  padding: 18px;
+  box-shadow: var(--shadow-raised-lg);
+}
+
+.groove {
+  padding: 12px;
+  box-shadow: var(--shadow-pressed);
+}
+
+.ring {
+  padding: 26px;
+}
+
+.center {
+  padding: 10px;
+  background: var(--palette-blue-faded);
+  box-shadow: 0 6px 14px rgba(15, 42, 107, 0.28);
+}

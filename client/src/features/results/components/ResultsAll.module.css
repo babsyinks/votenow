@@ -1,0 +1,47 @@
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+}
+
+/* The dial is beside the sliders, and above them where there is no room */
+.position {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 48px;
+}
+
+.panel {
+  display: flex;
+  flex: 1.8 1 min(520px, 100%);
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  padding: clamp(24px, 3vw, 38px) clamp(20px, 3vw, 38px) 26px;
+  border-radius: 40px;
+  box-shadow: var(--shadow-raised-lg);
+}
+
+.contestants {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each number is below where the middle of a handle would be */
+.scale {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 12px;
+  color: #475569;
+  font-size: 0.875rem;
+}
+
+.scale span {
+  width: 48px;
+  text-align: center;
+}

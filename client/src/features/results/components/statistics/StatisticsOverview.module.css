@@ -1,0 +1,15 @@
+/* The dial is beside the figures, and above them where there is no room */
+.overview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 48px;
+}
+
+.tiles {
+  display: grid;
+  flex: 2.2 1 min(560px, 100%);
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 24px;
+  margin: 0;
+}

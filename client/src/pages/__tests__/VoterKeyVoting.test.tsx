@@ -5,6 +5,7 @@ import { Provider } from "react-redux";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { vi } from "vitest";
 
+import ElectionStatistics from "../ElectionStatistics";
 import Results from "../Results";
 import VotingProcess from "../VotingProcess";
 
@@ -73,6 +74,21 @@ const handle = (route: string, body: Record<string, string>) => {
         username: `voter ${session}`,
         role: "user",
       };
+    case "get /api/v1/election/statistics":
+      if (!session) return null;
+      return {
+        electionData: getBallot(session),
+        votesShown: true,
+        voting: {
+          permittedCount: 2,
+          opensAt: new Date(Date.now() - 2 * HOUR).toISOString(),
+          closesAt: new Date(Date.now() - HOUR).toISOString(),
+          firstVoteAt: null,
+          halfVotedAt: null,
+          lastVoteAt: null,
+          periods: [],
+        },
+      };
     case "post /api/v1/election/vote":
       if (!session) return null;
       server.voted.add(session);
@@ -115,6 +131,10 @@ const open = (address: string) =>
         <Routes>
           <Route path="/:shortLink/vote" element={<VotingProcess />} />
           <Route path="/:shortLink/results" element={<Results />} />
+          <Route
+            path="/:shortLink/statistics"
+            element={<ElectionStatistics />}
+          />
           <Route path="/signin" element={<p>Account sign-in</p>} />
         </Routes>
       </MemoryRouter>
@@ -230,6 +250,30 @@ describe("voting with a Voter ID and Key", () => {
     );
     expect(await screen.findByText(/Chidi/)).toBeInTheDocument();
   });
+
+  it("shows the statistics to voters with a key, from their own request", async () => {
+    server.hasEnded = true;
+    server.session = "48217730";
+    open("/Ab3dE6gH/statistics");
+    expect(
+      await screen.findByRole("heading", { name: "Election Statistics" }),
+    ).toBeInTheDocument();
+    expect(server.requests).not.toContain("get /api/v1/election/details");
+  });
+
+  it.each([
+    ["results", false],
+    ["statistics", false],
+    ["vote", true],
+  ])(
+    "asks for a key on the %s page, as the whole page: %s",
+    async (page, isFullPage) => {
+      open(`/Ab3dE6gH/${page}`);
+      await screen.findByLabelText("Voter ID");
+      const { classList } = screen.getByTestId("authframe-outer");
+      expect(classList.contains("mnh-100vh")).toBe(isFullPage);
+    },
+  );
 
   it("asks people with an account for a key too before it shows the results", async () => {
     store.dispatch(userAuthenticated({ role: "user" }));

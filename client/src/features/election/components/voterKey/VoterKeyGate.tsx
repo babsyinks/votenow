@@ -9,6 +9,8 @@ import VoterKeySignIn from "./VoterKeySignIn";
 interface VoterKeyGateProps {
   electionId: string;
   electionName: string;
+  /** Whether the form is the whole page, or below a header. */
+  isFullPage?: boolean;
   /** Shown once the voter has signed in. */
   children: ReactNode;
 }
@@ -21,6 +23,7 @@ interface VoterKeyGateProps {
 export default function VoterKeyGate({
   electionId,
   electionName,
+  isFullPage = true,
   children,
 }: VoterKeyGateProps) {
   const dispatch = useDispatch();
@@ -56,6 +59,7 @@ export default function VoterKeyGate({
       key={codes?.key}
       electionId={electionId}
       electionName={electionName}
+      isFullPage={isFullPage}
       linkCodes={codes}
       hasFinished={session === "finished"}
       onSignedIn={handleSignedIn}

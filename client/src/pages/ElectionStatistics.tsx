@@ -1,5 +1,5 @@
-import Results from "./Results";
+import ResultsPage from "features/results/components/ResultsPage";
 
 export default function ElectionStatistics() {
-  return <Results view="statistics" />;
+  return <ResultsPage view="statistics" />;
 }

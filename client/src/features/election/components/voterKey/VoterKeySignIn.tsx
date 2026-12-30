@@ -12,6 +12,7 @@ import { useState, type FormEvent } from "react";
 interface VoterKeySignInProps {
   electionId: string;
   electionName: string;
+  isFullPage: boolean;
   /** The codes from a personal link, which are filled in already. */
   linkCodes: VoterCodes | null;
   /** Whether someone just finished voting on this device. */
@@ -23,6 +24,7 @@ interface VoterKeySignInProps {
 export default function VoterKeySignIn({
   electionId,
   electionName,
+  isFullPage,
   linkCodes,
   hasFinished,
   onSignedIn,
@@ -57,7 +59,7 @@ export default function VoterKeySignIn({
   };
 
   return (
-    <AuthFrame>
+    <AuthFrame isFull={isFullPage}>
       <AuthHeading>{electionName}</AuthHeading>
       <Paragraph className="ta-center">{getHint()}</Paragraph>
       <form onSubmit={signIn} onChange={clearError}>

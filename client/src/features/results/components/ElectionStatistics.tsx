@@ -1,58 +1,70 @@
 import type { ElectionCategory } from "features/election/types/electionCategoryType";
+import { ChartColumn, ListOrdered } from "lucide-react";
+import { lazy, Suspense } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 
 import styles from "./ElectionStatistics.module.css";
+import ResultsIntro from "./ResultsIntro";
+import StatisticsFigures from "./statistics/StatisticsFigures";
+import { describeOpenTime } from "../helpers/describeTime";
+import type { VotingRecord } from "../types/votingRecord.type";
 
-const plural = (count: number, word: string) =>
-  `${count} ${word}${count === 1 ? "" : "s"}`;
+// The charts need a large package, which only those who open them have to load
+const StatisticsCharts = lazy(() => import("./chart/StatisticsCharts"));
 
-/** Shows how many people voted in an election and how the votes were shared per position. */
-export default function ElectionStatistics({
-  result,
-}: {
+interface ElectionStatisticsProps {
+  electionName: string;
   result: ElectionCategory[];
-}) {
-  const voterCount = new Set(
-    result.flatMap(({ positionVotes }) => positionVotes),
-  ).size;
+  voting: VotingRecord;
+}
+
+/**
+ * Shows how an election went, in figures or as charts. The charts have their own address, so the
+ * browser's back button leads back to the figures.
+ */
+export default function ElectionStatistics({
+  electionName,
+  result,
+  voting,
+}: ElectionStatisticsProps) {
+  const [searchParams] = useSearchParams();
+  const showsCharts = searchParams.get("view") === "chart";
+  const { opensAt, closesAt } = voting;
 
   return (
-    <main className={styles.statistics}>
-      <h1 className={styles.heading}>Election Statistics</h1>
-      <p className={styles.summary}>
-        {plural(voterCount, "voter")} took part across{" "}
-        {plural(result.length, "position")}.
-      </p>
-      {result.map(({ position, positionVotes, contestants }) => (
-        <section key={position} className={styles.position}>
-          <h2 className={styles.title}>{position}</h2>
-          <p className={styles.total}>
-            {plural(positionVotes.length, "vote")} cast
-          </p>
-          <ul className={styles.contestants}>
-            {[...contestants]
-              .sort((a, b) => b.votes.length - a.votes.length)
-              .map(({ contestant_id, firstname, surname, votes }) => {
-                const share = positionVotes.length
-                  ? Math.round((votes.length / positionVotes.length) * 100)
-                  : 0;
-                return (
-                  <li key={contestant_id}>
-                    <div className={styles.figures}>
-                      <span>{`${firstname} ${surname}`}</span>
-                      <span>{`${plural(votes.length, "vote")} (${share}%)`}</span>
-                    </div>
-                    <div className={styles.track} aria-hidden="true">
-                      <div
-                        className={styles.bar}
-                        style={{ width: `${share}%` }}
-                      />
-                    </div>
-                  </li>
-                );
-              })}
-          </ul>
-        </section>
-      ))}
-    </main>
+    <div className={styles.statistics}>
+      <ResultsIntro
+        title="Election Statistics"
+        details={
+          <>
+            {electionName}
+            {opensAt && closesAt && (
+              <span className={styles.openTime}>
+                Voting was open {describeOpenTime(opensAt, closesAt)}
+              </span>
+            )}
+          </>
+        }
+      >
+        {showsCharts ? (
+          <Link to="." className={styles.button}>
+            <ListOrdered size={20} aria-hidden="true" />
+            View Figures
+          </Link>
+        ) : (
+          <Link to="?view=chart" className={styles.button}>
+            <ChartColumn size={20} aria-hidden="true" />
+            View Chart
+          </Link>
+        )}
+      </ResultsIntro>
+      {showsCharts ? (
+        <Suspense fallback={<p role="status">Loading chart...</p>}>
+          <StatisticsCharts result={result} voting={voting} />
+        </Suspense>
+      ) : (
+        <StatisticsFigures result={result} voting={voting} />
+      )}
+    </div>
   );
 }

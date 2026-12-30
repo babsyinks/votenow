@@ -1,0 +1,99 @@
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
+}
+
+.contestant {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.name {
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  text-transform: capitalize;
+}
+
+.votes {
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: #475569;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+/* The middle of the handle marks the share, so it travels the width that the handle leaves */
+.slider {
+  --handle: 72px;
+  --travelled: calc((100% - var(--handle)) * var(--share));
+
+  position: relative;
+  height: var(--handle);
+}
+
+.track,
+.fill,
+.handle {
+  position: absolute;
+  border-radius: 999px;
+}
+
+.track {
+  top: 22px;
+  right: 0;
+  left: 0;
+  height: 28px;
+  box-shadow: var(--shadow-pressed-sm);
+}
+
+.fill {
+  top: 29px;
+  left: 7px;
+  width: calc(var(--travelled) + var(--handle) / 2);
+  height: 14px;
+  background: var(--color);
+  transition: width 0.5s ease;
+}
+
+.handle {
+  top: 0;
+  left: var(--travelled);
+  width: var(--handle);
+  height: var(--handle);
+  padding: 6px;
+  background: var(--palette-blue-faded);
+  box-shadow:
+    4px 4px 9px #b7caea,
+    -3px -3px 7px var(--palette-white);
+  transition: left 0.5s ease;
+}
+
+.photo {
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  font-size: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill,
+  .handle {
+    transition: none;
+  }
+}

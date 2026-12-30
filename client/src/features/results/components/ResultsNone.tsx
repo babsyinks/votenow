@@ -14,7 +14,7 @@ interface ResultsNoneProps {
 export default function ResultsNone({ heading, content }: ResultsNoneProps) {
   const navigate = useNavigate();
   return (
-    <Container height="auto">
+    <Container height="auto" width="100%">
       <Heading type="h1" className="text-red-cool ta-center">
         {heading}
       </Heading>
