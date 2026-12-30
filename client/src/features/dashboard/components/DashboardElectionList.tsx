@@ -1,5 +1,5 @@
 import { ChevronRight, X } from "lucide-react";
-import { Link } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 
 import styles from "./DashboardElectionList.module.css";
 import type { DashboardSection } from "../types/dashboardTypes";
@@ -32,7 +32,7 @@ export default function DashboardElectionList({
       <ul className={styles.rows}>
         {rows.map(({ id, name, details, tag, to }) => (
           <li key={id}>
-            <Link to={to} className={styles.row}>
+            <NavLink to={to} className={styles.row}>
               <span className={styles.election}>
                 <span className={styles.name}>{name}</span>
                 <span className={styles.details}>{details}</span>
@@ -43,7 +43,7 @@ export default function DashboardElectionList({
                 className={styles.chevron}
                 aria-hidden="true"
               />
-            </Link>
+            </NavLink>
           </li>
         ))}
       </ul>

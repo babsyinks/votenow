@@ -18,6 +18,11 @@
   transition: background-color 0.2s ease;
 }
 
+/* A link that looks like a button */
+a.btn:hover {
+  text-decoration: none;
+}
+
 .btn svg {
   flex: none;
   width: 18px;

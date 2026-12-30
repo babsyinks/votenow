@@ -1,7 +1,7 @@
 import Block from "components/ui/Block";
-import Button from "components/ui/Button";
+import buttonStyles from "components/ui/Button.module.css";
 import { ArrowRight, LogIn, UserPlus } from "lucide-react";
-import { Link } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 
 import type { UserAuthStatus } from "../types/userAuthStatus";
 
@@ -12,26 +12,29 @@ export default function HeroSectionLink({
     <Block className="mt-3r">
       <Block type="flex-horz-fs" className="gap-1r">
         {userIsAuthenticated ? (
-          <Link to="/dashboard">
-            <Button className="hero-sign-up-btn">
-              Go to Dashboard
-              <ArrowRight aria-hidden="true" />
-            </Button>
-          </Link>
+          <NavLink
+            to="/dashboard"
+            className={`${buttonStyles.btn} hero-sign-up-btn`}
+          >
+            Go to Dashboard
+            <ArrowRight aria-hidden="true" />
+          </NavLink>
         ) : (
           <>
-            <Link to="/signup-start">
-              <Button className="hero-sign-up-btn">
-                <UserPlus aria-hidden="true" />
-                Sign Up
-              </Button>
-            </Link>
-            <Link to="/signin">
-              <Button className="hero-sign-in-btn">
-                <LogIn aria-hidden="true" />
-                Sign In
-              </Button>
-            </Link>
+            <NavLink
+              to="/signup-start"
+              className={`${buttonStyles.btn} hero-sign-up-btn`}
+            >
+              <UserPlus aria-hidden="true" />
+              Sign Up
+            </NavLink>
+            <NavLink
+              to="/signin"
+              className={`${buttonStyles.btn} hero-sign-in-btn`}
+            >
+              <LogIn aria-hidden="true" />
+              Sign In
+            </NavLink>
           </>
         )}
       </Block>

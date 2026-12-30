@@ -113,3 +113,11 @@
   flex: none;
   color: #1d4ed8;
 }
+
+/* The spinner that global.css shows while the page loads takes the chevron's place, at the end */
+.row:global(.pending)::before {
+  order: 1;
+  width: 20px;
+  height: 20px;
+  color: #1d4ed8;
+}

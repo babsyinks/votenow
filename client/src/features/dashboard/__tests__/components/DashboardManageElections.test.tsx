@@ -1,18 +1,14 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import DashboardManageElections from "features/dashboard/components/DashboardManageElections";
-import { createMemoryRouter, RouterProvider } from "react-router-dom";
+
+import { renderWithSlowPage } from "@/__tests__/testUtils/renderWithSlowPage";
 
 describe("DashboardManageElections", () => {
   it("shows that the election manager dashboard is loading until it opens", async () => {
-    let finishLoading!: () => void;
-    const page = new Promise<{ Component: () => JSX.Element }>((resolve) => {
-      finishLoading = () => resolve({ Component: () => <h1>Elections</h1> });
-    });
-    const router = createMemoryRouter([
-      { path: "/", element: <DashboardManageElections /> },
-      { path: "/election-manager-dashboard", lazy: () => page },
-    ]);
-    render(<RouterProvider router={router} useTransitions={false} />);
+    const { openPage } = renderWithSlowPage(
+      <DashboardManageElections />,
+      "/election-manager-dashboard",
+    );
     const link = screen.getByRole("link", { name: "Manage Elections" });
     // global.css shows a spinner in links with this class
     expect(link).not.toHaveClass("pending");
@@ -20,9 +16,9 @@ describe("DashboardManageElections", () => {
     fireEvent.click(link);
     expect(link).toHaveClass("pending");
 
-    await act(async () => finishLoading());
+    await openPage();
     expect(
-      await screen.findByRole("heading", { name: "Elections" }),
+      await screen.findByRole("heading", { name: "New page" }),
     ).toBeInTheDocument();
   });
 });

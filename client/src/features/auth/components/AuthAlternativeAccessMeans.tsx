@@ -1,5 +1,6 @@
 import Button from "components/ui/Button";
 import Paragraph from "components/ui/Paragraph";
+import { usePending } from "hooks/usePending";
 import { useNavigate } from "react-router-dom";
 
 export interface AuthAlternativeAccessMeansProps {
@@ -26,13 +27,17 @@ export default function AuthAlternativeAccessMeans({
   route,
 }: AuthAlternativeAccessMeansProps): JSX.Element {
   const navigate = useNavigate();
+  // The page it opens may take a moment to load
+  const { isPending, track } = usePending();
 
   return (
     <Paragraph className="text-sm-r ta-center">
       {question}{" "}
       <Button
         className="link-btn text-blueviolet-mute td-none-with-hover fw-500 bg-transparent"
-        onClick={() => navigate(route)}
+        onClick={() => track(navigate(route))}
+        disabled={isPending}
+        aria-busy={isPending}
       >
         {btnLabel}
       </Button>
