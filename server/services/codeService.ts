@@ -11,16 +11,19 @@ import {
 export const createCodeService = (CodeModel: typeof Code) => {
   return {
     /**
-     * Create and return a new signup code (raw form).
+     * Create and return a new signup code (raw form). Every signup code sent to the email before
+     * is deleted, so that only the new one works.
      *
      * @param email - The email of the user signing up
      * @returns The raw signup code
      */
     async createSignupCode(email: string): Promise<string> {
       const code = generateRandomDigitsCode();
+      const codeHash = await getHashedDigitCode(code);
+      await CodeModel.destroy({ where: { email, type: "signup" } });
       await CodeModel.create({
         email,
-        codeHash: await getHashedDigitCode(code),
+        codeHash,
         type: "signup",
         expiresAt: new Date(Date.now() + 10 * 60 * 1000),
       });

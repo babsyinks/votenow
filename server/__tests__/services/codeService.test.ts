@@ -30,6 +30,7 @@ describe("codeService", () => {
   beforeEach(() => {
     Code = {
       create: jest.fn(),
+      destroy: jest.fn(),
       findOne: jest.fn(),
     } as unknown as CodeType;
     codeService = createCodeService(Code);
@@ -54,6 +55,18 @@ describe("codeService", () => {
           type: "signup",
         }),
       );
+    });
+
+    it("should delete the email's older signup codes before creating one", async () => {
+      await codeService.createSignupCode("test@example.com");
+
+      expect(Code.destroy).toHaveBeenCalledWith({
+        where: { email: "test@example.com", type: "signup" },
+      });
+      const [destroyedAt] = (Code.destroy as jest.Mock).mock
+        .invocationCallOrder;
+      const [createdAt] = (Code.create as jest.Mock).mock.invocationCallOrder;
+      expect(destroyedAt).toBeLessThan(createdAt);
     });
   });
 
