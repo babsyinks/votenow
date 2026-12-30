@@ -3,6 +3,7 @@ import express, { Router } from "express";
 import * as ballotController from "../controllers/ballotController";
 import * as electionController from "../controllers/electionController";
 import * as electionSettingsController from "../controllers/electionSettingsController";
+import * as electionStatisticsController from "../controllers/electionStatisticsController";
 import * as voterController from "../controllers/voterController";
 import { checkAuthorizationStatus } from "../middleware/auth";
 import { upload } from "../middleware/uploadMedia";
@@ -81,6 +82,12 @@ router.post(
 );
 
 router.get("/details", checkVoterStatus, electionController.getElectionDetails);
+
+router.get(
+  "/statistics",
+  checkVoterStatus,
+  electionStatisticsController.getElectionStatistics,
+);
 
 router.post("/vote", checkVoterStatus, electionController.castVote);
 

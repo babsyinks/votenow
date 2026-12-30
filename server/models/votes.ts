@@ -21,6 +21,7 @@ export class Votes
   public user_id!: string;
   public contestant_id!: string;
   public position!: string;
+  public readonly createdAt!: Date;
 
   static associate(models: Models) {
     // The votes of people with a Voter ID and Key are saved under their ballot id instead.

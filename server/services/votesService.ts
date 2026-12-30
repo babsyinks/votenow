@@ -1,5 +1,6 @@
 import { col, fn, Op } from "sequelize";
 
+import type { VoteTime } from "../helpers/votingPeriods";
 import type { Votes } from "../models/votes";
 import type { VotesAttributes, VotesCreationAttributes } from "../models/votes";
 
@@ -41,6 +42,19 @@ export const createVotesService = (VotesModel: typeof Votes) => {
       return new Map(
         rows.map(({ election_id, voters }) => [election_id, Number(voters)]),
       );
+    },
+
+    /** Returns when each of an election's votes was cast, from the first to the last. */
+    async getVoteTimes(electionId: string): Promise<VoteTime[]> {
+      const votes = await VotesModel.findAll({
+        attributes: ["user_id", "createdAt"],
+        where: { election_id: electionId },
+        order: [["createdAt", "ASC"]],
+      });
+      return votes.map(({ user_id, createdAt }) => ({
+        voterId: user_id,
+        castAt: createdAt,
+      }));
     },
 
     /**
