@@ -51,7 +51,12 @@ export default function VerifyCode() {
     <AuthFrame>
       <AuthHeading>Enter the 6-digit code sent to</AuthHeading>
       {email && (
-        <Paragraph className="text-2xl-r fw-600 fs-italic">{email}</Paragraph>
+        <Paragraph
+          className="text-base-r fw-500 text-blueviolet-dark ta-center mb-1p5r"
+          style={{ overflowWrap: "anywhere" }}
+        >
+          {email}
+        </Paragraph>
       )}
       <AuthFieldCode
         value={code}
