@@ -23,10 +23,19 @@ vi.mock("features/auth/components/signup/SignUpStartAccountExists", () => ({
   ),
 }));
 
+vi.mock("features/auth/components/signup/SignUpStartSocialNote", () => ({
+  default: () => <div data-testid="social-note">Social Note Component</div>,
+}));
+
 describe("SignUpStart", () => {
   it("renders without crashing", () => {
     render(<SignUpStart />);
     expect(screen.getByText("Create your account")).toBeInTheDocument();
+  });
+
+  it("renders SignUpStartSocialNote", () => {
+    render(<SignUpStart />);
+    expect(screen.getByTestId("social-note")).toBeInTheDocument();
   });
 
   it("renders SignUpStartAccountDoesNotExist", () => {
