@@ -126,7 +126,7 @@ describe("ForgotPasswordCommonForm", () => {
     await waitFor(() => {
       expect(
         screen.getByText(
-          "The link is in your inbox or spam folder. It will expire in 10 minutes",
+          /Check your inbox and spam folder.*request another one/,
         ),
       ).toBeInTheDocument();
     });

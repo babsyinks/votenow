@@ -261,16 +261,21 @@ describe("authController", () => {
       });
     });
 
-    it("should respond with message if user not found", async () => {
-      req.body = { email: "notfound@example.com" };
-      (authService.getUserByEmail as jest.Mock).mockResolvedValue(null);
+    it("should give the same answer whether or not the user exists", async () => {
+      req.body = { email: "test@example.com" };
+      (authService.createResetCode as jest.Mock).mockResolvedValue("reset123");
 
-      await forgotPassword(req as Request, res as Response, next);
-
-      expect(res.status).toHaveBeenCalledWith(200);
-      expect(res.json).toHaveBeenCalledWith({
-        message: "A reset link has been sent to notfound@example.com",
-      });
+      for (const user of [{ id: 1 }, null]) {
+        (authService.getUserByEmail as jest.Mock).mockResolvedValue(user);
+        await forgotPassword(req as Request, res as Response, next);
+        expect(res.json).toHaveBeenLastCalledWith({
+          success: true,
+          message:
+            "If test@example.com has an account, it will get a reset link shortly",
+        });
+      }
+      expect(sendPasswordResetLink).toHaveBeenCalledTimes(1);
+      expect(res.status).not.toHaveBeenCalled();
     });
 
     it("should call next with error if sending fails", async () => {

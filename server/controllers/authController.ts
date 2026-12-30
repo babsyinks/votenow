@@ -127,7 +127,8 @@ export const signin = async (
 };
 
 /**
- * Handles forgot-password flow — sends reset link if user exists.
+ * Handles forgot-password flow — sends reset link if user exists. The answer is the same if there
+ * is no such user or if the email could not be sent, so that it doesn't tell who has an account.
  */
 export const forgotPassword = async (
   req: Request,
@@ -139,12 +140,15 @@ export const forgotPassword = async (
     failIfEmpty({ email });
 
     const user = await authService.getUserByEmail(email);
-    const message = `A reset link has been sent to ${email}`;
+    if (user) {
+      const resetCode = await authService.createResetCode(email);
+      await sendPasswordResetLink({ toEmail: email, resetCode });
+    }
 
-    if (!user) return res.status(200).json({ message });
-    const resetCode = await authService.createResetCode(email);
-    await sendPasswordResetLink({ toEmail: email, resetCode });
-    res.json({ success: true, message });
+    res.json({
+      success: true,
+      message: `If ${email} has an account, it will get a reset link shortly`,
+    });
   } catch (e) {
     next(e);
   }

@@ -41,7 +41,7 @@ export default function ForgotPasswordCommonForm({
     if (response?.message) {
       const successStatusMessage =
         path === "/forgot-password"
-          ? "The link is in your inbox or spam folder. It will expire in 10 minutes"
+          ? "Check your inbox and spam folder. The link expires in 10 minutes. If it hasn't come in a few minutes, request another one"
           : "Click to sign in";
       triggerSuccessToast(response.message);
       clearField();
