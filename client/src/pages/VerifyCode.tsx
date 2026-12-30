@@ -52,7 +52,7 @@ export default function VerifyCode() {
       <AuthHeading>Enter the 6-digit code sent to</AuthHeading>
       {email && (
         <Paragraph
-          className="text-base-r fw-500 text-blueviolet-dark ta-center mb-1p5r"
+          className="text-base-r fw-500 text-grey-soft ta-center mb-1p5r"
           style={{ overflowWrap: "anywhere" }}
         >
           {email}
