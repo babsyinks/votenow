@@ -1,5 +1,6 @@
 import { Op } from "sequelize";
 
+import { Contestants } from "../../models/contestants";
 import { Election } from "../../models/election";
 import { Organization } from "../../models/organization";
 import { UserOrganization } from "../../models/userOrganization";
@@ -17,6 +18,7 @@ describe("organizationService", () => {
   let UserOrganizationModel: jest.Mocked<typeof UserOrganization>;
   let ElectionModel: jest.Mocked<typeof Election>;
   let VotesModel: jest.Mocked<typeof Votes>;
+  let ContestantsModel: jest.Mocked<typeof Contestants>;
   let service: ReturnType<typeof createOrganizationService>;
 
   beforeEach(() => {
@@ -43,11 +45,16 @@ describe("organizationService", () => {
       destroy: jest.fn(),
     } as unknown as jest.Mocked<typeof Votes>;
 
+    ContestantsModel = {
+      findAll: jest.fn().mockResolvedValue([]),
+    } as unknown as jest.Mocked<typeof Contestants>;
+
     service = createOrganizationService(
       OrganizationModel,
       UserOrganizationModel,
       ElectionModel,
       VotesModel,
+      ContestantsModel,
     );
 
     jest.clearAllMocks();

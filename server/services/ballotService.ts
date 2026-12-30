@@ -1,3 +1,4 @@
+import { deletePictures } from "../helpers/deletePictures";
 import { toElectionOverview } from "../helpers/electionOverview";
 import type { ElectionOverview } from "../helpers/electionOverview";
 import { CONTESTANT_LOCKS } from "../helpers/electionStatus";
@@ -160,7 +161,10 @@ export const createBallotService = ({
       );
     },
 
-    /** Edits a contestant. They can't move to another position once people have voted for them. */
+    /**
+     * Edits a contestant. They can't move to another position once people have voted for them. A
+     * new picture replaces the one they have, which is deleted.
+     */
     async updateContestant(
       electionId: string,
       contestantId: string,
@@ -188,14 +192,18 @@ export const createBallotService = ({
         );
         await ContestantsModel.update(changes, { where, transaction });
       });
+      if (changes.picture) void deletePictures([contestant.picture]);
     },
 
-    /** Deletes a contestant and any votes for them. Their position stays on the list. */
+    /**
+     * Deletes a contestant with their picture and any votes for them. Their position stays on the
+     * list.
+     */
     async deleteContestant(
       electionId: string,
       contestantId: string,
     ): Promise<void> {
-      const { positions } = await loadForContestantChange(
+      const { contestant, positions } = await loadForContestantChange(
         electionId,
         contestantId,
       );
@@ -209,6 +217,7 @@ export const createBallotService = ({
         await VotesModel.destroy({ where, transaction });
         await ContestantsModel.destroy({ where, transaction });
       });
+      void deletePictures([contestant.picture]);
     },
   };
 };

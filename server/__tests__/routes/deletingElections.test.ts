@@ -3,6 +3,7 @@ import express from "express";
 import request from "supertest";
 
 import { errorHandler } from "../../middleware/errorHandler";
+import { cloudinary } from "../../middleware/uploadMedia";
 import {
   Contestants,
   Election,
@@ -20,9 +21,12 @@ import { generateAccessToken } from "../../utils/tokenGenerators";
 
 jest.mock("../../middleware/uploadMedia", () => ({
   upload: { single: () => jest.fn() },
+  cloudinary: { api: { delete_resources: jest.fn() } },
 }));
 
 const HOUR = 3600000;
+const PICTURES = "https://res.cloudinary.com/demo/image/upload/v1/uploads";
+const deleteResources = cloudinary.api.delete_resources as jest.Mock;
 
 describe("finding and deleting elections", () => {
   const app = express();
@@ -65,7 +69,7 @@ describe("finding and deleting elections", () => {
       surname: "Eze",
       position: "President",
       manifesto: "",
-      picture: "",
+      picture: `${PICTURES}/${encodeURIComponent(name)}.png`,
     });
     await ElectionVoter.create({ election_id, email: admin.email });
     await Votes.create({
@@ -85,6 +89,12 @@ describe("finding and deleting elections", () => {
   const deleteOne = (user: User, body?: object) =>
     send("delete", "/election/delete", user).send(body);
 
+  /** The public IDs of the pictures deleted from Cloudinary, for each request to it. */
+  const getDeletedPictures = () =>
+    deleteResources.mock.calls.map(([publicIds]: [string[]]) =>
+      [...publicIds].sort(),
+    );
+
   /** The names of the elections left, once everything else is known to match them. */
   const getRemaining = async () => {
     const elections = await Election.findAll({ order: ["name"] });
@@ -103,6 +113,7 @@ describe("finding and deleting elections", () => {
   beforeEach(async () => {
     process.env.ACCESS_TOKEN_SECRET = "access-secret";
     await sequelize.sync({ force: true });
+    deleteResources.mockReset().mockResolvedValue({});
     admin = await createUser("boss", "admin");
     manager = await createUser("manager", "free");
     own = await createElection("Student Union", "Executive Election");
@@ -149,9 +160,29 @@ describe("finding and deleting elections", () => {
 
     expect(res.status).toBe(200);
     expect(await getRemaining()).toEqual(["Captain Election"]);
+    expect(getDeletedPictures()).toEqual([["uploads/Executive Election"]]);
     expect(
       (await deleteOne(admin, { electionId: own.election_id })).status,
     ).toBe(404);
+  });
+
+  it("keeps the pictures when the election can't be deleted", async () => {
+    jest.spyOn(Election, "destroy").mockRejectedValueOnce(new Error("Offline"));
+
+    const res = await deleteOne(admin, { electionId: own.election_id });
+
+    expect(res.status).toBe(400);
+    expect(await getRemaining()).toHaveLength(2);
+    expect(deleteResources).not.toHaveBeenCalled();
+  });
+
+  it("deletes the election even if Cloudinary can't delete its pictures", async () => {
+    deleteResources.mockRejectedValue({ error: { message: "Rate limited" } });
+
+    const res = await deleteOne(admin, { electionId: own.election_id });
+
+    expect(res.status).toBe(200);
+    expect(await getRemaining()).toEqual(["Captain Election"]);
   });
 
   it("lets managers delete only their own elections", async () => {
@@ -184,6 +215,9 @@ describe("finding and deleting elections", () => {
     const res = await send("delete", "/admin/elections", admin);
     expect(res.body).toEqual({ deletedCount: 2 });
     expect(await getRemaining()).toEqual([]);
+    expect(getDeletedPictures()).toEqual([
+      ["uploads/Captain Election", "uploads/Executive Election"],
+    ]);
     expect(await Organization.count()).toBe(2);
   });
 });

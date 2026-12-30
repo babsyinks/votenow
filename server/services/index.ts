@@ -96,6 +96,7 @@ export const ballotService = createBallotService({
   VotesModel: Votes,
 });
 export const electionManagementService = createElectionManagementService({
+  ContestantsModel: Contestants,
   ElectionModel: Election,
   OrganizationModel: Organization,
   TimerModel: Timer,
@@ -106,6 +107,7 @@ export const organizationService = createOrganizationService(
   UserOrganization,
   Election,
   Votes,
+  Contestants,
 );
 export const organizationManagementService =
   createOrganizationManagementService({

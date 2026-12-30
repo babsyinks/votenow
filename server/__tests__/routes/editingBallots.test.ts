@@ -3,6 +3,7 @@ import express from "express";
 import request from "supertest";
 
 import { errorHandler } from "../../middleware/errorHandler";
+import { cloudinary } from "../../middleware/uploadMedia";
 import {
   Contestants,
   Election,
@@ -31,9 +32,13 @@ jest.mock("../../middleware/uploadMedia", () => ({
       },
     },
   }),
+  cloudinary: { api: { delete_resources: jest.fn() } },
 }));
 
 const HOUR = 3600000;
+const deleteResources = cloudinary.api.delete_resources as jest.Mock;
+const ADA_PICTURE =
+  "https://res.cloudinary.com/demo/image/upload/v1/uploads/ada.png";
 /** When voting opens and closes, in hours from now. */
 const SCHEDULES = {
   upcoming: [1, 2],
@@ -129,6 +134,7 @@ describe("editing an election's positions and contestants", () => {
   beforeEach(async () => {
     process.env.ACCESS_TOKEN_SECRET = "access-secret";
     await sequelize.sync({ force: true });
+    deleteResources.mockReset().mockResolvedValue({});
     manager = await User.create({
       username: "manager",
       email: "manager@example.com",
@@ -209,15 +215,17 @@ describe("editing an election's positions and contestants", () => {
   });
 
   it("edits a contestant, and keeps the picture unless there is a new one", async () => {
+    await ada.update({ picture: ADA_PICTURE });
     expect((await editContestant(ada)).status).toBe(200);
     expect(await ada.reload()).toMatchObject({
       firstname: "Adaeze",
       surname: "Eze",
       position: "President",
       manifesto: "Open budgets",
-      picture: "old.png",
+      picture: ADA_PICTURE,
       election_id: own.election_id,
     });
+    expect(deleteResources).not.toHaveBeenCalled();
 
     await editContestant(ada, { manifesto: "" }).attach(
       "picture",
@@ -228,6 +236,24 @@ describe("editing an election's positions and contestants", () => {
       manifesto: "",
       picture: "new.png",
     });
+    expect(deleteResources.mock.calls).toEqual([
+      [["uploads/ada"], { invalidate: true }],
+    ]);
+  });
+
+  it("keeps the old picture when the edit is refused", async () => {
+    await ada.update({ picture: ADA_PICTURE });
+    await voteFor(ada);
+
+    const res = await editContestant(ada, { post: "Treasurer" }).attach(
+      "picture",
+      Buffer.from("face"),
+      "face.png",
+    );
+
+    expect(res.status).toBe(409);
+    expect((await ada.reload()).picture).toBe(ADA_PICTURE);
+    expect(deleteResources).not.toHaveBeenCalled();
   });
 
   it("refuses to leave a contestant without a name or position", async () => {
@@ -249,7 +275,11 @@ describe("editing an election's positions and contestants", () => {
   it("deletes a contestant with their votes, and nobody else", async () => {
     await voteFor(ada);
     await voteFor(stranger);
+    await ada.update({ picture: ADA_PICTURE });
     expect((await deleteContestant(ada)).status).toBe(200);
+    expect(deleteResources.mock.calls).toEqual([
+      [["uploads/ada"], { invalidate: true }],
+    ]);
 
     const left = await Contestants.findAll({ order: ["firstname"] });
     expect(left.map(({ firstname }) => firstname)).toEqual(["Ben", "Chi"]);

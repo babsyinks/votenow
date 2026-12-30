@@ -1,9 +1,11 @@
 import { Op, col, fn, where } from "sequelize";
 
 import type { KeyChannel } from "../config/keyChannels";
+import { deletePictures } from "../helpers/deletePictures";
 import { getElectionStatus } from "../helpers/electionStatus";
 import type { ElectionStatus } from "../helpers/electionStatus";
 import { sequelize } from "../models";
+import type { Contestants } from "../models/contestants";
 import type { Election, SignInMethod } from "../models/election";
 import type { Organization } from "../models/organization";
 import type { Timer } from "../models/timer";
@@ -30,6 +32,7 @@ export interface ManagedElectionList {
 }
 
 interface ElectionManagementServiceDependencies {
+  ContestantsModel: typeof Contestants;
   ElectionModel: typeof Election;
   OrganizationModel: typeof Organization;
   TimerModel: typeof Timer;
@@ -50,6 +53,7 @@ const toManagedElection = (election: Election): ManagedElection => {
 };
 
 export const createElectionManagementService = ({
+  ContestantsModel,
   ElectionModel,
   OrganizationModel,
   TimerModel,
@@ -57,13 +61,25 @@ export const createElectionManagementService = ({
 }: ElectionManagementServiceDependencies) => {
   /**
    * Deletes elections for good. The database removes their contestants, dates and voter lists with
-   * them, but doesn't link votes to elections, so those are deleted here.
+   * them, but doesn't link votes to elections, so those are deleted here. The contestants' pictures
+   * aren't in the database, so they are deleted once the elections are gone.
    */
-  const destroyElections = (condition: { election_id?: string }) =>
-    sequelize.transaction(async (transaction) => {
-      await VotesModel.destroy({ where: condition, transaction });
-      return ElectionModel.destroy({ where: condition, transaction });
-    });
+  const destroyElections = async (condition: { election_id?: string }) => {
+    const { contestants, deletedCount } = await sequelize.transaction(
+      async (transaction) => {
+        const ofElections = { where: condition, transaction };
+        const contestants = await ContestantsModel.findAll({
+          ...ofElections,
+          attributes: ["picture"],
+        });
+        await VotesModel.destroy(ofElections);
+        const deletedCount = await ElectionModel.destroy(ofElections);
+        return { contestants, deletedCount };
+      },
+    );
+    void deletePictures(contestants.map(({ picture }) => picture));
+    return deletedCount;
+  };
 
   return {
     /**

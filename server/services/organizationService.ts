@@ -1,7 +1,9 @@
 import { Op, type Transaction } from "sequelize";
 
+import { deletePictures } from "../helpers/deletePictures";
 import { failIfTaken } from "../helpers/failIfTaken";
 import { sequelize } from "../models";
+import type { Contestants } from "../models/contestants";
 import type { Election } from "../models/election";
 import type { Organization } from "../models/organization";
 import type {
@@ -40,13 +42,14 @@ const failIfNameTaken = failIfTaken(
 /**
  * Organization service factory.
  *
- * Injects dependencies for Organization, UserOrganization, Election, and Votes models.
+ * Injects dependencies for Organization, UserOrganization, Election, Votes, and Contestants models.
  */
 export const createOrganizationService = (
   OrganizationModel: typeof Organization,
   UserOrganizationModel: typeof UserOrganization,
   ElectionModel: typeof Election,
   VotesModel: typeof Votes,
+  ContestantsModel: typeof Contestants,
 ): OrganizationService => {
   return {
     /**
@@ -137,21 +140,29 @@ export const createOrganizationService = (
     /**
      * Deletes an organization with its memberships and elections. The database removes the
      * elections' contestants, dates and voter lists with them, but doesn't link votes to elections,
-     * so those are deleted here. The members keep their accounts.
+     * so those are deleted here. The contestants' pictures aren't in the database, so they are
+     * deleted once the organization is gone. The members keep their accounts.
      */
     async deleteOrganization(organizationId: string): Promise<boolean> {
-      return sequelize.transaction(async (t: Transaction) => {
+      let pictures: string[] = [];
+      const isDeleted = await sequelize.transaction(async (t: Transaction) => {
         const elections = await ElectionModel.findAll({
           where: { organization_id: organizationId },
           attributes: ["election_id"],
           transaction: t,
         });
-        await VotesModel.destroy({
+        const ofElections = {
           where: {
             election_id: elections.map(({ election_id }) => election_id),
           },
           transaction: t,
+        };
+        const contestants = await ContestantsModel.findAll({
+          ...ofElections,
+          attributes: ["picture"],
         });
+        pictures = contestants.map(({ picture }) => picture);
+        await VotesModel.destroy(ofElections);
 
         await ElectionModel.destroy({
           where: { organization_id: organizationId },
@@ -170,6 +181,8 @@ export const createOrganizationService = (
 
         return deletedCount > 0;
       });
+      void deletePictures(pictures);
+      return isDeleted;
     },
   };
 };

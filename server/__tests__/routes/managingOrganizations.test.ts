@@ -3,6 +3,7 @@ import express from "express";
 import request from "supertest";
 
 import { errorHandler } from "../../middleware/errorHandler";
+import { cloudinary } from "../../middleware/uploadMedia";
 import {
   Contestants,
   Election,
@@ -21,9 +22,12 @@ import { generateAccessToken } from "../../utils/tokenGenerators";
 
 jest.mock("../../middleware/uploadMedia", () => ({
   upload: { single: () => jest.fn() },
+  cloudinary: { api: { delete_resources: jest.fn() } },
 }));
 
 const HOUR = 3600000;
+const PICTURES = "https://res.cloudinary.com/demo/image/upload/v1/uploads";
+const deleteResources = cloudinary.api.delete_resources as jest.Mock;
 
 describe("renaming and deleting organizations and elections", () => {
   const app = express();
@@ -67,7 +71,7 @@ describe("renaming and deleting organizations and elections", () => {
       surname: "Eze",
       position: "President",
       manifesto: "",
-      picture: "",
+      picture: `${PICTURES}/${name}.png`,
     });
     await ElectionVoter.create({ election_id, email: manager.email });
     await Votes.create({
@@ -96,6 +100,7 @@ describe("renaming and deleting organizations and elections", () => {
   beforeEach(async () => {
     process.env.ACCESS_TOKEN_SECRET = "access-secret";
     await sequelize.sync({ force: true });
+    deleteResources.mockReset().mockResolvedValue({});
     admin = await createUser("boss", "admin");
     manager = await createUser("manager", "free");
     union = await Organization.create({ name: "Student Union" });
@@ -174,6 +179,12 @@ describe("renaming and deleting organizations and elections", () => {
         kept.election_id,
       ]);
     }
+    expect(deleteResources).toHaveBeenCalledTimes(1);
+    const [publicIds] = deleteResources.mock.calls[0] as [string[]];
+    expect([...publicIds].sort()).toEqual([
+      "uploads/Captain",
+      "uploads/Executive",
+    ]);
     const memberships = await UserOrganization.findAll();
     expect(memberships.map(({ organization_id }) => organization_id)).toEqual([
       club.organization_id,
