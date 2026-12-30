@@ -25,6 +25,10 @@ const live = {
 } as const;
 
 describe("ElectionPreview", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it.each([
     ["live", "View progress"],
     ["upcoming", "Continue setup"],
@@ -64,9 +68,11 @@ describe("ElectionPreview", () => {
   });
 
   it("counts down to an upcoming election and shows the day it opens", () => {
-    const startDate = new Date(new Date().getFullYear() + 1, 0, 12, 9);
+    vi.useFakeTimers({ now: new Date(2027, 0, 5, 9), toFake: ["Date"] });
+    const startDate = new Date(2027, 0, 12, 9);
     renderPreview({ status: "upcoming", startDate: startDate.toISOString() });
     expect(screen.getByText("Opens in")).toBeInTheDocument();
+    expect(screen.getByText("7")).toBeInTheDocument();
     expect(screen.getByText("January")).toBeInTheDocument();
     expect(screen.getByText("12")).toBeInTheDocument();
     expect(screen.getByText(/^\w+day, 9:00 am$/)).toBeInTheDocument();
