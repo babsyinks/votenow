@@ -120,6 +120,16 @@ describe("codeService", () => {
     });
   });
 
+  describe("deleteResetCodes", () => {
+    it("should delete only the password reset codes of the email", async () => {
+      await codeService.deleteResetCodes("reset@example.com");
+
+      expect(Code.destroy).toHaveBeenCalledWith({
+        where: { email: "reset@example.com", type: "password_reset" },
+      });
+    });
+  });
+
   describe("findValidResetCodeRecord", () => {
     it("should find and return valid reset code record", async () => {
       const mockRecord = { id: 99 };

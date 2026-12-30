@@ -32,6 +32,7 @@ jest.mock("../../services", () => ({
     getUserByIdentity: jest.fn(),
     createResetCode: jest.fn(),
     findValidResetCodeRecord: jest.fn(),
+    deleteResetCodes: jest.fn(),
     updatePassword: jest.fn(),
   },
 }));
@@ -295,7 +296,7 @@ describe("authController", () => {
   describe("resetPassword", () => {
     it("should update password if reset code valid", async () => {
       req.body = { resetCode: "code123", password: "newpass" };
-      const resetCodeRecord = { email: "test@example.com", destroy: jest.fn() };
+      const resetCodeRecord = { email: "test@example.com" };
       (authService.findValidResetCodeRecord as jest.Mock).mockResolvedValue(
         resetCodeRecord,
       );
@@ -306,7 +307,9 @@ describe("authController", () => {
         "test@example.com",
         "newpass",
       );
-      expect(resetCodeRecord.destroy).toHaveBeenCalled();
+      expect(authService.deleteResetCodes).toHaveBeenCalledWith(
+        "test@example.com",
+      );
       expect(sendPasswordResetSuccessNotification).toHaveBeenCalledWith({
         toEmail: "test@example.com",
       });
@@ -331,7 +334,7 @@ describe("authController", () => {
 
     it("should call next with error if notification fails", async () => {
       req.body = { resetCode: "good", password: "pass" };
-      const resetCodeRecord = { email: "test@example.com", destroy: jest.fn() };
+      const resetCodeRecord = { email: "test@example.com" };
       (authService.findValidResetCodeRecord as jest.Mock).mockResolvedValue(
         resetCodeRecord,
       );

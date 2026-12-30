@@ -176,7 +176,7 @@ export const resetPassword = async (
     }
 
     await authService.updatePassword(resetCodeRecord.email, password);
-    await resetCodeRecord.destroy();
+    await authService.deleteResetCodes(resetCodeRecord.email);
     await sendPasswordResetSuccessNotification({
       toEmail: resetCodeRecord.email,
     });

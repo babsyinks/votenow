@@ -80,6 +80,15 @@ export const createCodeService = (CodeModel: typeof Code) => {
       });
       return resetCodeRecord;
     },
+
+    /**
+     * Delete every password reset code sent to an email, also those that were never used.
+     *
+     * @param email - The email whose password was reset
+     */
+    async deleteResetCodes(email: string): Promise<void> {
+      await CodeModel.destroy({ where: { email, type: "password_reset" } });
+    },
   };
 };
 

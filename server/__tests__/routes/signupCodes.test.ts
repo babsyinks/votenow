@@ -53,6 +53,7 @@ describe("requesting another sign up code", () => {
 
     expect((await verifyCode(EMAIL, first)).status).toBe(403);
     expect((await verifyCode(EMAIL, second)).status).toBe(200);
+    expect(await Code.count({ where: { email: EMAIL } })).toBe(0);
     expect((await verifyCode(EMAIL, first)).status).toBe(403);
   });
 
