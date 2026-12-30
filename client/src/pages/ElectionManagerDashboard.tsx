@@ -17,14 +17,16 @@ const ElectionManagerDashboard = () => {
   const isAuthenticated = useSelector(userAuth);
   const { response, error, triggerRequest } = useAxios<ManagementAccess>();
 
-  const loadAccess = useCallback(() => {
-    void triggerRequest({
-      params: { method: "GET", url: "/api/v1/dashboard/management-access" },
-    });
-  }, [triggerRequest]);
+  const loadAccess = useCallback(
+    () =>
+      triggerRequest({
+        params: { method: "GET", url: "/api/v1/dashboard/management-access" },
+      }),
+    [triggerRequest],
+  );
 
   useEffect(() => {
-    if (isAuthenticated) loadAccess();
+    if (isAuthenticated) void loadAccess();
   }, [isAuthenticated, loadAccess]);
 
   if (!isAuthenticated) return <RedirectToSignIn />;

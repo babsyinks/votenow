@@ -77,6 +77,7 @@ export const DownloadKeysForm = ({
         type="submit"
         className="self-end"
         disabled={isSaving || recipients.length === 0}
+        aria-busy={isSaving}
       >
         <Download aria-hidden="true" />
         {isSaving ? "Making keys..." : "Download Excel file"}

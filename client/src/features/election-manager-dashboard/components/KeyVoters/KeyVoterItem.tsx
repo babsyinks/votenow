@@ -103,7 +103,7 @@ export const KeyVoterItem = ({
           question={`Remove ${name}?`}
           details="They can't vote any more, and any key they have stops working."
           confirmLabel="Remove"
-          onConfirm={() => void removeVoter()}
+          onConfirm={removeVoter}
         />
       </div>
     </li>

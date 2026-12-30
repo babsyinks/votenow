@@ -76,6 +76,7 @@ export const KeyVoterForm = ({ electionId, onAdded }: KeyVoterFormProps) => {
         <Button
           type="submit"
           disabled={isSaving || !Object.values(voter).some(Boolean)}
+          aria-busy={isSaving}
         >
           <Plus aria-hidden="true" />
           Add

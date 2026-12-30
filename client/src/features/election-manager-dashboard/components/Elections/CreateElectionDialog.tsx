@@ -101,7 +101,12 @@ export const CreateElectionDialog = ({
               <X aria-hidden="true" />
               Cancel
             </Button>
-            <Button type="submit" disabled={isSaving} className="flex-1">
+            <Button
+              type="submit"
+              disabled={isSaving}
+              aria-busy={isSaving}
+              className="flex-1"
+            >
               <Plus aria-hidden="true" />
               {isSaving ? "Creating..." : "Create Election"}
             </Button>

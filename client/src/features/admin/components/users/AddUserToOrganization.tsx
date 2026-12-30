@@ -1,3 +1,4 @@
+import { usePending } from "hooks/usePending";
 import { UserPlus, X } from "lucide-react";
 import { useState } from "react";
 
@@ -26,6 +27,7 @@ export default function AddUserToOrganization({
   const [isOpen, setIsOpen] = useState(false);
   const [picked, setPicked] = useState<PickedOrganization | null>(null);
   const [role, setRole] = useState<OrganizationRole>("user");
+  const { isPending, track } = usePending();
 
   const close = () => {
     setIsOpen(false);
@@ -34,7 +36,7 @@ export default function AddUserToOrganization({
   };
 
   const add = async () => {
-    if (picked && (await onSetRole(picked, role))) close();
+    if (picked && (await track(onSetRole(picked, role)))) close();
   };
 
   if (!isOpen) {
@@ -78,6 +80,7 @@ export default function AddUserToOrganization({
           type="button"
           className={styles.primary}
           disabled={!picked || isSaving}
+          aria-busy={isPending}
           onClick={() => void add()}
         >
           <UserPlus size={18} aria-hidden="true" />

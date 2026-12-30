@@ -5,6 +5,7 @@ import {
 } from "features/auth/userAuthSlice";
 import { setUserInfo, type UserState } from "features/user/userSlice";
 import { useAxios } from "hooks/useAxios";
+import { usePending } from "hooks/usePending";
 import { LogIn } from "lucide-react";
 import { useState, useEffect, ChangeEvent } from "react";
 import { useDispatch } from "react-redux";
@@ -23,6 +24,7 @@ export default function SignInForm() {
   const { triggerRequest, response, error, clearError } = useAxios<{
     user: UserState;
   }>();
+  const { isPending, track } = usePending();
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
@@ -61,13 +63,15 @@ export default function SignInForm() {
       data.username = usernameOrEmail;
     }
     clearError();
-    await triggerRequest({
-      params: {
-        method: "POST",
-        url: "/api/v1/auth/signin",
-        data,
-      },
-    });
+    await track(
+      triggerRequest({
+        params: {
+          method: "POST",
+          url: "/api/v1/auth/signin",
+          data,
+        },
+      }),
+    );
   };
 
   const handleChange =
@@ -92,6 +96,8 @@ export default function SignInForm() {
       <AuthButton
         onClick={signIn}
         disabled={!(usernameOrEmail.length > 0 && password.length > 0)}
+        // The next page may take a moment to open after signing in
+        isLoading={isPending || Boolean(response?.user)}
       >
         <LogIn aria-hidden="true" />
         Sign In

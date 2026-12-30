@@ -19,7 +19,7 @@ const describe = ({ electionCount, smsCredits }: ManagedOrganization) =>
 
 /** Lists organizations to pick from or search, tops up SMS credits, and renames or deletes them. */
 export default function ManagedOrganizations() {
-  const { list, error, name, search, reloadAfter } =
+  const { list, error, name, isSearching, search, reloadAfter } =
     useManagedList<ManagedOrganizationList>(ORGANIZATIONS_URL);
   const { isSaving, renameError, renameOrganization, deleteOrganization } =
     useManagementActions();
@@ -46,6 +46,7 @@ export default function ManagedOrganizations() {
       name={name}
       total={list?.total}
       errorMessage={error?.message}
+      isSearching={isSearching}
       onSearch={search}
     >
       {list?.organizations.map((organization) => {
@@ -63,9 +64,7 @@ export default function ManagedOrganizations() {
             }
             renameError={renameError}
             onDelete={() =>
-              void reloadAfter(
-                deleteOrganization(organizationId, organization.name),
-              )
+              reloadAfter(deleteOrganization(organizationId, organization.name))
             }
           >
             <AddSmsCredits

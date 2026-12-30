@@ -1,12 +1,18 @@
 import Button from "components/ui/Button";
 import { userNotAuthenticated } from "features/auth/userAuthSlice";
+import { usePending } from "hooks/usePending";
 import { LogIn, RotateCw } from "lucide-react";
 import { useDispatch } from "react-redux";
 
 import styles from "./DashboardError.module.css";
 
 /** Shown when the dashboard can't load, which includes an expired session. */
-export default function DashboardError({ onRetry }: { onRetry: () => void }) {
+export default function DashboardError({
+  onRetry,
+}: {
+  onRetry: () => void | Promise<unknown>;
+}) {
+  const { isPending, track } = usePending();
   const dispatch = useDispatch();
 
   return (
@@ -16,7 +22,12 @@ export default function DashboardError({ onRetry }: { onRetry: () => void }) {
         your session has expired.
       </p>
       <div className={styles.actions}>
-        <Button className="primary-btn" onClick={onRetry}>
+        <Button
+          className="primary-btn"
+          onClick={() => void track(onRetry())}
+          disabled={isPending}
+          aria-busy={isPending}
+        >
           <RotateCw aria-hidden="true" />
           Try again
         </Button>

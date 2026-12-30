@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { useAxios } from "hooks/useAxios";
 import { toast } from "sonner";
 import { vi } from "vitest";
@@ -98,6 +104,25 @@ describe("VotersSection", () => {
         data: { electionId: "election-1", email: "ben@example.com" },
       },
     });
+  });
+
+  it("shows that only the button that was used is busy", async () => {
+    let finish!: (response: null) => void;
+    renderSection(["ada@example.com", "ben@example.com"]);
+    triggerRequest.mockReturnValue(
+      new Promise((resolve) => (finish = resolve)),
+    );
+    const isBusy = (name: string) =>
+      screen.getByRole("button", { name }).getAttribute("aria-busy");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Remove ben@example.com" }),
+    );
+
+    expect(isBusy("Remove ben@example.com")).toBe("true");
+    expect(isBusy("Remove ada@example.com")).toBe("false");
+    expect(isBusy("Add")).toBe("false");
+    await act(async () => finish(null));
+    expect(isBusy("Remove ben@example.com")).toBe("false");
   });
 
   it("imports a file and says how many rows were skipped", async () => {

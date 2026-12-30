@@ -94,7 +94,7 @@ export const ContestantForm = ({
       />
       <FormError message={errorMessage} className="lg:col-span-2" />
       <div className="flex flex-wrap gap-3 lg:col-span-2">
-        <Button type="submit" disabled={isSaving}>
+        <Button type="submit" disabled={isSaving} aria-busy={isSaving}>
           <SubmitIcon aria-hidden="true" />
           {isSaving && (contestant ? "Saving..." : "Adding...")}
           {!isSaving && (contestant ? "Save changes" : "Add contestant")}

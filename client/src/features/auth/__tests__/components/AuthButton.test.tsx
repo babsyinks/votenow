@@ -4,11 +4,18 @@ import AuthButton from "features/auth/components/AuthButton";
 import { vi } from "vitest";
 
 vi.mock("components/ui/Button", () => ({
-  default: ({ children, className, onClick, disabled }: ButtonProps) => (
+  default: ({
+    children,
+    className,
+    onClick,
+    disabled,
+    "aria-busy": isBusy,
+  }: ButtonProps) => (
     <button
       className={className}
       onClick={onClick}
       disabled={disabled}
+      aria-busy={isBusy}
       data-testid="button"
     >
       {children}
@@ -60,5 +67,12 @@ describe("AuthButton", () => {
     const button = screen.getByTestId("button");
     fireEvent.click(button);
     expect(defaultProps.onClick).not.toHaveBeenCalled();
+  });
+
+  it("is busy and can't be clicked while loading", () => {
+    render(<AuthButton {...defaultProps} isLoading />);
+    const button = screen.getByTestId("button");
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(button).toBeDisabled();
   });
 });

@@ -97,6 +97,7 @@ export const SendKeysForm = ({
         type="submit"
         className="self-end"
         disabled={isSaving || messageCount === 0 || counts.texts > smsCredits}
+        aria-busy={isSaving}
       >
         <Send aria-hidden="true" />
         {isSaving ? "Sending..." : "Send"}

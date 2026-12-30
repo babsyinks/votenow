@@ -1,16 +1,18 @@
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import { Skeleton } from "features/election-manager-dashboard/components/ui/Skeleton";
+import { usePending } from "hooks/usePending";
 import { RotateCw } from "lucide-react";
 
 interface LoadStatusProps {
   /** What is loading, e.g. "your organizations". */
   label: string;
   hasError: boolean;
-  onRetry: () => void;
+  onRetry: () => void | Promise<unknown>;
 }
 
 /** Stands in for content that is still loading or could not load. */
 export const LoadStatus = ({ label, hasError, onRetry }: LoadStatusProps) => {
+  const { isPending, track } = usePending();
   if (hasError) {
     return (
       <div
@@ -20,7 +22,11 @@ export const LoadStatus = ({ label, hasError, onRetry }: LoadStatusProps) => {
         <p>
           We couldn&apos;t load {label}. Check your connection and try again.
         </p>
-        <Button onClick={onRetry}>
+        <Button
+          onClick={() => void track(onRetry())}
+          disabled={isPending}
+          aria-busy={isPending}
+        >
           <RotateCw aria-hidden="true" />
           Try again
         </Button>

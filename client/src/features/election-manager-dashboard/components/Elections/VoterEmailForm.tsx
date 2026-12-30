@@ -58,7 +58,7 @@ export const VoterEmailForm = ({
           }}
           aria-invalid={Boolean(errorMessage)}
         />
-        <Button type="submit" disabled={isSaving}>
+        <Button type="submit" disabled={isSaving} aria-busy={isSaving}>
           <Plus aria-hidden="true" />
           Add
         </Button>

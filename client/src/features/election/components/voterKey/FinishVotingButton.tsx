@@ -5,6 +5,7 @@ import {
 } from "features/election/electionSlice";
 import { setUserInfo } from "features/user/userSlice";
 import { useAxios } from "hooks/useAxios";
+import { usePending } from "hooks/usePending";
 import { Check } from "lucide-react";
 import { useDispatch } from "react-redux";
 import { toast } from "sonner";
@@ -16,11 +17,14 @@ import { toast } from "sonner";
 export default function FinishVotingButton() {
   const dispatch = useDispatch();
   const { triggerRequest } = useAxios();
+  const { isPending, track } = usePending();
 
   const finish = async () => {
-    const signedOut = await triggerRequest({
-      params: { method: "POST", url: "/api/v1/voter/signout" },
-    });
+    const signedOut = await track(
+      triggerRequest({
+        params: { method: "POST", url: "/api/v1/voter/signout" },
+      }),
+    );
     if (!signedOut) {
       toast.error("You are still signed in", {
         description: "Check your connection, then try again.",
@@ -33,7 +37,12 @@ export default function FinishVotingButton() {
   };
 
   return (
-    <Button onClick={finish} className="bg-slateblue text-white">
+    <Button
+      onClick={finish}
+      className="bg-slateblue text-white"
+      disabled={isPending}
+      aria-busy={isPending}
+    >
       <Check aria-hidden="true" />
       Finish
     </Button>

@@ -15,16 +15,20 @@ export const ElectionResults = ({ election }: { election: Election }) => {
     electionData: PositionResult[];
   }>();
 
-  const loadResults = useCallback(() => {
-    void triggerRequest({
-      params: {
-        method: "GET",
-        url: `/api/v1/election/details?electionId=${encodeURIComponent(election.id)}`,
-      },
-    });
-  }, [election.id, triggerRequest]);
+  const loadResults = useCallback(
+    () =>
+      triggerRequest({
+        params: {
+          method: "GET",
+          url: `/api/v1/election/details?electionId=${encodeURIComponent(election.id)}`,
+        },
+      }),
+    [election.id, triggerRequest],
+  );
 
-  useEffect(loadResults, [loadResults]);
+  useEffect(() => {
+    void loadResults();
+  }, [loadResults]);
 
   if (!response) {
     return (

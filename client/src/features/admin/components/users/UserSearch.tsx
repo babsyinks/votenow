@@ -1,5 +1,6 @@
 import FormError from "components/ui/FormError";
 import { useAxios } from "hooks/useAxios";
+import { usePending } from "hooks/usePending";
 import { Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
@@ -12,16 +13,19 @@ export default function UserSearch() {
   const [email, setEmail] = useState("");
   const [users, setUsers] = useState<ManagedUser[] | null>(null);
   const { error, triggerRequest } = useAxios<ManagedUser[]>();
+  const { isPending, track } = usePending();
 
   const search = async (event: FormEvent) => {
     event.preventDefault();
-    const found = await triggerRequest({
-      params: {
-        method: "GET",
-        url: "/api/v1/admin/users/search",
-        params: { email: email.trim() },
-      },
-    });
+    const found = await track(
+      triggerRequest({
+        params: {
+          method: "GET",
+          url: "/api/v1/admin/users/search",
+          params: { email: email.trim() },
+        },
+      }),
+    );
     setUsers(found);
   };
 
@@ -47,7 +51,12 @@ export default function UserSearch() {
             required
           />
         </label>
-        <button type="submit" className={styles.primary}>
+        <button
+          type="submit"
+          className={styles.primary}
+          disabled={isPending}
+          aria-busy={isPending}
+        >
           <Search size={18} aria-hidden="true" />
           Search
         </button>

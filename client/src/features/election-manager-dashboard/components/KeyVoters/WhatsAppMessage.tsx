@@ -67,6 +67,7 @@ export const WhatsAppMessage = ({
       <Button
         className="self-end"
         disabled={isSaving}
+        aria-busy={isSaving}
         onClick={() => void makeKey()}
       >
         <KeyRound aria-hidden="true" />

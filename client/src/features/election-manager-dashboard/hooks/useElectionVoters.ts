@@ -15,7 +15,7 @@ export const VOTERS_URL = "/api/v1/election/voters";
 /**
  * Loads the emails on an election's voter list, and saves changes to it. They are null until they
  * have loaded. Calls onChange after each save. `addError` says why nobody could be added, and a
- * toast says why someone could not be removed.
+ * toast says why someone could not be removed. `isSaving` is for either, and `isAdding` for adding.
  */
 export const useElectionVoters = (electionId: string, onChange: () => void) => {
   const {
@@ -26,21 +26,25 @@ export const useElectionVoters = (electionId: string, onChange: () => void) => {
   const addition = useChangeRequest<SavedVoters>();
   const removal = useChangeRequest("The voter list was not changed");
 
-  const reload = useCallback(() => {
-    void requestVoters({
-      params: {
-        method: "GET",
-        url: `${VOTERS_URL}?electionId=${encodeURIComponent(electionId)}`,
-      },
-    });
-  }, [electionId, requestVoters]);
+  const reload = useCallback(
+    () =>
+      requestVoters({
+        params: {
+          method: "GET",
+          url: `${VOTERS_URL}?electionId=${encodeURIComponent(electionId)}`,
+        },
+      }),
+    [electionId, requestVoters],
+  );
 
-  useEffect(reload, [reload]);
+  useEffect(() => {
+    void reload();
+  }, [reload]);
 
   const reloadAfter = async <T>(change: Promise<T | null>) => {
     const saved = await change;
     if (saved) {
-      reload();
+      void reload();
       onChange();
     }
     return saved;
@@ -49,6 +53,7 @@ export const useElectionVoters = (electionId: string, onChange: () => void) => {
   return {
     emails: response?.emails ?? null,
     hasError: Boolean(loadError),
+    isAdding: addition.isSaving,
     isSaving: addition.isSaving || removal.isSaving,
     reload,
     addError: addition.errorMessage,

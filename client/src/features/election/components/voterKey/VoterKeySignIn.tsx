@@ -86,6 +86,7 @@ export default function VoterKeySignIn({
           type="submit"
           className="neumorphic-button mb-1r"
           disabled={isSigningIn || !voterId.trim() || !key.trim()}
+          aria-busy={isSigningIn}
         >
           <LogIn aria-hidden="true" />
           {isSigningIn ? "Signing in..." : "Continue"}

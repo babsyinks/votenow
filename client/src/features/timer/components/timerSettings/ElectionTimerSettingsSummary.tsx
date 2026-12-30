@@ -38,6 +38,7 @@ export default function ElectionTimerSettingsSummary({
         type="button"
         className={electionStyles.danger}
         disabled={timer.isSaving}
+        aria-busy={timer.isSaving}
         onClick={() => void timer.cancelTimer()}
       >
         <CalendarX2 size={18} aria-hidden="true" />

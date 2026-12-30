@@ -1,4 +1,5 @@
 import FormError from "components/ui/FormError";
+import { usePending } from "hooks/usePending";
 import { ArrowRight, Building2, Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
@@ -18,11 +19,12 @@ export default function FindOrganization({
   onContinue,
 }: FindOrganizationProps) {
   const [name, setName] = useState("");
+  const { isPending, track } = usePending();
   const { organizations, organization, searchError } = setup;
 
   const search = (event: FormEvent) => {
     event.preventDefault();
-    setup.searchOrganizations(name.trim());
+    void track(setup.searchOrganizations(name.trim()));
   };
 
   return (
@@ -36,7 +38,12 @@ export default function FindOrganization({
           onChange={(event) => setName(event.target.value)}
           required
         />
-        <button type="submit" className={adminStyles.primary}>
+        <button
+          type="submit"
+          className={adminStyles.primary}
+          disabled={isPending}
+          aria-busy={isPending}
+        >
           <Search size={18} aria-hidden="true" />
           Search
         </button>

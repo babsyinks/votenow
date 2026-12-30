@@ -10,16 +10,20 @@ export const KeyHistory = ({ electionId }: { electionId: string }) => {
     history: KeyEvent[];
   }>();
 
-  const load = useCallback(() => {
-    void triggerRequest({
-      params: {
-        method: "GET",
-        url: `${KEY_VOTERS_URL}/history?electionId=${encodeURIComponent(electionId)}`,
-      },
-    });
-  }, [electionId, triggerRequest]);
+  const load = useCallback(
+    () =>
+      triggerRequest({
+        params: {
+          method: "GET",
+          url: `${KEY_VOTERS_URL}/history?electionId=${encodeURIComponent(electionId)}`,
+        },
+      }),
+    [electionId, triggerRequest],
+  );
 
-  useEffect(load, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   if (!response) {
     return (

@@ -1,5 +1,6 @@
 import FormError from "components/ui/FormError";
 import { useAxios } from "hooks/useAxios";
+import { usePending } from "hooks/usePending";
 import { Search } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
 
@@ -27,17 +28,20 @@ export default function OrganizationPicker({
   const groupName = useId();
   const { response, error, triggerRequest } =
     useAxios<{ organization_id: string; name: string }[]>();
+  const { isPending, track } = usePending();
 
   const search = (event: FormEvent) => {
     event.preventDefault();
     onPick(null);
-    void triggerRequest({
-      params: {
-        method: "GET",
-        url: "/api/v1/organization/search",
-        params: { name: name.trim() },
-      },
-    });
+    void track(
+      triggerRequest({
+        params: {
+          method: "GET",
+          url: "/api/v1/organization/search",
+          params: { name: name.trim() },
+        },
+      }),
+    );
   };
 
   return (
@@ -53,7 +57,12 @@ export default function OrganizationPicker({
             required
           />
         </label>
-        <button type="submit" className={styles.secondary}>
+        <button
+          type="submit"
+          className={styles.secondary}
+          disabled={isPending}
+          aria-busy={isPending}
+        >
           <Search size={18} aria-hidden="true" />
           Find organization
         </button>

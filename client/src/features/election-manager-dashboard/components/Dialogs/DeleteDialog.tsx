@@ -11,13 +11,15 @@ import {
 } from "features/election-manager-dashboard/components/ui/AlertDialog";
 import { buttonVariants } from "features/election-manager-dashboard/components/ui/Button";
 import type { DeletionWarning } from "features/election-manager-dashboard/helpers/deletionWarnings";
+import { usePending } from "hooks/usePending";
 import { Check, Trash2, X } from "lucide-react";
 import type { ReactNode } from "react";
 
 interface DeleteDialogProps extends DeletionWarning {
   /** The button that opens the dialog. */
   trigger: ReactNode;
-  onConfirm: () => void;
+  /** The trigger shows that it is busy until this resolves. */
+  onConfirm: () => void | Promise<unknown>;
 }
 
 /** Asks before deleting something for good, or says why it can't be deleted yet. */
@@ -28,11 +30,14 @@ export default function DeleteDialog({
   confirmLabel,
   onConfirm,
 }: DeleteDialogProps) {
+  const { isPending, track } = usePending();
   const CancelIcon = confirmLabel ? X : Check;
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
+      <AlertDialogTrigger asChild aria-busy={isPending}>
+        {trigger}
+      </AlertDialogTrigger>
       <AlertDialogContent className="dash">
         <AlertDialogHeader>
           <AlertDialogTitle>{question}</AlertDialogTitle>
@@ -46,7 +51,7 @@ export default function DeleteDialog({
           {confirmLabel && (
             <AlertDialogAction
               className={buttonVariants({ variant: "destructive" })}
-              onClick={onConfirm}
+              onClick={() => void track(onConfirm())}
             >
               <Trash2 aria-hidden="true" />
               {confirmLabel}

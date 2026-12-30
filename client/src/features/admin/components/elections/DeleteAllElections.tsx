@@ -6,7 +6,7 @@ import userStyles from "../users/AdminUsers.module.css";
 
 interface DeleteAllElectionsProps {
   isDeleting: boolean;
-  onDeleteAll: () => void;
+  onDeleteAll: () => void | Promise<unknown>;
 }
 
 export default function DeleteAllElections({

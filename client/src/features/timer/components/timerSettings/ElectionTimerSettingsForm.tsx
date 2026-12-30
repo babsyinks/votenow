@@ -42,6 +42,7 @@ export default function ElectionTimerSettingsForm({
           type="submit"
           className={styles.primary}
           disabled={!dates || Boolean(problem)}
+          aria-busy={timer.isSaving}
         >
           <CalendarClock size={18} aria-hidden="true" />
           {timer.isSaving ? "Setting schedule…" : "Set schedule"}

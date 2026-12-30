@@ -2,6 +2,7 @@ import Block from "components/ui/Block";
 import Paragraph from "components/ui/Paragraph";
 import ToastMessage from "components/ui/ToastMessage";
 import { useAxios } from "hooks/useAxios";
+import { usePending } from "hooks/usePending";
 import { useToastMessage } from "hooks/useToastMessage";
 import type { LucideIcon } from "lucide-react";
 import { useState, useEffect, ReactNode } from "react";
@@ -35,6 +36,7 @@ export default function ForgotPasswordCommonForm({
   const { response, triggerRequest, error, clearError } = useAxios<{
     message: string;
   }>();
+  const { isPending, track } = usePending();
   const { toast, triggerSuccessToast, toastDetailsSet } = useToastMessage();
 
   useEffect(() => {
@@ -51,13 +53,15 @@ export default function ForgotPasswordCommonForm({
 
   const forgotPasswordHandler = async () => {
     clearError();
-    await triggerRequest({
-      params: {
-        method: "POST",
-        url: `/api/v1/auth${path}`,
-        data,
-      },
-    });
+    await track(
+      triggerRequest({
+        params: {
+          method: "POST",
+          url: `/api/v1/auth${path}`,
+          data,
+        },
+      }),
+    );
   };
 
   return (
@@ -67,7 +71,11 @@ export default function ForgotPasswordCommonForm({
         {typeof children === "function" ? children(Boolean(error)) : children}
       </Block>
       <AuthFormError message={error?.message} />
-      <AuthButton onClick={forgotPasswordHandler} disabled={buttonDisabled}>
+      <AuthButton
+        onClick={forgotPasswordHandler}
+        disabled={buttonDisabled}
+        isLoading={isPending}
+      >
         <ButtonIcon aria-hidden="true" />
         {buttonLabel}
       </AuthButton>

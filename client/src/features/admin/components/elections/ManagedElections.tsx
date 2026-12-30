@@ -13,7 +13,7 @@ import adminStyles from "../users/AdminUsers.module.css";
 
 /** Lists elections to pick from or search, changes them, and deletes one or all of them. */
 export default function ManagedElections() {
-  const { list, error, name, isSaving, search, ...actions } =
+  const { list, error, name, isSaving, isSearching, search, ...actions } =
     useManagedElections();
 
   return (
@@ -24,6 +24,7 @@ export default function ManagedElections() {
         name={name}
         total={list?.total}
         errorMessage={error?.message}
+        isSearching={isSearching}
         onSearch={search}
       >
         {list?.elections.map((election) => (
@@ -42,7 +43,7 @@ export default function ManagedElections() {
             isSaving={isSaving}
             onRename={(newName) => actions.renameElection(election, newName)}
             renameError={actions.renameError}
-            onDelete={() => void actions.deleteElection(election)}
+            onDelete={() => actions.deleteElection(election)}
           >
             <ElectionSettingsDialog
               trigger={
@@ -77,7 +78,7 @@ export default function ManagedElections() {
       </ManagedList>
       <DeleteAllElections
         isDeleting={isSaving}
-        onDeleteAll={() => void actions.deleteAllElections()}
+        onDeleteAll={actions.deleteAllElections}
       />
     </>
   );

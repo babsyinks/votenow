@@ -1,4 +1,5 @@
 import FormError from "components/ui/FormError";
+import { usePending } from "hooks/usePending";
 import { Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
@@ -17,13 +18,14 @@ export default function CreateElection({
 }: CreateElectionProps) {
   const [name, setName] = useState("");
   const [hasFailed, setHasFailed] = useState(false);
+  const { isPending, track } = usePending();
   const errorMessage = hasFailed ? setup.electionError?.message : undefined;
 
   const create = async (event: FormEvent) => {
     event.preventDefault();
     if (!name.trim()) return;
     setHasFailed(false);
-    const isCreated = await setup.createElection(name.trim());
+    const isCreated = await track(setup.createElection(name.trim()));
     setHasFailed(!isCreated);
     if (isCreated) onCreated();
   };
@@ -41,7 +43,12 @@ export default function CreateElection({
         aria-invalid={Boolean(errorMessage)}
         required
       />
-      <button type="submit" className={styles.secondary}>
+      <button
+        type="submit"
+        className={styles.secondary}
+        disabled={isPending}
+        aria-busy={isPending}
+      >
         <Plus size={18} aria-hidden="true" />
         Create election
       </button>

@@ -22,7 +22,7 @@ interface ManagedRowProps {
   onRename: (name: string) => Promise<boolean>;
   /** Why the last name was not saved, for this row or another. */
   renameError?: string;
-  onDelete: () => void;
+  onDelete: () => void | Promise<unknown>;
   /** Any other buttons, shown between these two. */
   children?: ReactNode;
 }

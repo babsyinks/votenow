@@ -32,9 +32,9 @@ export const useElectionSetup = () => {
     setElectionId(undefined);
   };
 
-  const searchOrganizations = (name: string) => {
+  const searchOrganizations = async (name: string) => {
     pickOrganization(null);
-    void organizationSearch.triggerRequest({
+    await organizationSearch.triggerRequest({
       params: {
         method: "GET",
         url: "/api/v1/organization/search",

@@ -4,6 +4,7 @@ import FormError from "components/ui/FormError";
 import Paragraph from "components/ui/Paragraph";
 import ToastMessage from "components/ui/ToastMessage";
 import { useAxios } from "hooks/useAxios";
+import { usePending } from "hooks/usePending";
 import { useToastMessage } from "hooks/useToastMessage";
 import { useState } from "react";
 import Countdown, { type CountdownRenderProps } from "react-countdown";
@@ -26,7 +27,7 @@ export default function SignUpResendCode({
   onResent,
 }: SignUpResendCodeProps) {
   const [resendAt, setResendAt] = useState(() => Date.now() + RESEND_DELAY);
-  const [isSending, setIsSending] = useState(false);
+  const { isPending, track } = usePending();
   const { triggerRequest, error, clearError } = useAxios<{
     success: boolean;
   }>();
@@ -34,15 +35,15 @@ export default function SignUpResendCode({
 
   const resend = async () => {
     clearError();
-    setIsSending(true);
-    const sent = await triggerRequest({
-      params: {
-        method: "POST",
-        url: "/api/v1/auth/request-signup-code",
-        data: { email },
-      },
-    });
-    setIsSending(false);
+    const sent = await track(
+      triggerRequest({
+        params: {
+          method: "POST",
+          url: "/api/v1/auth/request-signup-code",
+          data: { email },
+        },
+      }),
+    );
     if (!sent?.success) return;
     setResendAt(Date.now() + RESEND_DELAY);
     triggerSuccessToast(`A new code has been sent to ${email}`);
@@ -54,7 +55,8 @@ export default function SignUpResendCode({
       <Button
         className="link-btn text-blueviolet-mute td-none-with-hover fw-500 bg-transparent"
         onClick={resend}
-        disabled={isSending}
+        disabled={isPending}
+        aria-busy={isPending}
       >
         Resend code
       </Button>

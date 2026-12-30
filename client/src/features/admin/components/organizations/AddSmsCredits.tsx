@@ -98,6 +98,7 @@ export default function AddSmsCredits({
             type="submit"
             className="self-end"
             disabled={isSaving || !Number(amount)}
+            aria-busy={isSaving}
           >
             <Plus aria-hidden="true" />
             {isSaving ? "Saving..." : "Add credits"}

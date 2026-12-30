@@ -5,6 +5,7 @@ import {
 import { resetUserJustVerified } from "features/auth/verificationSlice";
 import { setUserInfo, type UserState } from "features/user/userSlice";
 import { useAxios } from "hooks/useAxios";
+import { usePending } from "hooks/usePending";
 import { UserPlus } from "lucide-react";
 import { useState, useEffect, ChangeEvent } from "react";
 import { useDispatch } from "react-redux";
@@ -35,6 +36,7 @@ export default function SignUpRegistrationForm({
   const { triggerRequest, response, error, clearError } = useAxios<{
     user: UserState;
   }>();
+  const { isPending, track } = usePending();
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -53,13 +55,15 @@ export default function SignUpRegistrationForm({
 
   const register = async (): Promise<void> => {
     clearError();
-    await triggerRequest({
-      params: {
-        method: "POST",
-        url: "/api/v1/auth/register",
-        data: { username, password, email, firstname, lastname },
-      },
-    });
+    await track(
+      triggerRequest({
+        params: {
+          method: "POST",
+          url: "/api/v1/auth/register",
+          data: { username, password, email, firstname, lastname },
+        },
+      }),
+    );
   };
 
   const handleChange =
@@ -91,7 +95,12 @@ export default function SignUpRegistrationForm({
         onChange={handleChange(setPassword)}
       />
       <AuthFormError message={error?.message} />
-      <AuthButton onClick={register} disabled={!passwordValid}>
+      <AuthButton
+        onClick={register}
+        disabled={!passwordValid}
+        // The next page may take a moment to open after the account is created
+        isLoading={isPending || Boolean(response?.user)}
+      >
         <UserPlus aria-hidden="true" />
         Register
       </AuthButton>

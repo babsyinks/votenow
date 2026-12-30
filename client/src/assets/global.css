@@ -1158,6 +1158,36 @@ button:disabled {
   }
 }
 
+@keyframes button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ========== BUSY BUTTONS ========== */
+
+/* While what a button started is still going, a spinner takes the place of its icon. */
+button[aria-busy="true"],
+button[aria-busy="true"]:hover {
+  cursor: progress;
+}
+
+button[aria-busy="true"] > svg {
+  display: none;
+}
+
+button[aria-busy="true"]::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: button-spin 0.8s linear infinite;
+}
+
 /* ========== ANIMATION CLASSES ========== */
 
 .fadeIn {

@@ -30,7 +30,7 @@ export const KeyVoters = ({ election, onVotersChanged }: KeyVotersProps) => {
   }
 
   const handleVotersChanged = () => {
-    reload();
+    void reload();
     onVotersChanged();
   };
   const formProps = { electionId: election.id, onAdded: handleVotersChanged };

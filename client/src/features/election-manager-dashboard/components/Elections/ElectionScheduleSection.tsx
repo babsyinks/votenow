@@ -98,7 +98,12 @@ export const ElectionScheduleSection = ({
             </div>
           </div>
           <FormError message={errorMessage} />
-          <Button type="submit" disabled={isSaving} className="self-start">
+          <Button
+            type="submit"
+            disabled={isSaving}
+            aria-busy={isSaving}
+            className="self-start"
+          >
             <Save aria-hidden="true" />
             {isSaving ? "Saving..." : "Save schedule"}
           </Button>

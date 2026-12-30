@@ -12,16 +12,20 @@ const REFRESH_DELAY = 5000;
 export const useKeyVoters = (electionId: string) => {
   const { response, error, triggerRequest } = useAxios<KeyVoterList>();
 
-  const reload = useCallback(() => {
-    void triggerRequest({
-      params: {
-        method: "GET",
-        url: `${KEY_VOTERS_URL}?electionId=${encodeURIComponent(electionId)}`,
-      },
-    });
-  }, [electionId, triggerRequest]);
+  const reload = useCallback(
+    () =>
+      triggerRequest({
+        params: {
+          method: "GET",
+          url: `${KEY_VOTERS_URL}?electionId=${encodeURIComponent(electionId)}`,
+        },
+      }),
+    [electionId, triggerRequest],
+  );
 
-  useEffect(reload, [reload]);
+  useEffect(() => {
+    void reload();
+  }, [reload]);
 
   useEffect(() => {
     if (!response?.voters.some(({ status }) => status === "queued")) return;

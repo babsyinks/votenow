@@ -13,6 +13,7 @@ interface ManagedListProps {
   /** How many match, including any beyond those listed. Missing until the list has loaded. */
   total?: number;
   errorMessage?: string;
+  isSearching: boolean;
   onSearch: (name: string) => void;
   /** A row for each item on the list. */
   children?: ReactNode[];
@@ -25,6 +26,7 @@ export default function ManagedList({
   name,
   total,
   errorMessage,
+  isSearching,
   onSearch,
   children = [],
 }: ManagedListProps) {
@@ -48,7 +50,12 @@ export default function ManagedList({
             className={styles.input}
           />
         </label>
-        <button type="submit" className={styles.primary}>
+        <button
+          type="submit"
+          className={styles.primary}
+          disabled={isSearching}
+          aria-busy={isSearching}
+        >
           <Search size={18} aria-hidden="true" />
           Search
         </button>

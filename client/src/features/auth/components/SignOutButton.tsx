@@ -2,6 +2,7 @@ import { persistor } from "app/rootReducer";
 import Button from "components/ui/Button";
 import { useAxios } from "hooks/useAxios";
 import { LogOut } from "lucide-react";
+import { useState } from "react";
 
 import styles from "./SignOutButton.module.css";
 
@@ -14,8 +15,11 @@ export default function SignOutButton({
   variant = "default",
 }: SignOutButtonProps) {
   const { triggerRequest } = useAxios();
+  // It stays so until the home page replaces this one
+  const [isSigningOut, setIsSigningOut] = useState(false);
 
   const signOut = async (): Promise<void> => {
+    setIsSigningOut(true);
     await triggerRequest({
       params: {
         method: "POST",
@@ -38,7 +42,12 @@ export default function SignOutButton({
   };
 
   return (
-    <Button onClick={signOut} className={classNames[variant]}>
+    <Button
+      onClick={signOut}
+      className={classNames[variant]}
+      disabled={isSigningOut}
+      aria-busy={isSigningOut}
+    >
       <LogOut aria-hidden="true" />
       Sign Out
     </Button>

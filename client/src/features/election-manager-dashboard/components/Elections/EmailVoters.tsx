@@ -28,6 +28,7 @@ export const EmailVoters = ({
   const {
     emails,
     hasError,
+    isAdding,
     isSaving,
     reload,
     addError,
@@ -46,7 +47,7 @@ export const EmailVoters = ({
         <TabsContent value="email" className="mt-4">
           <VoterEmailForm
             electionId={electionId}
-            isSaving={isSaving}
+            isSaving={isAdding}
             errorMessage={addError}
             onEmailChange={clearAddError}
             onSave={add}
@@ -59,7 +60,7 @@ export const EmailVoters = ({
               'Voters are read from the column titled "Email". The responses to a Google Form ' +
               "work too: download them as a CSV file."
             }
-            isSaving={isSaving}
+            isSaving={isAdding}
             errorMessage={addError}
             onFileChange={clearAddError}
             onSave={add}

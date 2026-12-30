@@ -87,6 +87,7 @@ export default function AdminFormDetails({ form }: AdminFormDetailsProps) {
           type="submit"
           className={styles.primary}
           disabled={!form.isComplete}
+          aria-busy={isSaving}
         >
           <SubmitIcon size={18} aria-hidden="true" />
           {isSaving && (original ? "Saving changes…" : "Adding contestant…")}

@@ -86,7 +86,12 @@ export default function EditProfileDialog({
           ))}
           <ProfilePictureField user={user} />
           <FormError message={errorMessage} />
-          <Button type="submit" className={styles.save} disabled={isSaving}>
+          <Button
+            type="submit"
+            className={styles.save}
+            disabled={isSaving}
+            aria-busy={isSaving}
+          >
             <Save aria-hidden="true" />
             {isSaving ? "Saving..." : "Save changes"}
           </Button>

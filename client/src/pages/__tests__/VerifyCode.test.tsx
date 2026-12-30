@@ -95,6 +95,27 @@ describe("VerifyCode component", () => {
     });
   });
 
+  it("shows that the Verify button is busy until the code was checked", async () => {
+    let finish!: (response: { success: boolean } | null) => void;
+    mockTriggerRequest.mockReturnValueOnce(
+      new Promise((resolve) => (finish = resolve)),
+    );
+    render(<VerifyCode />);
+    fireEvent.change(screen.getByPlaceholderText("Code"), {
+      target: { value: "654321" },
+    });
+    const button = screen.getByRole("button", { name: /verify/i });
+    expect(button).toHaveAttribute("aria-busy", "false");
+
+    fireEvent.click(button);
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(button).toBeDisabled();
+
+    await act(async () => finish(null));
+    expect(button).toHaveAttribute("aria-busy", "false");
+    expect(button).toBeEnabled();
+  });
+
   it("redirects to /signup-start if email is missing", () => {
     mockUseSearchParams.mockReturnValue([new URLSearchParams(), vi.fn()]);
     render(<VerifyCode />);
@@ -149,6 +170,11 @@ describe("VerifyCode component", () => {
 
     render(<VerifyCode />);
     expect(mockDispatch).toHaveBeenCalledWith(setUserJustVerified(true));
+    // The next page may still have to load
+    expect(screen.getByRole("button", { name: /verify/i })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
     expect(mockNavigate).toHaveBeenCalledWith(
       "/register?email=test%40example.com",
       {

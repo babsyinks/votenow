@@ -91,6 +91,7 @@ export const RenameDialog = ({
             type="submit"
             className="self-end"
             disabled={isSaving || !newName || newName === name}
+            aria-busy={isSaving}
           >
             <Save aria-hidden="true" />
             {isSaving ? "Saving..." : "Save name"}

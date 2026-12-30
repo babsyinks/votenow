@@ -1,4 +1,5 @@
 import FormError from "components/ui/FormError";
+import { usePending } from "hooks/usePending";
 import { Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
@@ -21,15 +22,18 @@ export default function CreateOrganization({
   const [managerEmail, setManagerEmail] = useState("");
   const [description, setDescription] = useState("");
   const [hasFailed, setHasFailed] = useState(false);
+  const { isPending, track } = usePending();
 
   const create = async (event: FormEvent) => {
     event.preventDefault();
     setHasFailed(false);
-    const isCreated = await setup.createOrganization({
-      name: name.trim(),
-      description: description.trim(),
-      managerEmail: managerEmail.trim(),
-    });
+    const isCreated = await track(
+      setup.createOrganization({
+        name: name.trim(),
+        description: description.trim(),
+        managerEmail: managerEmail.trim(),
+      }),
+    );
     setHasFailed(!isCreated);
     if (isCreated) onCreated();
   };
@@ -62,7 +66,12 @@ export default function CreateOrganization({
         onChange={(event) => setDescription(event.target.value)}
       />
       {hasFailed && <FormError message={setup.organizationError?.message} />}
-      <button type="submit" className={adminStyles.secondary}>
+      <button
+        type="submit"
+        className={adminStyles.secondary}
+        disabled={isPending}
+        aria-busy={isPending}
+      >
         <Plus size={18} aria-hidden="true" />
         Create organization
       </button>

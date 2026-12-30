@@ -83,6 +83,7 @@ const ContestantButtonVote = ({
       onClick={voteForContestant}
       className="contestant-btn swp-col-lime"
       disabled={disableVote || !electionId}
+      aria-busy={disableVote}
     >
       <Vote aria-hidden="true" />
       Vote

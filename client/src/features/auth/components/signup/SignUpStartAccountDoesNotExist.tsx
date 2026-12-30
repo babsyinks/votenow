@@ -1,5 +1,6 @@
 import Block from "components/ui/Block";
 import { useAxios } from "hooks/useAxios";
+import { usePending } from "hooks/usePending";
 import { ArrowRight } from "lucide-react";
 import { useState, useEffect, ChangeEvent } from "react";
 import { useNavigate } from "react-router-dom";
@@ -19,6 +20,7 @@ export default function SignUpStartAccountDoesNotExist(): JSX.Element {
   const { response, triggerRequest, error, clearError } = useAxios<{
     success: boolean;
   }>();
+  const { isPending, track } = usePending();
 
   useEffect(() => {
     if (response?.success) {
@@ -28,13 +30,15 @@ export default function SignUpStartAccountDoesNotExist(): JSX.Element {
 
   const requestSignUpCode = async (): Promise<void> => {
     clearError();
-    await triggerRequest({
-      params: {
-        method: "POST",
-        url: "/api/v1/auth/request-signup-code",
-        data: { email },
-      },
-    });
+    await track(
+      triggerRequest({
+        params: {
+          method: "POST",
+          url: "/api/v1/auth/request-signup-code",
+          data: { email },
+        },
+      }),
+    );
   };
 
   const handleEmailChange = (e: ChangeEvent<HTMLInputElement>): void => {
@@ -50,7 +54,11 @@ export default function SignUpStartAccountDoesNotExist(): JSX.Element {
         isInvalid={Boolean(error)}
       />
       <AuthFormError message={error?.message} />
-      <AuthButton onClick={requestSignUpCode}>
+      <AuthButton
+        onClick={requestSignUpCode}
+        // The next page may take a moment to open after the code is sent
+        isLoading={isPending || Boolean(response?.success)}
+      >
         Next
         <ArrowRight aria-hidden="true" />
       </AuthButton>

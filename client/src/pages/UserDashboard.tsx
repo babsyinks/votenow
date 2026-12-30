@@ -16,14 +16,16 @@ export default function UserDashboard() {
   const { response, error, triggerRequest } = useAxios<DashboardResponse>();
   const canLoad = isAuthenticated && !isAdmin;
 
-  const loadDashboard = useCallback(() => {
-    void triggerRequest({
-      params: { method: "GET", url: "/api/v1/dashboard" },
-    });
-  }, [triggerRequest]);
+  const loadDashboard = useCallback(
+    () =>
+      triggerRequest({
+        params: { method: "GET", url: "/api/v1/dashboard" },
+      }),
+    [triggerRequest],
+  );
 
   useEffect(() => {
-    if (canLoad) loadDashboard();
+    if (canLoad) void loadDashboard();
   }, [canLoad, loadDashboard]);
 
   if (!isAuthenticated) return <RedirectToSignIn />;

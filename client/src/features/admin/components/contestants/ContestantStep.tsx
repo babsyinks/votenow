@@ -47,7 +47,7 @@ export default function ContestantStep({
             isConcluded={election.status === "active_election_ended"}
             isSaving={isSaving || form.isSaving}
             onEdit={form.edit}
-            onDelete={(contestant) => void handleDelete(contestant)}
+            onDelete={handleDelete}
           />
         </>
       )}

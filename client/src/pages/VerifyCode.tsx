@@ -7,6 +7,7 @@ import AuthHeading from "features/auth/components/AuthHeading";
 import SignUpResendCode from "features/auth/components/signup/SignUpResendCode";
 import { setUserJustVerified } from "features/auth/verificationSlice";
 import { useAxios } from "hooks/useAxios";
+import { usePending } from "hooks/usePending";
 import { ShieldCheck } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
@@ -21,6 +22,7 @@ export default function VerifyCode() {
   const { response, triggerRequest, error, clearError } = useAxios<{
     success: boolean;
   }>();
+  const { isPending, track } = usePending();
 
   useEffect(() => {
     if (!email) {
@@ -39,13 +41,15 @@ export default function VerifyCode() {
 
   async function verify() {
     clearError();
-    await triggerRequest({
-      params: {
-        method: "POST",
-        url: "/api/v1/auth/verify-signup-code",
-        data: { email, code },
-      },
-    });
+    await track(
+      triggerRequest({
+        params: {
+          method: "POST",
+          url: "/api/v1/auth/verify-signup-code",
+          data: { email, code },
+        },
+      }),
+    );
   }
 
   function changeCode(newCode: string) {
@@ -70,7 +74,12 @@ export default function VerifyCode() {
         isInvalid={Boolean(error)}
       />
       <AuthFormError message={error ? "Invalid sign up code!" : undefined} />
-      <AuthButton onClick={verify} disabled={code.length !== 6}>
+      <AuthButton
+        onClick={verify}
+        disabled={code.length !== 6}
+        // The next page may take a moment to open after the code is accepted
+        isLoading={isPending || Boolean(response?.success)}
+      >
         <ShieldCheck aria-hidden="true" />
         Verify
       </AuthButton>

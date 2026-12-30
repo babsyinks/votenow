@@ -15,7 +15,7 @@ interface RenameAndDeleteProps {
   onRename: (name: string) => Promise<boolean>;
   /** Why the last name was not saved. */
   renameError?: string;
-  onDelete: () => void;
+  onDelete: () => void | Promise<unknown>;
   /** Any other buttons, shown between these two. */
   children?: ReactNode;
 }

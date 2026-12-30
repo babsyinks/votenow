@@ -66,7 +66,7 @@ export const VoterFileForm = <TSaved extends { addedCount: number }>({
           aria-invalid={Boolean(errorMessage)}
           aria-describedby="voterFileHint"
         />
-        <Button type="submit" disabled={isSaving}>
+        <Button type="submit" disabled={isSaving} aria-busy={isSaving}>
           <Upload aria-hidden="true" />
           {isSaving ? "Importing..." : "Import"}
         </Button>

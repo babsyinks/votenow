@@ -13,7 +13,7 @@ interface ContestantListProps {
   isConcluded: boolean;
   isSaving: boolean;
   onEdit: (contestant: StandingContestant) => void;
-  onDelete: (contestant: StandingContestant) => void;
+  onDelete: (contestant: StandingContestant) => void | Promise<unknown>;
 }
 
 /** Lists the chosen election's contestants, with buttons to edit and delete them. */
