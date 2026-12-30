@@ -28,4 +28,15 @@ describe("sendSignupCode", () => {
       sendSignupCode({ toEmail: "fail@example.com", otpCode: "111111" }),
     ).rejects.toThrow("Email send failed");
   });
+
+  it("should throw if the email could not be sent", async () => {
+    jest.mocked(sendEmail).mockResolvedValueOnce(null);
+
+    await expect(
+      sendSignupCode({ toEmail: "fail@example.com", otpCode: "111111" }),
+    ).rejects.toMatchObject({
+      statusCode: 502,
+      message: "The code could not be sent. Try again",
+    });
+  });
 });
