@@ -4,6 +4,7 @@ import AuthFieldCode from "features/auth/components/AuthFieldCode";
 import AuthFormError from "features/auth/components/AuthFormError";
 import AuthFrame from "features/auth/components/AuthFrame";
 import AuthHeading from "features/auth/components/AuthHeading";
+import SignUpResendCode from "features/auth/components/signup/SignUpResendCode";
 import { setUserJustVerified } from "features/auth/verificationSlice";
 import { useAxios } from "hooks/useAxios";
 import { ShieldCheck } from "lucide-react";
@@ -47,6 +48,11 @@ export default function VerifyCode() {
     });
   }
 
+  function changeCode(newCode: string) {
+    clearError();
+    setCode(newCode);
+  }
+
   return (
     <AuthFrame>
       <AuthHeading>Enter the 6-digit code sent to</AuthHeading>
@@ -60,10 +66,7 @@ export default function VerifyCode() {
       )}
       <AuthFieldCode
         value={code}
-        onChange={(e) => {
-          clearError();
-          setCode(e.target.value);
-        }}
+        onChange={(e) => changeCode(e.target.value)}
         isInvalid={Boolean(error)}
       />
       <AuthFormError message={error ? "Invalid sign up code!" : undefined} />
@@ -71,6 +74,9 @@ export default function VerifyCode() {
         <ShieldCheck aria-hidden="true" />
         Verify
       </AuthButton>
+      {email && (
+        <SignUpResendCode email={email} onResent={() => changeCode("")} />
+      )}
     </AuthFrame>
   );
 }

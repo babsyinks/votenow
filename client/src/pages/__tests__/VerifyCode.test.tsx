@@ -1,4 +1,10 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import {
+  act,
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react";
 import { setUserJustVerified } from "features/auth/verificationSlice";
 import { useAxios } from "hooks/useAxios";
 import VerifyCode from "pages/VerifyCode";
@@ -105,14 +111,32 @@ describe("VerifyCode component", () => {
 
     render(<VerifyCode />);
     const input = screen.getByPlaceholderText("Code");
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "Invalid sign up code!",
-    );
+    expect(screen.getByText("Invalid sign up code!")).toBeInTheDocument();
     expect(input).toBeInvalid();
 
     expect(mockClearError).not.toHaveBeenCalled();
     fireEvent.change(input, { target: { value: "1" } });
     expect(mockClearError).toHaveBeenCalled();
+  });
+
+  it("empties the code field when another code is sent", async () => {
+    vi.useFakeTimers();
+    mockTriggerRequest.mockResolvedValueOnce({ success: true });
+
+    render(<VerifyCode />);
+    const input = screen.getByPlaceholderText("Code");
+    fireEvent.change(input, { target: { value: "123456" } });
+
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Resend code" }));
+    });
+    vi.useRealTimers();
+
+    expect(input).toHaveValue(null);
+    expect(screen.getByRole("button", { name: /verify/i })).toBeDisabled();
   });
 
   it("dispatches setUserJustVerified and navigates to /register on success", () => {
