@@ -301,9 +301,12 @@ describe("ElectionDetail", () => {
     expect(setting).not.toBeChecked();
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
     click("About live vote results");
-    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+    const explanation = await screen.findByRole("tooltip");
+    expect(explanation).toHaveTextContent(
       /On: voters see the total votes cast .*Off: total votes cast, votes and vote percent all stay hidden/,
     );
+    // The dialog scrolls, so it would cut off an explanation inside it.
+    expect(screen.getByRole("dialog")).not.toContainElement(explanation);
 
     fireEvent.click(setting);
     await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));

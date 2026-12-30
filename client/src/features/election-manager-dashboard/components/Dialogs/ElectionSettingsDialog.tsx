@@ -66,12 +66,12 @@ export const ElectionSettingsDialog = ({
             <p>
               <strong>On:</strong> voters see the total votes cast for each
               position. Once they vote for a position, they also see each
-              contestant&apos;s votes and vote percent.
+              contestant&apos;s votes and vote percent for that position.
             </p>
             <p>
               <strong>Off:</strong> total votes cast, votes and vote percent all
               stay hidden until voting closes. The results page then shows the
-              final results.
+              final results for each position.
             </p>
           </InfoTooltip>
         </div>
