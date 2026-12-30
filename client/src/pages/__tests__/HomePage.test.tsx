@@ -3,20 +3,12 @@ import type { MainProps } from "components/ui/Main";
 import type { MiniFeatureSectionProps } from "features/home/components/MiniFeatureSection";
 import featureCardConfig from "features/home/data/featureCardConfig";
 import type { UserAuthStatus } from "features/home/types/userAuthStatus";
-import { fetchThenSetCurrentTimerStatus } from "features/timer/timerSlice";
 import HomePage from "pages/HomePage";
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import { vi, type Mock } from "vitest";
-
-vi.mock("features/timer/timerSlice", () => ({
-  fetchThenSetCurrentTimerStatus: vi.fn(() => ({
-    type: "mock/fetchThenSetCurrentTimerStatus",
-  })),
-}));
 
 vi.mock("react-redux", () => ({
   useSelector: vi.fn(),
-  useDispatch: vi.fn(),
 }));
 
 vi.mock("components/ui/Main", () => ({
@@ -38,11 +30,6 @@ vi.mock("layout/MainHeader", () => ({
 vi.mock("layout/MainFooter", () => ({
   __esModule: true,
   default: () => <div data-testid="MainFooter" />,
-}));
-
-vi.mock("features/home/components/ElectionStatusIndicator", () => ({
-  __esModule: true,
-  default: () => <div data-testid="ElectionStatusIndicator" />,
 }));
 
 vi.mock("features/home/components/HeroSection", () => ({
@@ -74,16 +61,8 @@ vi.mock("features/home/components/HelpSection", () => ({
   default: () => <div data-testid="HelpSection" />,
 }));
 
-const mockedFetchThenSetCurrentTimerStatus = vi.mocked(
-  fetchThenSetCurrentTimerStatus,
-);
-
 describe("HomePage component", () => {
-  const mockDispatch = vi.fn();
-
   beforeEach(() => {
-    vi.useFakeTimers();
-    (useDispatch as Mock).mockReturnValue(mockDispatch);
     (useSelector as Mock).mockImplementation((selector) =>
       selector.name === "userAuth" ? true : null,
     );
@@ -101,7 +80,6 @@ describe("HomePage component", () => {
       "data-authenticated",
       "true",
     );
-    expect(screen.getByTestId("ElectionStatusIndicator")).toBeInTheDocument();
     expect(screen.getByTestId("HeroSection")).toHaveTextContent("true");
 
     expect(
@@ -119,15 +97,5 @@ describe("HomePage component", () => {
     expect(screen.getByTestId("IndustriesServed")).toBeInTheDocument();
     expect(screen.getByTestId("HelpSection")).toBeInTheDocument();
     expect(screen.getByTestId("MainFooter")).toBeInTheDocument();
-  });
-
-  it("dispatches fetchThenSetCurrentTimerStatus on mount", () => {
-    const mockAction = {
-      type: "mock/fetchThenSetCurrentTimerStatus",
-    } as unknown as ReturnType<typeof fetchThenSetCurrentTimerStatus>;
-    mockedFetchThenSetCurrentTimerStatus.mockReturnValue(mockAction);
-
-    render(<HomePage />);
-    expect(mockDispatch).toHaveBeenCalledWith(mockAction);
   });
 });

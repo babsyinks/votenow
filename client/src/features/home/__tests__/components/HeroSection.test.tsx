@@ -19,6 +19,9 @@ vi.mock("components/ui/Block", () => ({
     </div>
   ),
 }));
+vi.mock("features/home/components/ElectionStatusIndicators", () => ({
+  default: () => <div data-testid="election-statuses" />,
+}));
 vi.mock("features/home/components/HeroSectionMessage", () => ({
   default: () => <div data-testid="hero-message" />,
 }));
@@ -49,5 +52,13 @@ describe("HeroSection", () => {
     render(<HeroSection userIsAuthenticated={true} />);
 
     expect(screen.getByTestId("hero-link")).toHaveTextContent("Authenticated");
+  });
+
+  it("shows the statuses of elections only to signed-in users", () => {
+    const { rerender } = render(<HeroSection userIsAuthenticated={false} />);
+    expect(screen.queryByTestId("election-statuses")).not.toBeInTheDocument();
+
+    rerender(<HeroSection userIsAuthenticated={true} />);
+    expect(screen.getByTestId("election-statuses")).toBeInTheDocument();
   });
 });
