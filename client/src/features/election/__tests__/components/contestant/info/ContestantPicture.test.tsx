@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { BlockProps } from "components/ui/Block";
 import ContestantPicture from "features/election/components/contestant/info/ContestantPicture";
 import { vi } from "vitest";
@@ -49,5 +49,27 @@ describe("ContestantPicture", () => {
 
     expect(img).toHaveClass("contestant-picture");
     expect(img).not.toHaveClass("contestant-picture-full");
+  });
+
+  it("shows an avatar in the same size when there is no picture", () => {
+    const { container } = render(<ContestantPicture picture="" />);
+
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    expect(container.querySelector("svg")).toHaveClass("contestant-picture");
+  });
+
+  it("shows an avatar when the picture can't load, until there is another one", () => {
+    const { container, rerender } = render(
+      <ContestantPicture picture={pictureUrl} />,
+    );
+    expect(container.querySelector("svg")).not.toBeInTheDocument();
+
+    fireEvent.error(screen.getByRole("img"));
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    expect(container.querySelector("svg")).toBeInTheDocument();
+
+    rerender(<ContestantPicture picture="https://example.com/new.jpg" />);
+    expect(screen.getByRole("img")).toBeInTheDocument();
+    expect(container.querySelector("svg")).not.toBeInTheDocument();
   });
 });
