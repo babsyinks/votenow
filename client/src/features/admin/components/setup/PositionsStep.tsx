@@ -1,3 +1,4 @@
+import { PositionList } from "features/election-manager-dashboard/components/Elections/PositionList";
 import { createPositionEditor } from "features/election-manager-dashboard/helpers/positionEditor";
 import { useState } from "react";
 
@@ -41,7 +42,13 @@ export default function PositionsStep({
         positions that have a contestant.
       </p>
       {positions.length > 0 && (
-        <ol className={styles.list} aria-label="Positions">
+        <PositionList
+          positions={positions}
+          className={styles.list}
+          onMoveTo={(position, index) =>
+            setAnnouncement(editor.moveTo(position, index))
+          }
+        >
           {positions.map((position, index) => (
             <PositionRow
               key={position}
@@ -55,7 +62,7 @@ export default function PositionsStep({
               onMove={(step) => setAnnouncement(editor.move(position, step))}
             />
           ))}
-        </ol>
+        </PositionList>
       )}
       <p role="status" className={styles.announcement}>
         {announcement}

@@ -21,6 +21,14 @@
   box-shadow: var(--shadow-raised-sm);
 }
 
+/* Above the rows it passes, which show through otherwise */
+.dragged {
+  position: relative;
+  z-index: 1;
+  background: var(--palette-blue-faded);
+  outline: 2px solid #1d4ed8;
+}
+
 .rename {
   min-height: 60px;
   padding-right: 8px;
@@ -66,6 +74,17 @@
   flex: none;
   width: 44px;
   padding: 0;
+}
+
+.handle {
+  box-shadow: none;
+  cursor: grab;
+  /* Or a touch would scroll the page instead */
+  touch-action: none;
+}
+
+.handle:active {
+  cursor: grabbing;
 }
 
 .icon[aria-disabled="true"] {
@@ -127,9 +146,19 @@
     justify-content: space-between;
   }
 
+  .handle,
   .row .name {
-    flex-basis: 100%;
     order: -1;
-    padding: 6px 12px 0;
+  }
+
+  /* Fills the first line, next to the handle */
+  .row .name {
+    flex-basis: calc(100% - 54px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none !important;
   }
 }

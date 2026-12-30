@@ -162,7 +162,7 @@ describe("ElectionDetail", () => {
     fireEvent.click(up);
 
     expect(listedPositions()).toEqual(["Treasurer", "President"]);
-    expect(screen.getByRole("status")).toHaveTextContent("Treasurer is 1 of 2");
+    expect(screen.getByText("Treasurer is 1 of 2")).toHaveRole("status");
     const movedUp = screen.getByRole("button", { name: "Move Treasurer up" });
     expect(movedUp).toHaveFocus();
     expect(movedUp).toHaveAttribute("aria-disabled", "true");

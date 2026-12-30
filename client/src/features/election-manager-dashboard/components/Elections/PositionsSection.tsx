@@ -19,6 +19,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { PositionItem } from "./PositionItem";
+import { PositionList } from "./PositionList";
 
 interface PositionsSectionProps {
   positions: string[];
@@ -57,7 +58,13 @@ export const PositionsSection = ({
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         {positions.length > 0 && (
-          <ol aria-label="Positions" className="flex flex-col gap-2">
+          <PositionList
+            positions={positions}
+            className="flex flex-col gap-2"
+            onMoveTo={(position, index) =>
+              setAnnouncement(editor.moveTo(position, index))
+            }
+          >
             {positions.map((position, index) => (
               <PositionItem
                 key={position}
@@ -70,7 +77,7 @@ export const PositionsSection = ({
                 onMove={(step) => setAnnouncement(editor.move(position, step))}
               />
             ))}
-          </ol>
+          </PositionList>
         )}
         <p role="status" className="sr-only">
           {announcement}

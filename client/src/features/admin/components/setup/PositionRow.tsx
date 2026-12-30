@@ -4,7 +4,8 @@ import {
   warnAboutPosition,
 } from "features/election-manager-dashboard/helpers/deletionWarnings";
 import type { MoveControls } from "features/election-manager-dashboard/helpers/positionEditor";
-import { Check, Pencil, Trash2 } from "lucide-react";
+import { useDraggablePosition } from "features/election-manager-dashboard/hooks/useDraggablePosition";
+import { Check, GripVertical, Pencil, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import PositionMoveButtons from "./PositionMoveButtons";
@@ -21,7 +22,7 @@ interface PositionRowProps extends MoveControls {
   onDelete: () => void;
 }
 
-/** One position on the list. It can be renamed, and deleted once it has no contestants. */
+/** One position on the list. It can be moved, renamed, and deleted once it has no contestants. */
 export default function PositionRow({
   position,
   contestantCount,
@@ -31,6 +32,7 @@ export default function PositionRow({
   ...moveControls
 }: PositionRowProps) {
   const [draft, setDraft] = useState<string | null>(null);
+  const { isDragging, rowProps, handleProps } = useDraggablePosition(position);
 
   const save = (event: FormEvent) => {
     event.preventDefault();
@@ -39,7 +41,7 @@ export default function PositionRow({
 
   if (draft !== null) {
     return (
-      <li>
+      <li {...rowProps}>
         <form onSubmit={save} className={styles.rename}>
           <input
             aria-label={`New name for ${position}`}
@@ -57,7 +59,17 @@ export default function PositionRow({
     );
   }
   return (
-    <li className={styles.row}>
+    <li
+      {...rowProps}
+      className={`${styles.row} ${isDragging ? styles.dragged : ""}`}
+    >
+      <button
+        {...handleProps}
+        type="button"
+        className={`${styles.icon} ${styles.handle}`}
+      >
+        <GripVertical size={18} aria-hidden="true" />
+      </button>
       <PositionMoveButtons position={position} {...moveControls} />
       <span className={styles.name}>{position}</span>
       {contestantCount > 0 && (

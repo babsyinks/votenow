@@ -39,6 +39,13 @@ export const countContestants = (ballot: BallotPosition[], position: string) =>
 const isListed = (name: string, positions: string[]) =>
   positions.some((position) => isSamePosition(position, name));
 
+/** Says where a position is, or would be, on the list, e.g. "Treasurer is 2 of 3". */
+export const describePlace = (
+  position: string,
+  index: number,
+  positions: string[],
+) => `${position} is ${index + 1} of ${positions.length}`;
+
 /**
  * The changes that can be made to an election's list of positions. Adding and renaming return
  * whether the name was accepted.
@@ -56,6 +63,20 @@ export const createPositionEditor = ({
     if (!name) onProblem("Position name cannot be empty");
     else if (isTaken) onProblem("This position already exists");
     return Boolean(name) && !isTaken;
+  };
+
+  /**
+   * Moves a position to an index on the list, or as far as the list goes. Changes nothing if it is
+   * already there. Returns where it is then, for telling screen readers.
+   */
+  const moveTo = (position: string, index: number) => {
+    const to = Math.min(Math.max(index, 0), positions.length - 1);
+    if (to !== positions.indexOf(position)) {
+      const moved = withoutPosition(position);
+      moved.splice(to, 0, position);
+      onChange(moved);
+    }
+    return describePlace(position, to, positions);
   };
 
   return {
@@ -79,19 +100,9 @@ export const createPositionEditor = ({
     },
     remove: (position: string) =>
       onChange(withoutPosition(position), { position }),
-    /**
-     * Moves a position one place, unless it is already at that end of the list. Returns where it is
-     * then, for telling screen readers.
-     */
-    move: (position: string, step: -1 | 1) => {
-      const from = positions.indexOf(position);
-      const to = Math.min(Math.max(from + step, 0), positions.length - 1);
-      if (to !== from) {
-        const moved = withoutPosition(position);
-        moved.splice(to, 0, position);
-        onChange(moved);
-      }
-      return `${position} is ${to + 1} of ${positions.length}`;
-    },
+    moveTo,
+    /** Moves a position one place, and returns the same as moveTo. */
+    move: (position: string, step: -1 | 1) =>
+      moveTo(position, positions.indexOf(position) + step),
   };
 };

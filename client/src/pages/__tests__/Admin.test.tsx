@@ -9,6 +9,11 @@ import {
 import axios, { type InternalAxiosRequestConfig } from "axios";
 import type { SetupElection } from "features/admin/types/electionSetupTypes";
 import userAuthReducer from "features/auth/userAuthSlice";
+import {
+  dragOver,
+  drop,
+  mockRowLayout,
+} from "features/election-manager-dashboard/__tests__/dragPositions";
 import { createContestant } from "features/election-manager-dashboard/__tests__/testData";
 import { Provider } from "react-redux";
 import { toast } from "sonner";
@@ -476,7 +481,7 @@ describe("Admin", () => {
     expect(
       screen.getByRole("button", { name: "Move President up" }),
     ).toHaveAttribute("aria-disabled", "true");
-    expect(screen.getByRole("status")).toHaveTextContent("President is 1 of 3");
+    expect(screen.getByText("President is 1 of 3")).toHaveRole("status");
 
     await waitFor(() => expect(savedOrders()).toHaveLength(5));
     expect(savedOrders()[4]).toEqual({
@@ -489,6 +494,28 @@ describe("Admin", () => {
         .getAllByRole("option")
         .map(({ textContent }) => textContent),
     ).toEqual(["Select a position", ...expected]);
+  });
+
+  it("drags a position to the end of the list and saves the order once", async () => {
+    await openPositions(/^Sports Captains/);
+    await click("Add General Secretary");
+    await click("Add Treasurer");
+    await click("Add President");
+    await waitFor(() => expect(savedOrders()).toHaveLength(3));
+
+    const layout = mockRowLayout();
+    await dragOver("General Secretary", 2);
+    expect(savedOrders()).toHaveLength(3);
+    await drop();
+    layout.mockRestore();
+
+    const expected = ["Treasurer", "President", "General Secretary"];
+    expect(listedPositions()).toEqual(expected);
+    await waitFor(() => expect(savedOrders()).toHaveLength(4));
+    expect(savedOrders()[3]).toEqual({
+      method: "put",
+      data: { electionId: "e2", positions: expected },
+    });
   });
 
   it("goes back to the last saved order when a new one is refused", async () => {

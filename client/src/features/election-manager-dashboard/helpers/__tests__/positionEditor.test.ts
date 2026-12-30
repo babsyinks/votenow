@@ -90,6 +90,26 @@ describe("createPositionEditor", () => {
     expect(editor.onChange).not.toHaveBeenCalled();
   });
 
+  it("moves a position anywhere on the list in one change", () => {
+    const editor = createEditor(["President", "Treasurer", "Librarian"]);
+    expect(editor.moveTo("President", 2)).toBe("President is 3 of 3");
+    expect(editor.onChange).toHaveBeenLastCalledWith([
+      "Treasurer",
+      "Librarian",
+      "President",
+    ]);
+    expect(editor.moveTo("Librarian", 0)).toBe("Librarian is 1 of 3");
+    expect(editor.onChange).toHaveBeenLastCalledWith([
+      "Librarian",
+      "President",
+      "Treasurer",
+    ]);
+
+    editor.onChange.mockClear();
+    expect(editor.moveTo("Treasurer", 1)).toBe("Treasurer is 2 of 3");
+    expect(editor.onChange).not.toHaveBeenCalled();
+  });
+
   it("offers only the common positions that aren't listed yet", () => {
     const { commonPositions } = createEditor(["vice president"]);
     expect(commonPositions).toContain("President");
