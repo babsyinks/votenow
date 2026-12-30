@@ -1,11 +1,16 @@
 import express, { Router } from "express";
 
 import * as authController from "../controllers/authController";
+import { limitSignupCodes } from "../middleware/limitSignupCodes";
 
 const router: Router = express.Router();
 router.use(express.json());
 
-router.post("/request-signup-code", authController.requestSignUpCode);
+router.post(
+  "/request-signup-code",
+  limitSignupCodes,
+  authController.requestSignUpCode,
+);
 
 router.post("/verify-signup-code", authController.verifySignUpCode);
 

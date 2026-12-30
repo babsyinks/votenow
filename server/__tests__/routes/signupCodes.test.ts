@@ -71,4 +71,18 @@ describe("requesting another sign up code", () => {
     ).toBe(1);
     expect((await verifyCode(OTHER_EMAIL, otherCode)).status).toBe(200);
   });
+
+  it("stops sending codes to an email that got five of them", async () => {
+    const email = "bola@example.com";
+    for (let i = 0; i < 5; i++) await requestCode(email);
+    jest.mocked(sendSignupCode).mockClear();
+
+    const res = await request(app)
+      .post("/auth/request-signup-code")
+      .send({ email });
+    expect(res.status).toBe(429);
+    expect(res.body.error.message).toContain("Too many codes");
+    expect(sendSignupCode).not.toHaveBeenCalled();
+    expect(await Code.count({ where: { email } })).toBe(1);
+  });
 });
