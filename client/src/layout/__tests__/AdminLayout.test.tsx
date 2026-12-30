@@ -42,6 +42,7 @@ describe("AdminLayout", () => {
         .getAllByRole("link")
         .map((link) => [link.textContent, link.getAttribute("href")]),
     ).toEqual([
+      ["VoteNow", "/"],
       ["Admin dashboard", "/admin"],
       ["Manage users", "/admin/users"],
       ["Manage organizations", "/admin/organizations"],

@@ -3,6 +3,22 @@
   flex: none;
   align-items: center;
   gap: 12px;
+  width: fit-content;
+  border-radius: 12px;
+}
+
+.brand,
+.brand:hover {
+  text-decoration: none;
+}
+
+.brand:focus-visible {
+  outline: 3px solid var(--palette-white);
+  outline-offset: 2px;
+}
+
+.onLight:focus-visible {
+  outline-color: #1d4ed8;
 }
 
 .logo {

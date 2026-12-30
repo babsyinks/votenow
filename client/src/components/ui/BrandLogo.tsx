@@ -1,4 +1,5 @@
 import logo from "assets/images/votenow-logo.png";
+import { Link } from "react-router-dom";
 
 import styles from "./BrandLogo.module.css";
 
@@ -9,13 +10,19 @@ interface BrandLogoProps {
   onLight?: boolean;
 }
 
-/** The VoteNow logo followed by the product name. */
+/** The VoteNow logo followed by the product name. Clicking it opens the top of the homepage. */
 export default function BrandLogo({
   size = 50,
   onLight = false,
 }: BrandLogoProps) {
   return (
-    <span className={`${styles.brand} ${onLight ? styles.onLight : ""}`}>
+    <Link
+      to="/"
+      aria-label="VoteNow homepage"
+      // Changing pages keeps the scroll position, and so does clicking this on the homepage
+      onClick={() => window.scrollTo(0, 0)}
+      className={`${styles.brand} ${onLight ? styles.onLight : ""}`}
+    >
       <img
         src={logo}
         alt="VoteNow"
@@ -27,6 +34,6 @@ export default function BrandLogo({
       <span className={styles.name} aria-hidden="true">
         Vote<span className={styles.accent}>Now</span>
       </span>
-    </span>
+    </Link>
   );
 }

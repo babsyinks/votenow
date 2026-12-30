@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useAxios } from "hooks/useAxios";
+import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
 
 import DashboardBanner from "../../components/DashboardBanner";
@@ -21,7 +22,9 @@ const user = {
 const triggerRequest = vi.fn();
 
 const openDialog = () => {
-  render(<DashboardBanner user={user} canManageElections activeCount={0} />);
+  render(<DashboardBanner user={user} canManageElections activeCount={0} />, {
+    wrapper: MemoryRouter,
+  });
   fireEvent.click(screen.getByRole("button", { name: "Edit profile" }));
 };
 
