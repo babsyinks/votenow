@@ -131,7 +131,7 @@ describe("ElectionsOverview", () => {
     );
     expect(onSelectElection).toHaveBeenLastCalledWith(elections[0]);
     fireEvent.click(
-      screen.getByRole("button", { name: /Set dates ?: Faculty/ }),
+      screen.getByRole("button", { name: /Continue setup ?: Faculty/ }),
     );
     expect(onSelectElection).toHaveBeenLastCalledWith(elections[2]);
   });

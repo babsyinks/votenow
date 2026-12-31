@@ -32,7 +32,7 @@ describe("ElectionPreview", () => {
   it.each([
     ["live", "View progress"],
     ["upcoming", "Continue setup"],
-    ["not-scheduled", "Set dates"],
+    ["not-scheduled", "Continue setup"],
     ["concluded", "View results"],
   ] as const)("opens an election that is %s", (status, action) => {
     const { election, onOpen } = renderPreview({

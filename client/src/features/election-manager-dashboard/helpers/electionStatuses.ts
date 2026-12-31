@@ -27,7 +27,7 @@ export const ELECTION_STATUSES: Record<ElectionStatus, StatusDetails> = {
   },
   "not-scheduled": {
     label: "Not scheduled",
-    action: "Set dates",
+    action: "Continue setup",
     badgeClassName: "bg-amber-100 text-amber-900",
     emptyMessage: "Every election has its voting dates.",
   },

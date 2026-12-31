@@ -1,5 +1,4 @@
 import FormError from "components/ui/FormError";
-import { format } from "date-fns";
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
 import {
   Card,
@@ -10,55 +9,27 @@ import {
 } from "features/election-manager-dashboard/components/ui/Card";
 import { Input } from "features/election-manager-dashboard/components/ui/Input";
 import { Label } from "features/election-manager-dashboard/components/ui/Label";
-import { useChangeRequest } from "features/election-manager-dashboard/hooks/useChangeRequest";
+import { useElectionSchedule } from "features/election-manager-dashboard/hooks/useElectionSchedule";
 import type { Election } from "features/election-manager-dashboard/types/election.type";
-import { Save } from "lucide-react";
-import { useState } from "react";
+import { CalendarX2, Save } from "lucide-react";
 
 interface ElectionScheduleSectionProps {
   election: Pick<Election, "id" | "startDate" | "endDate">;
-  onScheduled: () => void;
+  /** Called after the schedule is saved or cleared. */
+  onChange: () => void | Promise<void>;
 }
-
-const toInputValue = (date?: string) =>
-  date ? format(new Date(date), "yyyy-MM-dd'T'HH:mm") : "";
 
 export const ElectionScheduleSection = ({
   election,
-  onScheduled,
+  onChange,
 }: ElectionScheduleSectionProps) => {
-  const [startDate, setStartDate] = useState(toInputValue(election.startDate));
-  const [endDate, setEndDate] = useState(toInputValue(election.endDate));
-  const { isSaving, send, errorMessage, showError, clearError } =
-    useChangeRequest();
+  const schedule = useElectionSchedule(election, onChange);
+  const { isScheduled, isSaving, isClearing } = schedule;
+  const isBusy = isSaving || isClearing;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!startDate || !endDate) {
-      showError("Please select both start and end dates");
-      return;
-    }
-    if (new Date(startDate) >= new Date(endDate)) {
-      showError("End date must be after start date");
-      return;
-    }
-
-    const saved = await send(
-      {
-        params: {
-          method: "POST",
-          url: "/api/v1/timer/set",
-          data: {
-            electionId: election.id,
-            startDate: new Date(startDate).toISOString(),
-            endDate: new Date(endDate).toISOString(),
-          },
-        },
-      },
-      "Election schedule set successfully!",
-    );
-    if (saved) onScheduled();
+    void schedule.save();
   };
 
   return (
@@ -72,7 +43,7 @@ export const ElectionScheduleSection = ({
       <CardContent>
         <form
           onSubmit={handleSubmit}
-          onChange={clearError}
+          onChange={schedule.clearError}
           className="flex flex-col gap-6"
         >
           <div className="grid gap-4 lg:grid-cols-2">
@@ -81,8 +52,8 @@ export const ElectionScheduleSection = ({
               <Input
                 id="startDate"
                 type="datetime-local"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
+                value={schedule.startDate}
+                onChange={(e) => schedule.setStartDate(e.target.value)}
                 required
               />
             </div>
@@ -91,22 +62,29 @@ export const ElectionScheduleSection = ({
               <Input
                 id="endDate"
                 type="datetime-local"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
+                value={schedule.endDate}
+                onChange={(e) => schedule.setEndDate(e.target.value)}
                 required
               />
             </div>
           </div>
-          <FormError message={errorMessage} />
-          <Button
-            type="submit"
-            disabled={isSaving}
-            aria-busy={isSaving}
-            className="self-start"
-          >
-            <Save aria-hidden="true" />
-            {isSaving ? "Saving..." : "Save schedule"}
-          </Button>
+          <FormError message={schedule.errorMessage} />
+          <div className="flex flex-wrap gap-3">
+            <Button type="submit" disabled={isBusy} aria-busy={isSaving}>
+              <Save aria-hidden="true" />
+              {isSaving ? "Saving..." : "Save schedule"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!isScheduled || isBusy}
+              aria-busy={isClearing}
+              onClick={() => void schedule.clear()}
+            >
+              <CalendarX2 aria-hidden="true" />
+              {isClearing ? "Clearing..." : "Clear schedule"}
+            </Button>
+          </div>
         </form>
       </CardContent>
     </Card>

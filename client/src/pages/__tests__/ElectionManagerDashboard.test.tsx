@@ -310,7 +310,9 @@ describe("ElectionManagerDashboard", () => {
       },
     });
     fireEvent.click(
-      await screen.findByRole("button", { name: /Set dates ?: Executive/ }),
+      await screen.findByRole("button", {
+        name: /Continue setup ?: Executive/,
+      }),
     );
     expect(
       screen.getByRole("heading", { level: 1, name: "Executive" }),

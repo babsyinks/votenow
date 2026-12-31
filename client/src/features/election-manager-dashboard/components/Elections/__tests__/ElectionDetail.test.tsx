@@ -29,6 +29,12 @@ const president = {
   contestants: [createContestant("Ada")],
 };
 
+const scheduled = {
+  status: "upcoming",
+  startDate: hoursFromNow(24),
+  endDate: hoursFromNow(48),
+} as const;
+
 const renderDetail = (
   overrides: Partial<Election>,
   response: unknown = null,
@@ -78,9 +84,19 @@ describe("ElectionDetail", () => {
     triggerRequest.mockResolvedValue({});
   });
 
-  it("starts a new election at its schedule and saves the dates", async () => {
+  it("starts a new election at its positions", () => {
     renderDetail({});
     expect(screen.getByText("0 of 4 steps done")).toBeInTheDocument();
+    expect(screen.getByLabelText("New position")).toBeInTheDocument();
+  });
+
+  it("saves the dates of an election in the last step", async () => {
+    renderDetail({});
+    openStep(/Voters/);
+    click("Next: schedule");
+    expect(
+      screen.queryByRole("button", { name: /^Next/ }),
+    ).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Voting opens"), {
       target: { value: "2027-01-12T09:00" },
     });
@@ -122,13 +138,64 @@ describe("ElectionDetail", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("shows which positions still need a contestant", () => {
-    renderDetail({
-      status: "upcoming",
-      startDate: hoursFromNow(24),
-      endDate: hoursFromNow(48),
-      ballot: [president],
+  it("only lets a saved schedule be cleared", () => {
+    renderDetail({});
+    openStep(/Schedule/);
+    fireEvent.change(screen.getByLabelText("Voting opens"), {
+      target: { value: "2027-01-12T09:00" },
     });
+    expect(
+      screen.getByRole("button", { name: "Clear schedule" }),
+    ).toBeDisabled();
+  });
+
+  it("clears the schedule, and waits for the election to reload", async () => {
+    let finishReload = () => {};
+    onChange.mockReturnValueOnce(
+      new Promise<void>((resolve) => (finishReload = resolve)),
+    );
+    renderDetail(scheduled);
+    openStep(/Schedule/);
+    expect(screen.getByLabelText("Voting opens")).not.toHaveValue("");
+    click("Clear schedule");
+
+    await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
+    expect(triggerRequest).toHaveBeenCalledWith({
+      params: {
+        method: "DELETE",
+        url: "/api/v1/timer/cancel",
+        data: { electionId: "election-1" },
+      },
+    });
+    expect(screen.getByLabelText("Voting opens")).toHaveValue("");
+    expect(screen.getByLabelText("Voting closes")).toHaveValue("");
+    const button = screen.getByRole("button", { name: "Clearing..." });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("aria-busy", "true");
+
+    finishReload();
+    expect(
+      await screen.findByRole("button", { name: "Clear schedule" }),
+    ).toHaveAttribute("aria-busy", "false");
+  });
+
+  it("keeps the dates when the schedule can't be cleared", async () => {
+    triggerRequest.mockResolvedValue(null);
+    renderDetail(scheduled);
+    openStep(/Schedule/);
+    click("Clear schedule");
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Clear schedule" }),
+      ).toBeEnabled(),
+    );
+    expect(triggerRequest).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText("Voting opens")).not.toHaveValue("");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("shows which positions still need a contestant", () => {
+    renderDetail({ ...scheduled, ballot: [president] });
     expect(screen.getByText("3 of 4 steps done")).toBeInTheDocument();
 
     openStep(/Positions/);
@@ -201,6 +268,7 @@ describe("ElectionDetail", () => {
 
   it("reorders positions, including those with contestants, and saves the order", async () => {
     renderDetail({
+      voterCount: 3,
       ballot: [
         president,
         { position: "Treasurer", contestants: [createContestant("Ben")] },
@@ -234,7 +302,7 @@ describe("ElectionDetail", () => {
   });
 
   it("renames a position with contestants, but asks to remove them before deleting it", async () => {
-    renderDetail({ ballot: [president] });
+    renderDetail({ ballot: [president], voterCount: 3 });
     openStep(/Positions/);
     click("Delete President");
     expect(await screen.findByRole("alertdialog")).toHaveTextContent(
@@ -372,7 +440,7 @@ describe("ElectionDetail", () => {
   });
 
   it("leaves the election once it is deleted, and stays when it can't be", async () => {
-    renderDetail({ ballot: [president] });
+    renderDetail({ ballot: [president], voterCount: 3 });
     triggerRequest.mockResolvedValueOnce(null);
     click("Delete Student Union Election");
     expect(await screen.findByRole("alertdialog")).toHaveTextContent(

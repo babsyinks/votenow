@@ -2,7 +2,7 @@ import type { Election } from "features/election-manager-dashboard/types/electio
 
 import { describeVotingPeriod } from "./describeElection";
 
-export type SetupStepKey = "schedule" | "positions" | "contestants" | "voters";
+export type SetupStepKey = "positions" | "contestants" | "voters" | "schedule";
 
 export interface SetupStep {
   key: SetupStepKey;
@@ -25,12 +25,6 @@ export const getSetupSteps = (
   );
   return [
     {
-      key: "schedule",
-      title: "Schedule",
-      details: describeVotingPeriod(election),
-      isDone: Boolean(election.startDate && election.endDate),
-    },
-    {
       key: "positions",
       title: "Positions",
       details: positions.length > 0 ? `${positions.length} added` : "None yet",
@@ -49,6 +43,12 @@ export const getSetupSteps = (
       title: "Voters",
       details: voterCount ? `${voterCount} added` : noVoters,
       isDone: Boolean(voterCount),
+    },
+    {
+      key: "schedule",
+      title: "Schedule",
+      details: describeVotingPeriod(election),
+      isDone: Boolean(election.startDate && election.endDate),
     },
   ];
 };

@@ -16,7 +16,7 @@ import { VotersSection } from "./VotersSection";
 
 interface ElectionSetupProps {
   election: Election;
-  onChange: () => void;
+  onChange: () => void | Promise<void>;
 }
 
 /** Walks a manager through an election's setup, one step at a time. */
@@ -38,9 +38,6 @@ export const ElectionSetup = ({ election, onChange }: ElectionSetupProps) => {
         onSelectStep={setCurrentKey}
       />
       <div className="flex min-w-0 flex-col gap-6">
-        {currentKey === "schedule" && (
-          <ElectionScheduleSection election={election} onScheduled={onChange} />
-        )}
         {currentKey === "positions" && (
           <PositionsSection
             positions={positions}
@@ -59,6 +56,9 @@ export const ElectionSetup = ({ election, onChange }: ElectionSetupProps) => {
         )}
         {currentKey === "voters" && (
           <VotersSection election={election} onChange={onChange} />
+        )}
+        {currentKey === "schedule" && (
+          <ElectionScheduleSection election={election} onChange={onChange} />
         )}
         {nextStep && (
           <Button

@@ -1,5 +1,6 @@
 import { Button } from "features/election-manager-dashboard/components/ui/Button";
-import { CalendarPlus } from "lucide-react";
+import { describeRemainingSetup } from "features/election-manager-dashboard/helpers/getSetupSteps";
+import { ArrowRight } from "lucide-react";
 
 import { CalendarPage } from "./CalendarPage";
 import type { ElectionPreviewProps } from "./ElectionPreview";
@@ -30,11 +31,11 @@ export const UnscheduledPreview = ({
     <ElectionStatusBadge status={election.status} />
     <ElectionPreviewTitle>{election.name}</ElectionPreviewTitle>
     <p className="text-[17px] text-muted-foreground">
-      Choose when voting opens and closes.
+      {describeRemainingSetup(election)}
     </p>
     <Button className="mt-2" onClick={() => onOpen(election)}>
-      <CalendarPlus aria-hidden="true" />
-      Set dates
+      Continue setup
+      <ArrowRight aria-hidden="true" />
     </Button>
   </ElectionPreviewCard>
 );
