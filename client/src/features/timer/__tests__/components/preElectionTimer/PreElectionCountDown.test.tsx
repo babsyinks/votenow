@@ -51,16 +51,21 @@ describe("PreElectionCountDown", () => {
     );
   });
 
-  it.each(["", "#48217730-K7PM9QXT"])(
-    "links to the contestants, with the voter's codes if there are any: %s",
-    (codes) => {
+  it.each([
+    ["Profiles", "contestants", ""],
+    ["Profiles", "contestants", "#48217730-K7PM9QXT"],
+    ["Manifestos", "manifestos", ""],
+    ["Manifestos", "manifestos", "#48217730-K7PM9QXT"],
+  ])(
+    "opens the contestants' %s in a new tab, at /%s with the voter's codes if there are any: %s",
+    (name, path, codes) => {
       renderCountDown(12345, `/Ab3dE6gH/vote${codes}`);
-      expect(
-        screen.getByRole("link", { name: "View Contestants Profiles" }),
-      ).toHaveAttribute("href", `/Ab3dE6gH/contestants${codes}`);
-      expect(
-        screen.getByRole("link", { name: "View Contestants Manifestos" }),
-      ).toHaveAttribute("href", `/Ab3dE6gH/manifestos${codes}`);
+      const link = screen.getByRole("link", {
+        name: `View Contestants ${name} (opens in a new tab)`,
+      });
+      expect(link).toHaveTextContent(`View Contestants ${name}`);
+      expect(link).toHaveAttribute("href", `/Ab3dE6gH/${path}${codes}`);
+      expect(link).toHaveAttribute("target", "_blank");
     },
   );
 });

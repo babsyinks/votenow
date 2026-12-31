@@ -269,7 +269,7 @@ People read them before, during and after voting:
 | Who | Where |
 |---|---|
 | Everyone with an account | **View Contestants Profiles** and **View Contestants Manifestos** on the dashboard, once they have an election. They list their elections, with a search by name. |
-| Voters, with an account or a Voter ID and Key | The same two buttons on the countdown page before voting opens, and **Read Manifesto** and **View Profile** next to each contestant on the voting page. Those on the voting page open a new tab, so the ballot stays open. |
+| Voters, with an account or a Voter ID and Key | The same two buttons on the countdown page before voting opens, and **Read Manifesto** and **View Profile** next to each contestant on the voting page. All of them open a new tab, so the countdown or the ballot stays open. |
 
 An election's contestants are at `/<short link>/contestants` with their profiles, and at `/<short link>/manifestos` with their manifestos. The same people can open them as the ballot.
 

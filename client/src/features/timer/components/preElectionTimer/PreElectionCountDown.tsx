@@ -4,7 +4,7 @@ import { getContestantsPath } from "features/contestants/helpers/contestantTopic
 import PreElectionCountDownTimer from "features/timer/components/preElectionTimer/PreElectionCountDownTimer";
 import MultiLayerWrapper from "layout/MultiLayerWrapper";
 import { BookOpen, ContactRound } from "lucide-react";
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 import styles from "./PreElectionCountDown.module.css";
 
@@ -14,7 +14,10 @@ interface PreElectionCountDownProps {
   shortLink: string;
 }
 
-/** Tells voters how long to wait. Until then, they can read about the contestants. */
+/**
+ * Tells voters how long to wait. Until then, they can read about the contestants. That opens in a
+ * new tab, so that the countdown stays open.
+ */
 function PreElectionCountDown({
   endTime,
   shortLink,
@@ -29,20 +32,26 @@ function PreElectionCountDown({
       <PreElectionCountDownTimer endTime={endTime} />
       <Heading type="h2">Please Come Back To Vote Then.</Heading>
       <div className={styles.links}>
-        <NavLink
+        <Link
           to={{ pathname: getContestantsPath("profile", shortLink), hash }}
+          target="_blank"
+          rel="noopener"
           className={linkClass}
+          aria-label="View Contestants Profiles (opens in a new tab)"
         >
           <ContactRound aria-hidden="true" />
           View Contestants Profiles
-        </NavLink>
-        <NavLink
+        </Link>
+        <Link
           to={{ pathname: getContestantsPath("manifesto", shortLink), hash }}
+          target="_blank"
+          rel="noopener"
           className={linkClass}
+          aria-label="View Contestants Manifestos (opens in a new tab)"
         >
           <BookOpen aria-hidden="true" />
           View Contestants Manifestos
-        </NavLink>
+        </Link>
       </div>
     </MultiLayerWrapper>
   );

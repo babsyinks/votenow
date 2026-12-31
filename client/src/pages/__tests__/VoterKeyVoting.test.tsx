@@ -346,10 +346,15 @@ describe("voting with a Voter ID and Key", () => {
     "shows the contestants' %s before voting opens, from the countdown and with the same link",
     async (name, action, text) => {
       server.isUpcoming = true;
-      open("/Ab3dE6gH/vote#48217730-K7PM9QXT");
-      fireEvent.click(
-        await screen.findByRole("link", { name: `View Contestants ${name}` }),
-      );
+      const { unmount } = open("/Ab3dE6gH/vote#48217730-K7PM9QXT");
+      const address = (
+        await screen.findByRole("link", {
+          name: `View Contestants ${name} (opens in a new tab)`,
+        })
+      ).getAttribute("href") as string;
+      unmount();
+
+      open(address);
       expect(await screen.findByLabelText("Voter ID")).toHaveValue("48217730");
       await click("Continue");
       fireEvent.click(
