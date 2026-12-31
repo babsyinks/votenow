@@ -7,16 +7,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "features/election-manager-dashboard/components/ui/Select";
-import { Textarea } from "features/election-manager-dashboard/components/ui/Textarea";
-import type { StandingContestant } from "features/election-manager-dashboard/types/election.type";
+import type {
+  ContestantTexts,
+  StandingContestant,
+} from "features/election-manager-dashboard/types/election.type";
 import { useId } from "react";
 
 import { ContestantAvatar } from "./ContestantAvatar";
+import { ContestantTextFields } from "./ContestantTextFields";
 
 interface ContestantFieldsProps {
   positions: string[];
   position: string;
   onPositionChange: (position: string) => void;
+  texts: ContestantTexts;
+  onTextsChange: (changes: Partial<ContestantTexts>) => void;
   /** The contestant whose details to start from. */
   contestant?: StandingContestant;
 }
@@ -25,6 +30,8 @@ export const ContestantFields = ({
   positions,
   position,
   onPositionChange,
+  texts,
+  onTextsChange,
   contestant,
 }: ContestantFieldsProps) => {
   // The form for adding and the one for editing can be on the page together.
@@ -79,15 +86,7 @@ export const ContestantFields = ({
           />
         </div>
       </div>
-      <div className="flex flex-col gap-2 lg:col-span-2">
-        <Label htmlFor={`${id}manifesto`}>Manifesto (optional)</Label>
-        <Textarea
-          id={`${id}manifesto`}
-          name="manifesto"
-          rows={4}
-          defaultValue={contestant?.manifesto}
-        />
-      </div>
+      <ContestantTextFields texts={texts} onChange={onTextsChange} />
     </>
   );
 };

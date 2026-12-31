@@ -1,6 +1,7 @@
 import express, { Router } from "express";
 
 import * as ballotController from "../controllers/ballotController";
+import * as contestantProfilesController from "../controllers/contestantProfilesController";
 import * as electionController from "../controllers/electionController";
 import * as electionSettingsController from "../controllers/electionSettingsController";
 import * as electionStatisticsController from "../controllers/electionStatisticsController";
@@ -14,11 +15,19 @@ const router: Router = express.Router();
 const uploadPicture = upload.single("picture");
 router.use(express.json());
 
-router.post(
-  "/contestants",
-  checkAuthorizationStatus,
-  uploadPicture,
-  electionController.addNewContestant,
+router
+  .route("/contestants")
+  .get(checkVoterStatus, contestantProfilesController.getContestants)
+  .post(
+    checkAuthorizationStatus,
+    uploadPicture,
+    electionController.addNewContestant,
+  );
+
+router.get(
+  "/contestants/:contestantId/profile",
+  checkVoterStatus,
+  contestantProfilesController.getProfile,
 );
 
 // The form is only read after the check, so the election's id goes in the query.

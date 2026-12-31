@@ -27,13 +27,18 @@ export default [
       route("admin/users", "pages/AdminUsers.tsx"),
       route("time", "pages/ElectionTimerSettings.tsx"),
     ]),
-    layout("layout/ResultsLayout.tsx", [
+    layout("layout/VoterLayout.tsx", [
       // A file that is used for two paths needs an id for the second one
       route("results", "pages/Results.tsx"),
       route(":shortLink/results", "pages/Results.tsx", {
         id: "election-results",
       }),
       route(":shortLink/statistics", "pages/ElectionStatistics.tsx"),
+      route("contestants", "pages/ContestantsElections.tsx"),
+      route(":shortLink/contestants", "layout/ElectionContestantsLayout.tsx", [
+        index("pages/ElectionContestants.tsx"),
+        route(":contestantId", "pages/ContestantProfile.tsx"),
+      ]),
     ]),
     route("dashboard", "pages/UserDashboard.tsx"),
     route("election-manager-dashboard", "pages/ElectionManagerDashboard.tsx"),

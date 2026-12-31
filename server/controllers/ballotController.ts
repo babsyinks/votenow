@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 
 import { getAuthorizedElectionId, requireText } from "../helpers/requestData";
+import { sanitizeRichText } from "../helpers/sanitizeRichText";
 import { ballotService } from "../services";
 import generateCustomError from "../utils/generateCustomError";
 
@@ -79,7 +80,7 @@ export const updateContestant = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const { surname, firstName, post, manifesto } = req.body as Record<
+    const { surname, firstName, post, manifesto, profile } = req.body as Record<
       string,
       unknown
     >;
@@ -90,7 +91,8 @@ export const updateContestant = async (
         surname: requireText(surname, "A surname is required"),
         firstname: requireText(firstName, "A first name is required"),
         position: requireText(post, "A position is required"),
-        manifesto: typeof manifesto === "string" ? manifesto.trim() : "",
+        manifesto: sanitizeRichText(manifesto),
+        profile: sanitizeRichText(profile),
         ...(req.file && { picture: req.file.path }),
       },
     );

@@ -118,7 +118,8 @@ describe("editing an election's positions and contestants", () => {
       firstName: "Adaeze",
       surname: "Eze",
       post: "President",
-      manifesto: "Open budgets",
+      manifesto: "<p>Open <strong>budgets</strong></p>",
+      profile: "<h3>Education</h3><p>BSc in Economics</p>",
       ...changes,
     });
 
@@ -221,19 +222,21 @@ describe("editing an election's positions and contestants", () => {
       firstname: "Adaeze",
       surname: "Eze",
       position: "President",
-      manifesto: "Open budgets",
+      manifesto: "<p>Open <strong>budgets</strong></p>",
+      profile: "<h3>Education</h3><p>BSc in Economics</p>",
       picture: ADA_PICTURE,
       election_id: own.election_id,
     });
     expect(deleteResources).not.toHaveBeenCalled();
 
-    await editContestant(ada, { manifesto: "" }).attach(
+    await editContestant(ada, { manifesto: "", profile: "<p></p>" }).attach(
       "picture",
       Buffer.from("face"),
       "face.png",
     );
     expect(await ada.reload()).toMatchObject({
       manifesto: "",
+      profile: "",
       picture: "new.png",
     });
     expect(deleteResources.mock.calls).toEqual([

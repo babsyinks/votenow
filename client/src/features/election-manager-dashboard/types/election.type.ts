@@ -5,9 +5,14 @@ export interface BallotContestant {
   contestant_id: string;
   firstname: string;
   surname: string;
+  /** Rich text as HTML, like the profile. Both are empty when there is none. */
   manifesto: string;
+  profile: string;
   picture: string;
 }
+
+/** What can be written about a contestant. */
+export type ContestantTexts = Pick<BallotContestant, "manifesto" | "profile">;
 
 /** A contestant together with what they stand for. */
 export type StandingContestant = BallotContestant & { position: string };

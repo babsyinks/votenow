@@ -9,10 +9,13 @@ describe("ContestantManifestoInfo", () => {
     expect(screen.getByText(manifesto)).toBeInTheDocument();
   });
 
-  it("applies the correct styling classes", () => {
-    const manifesto = "Transparency and fairness for all.";
-    render(<ContestantManifestoInfo manifesto={manifesto} />);
-    const block = screen.getByText(manifesto);
-    expect(block).toHaveClass("fw-normal", "ta-left");
+  it("shows how the manifesto was formatted", () => {
+    render(
+      <ContestantManifestoInfo manifesto="<h3>Welfare</h3><p><strong>Free</strong> lunch</p>" />,
+    );
+    expect(
+      screen.getByRole("heading", { name: "Welfare" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Free").tagName).toBe("STRONG");
   });
 });

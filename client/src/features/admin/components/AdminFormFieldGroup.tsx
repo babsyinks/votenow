@@ -11,6 +11,9 @@ export interface AdminFormFieldGroupProps {
   children: React.ReactNode;
 }
 
+/** The id of a field's label, for fields that a `for` attribute can't point to. */
+export const getLabelId = (name: string) => `${name}-label`;
+
 /** Renders a label with its form field below it. */
 export default function AdminFormFieldGroup({
   label,
@@ -19,7 +22,9 @@ export default function AdminFormFieldGroup({
 }: AdminFormFieldGroupProps) {
   return (
     <div className={styles.field}>
-      <label htmlFor={name}>{label}</label>
+      <label id={getLabelId(name)} htmlFor={name}>
+        {label}
+      </label>
       {children}
     </div>
   );

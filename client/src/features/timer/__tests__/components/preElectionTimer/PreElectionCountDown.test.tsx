@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import PreElectionCountDown from "features/timer/components/preElectionTimer/PreElectionCountDown";
 import type { MultiLayerWrapperProps } from "layout/MultiLayerWrapper";
+import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
 
 vi.mock("layout/MultiLayerWrapper", () => ({
@@ -18,9 +19,16 @@ vi.mock(
   }),
 );
 
+const renderCountDown = (endTime: number, address = "/Ab3dE6gH/vote") =>
+  render(
+    <MemoryRouter initialEntries={[address]}>
+      <PreElectionCountDown endTime={endTime} shortLink="Ab3dE6gH" />
+    </MemoryRouter>,
+  );
+
 describe("PreElectionCountDown", () => {
   it("renders headings and timer correctly", () => {
-    render(<PreElectionCountDown endTime={12345} />);
+    renderCountDown(12345);
 
     expect(
       screen.getByRole("heading", { name: /The Election Will Start In:/i }),
@@ -37,9 +45,25 @@ describe("PreElectionCountDown", () => {
   });
 
   it("passes the endTime prop to PreElectionCountDownTimer", () => {
-    render(<PreElectionCountDown endTime={98765} />);
+    renderCountDown(98765);
     expect(screen.getByTestId("pre-election-timer")).toHaveTextContent(
       "Timer: 98765",
     );
   });
+
+  it.each([
+    ["/Ab3dE6gH/vote", "/Ab3dE6gH/contestants"],
+    [
+      "/Ab3dE6gH/vote#48217730-K7PM9QXT",
+      "/Ab3dE6gH/contestants#48217730-K7PM9QXT",
+    ],
+  ])(
+    "links from %s to the contestants, with the voter's codes if there are any",
+    (address, link) => {
+      renderCountDown(12345, address);
+      expect(
+        screen.getByRole("link", { name: "View Contestants Profiles" }),
+      ).toHaveAttribute("href", link);
+    },
+  );
 });

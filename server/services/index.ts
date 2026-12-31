@@ -19,6 +19,7 @@ import createTimerService from "./timerService";
 import createCodeService from "./codeService";
 import createUserService from "./userService";
 import createBallotService from "./ballotService";
+import createContestantProfilesService from "./contestantProfilesService";
 import createElectionService from "./electionService";
 import createElectionManagementService from "./electionManagementService";
 import createElectionSettingsService from "./electionSettingsService";
@@ -90,6 +91,12 @@ export const electionStatisticsService = createElectionStatisticsService({
   timerService,
   votesService,
 });
+export const contestantProfilesService = createContestantProfilesService({
+  contestantsService,
+  electionSettingsService,
+  electionVotersService,
+  ElectionModel: Election,
+});
 export const ballotService = createBallotService({
   ElectionModel: Election,
   ContestantsModel: Contestants,
@@ -149,6 +156,7 @@ export default {
   keySendingService,
   electionService,
   electionStatisticsService,
+  contestantProfilesService,
   ballotService,
   electionManagementService,
   organizationService,

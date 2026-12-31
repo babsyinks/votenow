@@ -86,8 +86,11 @@ function VotingProcess() {
     return <p role="status">Loading election...</p>;
   }
 
-  if (timer.startDate && timer.startDate > Date.now())
-    return <PreElectionCountDown endTime={timer.startDate} />;
+  if (timer.startDate && timer.startDate > Date.now()) {
+    return (
+      <PreElectionCountDown endTime={timer.startDate} shortLink={shortLink} />
+    );
+  }
   if (needsVoterKey) {
     return (
       <VoterKeyGate electionId={electionId} electionName={electionName}>

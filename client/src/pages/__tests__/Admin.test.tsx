@@ -21,7 +21,12 @@ import { vi } from "vitest";
 
 import Admin from "../Admin";
 
+import { writeRichText } from "@/__tests__/testUtils/richTextField";
+
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+
+// Most of these go through every step, which takes a while when all tests run at the same time
+vi.setConfig({ testTimeout: 15000 });
 
 const ORGANIZATIONS = [
   { organization_id: "o1", name: "Student Union" },
@@ -209,12 +214,12 @@ const savedOrders = () =>
     .filter(({ url }) => url === "/api/v1/election/positions/order")
     .map(({ method, data }) => ({ method, data }));
 
-const fillContestantForm = () => {
+const fillContestantForm = async () => {
   const picture = new File(["face"], "ada.png", { type: "image/png" });
   type("Surname", "Obi");
   type("First name", "Ada");
   type("Position", "Vice President");
-  type("Manifesto", "Open budgets");
+  await writeRichText("Manifesto", "<p>Open budgets</p>");
   fireEvent.change(screen.getByLabelText("Choose a picture"), {
     target: { files: [picture] },
   });
@@ -280,7 +285,7 @@ describe("Admin", () => {
     expect(
       screen.getByRole("button", { name: "Add contestant" }),
     ).toBeDisabled();
-    const picture = fillContestantForm();
+    const picture = await fillContestantForm();
     expect(screen.getByText("Ada Obi")).toBeInTheDocument();
     await click("Add contestant");
 
@@ -292,7 +297,8 @@ describe("Admin", () => {
       surname: "Obi",
       firstName: "Ada",
       post: "Vice President",
-      manifesto: "Open budgets",
+      manifesto: "<p>Open budgets</p>",
+      profile: "",
       picture,
       election_id: "e1",
     });
@@ -436,7 +442,8 @@ describe("Admin", () => {
       surname: "Obi",
       firstName: "Benjamin",
       post: "Vice President",
-      manifesto: "Better meals",
+      manifesto: "<p>Better meals</p>",
+      profile: "",
       election_id: "e1",
     });
     expect(
@@ -558,7 +565,7 @@ describe("Admin", () => {
 
   it("counts a contestant towards their position once they are added", async () => {
     await openContestantForm();
-    fillContestantForm();
+    await fillContestantForm();
     await click("Add contestant");
     await screen.findByText("Ada Obi was added.");
     expect(screen.getByLabelText("Position")).toHaveValue("");
@@ -593,7 +600,7 @@ describe("Admin", () => {
 
   it("keeps the contestant's details when they could not be added", async () => {
     await openContestantForm();
-    fillContestantForm();
+    await fillContestantForm();
     refusal = "Picture is too large";
     await click("Add contestant");
 

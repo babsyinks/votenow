@@ -3,6 +3,7 @@ import { Op } from "sequelize";
 import type { ElectionVotersService } from "./electionVotersService";
 import { canCreateOrganizations } from "../config/plans";
 import { getElectionStatus } from "../helpers/electionStatus";
+import type { Contestants } from "../models/contestants";
 import type { Election } from "../models/election";
 import type { Organization } from "../models/organization";
 import type { Timer } from "../models/timer";
@@ -18,6 +19,7 @@ export interface DashboardElection {
   shortLink: string;
   startDate: Date;
   endDate: Date;
+  contestantCount: number;
 }
 
 /** What a user can do in the election manager dashboard. */
@@ -53,6 +55,7 @@ const toDashboardElection = (
   timer: Timer,
 ): DashboardElection => {
   const organization = election.get("Organization") as Organization | undefined;
+  const contestants = election.get("Contestants") as Contestants[];
   return {
     electionId: election.election_id,
     name: election.name,
@@ -60,6 +63,7 @@ const toDashboardElection = (
     shortLink: election.short_link?.split("/").pop() ?? "",
     startDate: timer.startDate as Date,
     endDate: timer.endDate as Date,
+    contestantCount: contestants.length,
   };
 };
 
@@ -128,6 +132,7 @@ export const createDashboardService = ({
         include: [
           { model: OrganizationModel, attributes: ["name"] },
           { model: TimerModel, attributes: ["startDate", "endDate"] },
+          { association: "Contestants", attributes: ["contestant_id"] },
         ],
       });
 

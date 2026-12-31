@@ -102,7 +102,32 @@ describe("dashboardService", () => {
     expect(elections.upcoming[0]).toMatchObject({
       organizationName: "Student Union",
       shortLink: "upcoming",
+      contestantCount: 0,
     });
+  });
+
+  it("counts the contestants of each election", async () => {
+    await UserOrganization.create({
+      user_id: user.user_id,
+      organization_id: organization.organization_id,
+      role: "user",
+    });
+    const election = await createElection(organization, "open", [-1, 1]);
+    for (const firstname of ["Ada", "Ben"]) {
+      await Contestants.create({
+        election_id: election.election_id,
+        firstname,
+        surname: "Obi",
+        position: "President",
+        manifesto: "",
+        picture: "",
+      });
+    }
+
+    const { elections } = await service.getDashboardForUser(user);
+
+    expect(elections.active).toHaveLength(1);
+    expect(elections.active[0].contestantCount).toBe(2);
   });
 
   it.each([

@@ -6,6 +6,7 @@ import { useSelector } from "react-redux";
 import ContestantButtonManifesto from "./buttons/ContestantButtonManifesto";
 import ContestantButtonVote from "./buttons/ContestantButtonVote";
 import ContestantButtonVoteCompleted from "./buttons/ContestantButtonVoteCompleted";
+import ContestantProfileLink from "./buttons/ContestantProfileLink";
 import ContestantFrame from "./ContestantFrame";
 import ContestantMainInfo from "./info/ContestantMainInfo";
 import { userInfo } from "../../../user/userSlice";
@@ -47,6 +48,7 @@ const ContestantMainView: React.FC<ContestantMainViewProps> = ({
         votePercentColor={votePercentColor}
       />
       <ContestantButtonManifesto manifestoControl={manifestoControl} />
+      <ContestantProfileLink contestant={contestant} />
       {!isButtonDisabled ? (
         <ContestantButtonVote contestantId={contestantId} position={position} />
       ) : isChoiceHidden ? (

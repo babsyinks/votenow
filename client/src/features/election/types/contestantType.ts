@@ -3,6 +3,7 @@ export interface ContestantType {
   votes: string[];
   surname: string;
   firstname: string;
+  /** Rich text as HTML. It is empty when there is none. */
   manifesto: string;
   picture: string;
 }

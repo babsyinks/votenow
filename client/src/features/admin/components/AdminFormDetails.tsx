@@ -3,9 +3,9 @@ import { Save, UserPlus, X } from "lucide-react";
 import { useEffect, useRef, type FormEvent } from "react";
 
 import AdminFormFieldFile from "./AdminFormFieldFile";
+import AdminFormFieldRichText from "./AdminFormFieldRichText";
 import AdminFormFieldSelect from "./AdminFormFieldSelect";
 import AdminFormFieldText from "./AdminFormFieldText";
-import AdminFormFieldTextArea from "./AdminFormFieldTextArea";
 import type { ContestantForm } from "../hooks/useContestantForm";
 import setupStyles from "./setup/Setup.module.css";
 import styles from "./users/AdminUsers.module.css";
@@ -73,11 +73,19 @@ export default function AdminFormDetails({ form }: AdminFormDetailsProps) {
             onChange={(picture) => change({ picture })}
           />
         </div>
-        <AdminFormFieldTextArea
+        <AdminFormFieldRichText
           label="Manifesto"
           name="manifesto"
           value={contestant.manifesto}
-          onChange={(event) => change({ manifesto: event.target.value })}
+          onChange={(manifesto) => change({ manifesto })}
+          disabled={isSaving}
+        />
+        <AdminFormFieldRichText
+          label="Profile (optional), such as education and work"
+          name="profile"
+          value={contestant.profile}
+          onChange={(profile) => change({ profile })}
+          disabled={isSaving}
         />
         <FormError message={form.errorMessage} />
         <p role="status" className={styles.success}>

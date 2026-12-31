@@ -36,6 +36,9 @@ export const BallotPreviewPosition = ({
             <span className={`${PILL_CLASS_NAME} bg-blue-100 text-blue-900`}>
               Manifesto
             </span>
+            <span className={`${PILL_CLASS_NAME} bg-blue-100 text-blue-900`}>
+              Profile
+            </span>
             <span className={`${PILL_CLASS_NAME} bg-primary text-white`}>
               Vote
             </span>

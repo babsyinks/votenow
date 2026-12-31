@@ -4,6 +4,8 @@ import type { ContestantForm } from "features/admin/hooks/useContestantForm";
 import { createContestant } from "features/election-manager-dashboard/__tests__/testData";
 import { vi } from "vitest";
 
+import { writeRichText } from "@/__tests__/testUtils/richTextField";
+
 const renderForm = (changes: Partial<ContestantForm> = {}) => {
   const form: ContestantForm = {
     contestant: {
@@ -11,6 +13,7 @@ const renderForm = (changes: Partial<ContestantForm> = {}) => {
       firstName: "Ada",
       post: "President",
       manifesto: "",
+      profile: "",
       picture: null,
     },
     positions: ["President", "Time Keeper"],
@@ -32,7 +35,7 @@ const renderForm = (changes: Partial<ContestantForm> = {}) => {
 };
 
 describe("AdminFormDetails", () => {
-  it("shows the contestant's details and passes on every change", () => {
+  it("shows the contestant's details and passes on every change", async () => {
     const { change } = renderForm();
     expect(screen.getByLabelText("Surname")).toHaveValue("Obi");
     expect(screen.getByLabelText("First name")).toHaveValue("Ada");
@@ -41,10 +44,10 @@ describe("AdminFormDetails", () => {
       target: { value: "Time Keeper" },
     });
     expect(change).toHaveBeenCalledWith({ post: "Time Keeper" });
-    fireEvent.change(screen.getByLabelText("Manifesto"), {
-      target: { value: "Open budgets" },
-    });
-    expect(change).toHaveBeenCalledWith({ manifesto: "Open budgets" });
+    await writeRichText("Manifesto", "<p>Open budgets</p>");
+    expect(change).toHaveBeenCalledWith({ manifesto: "<p>Open budgets</p>" });
+    await writeRichText(/^Profile/, "<p>BSc Economics</p>");
+    expect(change).toHaveBeenCalledWith({ profile: "<p>BSc Economics</p>" });
   });
 
   it("can only be submitted once it is complete", () => {

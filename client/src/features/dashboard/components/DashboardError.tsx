@@ -6,20 +6,29 @@ import { useDispatch } from "react-redux";
 
 import styles from "./DashboardError.module.css";
 
-/** Shown when the dashboard can't load, which includes an expired session. */
+interface DashboardErrorProps {
+  onRetry: () => void | Promise<unknown>;
+  /** What couldn't load. */
+  subject?: string;
+  /** Whether it is all there is on the page, or below a header. */
+  isFullPage?: boolean;
+}
+
+/** Shown when a page about the user's elections can't load, which includes an expired session. */
 export default function DashboardError({
   onRetry,
-}: {
-  onRetry: () => void | Promise<unknown>;
-}) {
+  subject = "your dashboard",
+  isFullPage = true,
+}: DashboardErrorProps) {
+  const Wrapper = isFullPage ? "main" : "div";
   const { isPending, track } = usePending();
   const dispatch = useDispatch();
 
   return (
-    <main className={styles.error}>
+    <Wrapper className={`${styles.error} ${isFullPage ? styles.fullPage : ""}`}>
       <p role="alert">
-        We couldn&apos;t load your dashboard. Try again, or sign in again if
-        your session has expired.
+        We couldn&apos;t load {subject}. Try again, or sign in again if your
+        session has expired.
       </p>
       <div className={styles.actions}>
         <Button
@@ -39,6 +48,6 @@ export default function DashboardError({
           Sign in again
         </Button>
       </div>
-    </main>
+    </Wrapper>
   );
 }

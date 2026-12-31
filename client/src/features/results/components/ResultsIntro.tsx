@@ -7,10 +7,10 @@ interface ResultsIntroProps {
   /** What the title is about, such as the election's name. */
   details: ReactNode;
   /** Shown beside the title, or below it where there is no room. */
-  children: ReactNode;
+  children?: ReactNode;
 }
 
-/** The title of the results or the statistics, with the buttons that change what they show. */
+/** The title of a page with a soft look, with what changes what the page shows. */
 export default function ResultsIntro({
   title,
   details,

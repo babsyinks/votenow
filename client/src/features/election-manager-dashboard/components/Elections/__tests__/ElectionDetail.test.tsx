@@ -16,6 +16,8 @@ import { vi } from "vitest";
 
 import { ElectionDetail } from "../ElectionDetail";
 
+import { writeRichText } from "@/__tests__/testUtils/richTextField";
+
 vi.mock("hooks/useAxios");
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -285,6 +287,7 @@ describe("ElectionDetail", () => {
     fireEvent.change(within(dialog).getByLabelText("First name"), {
       target: { value: " Adaeze " },
     });
+    await writeRichText(/^Profile/, "<h3>Education</h3><p>BSc</p>");
     click("Save changes");
 
     await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
@@ -296,7 +299,8 @@ describe("ElectionDetail", () => {
     expect(Object.fromEntries(params.data)).toEqual({
       firstName: "Adaeze",
       surname: "Obi",
-      manifesto: "Better meals",
+      manifesto: "<p>Better meals</p>",
+      profile: "<h3>Education</h3><p>BSc</p>",
       post: "President",
       election_id: "election-1",
     });

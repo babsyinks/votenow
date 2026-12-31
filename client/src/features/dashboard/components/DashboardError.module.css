@@ -4,9 +4,12 @@
   align-items: center;
   justify-content: center;
   gap: 16px;
-  min-height: 100vh;
   padding: 24px;
   text-align: center;
+}
+
+.fullPage {
+  min-height: 100vh;
 }
 
 .actions {

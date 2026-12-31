@@ -54,7 +54,8 @@ describe("electionController", () => {
         surname: "Doe",
         firstName: "John",
         post: "President",
-        manifesto: "My vision...",
+        manifesto: "<p>My vision...</p><script>steal()</script>",
+        profile: '<h3 onclick="steal()">Education</h3>',
         election_id: "unchecked-election",
       };
       req.electionId = "election-1";
@@ -74,7 +75,8 @@ describe("electionController", () => {
         surname: "Doe",
         firstname: "John",
         position: "President",
-        manifesto: "My vision...",
+        manifesto: "<p>My vision...</p>",
+        profile: "<h3>Education</h3>",
         picture: "path/to/file.jpg",
         election_id: "election-1",
       });

@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 
 import { getAuthorizedElectionId, requireText } from "../helpers/requestData";
+import { sanitizeRichText } from "../helpers/sanitizeRichText";
 import type { UserAttributesWithRoles } from "../models/user";
 import { electionManagementService, electionService } from "../services";
 import generateCustomError from "../utils/generateCustomError";
@@ -19,7 +20,7 @@ export const addNewContestant = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const { surname, firstName, post, manifesto } = req.body;
+    const { surname, firstName, post, manifesto, profile } = req.body;
     // Not the form's own election id: it is read after the check, so it could name any election.
     const { electionId } = req;
 
@@ -35,7 +36,8 @@ export const addNewContestant = async (
       surname,
       firstname: firstName,
       position: post,
-      manifesto,
+      manifesto: sanitizeRichText(manifesto),
+      profile: sanitizeRichText(profile),
       picture: req.file?.path || "",
       election_id: electionId,
     });

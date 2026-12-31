@@ -34,6 +34,7 @@ const election = (
   shortLink: `${name}-link`,
   startDate: new Date(Date.now() + start * HOUR).toISOString(),
   endDate: new Date(Date.now() + end * HOUR).toISOString(),
+  contestantCount: 2,
 });
 
 const dashboard: DashboardResponse = {
@@ -171,6 +172,27 @@ describe("UserDashboard", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close list" }));
     expect(
       screen.queryByRole("link", { name: /reps/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it.each(["active", "upcoming", "concluded"])(
+    "leads to the contestants' profiles when there is an election that is %s",
+    (status) => {
+      const none = { active: [], upcoming: [], concluded: [] };
+      const elections = { ...none, [status]: [election("execs", 1, 2)] };
+      renderDashboard({ response: { ...dashboard, elections } });
+      fireEvent.click(
+        screen.getByRole("link", { name: "View Contestants Profiles" }),
+      );
+      expect(screen.getByText("/contestants null")).toBeInTheDocument();
+    },
+  );
+
+  it("doesn't mention contestants' profiles when there are no elections", () => {
+    const elections = { active: [], upcoming: [], concluded: [] };
+    renderDashboard({ response: { ...dashboard, elections } });
+    expect(
+      screen.queryByRole("link", { name: "View Contestants Profiles" }),
     ).not.toBeInTheDocument();
   });
 

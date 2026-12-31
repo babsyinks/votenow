@@ -17,6 +17,7 @@ const election = (start: number, end: number): DashboardElection => ({
   shortLink: "executives",
   startDate: new Date(Date.now() + start).toISOString(),
   endDate: new Date(Date.now() + end).toISOString(),
+  contestantCount: 2,
 });
 
 const renderWithElections = (

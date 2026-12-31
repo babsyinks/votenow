@@ -10,6 +10,7 @@ interface ContestantDetails {
   firstName: string;
   post: string;
   manifesto: string;
+  profile: string;
   picture: File | null;
 }
 
@@ -18,6 +19,7 @@ const EMPTY_CONTESTANT: ContestantDetails = {
   firstName: "",
   post: "",
   manifesto: "",
+  profile: "",
   picture: null,
 };
 
@@ -56,12 +58,12 @@ export const useContestantForm = ({
   const post =
     positions.find((position) => isSamePosition(position, details.post)) ?? "";
   const contestant: ContestantDetails = { ...details, post };
-  const { surname, firstName } = contestant;
+  const { surname, firstName, profile: _optional, ...rest } = contestant;
   const fullName = `${firstName} ${surname}`.trim();
   // Election managers can add contestants without a picture or manifesto.
   const required = original
     ? [surname.trim(), firstName.trim(), post]
-    : Object.values(contestant);
+    : [surname, firstName, ...Object.values(rest)];
 
   const change = (changes: Partial<ContestantDetails>) => {
     clearError();
@@ -83,6 +85,7 @@ export const useContestantForm = ({
       firstName: picked.firstname,
       post: picked.position,
       manifesto: picked.manifesto,
+      profile: picked.profile,
       picture: null,
     });
   };

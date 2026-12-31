@@ -13,6 +13,39 @@
   padding: 40px 24px 8px;
 }
 
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.profiles {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 4px 24px;
+  border-radius: 999px;
+  background: #1d4ed8;
+  color: var(--palette-white);
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.profiles:hover {
+  background: #1e40af;
+  text-decoration: none;
+}
+
+.profiles:focus-visible {
+  outline: 3px solid #0f172a;
+  outline-offset: 2px;
+}
+
 .title {
   margin: 0 0 4px;
   font-size: 1.5rem;

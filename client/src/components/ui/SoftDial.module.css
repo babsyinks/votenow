@@ -1,3 +1,4 @@
+/* The sizes are for a dial of 348px. The small one is about 144px. */
 .dial,
 .groove,
 .ring,
@@ -26,4 +27,26 @@
   padding: 10px;
   background: var(--palette-blue-faded);
   box-shadow: 0 6px 14px rgba(15, 42, 107, 0.28);
+}
+
+.thin .ring {
+  padding: 14px;
+}
+
+.small {
+  max-width: 144px;
+  padding: 9px;
+}
+
+.small .groove {
+  padding: 7px;
+}
+
+.small .ring {
+  padding: 8px;
+}
+
+.small .center {
+  padding: 0;
+  box-shadow: 0 4px 10px rgba(15, 42, 107, 0.26);
 }

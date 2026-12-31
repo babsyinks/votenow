@@ -1,5 +1,7 @@
 import PageFooter from "layout/PageFooter";
+import { ContactRound } from "lucide-react";
 import { useState } from "react";
+import { NavLink } from "react-router-dom";
 
 import DashboardBanner from "./DashboardBanner";
 import DashboardCard from "./DashboardCard";
@@ -20,6 +22,7 @@ export default function DashboardContent({
 }: DashboardResponse) {
   const [openKey, setOpenKey] = useState<DashboardSectionKey | null>("active");
   const sections = getDashboardSections(elections);
+  const hasElections = sections.some(({ rows }) => rows.length > 0);
   const openSection = sections.find(
     ({ key, rows }) => key === openKey && rows.length > 0,
   );
@@ -32,13 +35,21 @@ export default function DashboardContent({
         activeCount={elections.active.length}
       />
       <main className={styles.main}>
-        <div>
-          <h2 className={styles.title}>Your elections</h2>
-          <p className={styles.hint}>
-            {sections.some(({ rows }) => rows.length > 0)
-              ? "Choose View on a card to see its elections."
-              : "Elections you can take part in will appear here."}
-          </p>
+        <div className={styles.intro}>
+          <div>
+            <h2 className={styles.title}>Your elections</h2>
+            <p className={styles.hint}>
+              {hasElections
+                ? "Choose View on a card to see its elections."
+                : "Elections you can take part in will appear here."}
+            </p>
+          </div>
+          {hasElections && (
+            <NavLink to="/contestants" className={styles.profiles}>
+              <ContactRound size={20} aria-hidden="true" />
+              View Contestants Profiles
+            </NavLink>
+          )}
         </div>
         <div className={styles.cards}>
           {sections.map((section) => (

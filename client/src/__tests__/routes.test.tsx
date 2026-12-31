@@ -2,7 +2,7 @@ import { publicPages } from "util/publicPages";
 
 import type { RouteConfigEntry } from "@react-router/dev/routes";
 import { configureStore } from "@reduxjs/toolkit";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userAuthReducer, {
   userAuthenticated,
 } from "features/auth/userAuthSlice";
@@ -55,6 +55,18 @@ vi.mock("pages/Help", () => ({ default: () => <div>Help Page</div> }));
 vi.mock("pages/Results", () => ({ default: () => <div>Results Page</div> }));
 vi.mock("pages/ElectionStatistics", () => ({
   default: () => <div>Statistics Page</div>,
+}));
+vi.mock("pages/ContestantsElections", () => ({
+  default: () => <div>Contestants Elections Page</div>,
+}));
+vi.mock("layout/ElectionContestantsLayout", async () => ({
+  default: (await import("react-router-dom")).Outlet,
+}));
+vi.mock("pages/ElectionContestants", () => ({
+  default: () => <div>Election Contestants Page</div>,
+}));
+vi.mock("pages/ContestantProfile", () => ({
+  default: () => <div>Contestant Profile Page</div>,
 }));
 vi.mock("pages/UserDashboard", () => ({
   default: () => <div>User Dashboard Page</div>,
@@ -168,6 +180,9 @@ describe("routes", () => {
     ["/results", "Results Page"],
     ["/abc12345/results", "Results Page"],
     ["/abc12345/statistics", "Statistics Page"],
+    ["/contestants", "Contestants Elections Page"],
+    ["/abc12345/contestants", "Election Contestants Page"],
+    ["/abc12345/contestants/c1", "Contestant Profile Page"],
   ])("shows %s with a Sign Out button in the header", async (address, page) => {
     open(address, "user");
     expect(await screen.findByText(page)).toBeInTheDocument();
@@ -196,6 +211,19 @@ describe("routes", () => {
     );
     expect(await screen.findByText("Home Page")).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/");
+  });
+
+  it("starts at the top of each page that is opened from another one", async () => {
+    const scrollTo = vi.spyOn(window, "scrollTo").mockReturnValue();
+    const router = open("/abc12345/contestants", "user");
+    await screen.findByText("Election Contestants Page");
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    await act(() => router.navigate("/abc12345/contestants/c1"));
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    await act(() => router.navigate(-1));
+    expect(screen.getByText("Election Contestants Page")).toBeInTheDocument();
+    expect(scrollTo).toHaveBeenCalledTimes(1);
   });
 
   it("doesn't show a Sign Out button on the sign-in page", async () => {

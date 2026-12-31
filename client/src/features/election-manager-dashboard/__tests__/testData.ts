@@ -11,7 +11,8 @@ export const createContestant = (firstname: string, surname = "Obi") => ({
   contestant_id: `contestant-${firstname}`,
   firstname,
   surname,
-  manifesto: "Better meals",
+  manifesto: "<p>Better meals</p>",
+  profile: "",
   picture: "",
 });
 

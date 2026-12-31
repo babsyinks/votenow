@@ -1,0 +1,66 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* The picture is beside the profile, and above it where there is no room */
+.contestant {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 48px;
+}
+
+.identity {
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  min-width: 0;
+  text-align: center;
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.position {
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: #fbbf24;
+  color: #0f2a6b;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: capitalize;
+}
+
+.name {
+  margin: 4px 0 0;
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-transform: capitalize;
+  text-wrap: balance;
+}
+
+.election {
+  margin: 0;
+  color: #475569;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}

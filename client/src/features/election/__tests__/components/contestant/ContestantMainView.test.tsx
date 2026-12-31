@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { ContestantButtonVoteProps } from "features/election/components/contestant/buttons/ContestantButtonVote";
 import { ContestantButtonVoteCompletedProps } from "features/election/components/contestant/buttons/ContestantButtonVoteCompleted";
+import { ContestantProfileLinkProps } from "features/election/components/contestant/buttons/ContestantProfileLink";
 import { ContestantFrameProps } from "features/election/components/contestant/ContestantFrame";
 import ContestantMainView from "features/election/components/contestant/ContestantMainView";
 import { ContestantMainInfoProps } from "features/election/components/contestant/info/ContestantMainInfo";
@@ -56,6 +57,15 @@ vi.mock(
   }),
 );
 
+vi.mock(
+  "features/election/components/contestant/buttons/ContestantProfileLink",
+  () => ({
+    default: ({ contestant }: ContestantProfileLinkProps) => (
+      <a href="/profile">{`Profile of ${contestant.contestant_id}`}</a>
+    ),
+  }),
+);
+
 describe("ContestantMainView", () => {
   const baseProps = {
     contestant: {
@@ -98,6 +108,9 @@ describe("ContestantMainView", () => {
     expect(screen.getByTestId("button-vote")).toHaveTextContent(
       "Vote for c123 as President",
     );
+    expect(
+      screen.getByRole("link", { name: "Profile of c123" }),
+    ).toBeInTheDocument();
   });
 
   it("renders ContestantButtonVoteCompleted with votedFor=true when user has voted", () => {

@@ -13,6 +13,7 @@ export interface DashboardElection {
   shortLink: string;
   startDate: string;
   endDate: string;
+  contestantCount: number;
 }
 
 export interface DashboardElections {
