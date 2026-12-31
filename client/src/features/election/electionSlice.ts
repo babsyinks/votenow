@@ -21,6 +21,8 @@ export interface ElectionState {
   activeElectionId: string | null;
   /** Whether voters may see how many votes each position and contestant has. */
   votesShown: boolean;
+  /** How long voters can cancel a vote for before it is sent. Null when it is sent right away. */
+  voteCountdownSeconds: number | null;
   /** Whether voters need a Voter ID and Key instead of an account. */
   usesVoterKeys: boolean;
   voterSession: VoterSession;
@@ -31,6 +33,7 @@ const initialState: ElectionState = {
   electionStatus: "inActive",
   activeElectionId: null,
   votesShown: false,
+  voteCountdownSeconds: null,
   usesVoterKeys: false,
   voterSession: "unknown",
 };
@@ -52,6 +55,9 @@ const electionSlice = createSlice({
     },
     setVotesShown(state, action: PayloadAction<boolean>) {
       state.votesShown = action.payload;
+    },
+    setVoteCountdownSeconds(state, action: PayloadAction<number | null>) {
+      state.voteCountdownSeconds = action.payload;
     },
     /** Called when an election is opened, so the session has to be looked up again. */
     setUsesVoterKeys(state, action: PayloadAction<boolean>) {
@@ -125,6 +131,7 @@ export const {
   setAllElectionData,
   setActiveElectionId,
   setVotesShown,
+  setVoteCountdownSeconds,
   setUsesVoterKeys,
   setVoterSession,
   updateVotes,
@@ -142,6 +149,9 @@ export const activeElectionId = (state: Pick<RootState, "election">) =>
 
 export const areVotesShown = (state: Pick<RootState, "election">) =>
   state.election.votesShown;
+
+export const voteCountdownSeconds = (state: Pick<RootState, "election">) =>
+  state.election.voteCountdownSeconds;
 
 export const usesVoterKeys = (state: Pick<RootState, "election">) =>
   state.election.usesVoterKeys;

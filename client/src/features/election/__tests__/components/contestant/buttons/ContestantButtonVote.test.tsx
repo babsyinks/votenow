@@ -24,6 +24,7 @@ vi.mock("features/election/electionSlice", () => ({
   activeElectionId: vi.fn(),
   updateVotes: vi.fn(),
   usesVoterKeys: vi.fn(),
+  voteCountdownSeconds: vi.fn(),
   setVoterSession: vi.fn((payload) => ({ type: "SET_SESSION", payload })),
 }));
 

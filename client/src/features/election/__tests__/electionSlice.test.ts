@@ -5,6 +5,8 @@ import { vi } from "vitest";
 import reducer, {
   setAllElectionData,
   setVotesShown,
+  setVoteCountdownSeconds,
+  voteCountdownSeconds,
   areVotesShown,
   updateVotes,
   updateElectionStatusFromTimer,
@@ -25,6 +27,7 @@ describe("electionSlice", () => {
     electionStatus: "inActive",
     activeElectionId: null,
     votesShown: true,
+    voteCountdownSeconds: null,
     usesVoterKeys: false,
     voterSession: "unknown",
   };
@@ -138,6 +141,7 @@ describe("electionSlice", () => {
       electionStatus: "inActive",
       activeElectionId: null,
       votesShown: true,
+      voteCountdownSeconds: null,
       usesVoterKeys: false,
       voterSession: "unknown",
     };
@@ -164,6 +168,13 @@ describe("electionSlice", () => {
     expect(reducer(undefined, { type: "init" }).votesShown).toBe(false);
     const election = reducer(initialState, setVotesShown(true));
     expect(areVotesShown({ election })).toBe(true);
+  });
+
+  it("keeps how long votes can be cancelled for, which is not at all at first", () => {
+    const start = reducer(undefined, { type: "init" });
+    expect(voteCountdownSeconds({ election: start })).toBeNull();
+    const election = reducer(start, setVoteCountdownSeconds(5));
+    expect(voteCountdownSeconds({ election })).toBe(5);
   });
 
   it("can hide votes when one is cast, but not show those that weren't loaded", () => {
@@ -196,6 +207,7 @@ describe("electionSlice", () => {
       electionStatus: "inActive",
       activeElectionId: null,
       votesShown: true,
+      voteCountdownSeconds: null,
       usesVoterKeys: false,
       voterSession: "unknown",
     };
@@ -293,6 +305,7 @@ describe("electionSlice", () => {
         electionStatus: "active_election_live",
         activeElectionId: null,
         votesShown: true,
+        voteCountdownSeconds: null,
         usesVoterKeys: false,
         voterSession: "unknown",
       },
@@ -364,6 +377,7 @@ describe("electionSlice", () => {
       electionStatus: "inActive",
       activeElectionId: null,
       votesShown: true,
+      voteCountdownSeconds: null,
       usesVoterKeys: false,
       voterSession: "unknown",
     };
@@ -413,6 +427,7 @@ describe("electionSlice", () => {
         electionStatus: "active_election_live",
         activeElectionId: null,
         votesShown: true,
+        voteCountdownSeconds: null,
         usesVoterKeys: false,
         voterSession: "unknown",
       },
@@ -429,6 +444,7 @@ describe("electionSlice", () => {
         electionStatus: "active_preElectionCountdown",
         activeElectionId: null,
         votesShown: true,
+        voteCountdownSeconds: null,
         usesVoterKeys: false,
         voterSession: "unknown",
       },

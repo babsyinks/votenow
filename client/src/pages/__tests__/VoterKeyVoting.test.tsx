@@ -29,6 +29,8 @@ let server: {
   isUpcoming: boolean;
   /** Whether the account on this device, if any, manages the election. */
   isManager: boolean;
+  /** How long votes can be cancelled for, if at all. */
+  countdownSeconds: number | null;
   requests: string[];
 };
 
@@ -75,6 +77,7 @@ const handle = (route: string, body: Record<string, string>) => {
       return {
         electionData: getBallot(session as string),
         votesShown: server.hasEnded,
+        voteCountdownSeconds: server.countdownSeconds,
         userId: `ballot-${session}`,
         username: `voter ${session}`,
         role: "user",
@@ -191,6 +194,7 @@ describe("voting with a Voter ID and Key", () => {
       hasEnded: false,
       isUpcoming: false,
       isManager: false,
+      countdownSeconds: null,
       requests: [],
     };
     axios.defaults.adapter = adapter as typeof axios.defaults.adapter;
@@ -237,6 +241,19 @@ describe("voting with a Voter ID and Key", () => {
     expect(await screen.findAllByRole("button", { name: "Vote" })).toHaveLength(
       2,
     );
+  });
+
+  it("can't be finished while a vote is counting down, as it would be lost", async () => {
+    server.session = "48217730";
+    server.countdownSeconds = 30;
+    open("/Ab3dE6gH/vote");
+    fireEvent.click(
+      (await screen.findAllByRole("button", { name: "Vote" }))[0],
+    );
+    expect(screen.getByRole("button", { name: "Finish" })).toBeDisabled();
+    await click("Click to Cancel (30)");
+    expect(screen.getByRole("button", { name: "Finish" })).toBeEnabled();
+    expect(server.voted.size).toBe(0);
   });
 
   it("asks again when another voter's link is opened on the same device", async () => {

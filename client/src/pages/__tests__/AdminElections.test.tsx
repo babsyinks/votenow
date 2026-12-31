@@ -92,6 +92,8 @@ describe("AdminElections", () => {
         organizationName: "Youth Club",
         status: "active_election_ended",
         showLiveResults: true,
+        allowVoteCancelling: false,
+        voteCountdownSeconds: 5,
         signInMethod: "email",
         keyChannels: ["email", "sms"],
       },
@@ -101,6 +103,8 @@ describe("AdminElections", () => {
         organizationName: "Student Union",
         status: "active_election_live",
         showLiveResults: true,
+        allowVoteCancelling: false,
+        voteCountdownSeconds: 5,
         signInMethod: "voter_key",
         keyChannels: ["email", "sms"],
       },
@@ -173,6 +177,26 @@ describe("AdminElections", () => {
     ).not.toBeChecked();
   });
 
+  it("lets voters cancel votes, and sets for how long", async () => {
+    renderPage();
+    await click("Settings for Executive Election");
+    fireEvent.click(
+      await screen.findByRole("switch", { name: "Enable vote cancelling" }),
+    );
+    const countdown = await screen.findByLabelText(
+      "Countdown to vote submission",
+    );
+    fireEvent.change(countdown, { target: { value: "10" } });
+    fireEvent.blur(countdown);
+    await waitFor(() =>
+      expect(elections[1]).toMatchObject({
+        showLiveResults: true,
+        allowVoteCancelling: true,
+        voteCountdownSeconds: 10,
+      }),
+    );
+  });
+
   it("turns on a way for managers to give out keys, where voters need one", async () => {
     renderPage();
     await click("Settings for Executive Election");
@@ -192,14 +216,21 @@ describe("AdminElections", () => {
 
     await click("Close");
     await click("Settings for Captain Election");
-    expect(await screen.findAllByRole("switch")).toHaveLength(1);
+    expect(
+      await screen.findByRole("switch", { name: "Show live vote results" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("switch", { name: "File download" }),
+    ).not.toBeInTheDocument();
   });
 
   it("switches a setting back when it can't be saved, and says why", async () => {
     canChange = false;
     renderPage();
     await click("Settings for Captain Election");
-    const setting = await screen.findByRole("switch");
+    const setting = await screen.findByRole("switch", {
+      name: "Show live vote results",
+    });
     fireEvent.click(setting);
 
     await waitFor(() =>

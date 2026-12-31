@@ -31,7 +31,7 @@ export const useManagementActions = () => {
 
   const saveElectionSettings = async (
     electionId: string,
-    settings: ElectionSettings,
+    settings: Partial<ElectionSettings>,
   ) =>
     Boolean(
       await settingsChange.send(

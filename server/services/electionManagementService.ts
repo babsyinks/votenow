@@ -1,5 +1,6 @@
 import { Op, col, fn, where } from "sequelize";
 
+import type { ElectionSettings } from "./electionSettingsService";
 import type { KeyChannel } from "../config/keyChannels";
 import { deletePictures } from "../helpers/deletePictures";
 import { getElectionStatus } from "../helpers/electionStatus";
@@ -14,12 +15,11 @@ import type { Votes } from "../models/votes";
 const MAX_LISTED_ELECTIONS = 50;
 
 /** The details of an election that admins see when they look for one. */
-export interface ManagedElection {
+export interface ManagedElection extends ElectionSettings {
   electionId: string;
   name: string;
   organizationName: string;
   status: ElectionStatus;
-  showLiveResults: boolean;
   signInMethod: SignInMethod;
   /** The ways managers can give voters their Voter ID and Key. */
   keyChannels: KeyChannel[];
@@ -47,6 +47,8 @@ const toManagedElection = (election: Election): ManagedElection => {
     organizationName: organization?.name ?? "",
     status: getElectionStatus(election.get("Timer") as Timer | null),
     showLiveResults: election.show_live_results,
+    allowVoteCancelling: election.allow_vote_cancelling,
+    voteCountdownSeconds: election.vote_countdown_seconds,
     signInMethod: election.sign_in_method,
     keyChannels: election.key_channels,
   };

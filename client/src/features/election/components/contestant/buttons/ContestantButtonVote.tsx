@@ -1,89 +1,66 @@
 import Button from "components/ui/Button";
+import { voteCountdownSeconds } from "features/election/electionSlice";
 import {
-  activeElectionId,
-  setVoterSession,
-  updateVotes,
-  usesVoterKeys,
-} from "features/election/electionSlice";
-import { useAxios } from "hooks/useAxios";
-import { Vote } from "lucide-react";
-import { useState, useEffect } from "react";
-import { useSelector, useDispatch } from "react-redux";
-import { toast } from "sonner";
+  useCastVote,
+  type VoteChoice,
+} from "features/election/hooks/useCastVote";
+import { useVoteCountdown } from "features/election/hooks/useVoteCountdown";
+import { getPendingContestantId } from "features/election/pendingVotesSlice";
+import { Vote, X } from "lucide-react";
+import type { MouseEvent } from "react";
+import { useSelector } from "react-redux";
 
-export interface ContestantButtonVoteProps {
-  /* The id of the contestant who this vote button appears under. */
-  contestantId: string;
-  /* The position this contestant is vying for, e.g president. */
-  position: string;
-}
+export type ContestantButtonVoteProps = VoteChoice;
 
 /**
  * This component represents a single vote button. Each contestant has their own vote button that
- * voters can click on to vote.
+ * voters can click on to vote. In elections with vote cancelling, it then counts down before the
+ * vote is sent, and clicking it again cancels the vote.
  */
 const ContestantButtonVote = ({
   contestantId,
   position,
 }: ContestantButtonVoteProps): JSX.Element => {
-  const [disableVote, setDisableVote] = useState(false);
-  const dispatch = useDispatch();
-  const electionId = useSelector(activeElectionId);
-  const isKeyVoter = useSelector(usesVoterKeys);
-  const { response, error, triggerRequest } = useAxios<{
-    positionVotes: string[];
-    contestantVotes: string[];
-    votesShown: boolean;
-  }>();
+  const countdownLength = useSelector(voteCountdownSeconds);
+  const pendingContestantId = useSelector(getPendingContestantId(position));
+  const { castVote, isCasting, canVote } = useCastVote({
+    contestantId,
+    position,
+  });
+  const { secondsLeft, start, cancel } = useVoteCountdown({
+    contestantId,
+    position,
+    castVote,
+  });
+  const isOtherPending =
+    pendingContestantId !== undefined && pendingContestantId !== contestantId;
 
-  useEffect(() => {
-    if (response) {
-      const { positionVotes, contestantVotes, votesShown } = response;
-      dispatch(
-        updateVotes({
-          positionVotes,
-          contestantVotes,
-          contestantId,
-          position,
-          votesShown,
-        }),
-      );
-      setDisableVote(false);
-    }
-  }, [response, dispatch, contestantId, position]);
-
-  useEffect(() => {
-    if (error) {
-      toast.error("Your vote was not counted", { description: error.message });
-      setDisableVote(false);
-      // Their session may have ended. If not, this loads what they already voted for elsewhere.
-      if (isKeyVoter) dispatch(setVoterSession("unknown"));
-    }
-  }, [dispatch, error, isKeyVoter]);
-
-  const voteForContestant = async () => {
-    if (!electionId) {
-      toast.error("Open this election using its election-specific link.");
+  const handleClick = ({ detail: clickCount }: MouseEvent) => {
+    if (!countdownLength) {
+      void castVote();
       return;
     }
-
-    setDisableVote(true);
-
-    await triggerRequest({
-      params: {
-        method: "POST",
-        url: "/api/v1/election/vote",
-        // "https://votingapp-pmev.onrender.com/api/v1/election/vote",
-        data: { contestantId, electionId },
-      },
-    });
+    // The second click of a double-click would undo what the first one did.
+    if (clickCount > 1) return;
+    if (secondsLeft === null) start(countdownLength);
+    else cancel();
   };
+
+  if (secondsLeft !== null) {
+    return (
+      <Button onClick={handleClick} className="contestant-btn cancel-btn">
+        <X aria-hidden="true" />
+        Click to Cancel ({secondsLeft})
+      </Button>
+    );
+  }
+
   return (
     <Button
-      onClick={voteForContestant}
+      onClick={handleClick}
       className="contestant-btn swp-col-lime"
-      disabled={disableVote || !electionId}
-      aria-busy={disableVote}
+      disabled={isCasting || isOtherPending || !canVote}
+      aria-busy={isCasting}
     >
       <Vote aria-hidden="true" />
       Vote

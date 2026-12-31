@@ -69,6 +69,11 @@ a.btn:hover {
     border-color: var(--color-button-grey-rnd-corner);
 }
 
+/* Can't be used while a vote is counting down. A busy button has a spinner instead. */
+.contestant-btn:disabled:not([aria-busy="true"]) {
+    opacity: 0.45;
+}
+
 .shd-grn{
     background-color: var(--color-button-grn-rnd);
     box-shadow: 2px 1px 2px 2px var(--color-button-grn-rnd-shadow); 
@@ -135,6 +140,14 @@ a.btn:hover {
 .red-btn{
     background-color: var(--color-button-red-rect);
     color: var(--color-text-white);
+}
+
+/* It has the same red on hover, because the pointer is on it when it appears. The digits are equally
+   wide, so the text doesn't move while it counts down. */
+.cancel-btn {
+  background-color: var(--color-button-cancel);
+  color: var(--color-text-white);
+  font-variant-numeric: tabular-nums;
 }
 
 .swp-col-blv{

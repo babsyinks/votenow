@@ -17,10 +17,11 @@ interface ElectionActionsProps {
 }
 
 export const ElectionActions = ({
-  election: { id, name, status, showLiveResults },
+  election,
   onChange,
   onDeleted,
 }: ElectionActionsProps) => {
+  const { id, name, status } = election;
   const {
     isSaving,
     renameError,
@@ -35,8 +36,8 @@ export const ElectionActions = ({
     return isRenamed;
   };
 
-  const handleSaveSettings = async (settings: ElectionSettings) => {
-    if (await saveElectionSettings(id, settings)) await onChange();
+  const handleSaveSettings = async (changed: Partial<ElectionSettings>) => {
+    if (await saveElectionSettings(id, changed)) await onChange();
   };
 
   const handleDelete = async () => {
@@ -66,7 +67,7 @@ export const ElectionActions = ({
           </Button>
         }
         electionName={name}
-        settings={{ showLiveResults }}
+        settings={election}
         onSave={handleSaveSettings}
       />
     </RenameAndDelete>

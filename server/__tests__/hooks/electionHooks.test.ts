@@ -24,6 +24,8 @@ describe("electionHooks", () => {
       organization_id: "oId",
       mode: "live",
       show_live_results: true,
+      allow_vote_cancelling: false,
+      vote_countdown_seconds: 5,
       sign_in_method: "email",
       key_channels: ["email", "sms"],
     };

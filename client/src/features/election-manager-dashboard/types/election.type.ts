@@ -27,6 +27,10 @@ export interface BallotPosition {
 export interface ElectionSettings {
   /** Whether voters see vote counts, for positions and contestants, while voting is open. */
   showLiveResults: boolean;
+  /** Whether a countdown runs before a vote is sent, during which the voter can cancel it. */
+  allowVoteCancelling: boolean;
+  /** How long that countdown is. It is kept while cancelling is off. */
+  voteCountdownSeconds: number;
 }
 
 /** How voters prove who they are: with an account's email, or a Voter ID and Key. */

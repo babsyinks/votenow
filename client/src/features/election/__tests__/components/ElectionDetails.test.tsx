@@ -9,6 +9,7 @@ import {
   activeElectionId,
   allElectionData,
   setAllElectionData,
+  setVoteCountdownSeconds,
   setVotesShown,
   usesVoterKeys,
 } from "features/election/electionSlice";
@@ -142,6 +143,7 @@ describe("ElectionDetails", () => {
     const mockResponse = {
       electionData,
       votesShown: false,
+      voteCountdownSeconds: 5,
       username: "testuser",
       userId: "123",
       role: "user",
@@ -154,6 +156,7 @@ describe("ElectionDetails", () => {
 
     expect(screen.getByTestId("all-data")).toHaveTextContent("President");
     expect(mockDispatch).toHaveBeenCalledWith(setVotesShown(false));
+    expect(mockDispatch).toHaveBeenCalledWith(setVoteCountdownSeconds(5));
   });
 
   it("requests only the contestants for the active election", async () => {

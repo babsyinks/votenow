@@ -1,4 +1,5 @@
 import { areVotesShown, usesVoterKeys } from "features/election/electionSlice";
+import { getPendingContestantId } from "features/election/pendingVotesSlice";
 import { ContestantType } from "features/election/types/contestantType";
 import { ManifestoControl } from "features/election/types/manifestoControlType";
 import { useSelector } from "react-redux";
@@ -35,6 +36,8 @@ const ContestantMainView: React.FC<ContestantMainViewProps> = ({
   const { contestant_id: contestantId, votes } = contestant;
   const { userId } = useSelector(userInfo);
   const votesShown = useSelector(areVotesShown);
+  const isVotePending =
+    useSelector(getPendingContestantId(position)) === contestantId;
   // The server doesn't say whom they chose, as someone else may have their key.
   const isChoiceHidden = useSelector(usesVoterKeys);
 
@@ -47,7 +50,10 @@ const ContestantMainView: React.FC<ContestantMainViewProps> = ({
         showInfo={isButtonDisabled}
         votePercentColor={votePercentColor}
       />
-      <ContestantButtonManifesto manifestoControl={manifestoControl} />
+      <ContestantButtonManifesto
+        manifestoControl={manifestoControl}
+        isDisabled={isVotePending}
+      />
       <ContestantProfileLink contestant={contestant} />
       {!isButtonDisabled ? (
         <ContestantButtonVote contestantId={contestantId} position={position} />

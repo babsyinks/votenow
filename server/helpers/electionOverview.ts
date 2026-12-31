@@ -43,6 +43,8 @@ export const toElectionOverview = (
     slug,
     short_link,
     show_live_results,
+    allow_vote_cancelling,
+    vote_countdown_seconds,
     sign_in_method,
     key_channels,
   } = election;
@@ -67,6 +69,8 @@ export const toElectionOverview = (
     slug,
     short_link,
     show_live_results,
+    allow_vote_cancelling,
+    vote_countdown_seconds,
     sign_in_method,
     key_channels,
     status: getElectionStatus(timer),

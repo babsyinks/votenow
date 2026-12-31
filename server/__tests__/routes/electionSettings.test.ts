@@ -230,10 +230,70 @@ describe("election settings", () => {
     expect((await own.reload()).show_live_results).toBe(true);
   });
 
+  it("tells voters how long they can cancel a vote for, once that is on", async () => {
+    const getCountdown = async () => {
+      const path = `/election/details?electionId=${electionId}`;
+      return (await send("get", path, ben)).body.voteCountdownSeconds;
+    };
+    expect(await getCountdown()).toBeNull();
+    await save(manager, { electionId, allowVoteCancelling: true });
+    expect(await getCountdown()).toBe(5);
+    await save(manager, { electionId, voteCountdownSeconds: 12 });
+    expect(await getCountdown()).toBe(12);
+
+    // It is remembered for when cancelling is turned on again.
+    await save(manager, { electionId, allowVoteCancelling: false });
+    expect(await getCountdown()).toBeNull();
+    await save(admin, { electionId, allowVoteCancelling: true });
+    expect(await getCountdown()).toBe(12);
+  });
+
+  it("changes only the settings it is sent, and tells both dashboards", async () => {
+    await save(manager, { electionId, showLiveResults: false });
+    await save(manager, {
+      electionId,
+      allowVoteCancelling: true,
+      voteCountdownSeconds: 30,
+    });
+    const path = `/election/organization/${own.organization_id}`;
+    expect((await send("get", path, manager)).body[0]).toMatchObject({
+      show_live_results: false,
+      allow_vote_cancelling: true,
+      vote_countdown_seconds: 30,
+    });
+    const managed = await send("get", "/admin/elections?name=student", admin);
+    expect(managed.body.elections[0]).toMatchObject({
+      showLiveResults: false,
+      allowVoteCancelling: true,
+      voteCountdownSeconds: 30,
+    });
+  });
+
+  it.each([2, 31, 4.5, -5, "10", null])(
+    "refuses a countdown of %p seconds, with every other change",
+    async (voteCountdownSeconds) => {
+      const res = await save(manager, {
+        electionId,
+        allowVoteCancelling: true,
+        voteCountdownSeconds,
+      });
+      expect(res.status).toBe(400);
+      expect(res.body.error.message).toMatch(/from 3 to 30$/);
+      expect(await own.reload()).toMatchObject({
+        allow_vote_cancelling: false,
+        vote_countdown_seconds: 5,
+      });
+    },
+  );
+
   it("refuses requests without an election or a clear choice", async () => {
     expect((await save(admin, { showLiveResults: false })).status).toBe(400);
     for (const showLiveResults of [undefined, null, "false", 0]) {
       const res = await save(admin, { electionId, showLiveResults });
+      expect(res.status).toBe(400);
+    }
+    for (const allowVoteCancelling of [null, "true", 1]) {
+      const res = await save(admin, { electionId, allowVoteCancelling });
       expect(res.status).toBe(400);
     }
     const missing = await save(admin, {

@@ -141,6 +141,8 @@ describe("finding and deleting elections", () => {
           organizationName: "Youth Club",
           status: "active_election_live",
           showLiveResults: true,
+          allowVoteCancelling: false,
+          voteCountdownSeconds: 5,
           signInMethod: "email",
           keyChannels: ["email", "sms"],
         },

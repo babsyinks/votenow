@@ -9,6 +9,7 @@ interface ContestantButtonManifestoTemplateProps {
   className?: string;
   /** Additional inline styling to use to style this button */
   style?: React.CSSProperties;
+  disabled?: boolean;
   /** Child elements to render inside this component */
   children?: React.ReactNode;
 }
@@ -19,13 +20,14 @@ interface ContestantButtonManifestoTemplateProps {
  */
 const ContestantButtonManifestoTemplate: React.FC<
   ContestantButtonManifestoTemplateProps
-> = ({ handler, className = "", style = {}, children }) => {
+> = ({ handler, className = "", style = {}, disabled, children }) => {
   return (
     <Block>
       <Button
         onClick={handler}
         className={`contestant-btn ${className}`}
         style={style}
+        disabled={disabled}
       >
         {children}
       </Button>

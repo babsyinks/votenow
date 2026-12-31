@@ -12,6 +12,8 @@ export interface ElectionResponse {
   name: string;
   short_link?: string;
   show_live_results: boolean;
+  allow_vote_cancelling: boolean;
+  vote_countdown_seconds: number;
   sign_in_method: SignInMethod;
   status:
     | "inActive"
@@ -42,6 +44,8 @@ const toElection = (election: ElectionResponse): Election => ({
   status: DISPLAY_STATUSES[election.status],
   url: election.short_link?.replace(/\/+$/, ""),
   showLiveResults: election.show_live_results,
+  allowVoteCancelling: election.allow_vote_cancelling,
+  voteCountdownSeconds: election.vote_countdown_seconds,
   signInMethod: election.sign_in_method,
   startDate: election.startDate ?? undefined,
   endDate: election.endDate ?? undefined,

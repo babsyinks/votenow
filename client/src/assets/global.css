@@ -186,6 +186,7 @@ button:disabled {
   --color-button-grey-rnd-corner: var(--palette-grey-cool);
 
   --color-button-red-rect: var(--palette-red);
+  --color-button-cancel: var(--palette-red-cool);
 
   --color-button-green-rect: var(--palette-green);
 

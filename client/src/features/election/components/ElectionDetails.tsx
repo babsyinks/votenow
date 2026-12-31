@@ -10,6 +10,7 @@ import {
   allElectionData,
   activeElectionId,
   setAllElectionData,
+  setVoteCountdownSeconds,
   setVotesShown,
   usesVoterKeys,
 } from "features/election/electionSlice";
@@ -25,6 +26,8 @@ interface ElectionResponse {
   electionData: ElectionCategory[];
   /** Whether everyone's votes are included, or only the user's own. */
   votesShown: boolean;
+  /** How long voters can cancel a vote for. Null when votes are sent right away. */
+  voteCountdownSeconds: number | null;
   userId: string;
   username: string;
   role: string;
@@ -83,10 +86,18 @@ const ElectionDetails = ({ electionName }: ElectionDetailsProps) => {
 
   useEffect(() => {
     if (response) {
-      const { electionData, votesShown, userId, username, role } = response;
+      const {
+        electionData,
+        votesShown,
+        voteCountdownSeconds,
+        userId,
+        username,
+        role,
+      } = response;
 
       dispatch(setAllElectionData(electionData));
       dispatch(setVotesShown(votesShown));
+      dispatch(setVoteCountdownSeconds(voteCountdownSeconds));
       if (!isKeyVoter) dispatch(userAuthenticated({ role }));
       dispatch(setUserInfo({ username, userId, role }));
 

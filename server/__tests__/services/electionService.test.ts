@@ -27,6 +27,7 @@ describe("electionService", () => {
   let electionService: ReturnType<typeof createElectionService>;
   let electionSettingsService: {
     areVotesShown: jest.Mock;
+    getVoteCountdown: jest.Mock;
     usesVoterKeys: jest.Mock;
   };
   let electionVotersService: { canVote: jest.Mock };
@@ -42,6 +43,7 @@ describe("electionService", () => {
   beforeEach(() => {
     electionSettingsService = {
       areVotesShown: jest.fn().mockResolvedValue(true),
+      getVoteCountdown: jest.fn().mockResolvedValue(null),
       usesVoterKeys: jest.fn().mockResolvedValue(false),
     };
     electionVotersService = { canVote: jest.fn().mockResolvedValue(true) };

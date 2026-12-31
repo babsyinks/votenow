@@ -165,11 +165,16 @@ export const createElectionService = ({
     async getElectionForVoter(
       electionId: string,
       voter: ElectionVoter,
-    ): Promise<{ electionData: ElectionDetails[]; votesShown: boolean }> {
+    ): Promise<{
+      electionData: ElectionDetails[];
+      votesShown: boolean;
+      voteCountdownSeconds: number | null; // null when votes are sent right away
+    }> {
       await failIfCannotOpen(voter, electionId);
-      const [summary, votesShown] = await Promise.all([
+      const [summary, votesShown, voteCountdownSeconds] = await Promise.all([
         this.getElectionSummary(electionId),
         electionSettingsService.areVotesShown(electionId),
+        electionSettingsService.getVoteCountdown(electionId),
       ]);
       return {
         electionData: hideVotes(summary, {
@@ -178,6 +183,7 @@ export const createElectionService = ({
           isOwnChoiceHidden: isKeyVoter(voter),
         }),
         votesShown,
+        voteCountdownSeconds,
       };
     },
 

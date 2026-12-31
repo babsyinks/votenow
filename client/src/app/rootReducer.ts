@@ -2,6 +2,7 @@ import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import userAuthReducer from "features/auth/userAuthSlice";
 import verificationReducer from "features/auth/verificationSlice";
 import electionReducer from "features/election/electionSlice";
+import pendingVotesReducer from "features/election/pendingVotesSlice";
 import timerReducer from "features/timer/timerSlice";
 import userInfoReducer from "features/user/userSlice";
 import {
@@ -24,6 +25,7 @@ const rootReducer = combineReducers({
   userAuth: userAuthReducer,
   timer: timerReducer,
   election: electionReducer,
+  pendingVotes: pendingVotesReducer,
   verificationStatus: verificationReducer,
 });
 

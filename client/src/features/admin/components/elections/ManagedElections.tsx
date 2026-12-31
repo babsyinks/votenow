@@ -58,7 +58,7 @@ export default function ManagedElections() {
                 </button>
               }
               electionName={election.name}
-              settings={{ showLiveResults: election.showLiveResults }}
+              settings={election}
               onSave={(settings) =>
                 actions.saveElectionSettings(election, settings)
               }

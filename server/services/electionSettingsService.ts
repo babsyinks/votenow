@@ -14,6 +14,10 @@ import generateCustomError from "../utils/generateCustomError";
 export interface ElectionSettings {
   /** Whether voters see vote counts, for positions and contestants, while voting is open. */
   showLiveResults: boolean;
+  /** Whether a countdown runs before a vote is sent, during which the voter can cancel it. */
+  allowVoteCancelling: boolean;
+  /** How long that countdown is. It is kept while cancelling is off. */
+  voteCountdownSeconds: number;
 }
 
 interface ElectionSettingsServiceDependencies {
@@ -38,12 +42,31 @@ export const createElectionSettingsService = ({
   };
 
   return {
-    /** Changes an election's settings, also while people are voting in it. */
+    /**
+     * Changes the given settings of an election, also while people are voting in it. The others
+     * stay as they are.
+     */
     async updateSettings(
       electionId: string,
-      { showLiveResults }: ElectionSettings,
+      {
+        showLiveResults,
+        allowVoteCancelling,
+        voteCountdownSeconds,
+      }: Partial<ElectionSettings>,
     ): Promise<void> {
-      await save(electionId, { show_live_results: showLiveResults });
+      await save(electionId, {
+        show_live_results: showLiveResults,
+        allow_vote_cancelling: allowVoteCancelling,
+        vote_countdown_seconds: voteCountdownSeconds,
+      });
+    },
+
+    /** Returns how many seconds voters can cancel a vote for, or null when they can't. */
+    async getVoteCountdown(electionId: string): Promise<number | null> {
+      const election = await ElectionModel.findByPk(electionId);
+      return election?.allow_vote_cancelling
+        ? election.vote_countdown_seconds
+        : null;
     },
 
     /**

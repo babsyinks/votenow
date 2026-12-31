@@ -2,6 +2,7 @@ import { Model, DataTypes, Sequelize, Optional } from "sequelize";
 
 import type { Models } from "./types/models";
 import { DEFAULT_KEY_CHANNELS, type KeyChannel } from "../config/keyChannels";
+import { DEFAULT_VOTE_COUNTDOWN } from "../config/voteCountdown";
 import electionHooks from "../hooks/electionHooks";
 
 /** How people prove who they are: with an account, or with a Voter ID and Key. */
@@ -18,6 +19,10 @@ export interface ElectionAttributes {
   position_order?: string[] | null;
   /** Whether voters see vote counts, for positions and contestants, while voting is open. */
   show_live_results: boolean;
+  /** Whether a countdown runs before a vote is sent, during which the voter can cancel it. */
+  allow_vote_cancelling: boolean;
+  /** How long that countdown is. It is kept while cancelling is off. */
+  vote_countdown_seconds: number;
   sign_in_method: SignInMethod;
   /** The ways an admin allows for giving voters their Voter ID and Key. */
   key_channels: KeyChannel[];
@@ -31,6 +36,8 @@ export type ElectionCreationAttributes = Optional<
   | "short_link"
   | "position_order"
   | "show_live_results"
+  | "allow_vote_cancelling"
+  | "vote_countdown_seconds"
   | "sign_in_method"
   | "key_channels"
 >;
@@ -47,6 +54,8 @@ export class Election
   public short_link?: string;
   public position_order?: string[] | null;
   public show_live_results!: boolean;
+  public allow_vote_cancelling!: boolean;
+  public vote_countdown_seconds!: number;
   public sign_in_method!: SignInMethod;
   public key_channels!: KeyChannel[];
 
@@ -83,6 +92,16 @@ export class Election
           type: DataTypes.BOOLEAN,
           allowNull: false,
           defaultValue: true,
+        },
+        allow_vote_cancelling: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+        vote_countdown_seconds: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          defaultValue: DEFAULT_VOTE_COUNTDOWN,
         },
         sign_in_method: {
           type: DataTypes.ENUM("email", "voter_key"),

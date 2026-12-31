@@ -64,7 +64,7 @@ export const useManagedElections = () => {
       reloadAfter(renameElection(electionId, name)),
     saveElectionSettings: (
       { electionId }: ManagedElection,
-      settings: ElectionSettings,
+      settings: Partial<ElectionSettings>,
     ) => reloadAfter(saveElectionSettings(electionId, settings)),
     saveKeyChannels: (
       { electionId }: ManagedElection,

@@ -3,12 +3,13 @@ import { Request, Response, NextFunction } from "express";
 import type { AuthenticatedRequest } from "./electionController";
 import { KEY_CHANNELS } from "../config/keyChannels";
 import { describeChannels } from "../helpers/describeVoters";
+import { readElectionSettings } from "../helpers/readElectionSettings";
 import { getAuthorizedElectionId } from "../helpers/requestData";
 import { electionSettingsService, keyVoterEventsService } from "../services";
 import generateCustomError from "../utils/generateCustomError";
 
 /**
- * Saves an election's settings.
+ * Saves the election settings that the request includes.
  */
 export const updateSettings = async (
   req: Request,
@@ -16,17 +17,10 @@ export const updateSettings = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const { showLiveResults } = req.body as { showLiveResults?: unknown };
-    const electionId = getAuthorizedElectionId(req);
-    if (typeof showLiveResults !== "boolean") {
-      return generateCustomError(
-        "Choose whether to show live vote results",
-        400,
-      );
-    }
-    await electionSettingsService.updateSettings(electionId, {
-      showLiveResults,
-    });
+    await electionSettingsService.updateSettings(
+      getAuthorizedElectionId(req),
+      readElectionSettings(req.body as Record<string, unknown>),
+    );
     res.json({ message: "success" });
   } catch (error) {
     next(error);

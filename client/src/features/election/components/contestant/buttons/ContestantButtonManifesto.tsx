@@ -6,6 +6,8 @@ import ContestantButtonManifestoTemplate from "./ContestantButtonManifestoTempla
 
 export interface ContestantButtonManifestoProps {
   manifestoControl: ManifestoControl;
+  /** Keeps the manifesto closed, e.g. because it would take the place of the cancel button. */
+  isDisabled?: boolean;
 }
 
 /**
@@ -14,6 +16,7 @@ export interface ContestantButtonManifestoProps {
  */
 const ContestantButtonManifesto: React.FC<ContestantButtonManifestoProps> = ({
   manifestoControl,
+  isDisabled,
 }) => {
   const { showManifesto, setShowManifesto } = manifestoControl;
 
@@ -22,6 +25,7 @@ const ContestantButtonManifesto: React.FC<ContestantButtonManifestoProps> = ({
       <ContestantButtonManifestoTemplate
         handler={() => setShowManifesto(true)}
         className="swp-col-blv"
+        disabled={isDisabled}
       >
         <BookOpen aria-hidden="true" />
         Read Manifesto
