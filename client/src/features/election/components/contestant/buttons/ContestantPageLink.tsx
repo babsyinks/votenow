@@ -17,7 +17,7 @@ export interface ContestantPageLinkProps {
 }
 
 const colors: Record<ContestantTopic, string> = {
-  profile: buttonStyles["primary-btn"],
+  profile: buttonStyles["swp-col-blu"],
   manifesto: buttonStyles["swp-col-blv"],
 };
 

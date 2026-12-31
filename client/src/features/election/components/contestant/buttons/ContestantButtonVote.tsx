@@ -58,7 +58,7 @@ const ContestantButtonVote = ({
   return (
     <Button
       onClick={handleClick}
-      className="contestant-btn swp-col-lime"
+      className="contestant-btn swp-col-grn"
       disabled={isCasting || isOtherPending || !canVote}
       aria-busy={isCasting}
     >

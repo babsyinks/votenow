@@ -81,7 +81,6 @@ button:disabled {
   --palette-green-mute: #15803d;
 
   --palette-lime: #00ff00;
-  --palette-lime-light: #15ff00;
   --palette-lime-dark: #335704;
   --palette-lime-cool: #6bb40c;
   --palette-lime-soft: #1ba000;
@@ -191,9 +190,6 @@ button:disabled {
   --color-button-green-rect: var(--palette-green);
 
   --color-button-blv-rect: var(--palette-blueviolet);
-
-  --color-button-lime-light-rect: var(--palette-lime-light);
-
 
   --color-button-white-rect: var(--palette-white);
 

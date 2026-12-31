@@ -160,14 +160,24 @@ a.btn:hover {
     color: var(--color-button-blv-rect);
 }
 
-.swp-col-lime{
-    background-color: var(--color-button-lime-light-rect);
+.swp-col-grn{
+    background-color: var(--color-button-green-rect);
     color: var(--color-text-white);
 }
 
-.swp-col-lime:hover{
+.swp-col-grn:hover{
     background-color: var(--color-button-white-rect);
-    color: var(--color-button-lime-light-rect);
+    color: var(--color-button-green-rect);
+}
+
+.swp-col-blu{
+    background-color: var(--color-primary-btn);
+    color: var(--color-text-white);
+}
+
+.swp-col-blu:hover{
+    background-color: var(--color-button-white-rect);
+    color: var(--color-primary-btn);
 }
 
 .primary-btn,
