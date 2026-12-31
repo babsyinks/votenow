@@ -1,4 +1,4 @@
-import React from "react";
+import React, { type JSX } from "react";
 
 import defaultStyle from "./TextArea.module.css";
 import useOrientation from "../../hooks/useOrientation";

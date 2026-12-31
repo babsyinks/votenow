@@ -1,4 +1,4 @@
-import React from "react";
+import React, { type JSX } from "react";
 
 import defaultStyle from "./Label.module.css";
 import getCompClasses from "../../util/getCompClasses";

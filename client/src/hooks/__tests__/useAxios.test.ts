@@ -23,7 +23,7 @@ describe("useAxios hook", () => {
     // Also drops one-time results that an earlier test did not use up
     vi.resetAllMocks();
     dispatchMock = vi.fn();
-    (useDispatch as Mock).mockReturnValue(dispatchMock);
+    (useDispatch as unknown as Mock).mockReturnValue(dispatchMock);
 
     cancelMock = vi.fn();
     mockedAxios.CancelToken.source = vi.fn(

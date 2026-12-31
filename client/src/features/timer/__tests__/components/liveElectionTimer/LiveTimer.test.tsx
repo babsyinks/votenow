@@ -57,8 +57,8 @@ describe("LiveTimer", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    (useDispatch as Mock).mockReturnValue(mockDispatch);
-    (useSelector as Mock).mockImplementation((selector) =>
+    (useDispatch as unknown as Mock).mockReturnValue(mockDispatch);
+    (useSelector as unknown as Mock).mockImplementation((selector) =>
       selector({ timer: mockTimerState }),
     );
   });

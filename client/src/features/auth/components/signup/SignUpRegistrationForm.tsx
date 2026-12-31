@@ -7,7 +7,7 @@ import { setUserInfo, type UserState } from "features/user/userSlice";
 import { useAxios } from "hooks/useAxios";
 import { usePending } from "hooks/usePending";
 import { UserPlus } from "lucide-react";
-import { useState, useEffect, ChangeEvent } from "react";
+import { useState, useEffect, ChangeEvent, type JSX } from "react";
 import { useDispatch } from "react-redux";
 
 import AuthButton from "../AuthButton";

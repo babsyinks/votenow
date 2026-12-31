@@ -1,5 +1,5 @@
 import Button from "components/ui/Button";
-import React from "react";
+import React, { type JSX } from "react";
 
 export interface AuthButtonProps {
   onClick: React.MouseEventHandler<HTMLButtonElement>;

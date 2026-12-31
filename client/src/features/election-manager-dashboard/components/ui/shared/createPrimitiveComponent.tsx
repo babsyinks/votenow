@@ -26,7 +26,7 @@ export function createPrimitiveComponent<T extends React.ElementType>({
   displayName,
 }: CreatePrimitiveOptions<T>) {
   type PrimitiveProps = React.ComponentPropsWithoutRef<T>;
-  type PrimitiveRef = React.ElementRef<T>;
+  type PrimitiveRef = React.ComponentRef<T>;
 
   const Comp = React.forwardRef<PrimitiveRef, PrimitiveProps>(
     ({ className, ...props }, ref) =>

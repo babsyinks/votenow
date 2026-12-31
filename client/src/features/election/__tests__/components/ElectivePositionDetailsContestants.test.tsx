@@ -48,7 +48,7 @@ describe("ElectivePositionDetailsContestants", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    (useSelector as Mock).mockReturnValue({ userId: mockUserId });
+    (useSelector as unknown as Mock).mockReturnValue({ userId: mockUserId });
 
     mockedAssignVoteStatusColor.mockReturnValue({
       1: "lime",

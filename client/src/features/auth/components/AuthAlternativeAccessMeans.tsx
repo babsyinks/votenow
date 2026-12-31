@@ -1,6 +1,7 @@
 import Button from "components/ui/Button";
 import Paragraph from "components/ui/Paragraph";
 import { usePending } from "hooks/usePending";
+import type { JSX } from "react";
 import { useNavigate } from "react-router-dom";
 
 export interface AuthAlternativeAccessMeansProps {

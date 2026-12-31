@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, type JSX } from "react";
 
 import defaultStyle from "./Tab.module.css";
 import getCompClasses from "../../util/getCompClasses";

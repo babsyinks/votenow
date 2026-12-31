@@ -6,7 +6,7 @@ VoteNow Voting App is a React and Express voting application for managing organi
 
 | Layer | Technology | Evidence |
 |---|---|---|
-| Frontend | React 18, TypeScript, Redux Toolkit, React Router | `source/client/package.json`, `source/client/src/` |
+| Frontend | React 19, TypeScript, Redux Toolkit, React Router | `source/client/package.json`, `source/client/src/` |
 | API | Express, TypeScript, Passport, JWT | `source/server/package.json`, `source/server/server.ts` |
 | Database | PostgreSQL with Sequelize; SQLite is used for tests | `source/server/config/config.ts`, `source/server/models/index.ts` |
 | Authentication | Email/password flows, OAuth, access/refresh tokens | `source/server/routes/authRoutes.ts`, `source/server/routes/oauthRoutes.ts` |

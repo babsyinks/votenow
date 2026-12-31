@@ -57,7 +57,7 @@ vi.mock(
 describe("ElectivePositionDetails", () => {
   const mockedGetAllVotesInACategory = getAllVotesInACategory as Mock;
   const mockedGetAllContestantsInCategory = getAllContestantsInCategory as Mock;
-  const mockedUseSelector = useSelector as Mock;
+  const mockedUseSelector = useSelector as unknown as Mock;
   let mockPosition = "President";
   const mockProps = {
     contestantsDetailsByPosition: { position: mockPosition },

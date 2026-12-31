@@ -7,7 +7,7 @@ import {
 import { useVoteCountdown } from "features/election/hooks/useVoteCountdown";
 import { getPendingContestantId } from "features/election/pendingVotesSlice";
 import { Vote, X } from "lucide-react";
-import type { MouseEvent } from "react";
+import type { MouseEvent, JSX } from "react";
 import { useSelector } from "react-redux";
 
 export type ContestantButtonVoteProps = VoteChoice;

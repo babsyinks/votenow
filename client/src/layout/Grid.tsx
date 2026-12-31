@@ -1,7 +1,7 @@
 import getCompClasses from "util/getCompClasses";
 
 import Block from "components/ui/Block";
-import React from "react";
+import React, { type JSX } from "react";
 
 import defaultStyle from "./Grid.module.css";
 

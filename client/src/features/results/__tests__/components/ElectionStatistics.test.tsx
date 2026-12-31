@@ -13,8 +13,11 @@ import { votingRecord } from "../testData/votingRecord";
 // jsdom has no layout, so a chart would never get a size to draw itself in
 vi.mock("recharts", async (importActual) => ({
   ...(await importActual<typeof import("recharts")>()),
-  ResponsiveContainer: ({ children }: { children: ReactElement }) =>
-    cloneElement(children, { width: 800, height: 400 }),
+  ResponsiveContainer: ({
+    children,
+  }: {
+    children: ReactElement<{ width: number; height: number }>;
+  }) => cloneElement(children, { width: 800, height: 400 }),
 }));
 
 const result = [

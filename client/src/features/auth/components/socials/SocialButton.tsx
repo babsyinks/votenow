@@ -1,6 +1,7 @@
 import I from "components/ui/I";
 import Span from "components/ui/Span";
 import useWindowSize from "hooks/useWindowSize";
+import type { JSX } from "react";
 
 import AuthButton from "../AuthButton";
 

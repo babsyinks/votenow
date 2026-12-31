@@ -1,4 +1,4 @@
-import React from "react";
+import React, { type JSX } from "react";
 
 import { BaseInputProps } from "./BaseInput";
 import Block from "./Block";

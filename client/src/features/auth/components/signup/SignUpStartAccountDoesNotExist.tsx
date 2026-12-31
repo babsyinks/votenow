@@ -2,7 +2,7 @@ import Block from "components/ui/Block";
 import { useAxios } from "hooks/useAxios";
 import { usePending } from "hooks/usePending";
 import { ArrowRight } from "lucide-react";
-import { useState, useEffect, ChangeEvent } from "react";
+import { useState, useEffect, ChangeEvent, type JSX } from "react";
 import { useNavigate } from "react-router-dom";
 
 import AuthButton from "../AuthButton";

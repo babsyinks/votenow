@@ -50,7 +50,7 @@ export const ElectionPreviewCarousel = ({
               key={election.id}
               aria-label={`${index + 1} of ${count}: ${election.name}`}
               // Keeps the off-screen elections out of reach of the keyboard and screen readers.
-              {...(index !== selectedIndex && { inert: "" })}
+              inert={index !== selectedIndex}
             >
               <ElectionPreview election={election} onOpen={onSelectElection} />
             </CarouselItem>

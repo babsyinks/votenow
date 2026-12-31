@@ -1,7 +1,7 @@
 import Heading from "components/ui/Heading";
 import Li from "components/ui/Li";
 import List from "components/ui/List";
-import React, { useEffect } from "react";
+import React, { useEffect, type JSX } from "react";
 
 import AuthFrame from "./AuthFrame";
 import AuthValidationIndicator from "./AuthValidationIndicator";

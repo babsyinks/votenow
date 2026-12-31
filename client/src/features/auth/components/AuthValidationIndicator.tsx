@@ -1,6 +1,6 @@
 import I from "components/ui/I";
 import Span from "components/ui/Span";
-import React from "react";
+import React, { type JSX } from "react";
 
 export interface AuthValidationIndicatorProps {
   /** The label text to display */

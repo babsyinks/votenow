@@ -23,8 +23,8 @@ afterEach(() => {
 });
 
 describe("useCountdownStatus", () => {
-  const mockUseDispatch = useDispatch as Mock;
-  const mockUseSelector = useSelector as Mock;
+  const mockUseDispatch = useDispatch as unknown as Mock;
+  const mockUseSelector = useSelector as unknown as Mock;
 
   it("immediately sets countDownOver if time is in the past", () => {
     const fakeDispatch = vi.fn();

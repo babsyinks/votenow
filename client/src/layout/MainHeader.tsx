@@ -2,7 +2,7 @@ import "./MainHeader.css";
 import BrandLogo from "components/ui/BrandLogo";
 import SignOutButton from "features/auth/components/SignOutButton";
 import { Mail, Phone } from "lucide-react";
-import React from "react";
+import React, { type JSX } from "react";
 
 interface MainHeaderProps {
   userIsAuthenticated?: boolean;

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { type JSX } from "react";
 
 import Li from "./Li";
 import defaultStyle from "./List.module.css";
@@ -37,7 +37,7 @@ export default function List({
   items = [],
   children,
 }: ListProps): JSX.Element {
-  const Tag = as as keyof JSX.IntrinsicElements;
+  const Tag = as;
 
   return (
     <Tag

@@ -62,7 +62,7 @@ describe("ElectionDetailsAllData", () => {
     { position: "Vice President", contestants: ["C", "D"] },
   ];
 
-  const mockedUseSelector = useSelector as Mock;
+  const mockedUseSelector = useSelector as unknown as Mock;
 
   beforeEach(() => {
     vi.clearAllMocks();

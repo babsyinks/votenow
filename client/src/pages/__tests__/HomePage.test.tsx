@@ -63,7 +63,7 @@ vi.mock("features/home/components/HelpSection", () => ({
 
 describe("HomePage component", () => {
   beforeEach(() => {
-    (useSelector as Mock).mockImplementation((selector) =>
+    (useSelector as unknown as Mock).mockImplementation((selector) =>
       selector.name === "userAuth" ? true : null,
     );
   });

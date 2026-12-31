@@ -1,4 +1,5 @@
 import { act, render } from "@testing-library/react";
+import type { JSX } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 
 /**

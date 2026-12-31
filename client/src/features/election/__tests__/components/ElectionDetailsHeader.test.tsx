@@ -36,7 +36,7 @@ vi.mock("features/election/components/ElectionDetailsHeaderMessage", () => ({
 }));
 
 describe("ElectionDetailsHeader", () => {
-  let useSelectorMock = useSelector as Mock;
+  let useSelectorMock = useSelector as unknown as Mock;
   let useOrientationMock = useOrientation as Mock;
 
   beforeEach(() => {

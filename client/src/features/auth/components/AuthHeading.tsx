@@ -1,5 +1,5 @@
 import Heading from "components/ui/Heading";
-import React from "react";
+import React, { type JSX } from "react";
 
 export interface AuthHeadingProps {
   children: React.ReactNode;
