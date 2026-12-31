@@ -9,6 +9,15 @@ export default {
   ssr: false,
   prerender: [...publicPages, "/sitemap.xml", "/robots.txt"],
 
+  // How React Router 8 works by default, turned on early to make that upgrade smaller
+  future: {
+    v8_middleware: true,
+    v8_passThroughRequests: true,
+    v8_splitRouteModules: true,
+    v8_trailingSlashAwareDataRequests: true,
+    v8_viteEnvironmentApi: true,
+  },
+
   buildEnd({ viteConfig }) {
     if (viteConfig.env.VITE_SITE_URL) return;
     console.warn(
