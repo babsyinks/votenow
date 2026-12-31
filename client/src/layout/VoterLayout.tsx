@@ -6,8 +6,8 @@ import PageFooter from "./PageFooter";
 import styles from "./VoterLayout.module.css";
 
 /**
- * Puts the logo and the links to the dashboards above the results and the contestants' profiles,
- * whatever they show.
+ * Puts the logo and the links to the dashboards above the results and the contestants' profiles and
+ * manifestos, whatever they show.
  */
 export default function VoterLayout() {
   const { pathname } = useLocation();

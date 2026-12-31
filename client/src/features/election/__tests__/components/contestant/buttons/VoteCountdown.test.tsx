@@ -44,7 +44,6 @@ const getCategory = (position: string, firstnames: string[]) => ({
     contestant_id: firstname,
     firstname,
     surname: "Eze",
-    manifesto: "",
     picture: "",
     votes: [],
   })),
@@ -157,10 +156,6 @@ describe("vote cancelling", () => {
     renderBallot(5);
     fireEvent.click(buttons("President", "Vote")[0]);
     expect(buttons("President", "Vote")[0]).toBeDisabled();
-    // The manifesto would take the place of the cancel button.
-    const [ofChidi, ofHalima] = buttons("President", "Read Manifesto");
-    expect(ofChidi).toBeDisabled();
-    expect(ofHalima).toBeEnabled();
 
     await waitSeconds(2);
     fireEvent.click(buttons("Treasurer", "Vote")[0]);

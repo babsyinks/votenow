@@ -175,24 +175,31 @@ describe("UserDashboard", () => {
     ).not.toBeInTheDocument();
   });
 
-  it.each(["active", "upcoming", "concluded"])(
-    "leads to the contestants' profiles when there is an election that is %s",
-    (status) => {
+  it.each([
+    ["active", "Profiles", "/contestants"],
+    ["upcoming", "Profiles", "/contestants"],
+    ["concluded", "Profiles", "/contestants"],
+    ["active", "Manifestos", "/manifestos"],
+    ["upcoming", "Manifestos", "/manifestos"],
+    ["concluded", "Manifestos", "/manifestos"],
+  ])(
+    "with an election that is %s, leads to the contestants' %s",
+    (status, name, address) => {
       const none = { active: [], upcoming: [], concluded: [] };
       const elections = { ...none, [status]: [election("execs", 1, 2)] };
       renderDashboard({ response: { ...dashboard, elections } });
       fireEvent.click(
-        screen.getByRole("link", { name: "View Contestants Profiles" }),
+        screen.getByRole("link", { name: `View Contestants ${name}` }),
       );
-      expect(screen.getByText("/contestants null")).toBeInTheDocument();
+      expect(screen.getByText(`${address} null`)).toBeInTheDocument();
     },
   );
 
-  it("doesn't mention contestants' profiles when there are no elections", () => {
+  it("doesn't mention contestants when there are no elections", () => {
     const elections = { active: [], upcoming: [], concluded: [] };
     renderDashboard({ response: { ...dashboard, elections } });
     expect(
-      screen.queryByRole("link", { name: "View Contestants Profiles" }),
+      screen.queryByRole("link", { name: /^View Contestants/ }),
     ).not.toBeInTheDocument();
   });
 

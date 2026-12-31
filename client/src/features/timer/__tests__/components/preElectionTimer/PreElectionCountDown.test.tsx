@@ -51,19 +51,16 @@ describe("PreElectionCountDown", () => {
     );
   });
 
-  it.each([
-    ["/Ab3dE6gH/vote", "/Ab3dE6gH/contestants"],
-    [
-      "/Ab3dE6gH/vote#48217730-K7PM9QXT",
-      "/Ab3dE6gH/contestants#48217730-K7PM9QXT",
-    ],
-  ])(
-    "links from %s to the contestants, with the voter's codes if there are any",
-    (address, link) => {
-      renderCountDown(12345, address);
+  it.each(["", "#48217730-K7PM9QXT"])(
+    "links to the contestants, with the voter's codes if there are any: %s",
+    (codes) => {
+      renderCountDown(12345, `/Ab3dE6gH/vote${codes}`);
       expect(
         screen.getByRole("link", { name: "View Contestants Profiles" }),
-      ).toHaveAttribute("href", link);
+      ).toHaveAttribute("href", `/Ab3dE6gH/contestants${codes}`);
+      expect(
+        screen.getByRole("link", { name: "View Contestants Manifestos" }),
+      ).toHaveAttribute("href", `/Ab3dE6gH/manifestos${codes}`);
     },
   );
 });

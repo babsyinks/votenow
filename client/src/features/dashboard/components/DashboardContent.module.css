@@ -21,7 +21,13 @@
   gap: 16px 24px;
 }
 
-.profiles {
+.contestants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -36,12 +42,12 @@
   text-decoration: none;
 }
 
-.profiles:hover {
+.link:hover {
   background: #1e40af;
   text-decoration: none;
 }
 
-.profiles:focus-visible {
+.link:focus-visible {
   outline: 3px solid #0f172a;
   outline-offset: 2px;
 }

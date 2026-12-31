@@ -39,6 +39,16 @@ export default [
         index("pages/ElectionContestants.tsx"),
         route(":contestantId", "pages/ContestantProfile.tsx"),
       ]),
+      route("manifestos", "pages/ManifestosElections.tsx"),
+      route(
+        ":shortLink/manifestos",
+        "layout/ElectionContestantsLayout.tsx",
+        { id: "election-manifestos" },
+        [
+          index("pages/ElectionManifestos.tsx"),
+          route(":contestantId", "pages/ContestantManifesto.tsx"),
+        ],
+      ),
     ]),
     route("dashboard", "pages/UserDashboard.tsx"),
     route("election-manager-dashboard", "pages/ElectionManagerDashboard.tsx"),

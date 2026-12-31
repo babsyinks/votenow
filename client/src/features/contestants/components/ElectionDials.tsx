@@ -6,13 +6,19 @@ import ElectionDialCard from "./ElectionDialCard";
 import styles from "./ElectionDials.module.css";
 import ElectionSearch from "./ElectionSearch";
 import pillStyles from "./PillLink.module.css";
+import {
+  contestantTopics,
+  type ContestantTopic,
+} from "../helpers/contestantTopics";
 import { getElectionCards } from "../helpers/getElectionCards";
 
 /** Lists the user's elections, so that they can choose whose contestants to read about. */
 export default function ElectionDials({
   elections,
+  topic,
 }: {
   elections: DashboardElections;
+  topic: ContestantTopic;
 }) {
   const [searchedName, setSearchedName] = useState("");
   const cards = getElectionCards(elections);
@@ -24,7 +30,7 @@ export default function ElectionDials({
   return (
     <div className={styles.page}>
       <ResultsIntro
-        title="Contestants Profiles"
+        title={`Contestants ${contestantTopics[topic].plural}`}
         details="Choose an election to see who is contesting."
       >
         {cards.length > 0 && (
@@ -34,7 +40,11 @@ export default function ElectionDials({
       {found.length > 0 ? (
         <ul className={styles.elections}>
           {found.map((election) => (
-            <ElectionDialCard key={election.electionId} election={election} />
+            <ElectionDialCard
+              key={election.electionId}
+              election={election}
+              topic={topic}
+            />
           ))}
         </ul>
       ) : (

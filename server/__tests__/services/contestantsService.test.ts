@@ -99,7 +99,7 @@ describe("contestantsService", () => {
 
       expect(Contestants.findAll).toHaveBeenCalledWith({
         where: { election_id: "election-1" },
-        attributes: { exclude: ["profile"] },
+        attributes: { exclude: ["manifesto", "profile"] },
       });
     });
   });

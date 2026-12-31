@@ -12,9 +12,10 @@ import {
 } from "../fixtures/keyElection";
 
 const PROFILE = "<h3>Education</h3><p>BSc in Economics</p>";
+const MANIFESTO = "<p>Better meals</p>";
 
 /** Uses real sessions and models, so it covers everything that someone gets to see. */
-describe("contestants' profiles", () => {
+describe("contestants' profiles and manifestos", () => {
   const environment = { ...process.env };
   let admin: User;
   let manager: User;
@@ -26,6 +27,8 @@ describe("contestants' profiles", () => {
     `/election/contestants${suffix}?electionId=${election_id}`;
   const getProfilePath = ({ contestant_id }: Contestants, of?: Election) =>
     getPath(`/${contestant_id}/profile`, of);
+  const getManifestoPath = ({ contestant_id }: Contestants, of?: Election) =>
+    getPath(`/${contestant_id}/manifesto`, of);
   const ask = (user: User, path = getPath()) => sendAs(user, "get", path);
 
   /** Asks as a voter who signed in with a Voter ID and Key. */
@@ -50,7 +53,7 @@ describe("contestants' profiles", () => {
       position_order: ["Treasurer", "President"],
     });
     chidi = await addContestant(election, "Chidi");
-    await chidi.update({ profile: PROFILE, manifesto: "<p>Better meals</p>" });
+    await chidi.update({ profile: PROFILE, manifesto: MANIFESTO });
     await addContestant(election, "Halima");
     await addContestant(election, "Kofi", "Treasurer");
   });
@@ -106,11 +109,26 @@ describe("contestants' profiles", () => {
     });
   });
 
+  it("returns a contestant's manifesto, which is empty when they have none", async () => {
+    const { status, body } = await ask(stranger, getManifestoPath(chidi));
+    expect(status).toBe(200);
+    expect(body).toEqual({ manifesto: MANIFESTO });
+
+    const ama = await addContestant(election, "Ama");
+    expect((await ask(stranger, getManifestoPath(ama))).body).toEqual({
+      manifesto: "",
+    });
+  });
+
   it("refuses people who aren't on the voter list, but not those who run the election", async () => {
     await electionVotersService.addVoters(election.election_id, [
       "someone@example.com",
     ]);
-    for (const path of [getPath(), getProfilePath(chidi)]) {
+    for (const path of [
+      getPath(),
+      getProfilePath(chidi),
+      getManifestoPath(chidi),
+    ]) {
       const refused = await ask(stranger, path);
       expect(refused.status).toBe(403);
       expect(refused.body.error.code).toBe("NOT_A_VOTER");
@@ -128,6 +146,9 @@ describe("contestants' profiles", () => {
     expect((await askWithKey(getProfilePath(chidi))).body).toEqual({
       profile: PROFILE,
     });
+    expect((await askWithKey(getManifestoPath(chidi))).body).toEqual({
+      manifesto: MANIFESTO,
+    });
     expect((await ask(stranger)).body.error.code).toBe("NOT_A_VOTER");
   });
 
@@ -136,16 +157,18 @@ describe("contestants' profiles", () => {
       organization_id: election.organization_id,
       name: "Sports Captains",
     });
-    const { status, body } = await ask(stranger, getProfilePath(chidi, other));
-    expect(status).toBe(404);
-    expect(body.error.message).toBe("Contestant not found");
+    for (const getTextPath of [getProfilePath, getManifestoPath]) {
+      const { status, body } = await ask(stranger, getTextPath(chidi, other));
+      expect(status).toBe(404);
+      expect(body.error.message).toBe("Contestant not found");
+    }
   });
 
   it("needs to know the election", async () => {
     expect((await ask(stranger, "/election/contestants")).status).toBe(400);
   });
 
-  it("leaves profiles out of the ballot, where they are not shown", async () => {
+  it("leaves profiles and manifestos out of the ballot, where they are not shown", async () => {
     const { body } = await ask(
       stranger,
       `/election/details?electionId=${election.election_id}`,
@@ -154,8 +177,9 @@ describe("contestants' profiles", () => {
       (entry: { contestants: object[] }) => entry.contestants,
     );
     expect(contestants).toHaveLength(3);
-    contestants.forEach((contestant: object) =>
-      expect(contestant).not.toHaveProperty("profile"),
-    );
+    contestants.forEach((contestant: object) => {
+      expect(contestant).not.toHaveProperty("profile");
+      expect(contestant).not.toHaveProperty("manifesto");
+    });
   });
 });

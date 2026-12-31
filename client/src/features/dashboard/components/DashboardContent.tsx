@@ -1,5 +1,5 @@
 import PageFooter from "layout/PageFooter";
-import { ContactRound } from "lucide-react";
+import { BookOpen, ContactRound } from "lucide-react";
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
 
@@ -45,10 +45,16 @@ export default function DashboardContent({
             </p>
           </div>
           {hasElections && (
-            <NavLink to="/contestants" className={styles.profiles}>
-              <ContactRound size={20} aria-hidden="true" />
-              View Contestants Profiles
-            </NavLink>
+            <div className={styles.contestants}>
+              <NavLink to="/contestants" className={styles.link}>
+                <ContactRound size={20} aria-hidden="true" />
+                View Contestants Profiles
+              </NavLink>
+              <NavLink to="/manifestos" className={styles.link}>
+                <BookOpen size={20} aria-hidden="true" />
+                View Contestants Manifestos
+              </NavLink>
+            </div>
           )}
         </div>
         <div className={styles.cards}>

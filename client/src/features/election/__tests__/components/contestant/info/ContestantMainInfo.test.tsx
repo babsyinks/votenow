@@ -64,7 +64,6 @@ describe("ContestantMainInfo", () => {
       surname: "Doe",
       firstname: "John",
       picture: "img-url",
-      manifesto: "manifesto",
       votes: ["id1", "id2", "id3"],
     },
     totalVotes: 10,

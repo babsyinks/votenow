@@ -170,16 +170,6 @@ a.btn:hover {
     color: var(--color-button-lime-light-rect);
 }
 
-.swp-col-crm{
-    background-color:var(--color-button-crm-rect);
-    color: var(--color-text-white);
-}
-
-.swp-col-crm:hover{
-    background-color: var(--color-button-white-rect);
-    color: var(--color-button-crm-rect);
-}
-
 .primary-btn,
 .primary-btn-2,
 .secondary-btn,

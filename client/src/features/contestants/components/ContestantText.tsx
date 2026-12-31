@@ -3,31 +3,40 @@ import { useAxios } from "hooks/useAxios";
 import { FileText } from "lucide-react";
 import { useCallback, useEffect } from "react";
 
+import styles from "./ContestantText.module.css";
 import pillStyles from "./PillLink.module.css";
-import styles from "./ProfileText.module.css";
+import {
+  contestantTopics,
+  type ContestantTopic,
+} from "../helpers/contestantTopics";
 
-interface ProfileTextProps {
+interface ContestantTextProps {
+  topic: ContestantTopic;
   electionId: string;
   contestantId: string;
 }
 
-/** Loads and shows what was written about a contestant, or says that there is nothing. */
-export default function ProfileText({
+/** Loads and shows a contestant's profile or manifesto, or says that there is nothing. */
+export default function ContestantText({
+  topic,
   electionId,
   contestantId,
-}: ProfileTextProps) {
-  const { response, error, triggerRequest } = useAxios<{ profile: string }>();
+}: ContestantTextProps) {
+  const { name } = contestantTopics[topic];
+  const { response, error, triggerRequest } =
+    useAxios<Partial<Record<ContestantTopic, string>>>();
+  const html = response?.[topic];
 
   const load = useCallback(
     () =>
       triggerRequest({
         params: {
           method: "GET",
-          url: `/api/v1/election/contestants/${encodeURIComponent(contestantId)}/profile`,
+          url: `/api/v1/election/contestants/${encodeURIComponent(contestantId)}/${topic}`,
           params: { electionId },
         },
       }),
-    [contestantId, electionId, triggerRequest],
+    [contestantId, electionId, topic, triggerRequest],
   );
 
   useEffect(() => {
@@ -36,19 +45,19 @@ export default function ProfileText({
 
   return (
     <section
-      className={`${styles.panel} ${response?.profile ? "" : styles.short}`}
-      aria-label="Profile"
+      className={`${styles.panel} ${html ? "" : styles.short}`}
+      aria-label={name}
     >
-      <h2 className={styles.title}>Profile</h2>
-      {response?.profile ? (
+      <h2 className={styles.title}>{name}</h2>
+      {html ? (
         <div className={styles.text}>
-          <RichText html={response.profile} />
+          <RichText html={html} />
         </div>
       ) : (
         <div className={styles.message}>
           {error && (
             <>
-              <p role="alert">We couldn&apos;t load this profile.</p>
+              <p role="alert">We couldn&apos;t load this {topic}.</p>
               <button
                 type="button"
                 className={`${pillStyles.pill} ${pillStyles.strong}`}
@@ -63,10 +72,10 @@ export default function ProfileText({
               <span className={styles.icon}>
                 <FileText size={30} aria-hidden="true" />
               </span>
-              <p>No Profile Information for this contestant.</p>
+              <p>No {name} Information for this contestant.</p>
             </>
           )}
-          {!error && !response && <p role="status">Loading profile...</p>}
+          {!error && !response && <p role="status">Loading {topic}...</p>}
         </div>
       )}
     </section>

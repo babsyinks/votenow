@@ -2,17 +2,23 @@ import ContestantPhoto from "features/results/components/ContestantPhoto";
 
 import styles from "./OtherContestants.module.css";
 import PillLink from "./PillLink";
+import {
+  getContestantsPath,
+  type ContestantTopic,
+} from "../helpers/contestantTopics";
 import { getContestantName } from "../helpers/getContestantName";
 import type { ListedContestant } from "../types/electionContestantsTypes";
 
 interface OtherContestantsProps {
+  topic: ContestantTopic;
   position: string;
   contestants: ListedContestant[];
   shortLink: string;
 }
 
-/** Links to the profiles of everyone else who is contesting for a position, if there is anyone. */
+/** Links to the pages of everyone else who is contesting for a position, if there is anyone. */
 export default function OtherContestants({
+  topic,
   position,
   contestants,
   shortLink,
@@ -28,7 +34,11 @@ export default function OtherContestants({
         {contestants.map((contestant) => (
           <li key={contestant.contestant_id}>
             <PillLink
-              to={`/${shortLink}/contestants/${contestant.contestant_id}`}
+              to={getContestantsPath(
+                topic,
+                shortLink,
+                contestant.contestant_id,
+              )}
             >
               <span className={styles.link}>
                 <span className={styles.photo}>

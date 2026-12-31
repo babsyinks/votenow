@@ -38,14 +38,14 @@ export const createContestantsService = (
     /**
      * Fetch all contestants.
      *
-     * @returns A list of all contestants as plain objects, without their profiles
+     * @returns A list of all contestants as plain objects, without their manifestos and profiles
      */
     async getAllContestants(
       electionId?: string,
     ): Promise<ContestantsAttributes[]> {
       const contestants = await ContestantsModel.findAll({
         ...(electionId && { where: { election_id: electionId } }),
-        attributes: { exclude: ["profile"] },
+        attributes: { exclude: ["manifesto", "profile"] },
       });
       return contestants.map(
         (contestant) => contestant.toJSON() as ContestantsAttributes,

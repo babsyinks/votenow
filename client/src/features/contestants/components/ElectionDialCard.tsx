@@ -5,14 +5,22 @@ import { ChevronRight } from "lucide-react";
 
 import styles from "./ElectionDialCard.module.css";
 import PillLink from "./PillLink";
+import {
+  contestantTopics,
+  getContestantsPath,
+  type ContestantTopic,
+} from "../helpers/contestantTopics";
 import type { ElectionCard } from "../helpers/getElectionCards";
 
 /** An election with the date that matters now in a dial, and a link to its contestants. */
 export default function ElectionDialCard({
   election,
+  topic,
 }: {
   election: ElectionCard;
+  topic: ContestantTopic;
 }) {
+  const { plural } = contestantTopics[topic];
   const { name, organizationName, shortLink, contestantCount } = election;
   const { status, event, date, color } = election;
   const day = new Date(date);
@@ -43,11 +51,11 @@ export default function ElectionDialCard({
         </p>
       </div>
       <PillLink
-        to={`/${shortLink}/contestants`}
-        aria-label={`View Profiles for ${name}`}
+        to={getContestantsPath(topic, shortLink)}
+        aria-label={`View ${plural} for ${name}`}
         isStrong
       >
-        View Profiles
+        View {plural}
         <ChevronRight size={18} aria-hidden="true" />
       </PillLink>
     </li>

@@ -1,4 +1,4 @@
-/** What is listed about a contestant. Their profile has to be asked for. */
+/** What is listed about a contestant. Their profile and manifesto have to be asked for. */
 export interface ListedContestant {
   contestant_id: string;
   firstname: string;

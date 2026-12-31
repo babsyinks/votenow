@@ -4,6 +4,7 @@ import type { AuthenticatedRequest } from "./electionController";
 import type { ElectionVoter } from "../helpers/electionVoter";
 import { requireText } from "../helpers/requestData";
 import { contestantProfilesService } from "../services";
+import type { ContestantText } from "../services/contestantProfilesService";
 
 const getVoter = (req: Request): ElectionVoter =>
   req.keyVoter ?? (req as AuthenticatedRequest).user;
@@ -32,23 +33,26 @@ export const getContestants = async (
 };
 
 /**
- * Fetches a contestant's profile. People who may not vote in their election are refused.
+ * Makes a handler that fetches one of the texts about a contestant. People who may not vote in
+ * their election are refused.
  */
-export const getProfile = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): Promise<void> => {
-  try {
-    const profile = await contestantProfilesService.getProfileForVoter(
-      getElectionId(req),
-      req.params.contestantId as string,
-      getVoter(req),
-    );
-    res.json({ profile });
-  } catch (error) {
-    next(error);
-  }
-};
+const createTextHandler =
+  (text: ContestantText) =>
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const html = await contestantProfilesService.getTextForVoter(
+        text,
+        getElectionId(req),
+        req.params.contestantId as string,
+        getVoter(req),
+      );
+      res.json({ [text]: html });
+    } catch (error) {
+      next(error);
+    }
+  };
 
-export default { getContestants, getProfile };
+export const getProfile = createTextHandler("profile");
+export const getManifesto = createTextHandler("manifesto");
+
+export default { getContestants, getProfile, getManifesto };

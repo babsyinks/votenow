@@ -3,15 +3,22 @@ import ContestantPhoto from "features/results/components/ContestantPhoto";
 import { ArrowLeft } from "lucide-react";
 import { useOutletContext, useParams } from "react-router-dom";
 
-import styles from "./ContestantProfile.module.css";
+import styles from "./ContestantPage.module.css";
+import ContestantText from "./ContestantText";
 import OtherContestants from "./OtherContestants";
 import PillLink from "./PillLink";
-import ProfileText from "./ProfileText";
+import {
+  getContestantsPath,
+  type ContestantTopic,
+} from "../helpers/contestantTopics";
 import { getContestantName } from "../helpers/getContestantName";
 import type { ElectionContestantsContext } from "../types/electionContestantsTypes";
 
-/** A page about one contestant, and the way to the others who want the same position. */
-export default function ContestantProfile() {
+/**
+ * A page about one contestant with their profile or manifesto, and the way to the others who want
+ * the same position.
+ */
+export default function ContestantPage({ topic }: { topic: ContestantTopic }) {
   const { contestantId } = useParams<{ contestantId: string }>();
   const { electionId, electionName, shortLink, ballot } =
     useOutletContext<ElectionContestantsContext>();
@@ -26,7 +33,7 @@ export default function ContestantProfile() {
 
   return (
     <div className={styles.page}>
-      <PillLink to={`/${shortLink}/contestants`}>
+      <PillLink to={getContestantsPath(topic, shortLink)}>
         <ArrowLeft size={18} aria-hidden="true" />
         All contestants
       </PillLink>
@@ -47,14 +54,16 @@ export default function ContestantProfile() {
                 <p className={styles.election}>{electionName}</p>
               </div>
             </div>
-            <ProfileText
-              // Another contestant's profile must not be shown while this one's loads
+            <ContestantText
+              // Another contestant's text must not be shown while this one's loads
               key={contestant.contestant_id}
+              topic={topic}
               electionId={electionId}
               contestantId={contestant.contestant_id}
             />
           </div>
           <OtherContestants
+            topic={topic}
             position={contestant.position}
             contestants={contestants.filter((other) => other !== contestant)}
             shortLink={shortLink}

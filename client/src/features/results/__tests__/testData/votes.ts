@@ -16,7 +16,6 @@ export const createPosition = (
       contestant_id: name,
       surname,
       firstname,
-      manifesto: "",
       picture: "",
       votes: Array<string>(count).fill("hidden"),
     };

@@ -7,7 +7,6 @@ describe("assignVoteStatusColor", () => {
     votes: Array(numVotes).fill("voter_id"),
     surname: "",
     firstname: "",
-    manifesto: "",
     picture: "",
   });
 

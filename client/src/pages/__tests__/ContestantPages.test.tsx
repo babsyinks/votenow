@@ -11,9 +11,12 @@ import ElectionContestantsLayout from "layout/ElectionContestantsLayout";
 import { Provider } from "react-redux";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 
+import ContestantManifesto from "../ContestantManifesto";
 import ContestantProfile from "../ContestantProfile";
 import ContestantsElections from "../ContestantsElections";
 import ElectionContestants from "../ElectionContestants";
+import ElectionManifestos from "../ElectionManifestos";
+import ManifestosElections from "../ManifestosElections";
 
 const HOUR = 3600000;
 const originalAdapter = axios.defaults.adapter;
@@ -88,6 +91,14 @@ const open = (address: string, role: "user" | null = "user") => {
             <Route index element={<ElectionContestants />} />
             <Route path=":contestantId" element={<ContestantProfile />} />
           </Route>
+          <Route path="/manifestos" element={<ManifestosElections />} />
+          <Route
+            path="/:shortLink/manifestos"
+            element={<ElectionContestantsLayout />}
+          >
+            <Route index element={<ElectionManifestos />} />
+            <Route path=":contestantId" element={<ContestantManifesto />} />
+          </Route>
           <Route path="*" element={<Address />} />
         </Routes>
       </MemoryRouter>
@@ -107,7 +118,7 @@ const listedElections = () =>
     .getAllByRole("heading", { level: 2 })
     .map(({ textContent }) => textContent);
 
-describe("contestants' profiles", () => {
+describe("contestants' profiles and manifestos", () => {
   beforeEach(() => {
     requests = [];
     replies = {
@@ -148,6 +159,10 @@ describe("contestants' profiles", () => {
       },
       "/election/contestants/ben/profile": { profile: "" },
       "/election/contestants/cyn/profile": { profile: "" },
+      "/election/contestants/ada/manifesto": {
+        manifesto: "<h3>Welfare</h3><p>Free lunch</p>",
+      },
+      "/election/contestants/ben/manifesto": { manifesto: "" },
     };
     axios.defaults.adapter = adapter as typeof axios.defaults.adapter;
   });
@@ -189,6 +204,40 @@ describe("contestants' profiles", () => {
       '/election/contestants {"electionId":"election-exec1234"}',
       '/election/contestants/ada/profile {"electionId":"election-exec1234"}',
     ]);
+  });
+
+  it("leads from the user's elections to a contestant's manifesto in the same way", async () => {
+    open("/manifestos");
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Contestants Manifestos",
+      }),
+    ).toBeInTheDocument();
+    fireEvent.click(await link("View Manifestos for Executive Council"));
+    expect(await link("All elections")).toHaveAttribute("href", "/manifestos");
+
+    fireEvent.click(await link("Read Manifesto of Ada Obi"));
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Ada Obi" }),
+    ).toBeInTheDocument();
+    const manifesto = within(screen.getByRole("region", { name: "Manifesto" }));
+    expect(
+      await manifesto.findByRole("heading", { name: "Welfare" }),
+    ).toBeInTheDocument();
+    expect(manifesto.getByText("Free lunch")).toBeInTheDocument();
+    expect(await link("All contestants")).toHaveAttribute(
+      "href",
+      "/exec1234/manifestos",
+    );
+
+    fireEvent.click(await link("Ben Obi"));
+    expect(
+      await screen.findByText("No Manifesto Information for this contestant."),
+    ).toBeInTheDocument();
+    expect(requests.filter((request) => request.includes("/profile"))).toEqual(
+      [],
+    );
   });
 
   it("lists every election of the user, and searches them by name", async () => {
@@ -299,20 +348,27 @@ describe("contestants' profiles", () => {
     expect(screen.getByText("Voting has no dates yet.")).toBeInTheDocument();
   });
 
-  it("can load a profile again after it failed, with the contestant still there", async () => {
-    replies["/election/contestants/ada/profile"] = refuse(500);
-    open("/exec1234/contestants/ada");
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "We couldn't load this profile.",
-    );
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Ada Obi" }),
-    ).toBeInTheDocument();
+  it.each([
+    ["profile", "contestants"],
+    ["manifesto", "manifestos"],
+  ])(
+    "can load a %s again after it failed, with the contestant still there",
+    async (topic, path) => {
+      const url = `/election/contestants/ada/${topic}`;
+      replies[url] = refuse(500);
+      open(`/exec1234/${path}/ada`);
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        `We couldn't load this ${topic}.`,
+      );
+      expect(
+        screen.getByRole("heading", { level: 1, name: "Ada Obi" }),
+      ).toBeInTheDocument();
 
-    replies["/election/contestants/ada/profile"] = { profile: "<p>BSc</p>" };
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-    expect(await screen.findByText("BSc")).toBeInTheDocument();
-  });
+      replies[url] = { [topic]: "<p>Now it loads</p>" };
+      fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+      expect(await screen.findByText("Now it loads")).toBeInTheDocument();
+    },
+  );
 
   it.each([
     ["/contestants", "/dashboard"],
@@ -326,15 +382,17 @@ describe("contestants' profiles", () => {
     expect(requests.length).toBeGreaterThan(before);
   });
 
-  it.each(["/contestants", "/exec1234/contestants/ada"])(
-    "asks people to sign in for %s, and brings them back",
-    async (address) => {
-      open(address, null);
-      expect(
-        await screen.findByText(`/signin {"from":"${address}"}`),
-      ).toBeInTheDocument();
-    },
-  );
+  it.each([
+    "/contestants",
+    "/exec1234/contestants/ada",
+    "/manifestos",
+    "/exec1234/manifestos/ada",
+  ])("asks people to sign in for %s, and brings them back", async (address) => {
+    open(address, null);
+    expect(
+      await screen.findByText(`/signin {"from":"${address}"}`),
+    ).toBeInTheDocument();
+  });
 
   it("sends people away who can't vote in the election", async () => {
     replies["/election/contestants"] = refuse(403, "NOT_A_VOTER");

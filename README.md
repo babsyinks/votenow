@@ -260,18 +260,18 @@ Reports show managers which messages arrived. The provider must be able to reach
 - **Brevo:** add a webhook for transactional email with the address `<CLIENT_URL>/api/v1/message-reports/email`. Choose token authentication with `MESSAGE_REPORT_SECRET` as the token, and the events delivered, soft bounce, hard bounce, blocked, invalid email and error.
 - **BulkSMSNigeria:** nothing to set up. The app gives it the address with every text.
 
-## Contestants' profiles
+## Contestants' profiles and manifestos
 
-Besides a manifesto, a contestant can have a profile, for example with their education and work. It is optional. Managers and admins write both where they add contestants, with headings, lists, bold, italic, underlined and colored text.
+Besides a manifesto, a contestant can have a profile, for example with their education and work. Both are optional. Managers and admins write both where they add contestants, with headings, lists, bold, italic, underlined and colored text.
 
-People read the profiles before, during and after voting:
+People read them before, during and after voting:
 
 | Who | Where |
 |---|---|
-| Everyone with an account | **View Contestants Profiles** on the dashboard, once they have an election. It lists their elections, with a search by name. |
-| Voters, with an account or a Voter ID and Key | The same link on the countdown page before voting opens, and **View Profile** next to each contestant on the voting page. That opens a new tab, so the ballot stays open. |
+| Everyone with an account | **View Contestants Profiles** and **View Contestants Manifestos** on the dashboard, once they have an election. They list their elections, with a search by name. |
+| Voters, with an account or a Voter ID and Key | The same two buttons on the countdown page before voting opens, and **Read Manifesto** and **View Profile** next to each contestant on the voting page. Those on the voting page open a new tab, so the ballot stays open. |
 
-An election's contestants are at `/<short link>/contestants`. The same people can open them as the ballot.
+An election's contestants are at `/<short link>/contestants` with their profiles, and at `/<short link>/manifestos` with their manifestos. The same people can open them as the ballot.
 
 The text is stored as HTML. The server only keeps the formatting that the editor offers, whatever is sent to it.
 

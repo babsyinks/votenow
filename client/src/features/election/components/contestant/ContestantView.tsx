@@ -1,9 +1,13 @@
+import { areVotesShown, usesVoterKeys } from "features/election/electionSlice";
 import { ContestantType } from "features/election/types/contestantType";
-import { ManifestoControl } from "features/election/types/manifestoControlType";
-import React, { useState } from "react";
+import { useSelector } from "react-redux";
 
-import ContestantMainView from "./ContestantMainView";
-import ContestantManifestoView from "./ContestantManifestoView";
+import ContestantButtonVote from "./buttons/ContestantButtonVote";
+import ContestantButtonVoteCompleted from "./buttons/ContestantButtonVoteCompleted";
+import ContestantPageLink from "./buttons/ContestantPageLink";
+import ContestantFrame from "./ContestantFrame";
+import ContestantMainInfo from "./info/ContestantMainInfo";
+import { userInfo } from "../../../user/userSlice";
 
 export interface ContestantViewProps {
   contestant: ContestantType;
@@ -13,6 +17,10 @@ export interface ContestantViewProps {
   votePercentColor: Record<string, string>;
 }
 
+/**
+ * This component renders all main details about a contestant, e.g the basic information, vote
+ * statistics, voting button and current voting state, e.t.c.
+ */
 const ContestantView: React.FC<ContestantViewProps> = ({
   contestant,
   position,
@@ -20,31 +28,32 @@ const ContestantView: React.FC<ContestantViewProps> = ({
   isButtonDisabled,
   votePercentColor,
 }) => {
-  const [showManifesto, setShowManifesto] = useState(false);
-  const manifestoControl: ManifestoControl = {
-    showManifesto,
-    setShowManifesto,
-  };
+  const { contestant_id: contestantId, votes } = contestant;
+  const { userId } = useSelector(userInfo);
+  const votesShown = useSelector(areVotesShown);
+  // The server doesn't say whom they chose, as someone else may have their key.
+  const isChoiceHidden = useSelector(usesVoterKeys);
 
-  if (!showManifesto) {
-    return (
-      <ContestantMainView
+  return (
+    <ContestantFrame>
+      <ContestantMainInfo
         contestant={contestant}
-        position={position}
         totalVotes={totalVotes}
-        isButtonDisabled={isButtonDisabled}
+        votesShown={votesShown}
+        showInfo={isButtonDisabled}
         votePercentColor={votePercentColor}
-        manifestoControl={manifestoControl}
       />
-    );
-  } else {
-    return (
-      <ContestantManifestoView
-        manifesto={contestant.manifesto}
-        manifestoControl={manifestoControl}
-      />
-    );
-  }
+      <ContestantPageLink topic="manifesto" contestant={contestant} />
+      <ContestantPageLink topic="profile" contestant={contestant} />
+      {!isButtonDisabled ? (
+        <ContestantButtonVote contestantId={contestantId} position={position} />
+      ) : isChoiceHidden ? (
+        <ContestantButtonVoteCompleted />
+      ) : (
+        <ContestantButtonVoteCompleted votedFor={votes.includes(userId)} />
+      )}
+    </ContestantFrame>
+  );
 };
 
 export default ContestantView;

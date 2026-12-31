@@ -68,6 +68,15 @@ vi.mock("pages/ElectionContestants", () => ({
 vi.mock("pages/ContestantProfile", () => ({
   default: () => <div>Contestant Profile Page</div>,
 }));
+vi.mock("pages/ManifestosElections", () => ({
+  default: () => <div>Manifestos Elections Page</div>,
+}));
+vi.mock("pages/ElectionManifestos", () => ({
+  default: () => <div>Election Manifestos Page</div>,
+}));
+vi.mock("pages/ContestantManifesto", () => ({
+  default: () => <div>Contestant Manifesto Page</div>,
+}));
 vi.mock("pages/UserDashboard", () => ({
   default: () => <div>User Dashboard Page</div>,
 }));
@@ -183,6 +192,9 @@ describe("routes", () => {
     ["/contestants", "Contestants Elections Page"],
     ["/abc12345/contestants", "Election Contestants Page"],
     ["/abc12345/contestants/c1", "Contestant Profile Page"],
+    ["/manifestos", "Manifestos Elections Page"],
+    ["/abc12345/manifestos", "Election Manifestos Page"],
+    ["/abc12345/manifestos/c1", "Contestant Manifesto Page"],
   ])("shows %s with a Sign Out button in the header", async (address, page) => {
     open(address, "user");
     expect(await screen.findByText(page)).toBeInTheDocument();

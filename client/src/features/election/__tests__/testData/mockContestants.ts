@@ -6,7 +6,6 @@ export const mockContestants: ContestantType[] = [
     firstname: "Alice",
     surname: "Smith",
     picture: "pics.jpeg",
-    manifesto: "mn",
     votes: ["v1"],
   },
   {
@@ -14,7 +13,6 @@ export const mockContestants: ContestantType[] = [
     firstname: "Bob",
     surname: "Smith",
     picture: "pics.jpeg",
-    manifesto: "mn",
     votes: ["v2"],
   },
 ];

@@ -6,8 +6,10 @@ import { Provider } from "react-redux";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { vi } from "vitest";
 
+import ContestantManifesto from "../ContestantManifesto";
 import ContestantProfile from "../ContestantProfile";
 import ElectionContestants from "../ElectionContestants";
+import ElectionManifestos from "../ElectionManifestos";
 import ElectionStatistics from "../ElectionStatistics";
 import Results from "../Results";
 import VotingProcess from "../VotingProcess";
@@ -42,7 +44,6 @@ const getBallot = (voterId: string) => [
       contestant_id: firstname,
       firstname,
       surname: "Eze",
-      manifesto: "",
       picture: "",
       votes: [],
     })),
@@ -120,6 +121,8 @@ const handle = (route: string, body: Record<string, string>) => {
       };
     case "get /api/v1/election/contestants/Chidi/profile":
       return session ? { profile: "<p>BSc Economics</p>" } : null;
+    case "get /api/v1/election/contestants/Chidi/manifesto":
+      return session ? { manifesto: "<p>Free lunch</p>" } : null;
     case "post /api/v1/election/vote":
       if (!session) return null;
       server.voted.add(session);
@@ -172,6 +175,13 @@ const open = (address: string) =>
           >
             <Route index element={<ElectionContestants />} />
             <Route path=":contestantId" element={<ContestantProfile />} />
+          </Route>
+          <Route
+            path="/:shortLink/manifestos"
+            element={<ElectionContestantsLayout />}
+          >
+            <Route index element={<ElectionManifestos />} />
+            <Route path=":contestantId" element={<ContestantManifesto />} />
           </Route>
           <Route path="/signin" element={<p>Account sign-in</p>} />
         </Routes>
@@ -329,23 +339,42 @@ describe("voting with a Voter ID and Key", () => {
     },
   );
 
-  it("shows the contestants before voting opens, from the countdown and with the same link", async () => {
-    server.isUpcoming = true;
-    open("/Ab3dE6gH/vote#48217730-K7PM9QXT");
-    fireEvent.click(
-      await screen.findByRole("link", { name: "View Contestants Profiles" }),
-    );
-    expect(await screen.findByLabelText("Voter ID")).toHaveValue("48217730");
-    await click("Continue");
-    fireEvent.click(
-      await screen.findByRole("link", { name: "View Profile of Chidi Eze" }),
-    );
-    expect(await screen.findByText("BSc Economics")).toBeInTheDocument();
+  it.each([
+    ["Profiles", "View Profile", "BSc Economics"],
+    ["Manifestos", "Read Manifesto", "Free lunch"],
+  ])(
+    "shows the contestants' %s before voting opens, from the countdown and with the same link",
+    async (name, action, text) => {
+      server.isUpcoming = true;
+      open("/Ab3dE6gH/vote#48217730-K7PM9QXT");
+      fireEvent.click(
+        await screen.findByRole("link", { name: `View Contestants ${name}` }),
+      );
+      expect(await screen.findByLabelText("Voter ID")).toHaveValue("48217730");
+      await click("Continue");
+      fireEvent.click(
+        await screen.findByRole("link", { name: `${action} of Chidi Eze` }),
+      );
+      expect(await screen.findByText(text)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("link", { name: "All contestants" }));
-    expect(
-      screen.getByRole("link", { name: "Back to the election" }),
-    ).toHaveAttribute("href", "/Ab3dE6gH/vote");
+      fireEvent.click(screen.getByRole("link", { name: "All contestants" }));
+      expect(
+        screen.getByRole("link", { name: "Back to the election" }),
+      ).toHaveAttribute("href", "/Ab3dE6gH/vote");
+    },
+  );
+
+  it("opens a contestant's manifesto from the voting page", async () => {
+    server.session = "48217730";
+    const { unmount } = open("/Ab3dE6gH/vote");
+    const address = (
+      await screen.findByRole("link", { name: /^Read Manifesto of Chidi Eze/ })
+    ).getAttribute("href") as string;
+    unmount();
+
+    // It is in a new tab, which uses the same session
+    open(address);
+    expect(await screen.findByText("Free lunch")).toBeInTheDocument();
   });
 
   it("asks people with an account for a key too before it shows the results", async () => {

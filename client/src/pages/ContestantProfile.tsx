@@ -1,5 +1,5 @@
-import Profile from "features/contestants/components/ContestantProfile";
+import ContestantPage from "features/contestants/components/ContestantPage";
 
 export default function ContestantProfile() {
-  return <Profile />;
+  return <ContestantPage topic="profile" />;
 }

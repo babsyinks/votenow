@@ -11,6 +11,9 @@ import type { Election } from "../models/election";
 import type { Organization } from "../models/organization";
 import generateCustomError from "../utils/generateCustomError";
 
+/** The texts about a contestant, which voters ask for one at a time. */
+export type ContestantText = "profile" | "manifesto";
+
 /** An election's contestants by position, without their manifestos and profiles. */
 export interface ElectionContestants extends Pick<
   ElectionOverview,
@@ -78,8 +81,9 @@ export const createContestantProfilesService = ({
       };
     },
 
-    /** Returns a contestant's profile as HTML. It is empty when they have none. */
-    async getProfileForVoter(
+    /** Returns a contestant's profile or manifesto as HTML. It is empty when they have none. */
+    async getTextForVoter(
+      text: ContestantText,
       electionId: string,
       contestantId: string,
       voter: ElectionVoter,
@@ -90,7 +94,7 @@ export const createContestantProfilesService = ({
       if (contestant?.election_id !== electionId) {
         return generateCustomError("Contestant not found", 404);
       }
-      return contestant.profile ?? "";
+      return contestant[text] ?? "";
     },
   };
 };

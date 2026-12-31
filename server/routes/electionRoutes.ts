@@ -30,6 +30,12 @@ router.get(
   contestantProfilesController.getProfile,
 );
 
+router.get(
+  "/contestants/:contestantId/manifesto",
+  checkVoterStatus,
+  contestantProfilesController.getManifesto,
+);
+
 // The form is only read after the check, so the election's id goes in the query.
 router
   .route("/contestants/:contestantId")
