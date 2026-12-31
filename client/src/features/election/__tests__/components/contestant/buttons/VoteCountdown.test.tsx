@@ -73,6 +73,10 @@ const buttons = (position: string, name: RegExp | string) =>
     { name },
   );
 
+/** Whether the browser would ask before it closes or reloads the page. */
+const asksBeforeLeaving = () =>
+  !window.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+
 const waitSeconds = (seconds: number) =>
   act(() => vi.advanceTimersByTimeAsync(seconds * 1000));
 
@@ -177,6 +181,28 @@ describe("vote cancelling", () => {
     const voteButtons = buttons("President", "Vote");
     expect(voteButtons).toHaveLength(2);
     voteButtons.forEach((button) => expect(button).toBeEnabled());
+  });
+
+  it("makes the browser ask before the page is closed, only while counting down", async () => {
+    const { unmount } = renderBallot(3);
+    expect(asksBeforeLeaving()).toBe(false);
+    fireEvent.click(buttons("President", "Vote")[0]);
+    expect(asksBeforeLeaving()).toBe(true);
+    fireEvent.click(buttons("President", /Cancel/)[0]);
+    expect(asksBeforeLeaving()).toBe(false);
+
+    fireEvent.click(buttons("President", "Vote")[0]);
+    fireEvent.click(buttons("Treasurer", "Vote")[0]);
+    fireEvent.click(buttons("Treasurer", /Cancel/)[0]);
+    await waitSeconds(2);
+    expect(asksBeforeLeaving()).toBe(true);
+    await waitSeconds(1);
+    expect(sentVotes).toEqual(["Chidi"]);
+    expect(asksBeforeLeaving()).toBe(false);
+
+    fireEvent.click(buttons("Treasurer", "Vote")[0]);
+    unmount();
+    expect(asksBeforeLeaving()).toBe(false);
   });
 
   it("says so when the page goes away before the vote is sent", async () => {

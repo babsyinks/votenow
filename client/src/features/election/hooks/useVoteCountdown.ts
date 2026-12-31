@@ -13,7 +13,7 @@ interface VoteCountdownOptions extends VoteChoice {
 /**
  * Counts down before a vote is sent, so that the voter can still cancel it. The vote stays pending
  * until the server has answered. If the button goes away before the countdown ends, the vote is not
- * sent, and a toast says so.
+ * sent, and a toast says so. The browser asks first when the voter closes or reloads the page.
  */
 export const useVoteCountdown = ({
   contestantId,
@@ -24,6 +24,7 @@ export const useVoteCountdown = ({
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const dispatch = useDispatch();
+  const isCounting = secondsLeft !== null;
 
   const stopTimer = () => {
     if (timer.current) clearInterval(timer.current);
@@ -51,6 +52,18 @@ export const useVoteCountdown = ({
     stopTimer();
     dispatch(voteSettled(position));
   };
+
+  useEffect(() => {
+    if (!isCounting) return;
+    // Each countdown has its own function, as removing a shared one would remove it for them all.
+    const askBeforeLeaving = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      // Browsers from before 2024 need this instead.
+      event.returnValue = true;
+    };
+    window.addEventListener("beforeunload", askBeforeLeaving);
+    return () => window.removeEventListener("beforeunload", askBeforeLeaving);
+  }, [isCounting]);
 
   useEffect(
     () => () => {
