@@ -12,7 +12,7 @@
     "render-postbuild": "NPM_CONFIG_PRODUCTION=false npm install --prefix client && npm run build --prefix client"
   },
   "author": "Babawarun Yinka",
-  "license": "ISC",
+  "license": "UNLICENSED",
   "dependencies": {
     "bcryptjs": "^3.0.2",
     "cloudinary": "^2.12.1",
