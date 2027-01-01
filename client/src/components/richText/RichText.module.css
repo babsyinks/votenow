@@ -1,0 +1,65 @@
+/* Rich text looks the same while it is written and where it is shown */
+.richText {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.richText h3,
+.richText h4 {
+  color: #0f2a6b;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.richText h3 {
+  margin: 1.4em 0 0.4em;
+  font-size: 1.2em;
+}
+
+.richText h4 {
+  margin: 1.1em 0 0.3em;
+  font-size: 1.05em;
+}
+
+.richText p {
+  margin: 0 0 0.6em;
+}
+
+/* A line that was left empty on purpose */
+.richText p:empty::before {
+  content: "\00a0";
+}
+
+.richText strong {
+  font-weight: 700;
+}
+
+.richText ul,
+.richText ol {
+  margin: 0 0 0.6em;
+  padding-left: 1.4em;
+}
+
+.richText ul {
+  list-style: disc;
+}
+
+.richText ol {
+  list-style: decimal;
+}
+
+.richText li {
+  margin: 0.25em 0;
+}
+
+.richText li > p {
+  margin: 0;
+}
+
+.richText > :first-child {
+  margin-top: 0;
+}
+
+.richText > :last-child {
+  margin-bottom: 0;
+}

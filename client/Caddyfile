@@ -1,0 +1,21 @@
+# With an https:// address Caddy gets and renews the certificate itself.
+{$CLIENT_URL} {
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy myserver:3001
+	}
+
+	root * /srv
+
+	# After an update, open pages may still ask for scripts of the old version
+	handle /assets/* {
+		file_server
+	}
+
+	handle {
+		# Public pages have their own HTML. All others start from the fallback page.
+		try_files {path} {path}/index.html /__spa-fallback.html
+		file_server
+	}
+}

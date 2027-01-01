@@ -1,0 +1,184 @@
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { BlockProps } from "components/ui/Block";
+import { ParagraphProps } from "components/ui/Paragraph";
+import { ToastMessageProps } from "components/ui/ToastMessage";
+import { AuthAlternativeAccessMeansProps } from "features/auth/components/AuthAlternativeAccessMeans";
+import { AuthButtonProps } from "features/auth/components/AuthButton";
+import ForgotPasswordCommonForm from "features/auth/components/forgotPassword/ForgotPasswordCommonForm";
+import { UseAxiosReturn } from "hooks/useAxios";
+import { Mail } from "lucide-react";
+import { vi } from "vitest";
+
+vi.mock("hooks/useAxios");
+vi.mock("hooks/useToastMessage");
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, className, onChange }: BlockProps) => (
+    <div className={className} onChange={onChange}>
+      {children}
+    </div>
+  ),
+}));
+vi.mock("components/ui/Paragraph", () => ({
+  default: ({ children, className }: ParagraphProps) => (
+    <p className={className}>{children}</p>
+  ),
+}));
+vi.mock("components/ui/ToastMessage", () => ({
+  default: ({ toast }: ToastMessageProps) => (
+    <div data-testid="toast-message">{toast.message}</div>
+  ),
+}));
+vi.mock("features/auth/components/AuthButton", () => ({
+  default: ({ children, onClick, disabled }: AuthButtonProps) => (
+    <button onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
+  ),
+}));
+vi.mock("features/auth/components/AuthAlternativeAccessMeans", () => ({
+  default: ({ btnLabel, route }: AuthAlternativeAccessMeansProps) => (
+    <div data-testid="auth-alternative" data-route={route}>
+      {btnLabel}
+    </div>
+  ),
+}));
+
+const mockUseAxios: UseAxiosReturn = {
+  response: null,
+  error: null,
+  triggerRequest: vi.fn(),
+  clearError: vi.fn(),
+};
+const mockUseToastMessage = {
+  toast: { message: "", type: "" },
+  triggerSuccessToast: vi.fn(),
+  toastDetailsSet: vi.fn(() => false),
+};
+
+vi.mock("hooks/useAxios", () => ({
+  useAxios: () => mockUseAxios,
+}));
+vi.mock("hooks/useToastMessage", () => ({
+  useToastMessage: () => mockUseToastMessage,
+}));
+
+describe("ForgotPasswordCommonForm", () => {
+  const defaultProps = {
+    path: "/forgot-password",
+    data: { email: "test@example.com" },
+    buttonLabel: "Send Reset Link",
+    buttonIcon: Mail,
+    clearField: vi.fn(),
+    children: <div>Test Child</div>,
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockUseAxios.response = null;
+    mockUseAxios.error = null;
+    mockUseToastMessage.toast = { message: "", type: "" };
+    mockUseToastMessage.toastDetailsSet.mockReturnValue(false);
+  });
+
+  it("renders the component with children and AuthButton", () => {
+    render(<ForgotPasswordCommonForm {...defaultProps} />);
+    expect(screen.getByText("Test Child")).toBeInTheDocument();
+    expect(screen.getByText("Send Reset Link")).toBeInTheDocument();
+  });
+
+  it("calls triggerRequest with correct params when AuthButton is clicked", async () => {
+    render(<ForgotPasswordCommonForm {...defaultProps} />);
+    const button = screen.getByText("Send Reset Link");
+    fireEvent.click(button);
+    await waitFor(() => {
+      expect(mockUseAxios.triggerRequest).toHaveBeenCalledWith({
+        params: {
+          method: "POST",
+          url: "/api/v1/auth/forgot-password",
+          data: { email: "test@example.com" },
+        },
+      });
+    });
+  });
+
+  it("does not call triggerRequest when button is disabled", () => {
+    render(
+      <ForgotPasswordCommonForm {...defaultProps} buttonDisabled={true} />,
+    );
+    const button = screen.getByText("Send Reset Link");
+    fireEvent.click(button);
+    expect(mockUseAxios.triggerRequest).not.toHaveBeenCalled();
+  });
+
+  it("displays success message and calls clearField for /forgot-password path when response is received", async () => {
+    mockUseAxios.response = { message: "Reset link sent" };
+    render(<ForgotPasswordCommonForm {...defaultProps} />);
+    await waitFor(() => {
+      expect(mockUseToastMessage.triggerSuccessToast).toHaveBeenCalledWith(
+        "Reset link sent",
+      );
+    });
+
+    await waitFor(() => {
+      expect(defaultProps.clearField).toHaveBeenCalled();
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          /Check your inbox and spam folder.*request another one/,
+        ),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("displays success message and AuthAlternativeAccessMeans for /reset-password path when response is received", async () => {
+    mockUseAxios.response = { message: "Password reset successful" };
+    const props = { ...defaultProps, path: "/reset-password" };
+    render(<ForgotPasswordCommonForm {...props} />);
+    await waitFor(() => {
+      expect(mockUseToastMessage.triggerSuccessToast).toHaveBeenCalledWith(
+        "Password reset successful",
+      );
+    });
+    await waitFor(() => {
+      expect(defaultProps.clearField).toHaveBeenCalled();
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId("auth-alternative")).toBeInTheDocument();
+    });
+    await waitFor(() => {
+      expect(screen.getByText("Click to sign in")).toBeInTheDocument();
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId("auth-alternative")).toHaveAttribute(
+        "data-route",
+        "/signin",
+      );
+    });
+  });
+
+  it("marks the field and says what is wrong until it is changed", () => {
+    mockUseAxios.error = { message: "User not found" };
+    render(
+      <ForgotPasswordCommonForm {...defaultProps}>
+        {(isInvalid) => <input aria-label="Email" aria-invalid={isInvalid} />}
+      </ForgotPasswordCommonForm>,
+    );
+    const input = screen.getByLabelText("Email");
+    expect(screen.getByRole("alert")).toHaveTextContent("User not found");
+    expect(input).toBeInvalid();
+
+    expect(mockUseAxios.clearError).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: "ada@example.com" } });
+    expect(mockUseAxios.clearError).toHaveBeenCalled();
+  });
+
+  it("renders ToastMessage when toastDetailsSet returns true", () => {
+    mockUseToastMessage.toastDetailsSet.mockReturnValue(true);
+    mockUseToastMessage.toast = { message: "Test toast", type: "success" };
+    render(<ForgotPasswordCommonForm {...defaultProps} />);
+    expect(screen.getByTestId("toast-message")).toBeInTheDocument();
+    expect(screen.getByText("Test toast")).toBeInTheDocument();
+  });
+});

@@ -1,0 +1,67 @@
+import getCompClasses from "util/getCompClasses";
+
+import { render, screen } from "@testing-library/react";
+import Block from "components/ui/Block";
+import { vi } from "vitest";
+
+vi.mock("components/ui/Base.module.css", () => ({
+  default: {
+    block: "base-block",
+    "flex-vert": "base-flex-vert",
+  },
+}));
+
+vi.mock("util/getCompClasses");
+
+const mockedGetCompClasses = vi.mocked(getCompClasses);
+
+describe("<Block />", () => {
+  beforeEach(() => {
+    mockedGetCompClasses.mockReturnValue("resolved-class");
+  });
+
+  test("renders with default props", () => {
+    render(<Block>Default Content</Block>);
+
+    const block = screen.getByText("Default Content");
+    expect(block).toBeInTheDocument();
+    expect(block.parentElement).not.toHaveAttribute(
+      "data-testid",
+      "accessible-wrapper",
+    );
+    expect(block).toHaveClass("base-block resolved-class");
+  });
+
+  test("renders with specific type and className", () => {
+    render(
+      <Block type="flex-vert" className="custom-class">
+        Flex Content
+      </Block>,
+    );
+
+    const block = screen.getByText("Flex Content");
+    expect(block).toBeInTheDocument();
+    expect(block).toHaveClass("base-flex-vert resolved-class");
+  });
+
+  test("applies inline style", () => {
+    render(<Block style={{ backgroundColor: "red" }}>Styled Block</Block>);
+
+    const block = screen.getByText("Styled Block");
+    expect(block).toHaveStyle({ backgroundColor: "rgb(255, 0, 0)" });
+  });
+
+  test("wraps with accessibility", () => {
+    render(
+      <Block role="region" aria-label="group-label">
+        Accessible Content
+      </Block>,
+    );
+
+    const wrapper = screen.getByLabelText("group-label");
+    expect(wrapper).toBeInTheDocument();
+    expect(wrapper).toHaveAttribute("role", "region");
+    expect(wrapper).toHaveAttribute("aria-label", "group-label");
+    expect(screen.getByText("Accessible Content")).toBeInTheDocument();
+  });
+});

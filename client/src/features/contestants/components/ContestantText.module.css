@@ -1,0 +1,60 @@
+.panel {
+  display: flex;
+  flex: 1.8 1 min(520px, 100%);
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  padding: clamp(24px, 4vw, 44px);
+  border-radius: 40px;
+  box-shadow: var(--shadow-raised-lg);
+}
+
+/* There is little to read, so it goes beside the middle of the picture */
+.short {
+  align-self: center;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.text {
+  max-width: 70ch;
+  color: #1e293b;
+  font-size: 1.0625rem;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 250px;
+  padding: 24px;
+  border-radius: 28px;
+  color: #334155;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  text-align: center;
+  box-shadow: var(--shadow-pressed);
+}
+
+.message p {
+  margin: 0;
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  color: #1d4ed8;
+  box-shadow: var(--shadow-raised-sm);
+}

@@ -1,18 +1,14 @@
-# Build react client
-FROM node:14-alpine
+# Vite dev server
+FROM node:26-alpine
+WORKDIR /app
 
-# Working directory be app
-WORKDIR '/app'
+COPY package.json package-lock.json ./
+RUN npm ci
 
-COPY package*.json ./
-
-###  Installing dependencies
-
-RUN npm install
-
-# copy local files to app folder
 COPY . .
 
+# No browser to open inside the container
+ENV BROWSER=none
 EXPOSE 3000
 
-CMD ["npm","start"]
+CMD ["npm", "run", "dev", "--", "--host"]

@@ -1,0 +1,39 @@
+.statistics {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.openTime {
+  display: block;
+  font-size: 1rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 28px;
+  border-radius: 999px;
+  background: #1d4ed8;
+  color: var(--palette-white);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: var(--shadow-raised);
+  transition: background-color 0.2s ease-in-out;
+}
+
+.button:hover {
+  background: #1e40af;
+  color: var(--palette-white);
+  text-decoration: none;
+}
+
+.button:focus-visible {
+  outline: 3px solid #0f172a;
+  outline-offset: 3px;
+}

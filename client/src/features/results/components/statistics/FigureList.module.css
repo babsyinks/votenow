@@ -1,0 +1,24 @@
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 20px 32px;
+  margin: 0;
+}
+
+.value,
+.muted {
+  margin: 0;
+}
+
+.muted {
+  color: #475569;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.value {
+  margin: 2px 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}

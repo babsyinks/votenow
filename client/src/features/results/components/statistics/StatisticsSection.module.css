@@ -1,0 +1,21 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.title {
+  margin: 0 0 6px;
+  font-size: 1.625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.description {
+  max-width: 70ch;
+  margin: 0;
+  color: #475569;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}

@@ -1,0 +1,69 @@
+import { render, screen } from "@testing-library/react";
+import { BlockProps } from "components/ui/Block";
+import ElectivePositionDetailsSummary from "features/election/components/ElectivePositionDetailsSummary";
+import { ElectivePositionDetailsSummaryPartProps } from "features/election/components/ElectivePositionDetailsSummaryPart";
+import { vi } from "vitest";
+
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, ...props }: BlockProps) => (
+    <div data-testid="mock-block" {...props}>
+      {children}
+    </div>
+  ),
+}));
+
+vi.mock(
+  "features/election/components/ElectivePositionDetailsSummaryPart",
+  () => ({
+    default: ({ label, value }: ElectivePositionDetailsSummaryPartProps) => (
+      <div data-testid="summary-part">
+        {label}: {value}
+      </div>
+    ),
+  }),
+);
+
+describe("ElectivePositionDetailsSummary", () => {
+  const mockProps = {
+    position: "President",
+    totalVotes: 1000,
+    totalContestants: 5,
+  };
+
+  it("renders 3 summary parts", () => {
+    render(<ElectivePositionDetailsSummary {...mockProps} />);
+    const parts = screen.getAllByTestId("summary-part");
+    expect(parts).toHaveLength(3);
+  });
+
+  it("renders correct labels and values", () => {
+    render(<ElectivePositionDetailsSummary {...mockProps} />);
+    expect(screen.getByText(/Position: President/i)).toBeInTheDocument();
+    expect(screen.getByText(/Number Of Contestants: 5/i)).toBeInTheDocument();
+    expect(screen.getByText(/Total Votes Cast: 1000/i)).toBeInTheDocument();
+  });
+
+  it("shows a total of 0, but leaves out one that is hidden", () => {
+    const { rerender } = render(
+      <ElectivePositionDetailsSummary {...mockProps} totalVotes={0} />,
+    );
+    expect(screen.getByText(/Total Votes Cast: 0/i)).toBeInTheDocument();
+
+    rerender(
+      <ElectivePositionDetailsSummary {...mockProps} totalVotes={undefined} />,
+    );
+    expect(screen.queryByText(/Total Votes Cast/i)).not.toBeInTheDocument();
+    expect(screen.getAllByTestId("summary-part")).toHaveLength(2);
+  });
+
+  it("renders wrapper with correct classes", () => {
+    render(<ElectivePositionDetailsSummary {...mockProps} />);
+    const wrapper = screen.getByTestId("mock-block");
+    expect(wrapper).toHaveClass("border-rounded-5");
+    expect(wrapper).toHaveClass("bg-black");
+    expect(wrapper).toHaveClass("text-white");
+    expect(wrapper).toHaveClass("ff-patrick");
+    expect(wrapper).toHaveClass("mx-5-my-10p");
+    expect(wrapper).toHaveClass("tt-cap");
+  });
+});

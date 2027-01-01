@@ -1,0 +1,104 @@
+import { render, screen, fireEvent } from "@testing-library/react";
+import type { BaseInputProps } from "components/ui/BaseInput";
+import InputNumber from "components/ui/InputNumber";
+import { useState } from "react";
+import { vi } from "vitest";
+
+vi.mock("components/ui/BaseInput", () => ({
+  default: (props: BaseInputProps) => (
+    <input data-testid="mock-baseinput" {...props} />
+  ),
+}));
+
+describe("<InputNumber />", () => {
+  const baseProps = {
+    name: "pin",
+    value: "1234",
+    onChange: vi.fn(),
+    placeholder: "Enter number",
+    className: "extra-class",
+  };
+
+  /** Keeps the typed value, as the pages that use the input do. */
+  const ControlledInputNumber = () => {
+    const [value, setValue] = useState("1234");
+    return (
+      <InputNumber
+        {...baseProps}
+        maxLength={4}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+      />
+    );
+  };
+
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("renders correctly with required props", () => {
+    render(<InputNumber {...baseProps} />);
+    const input = screen.getByTestId("mock-baseinput");
+
+    expect(input).toBeInTheDocument();
+    expect(input).toHaveAttribute("name", "pin");
+    expect(input).toHaveAttribute("value", "1234");
+    expect(input).toHaveAttribute("placeholder", "Enter number");
+    expect(input.className).toContain("inp-txt");
+    expect(input.className).toContain("extra-class");
+  });
+
+  it("calls onChange when user types", () => {
+    render(<InputNumber {...baseProps} />);
+    const input = screen.getByTestId("mock-baseinput");
+
+    fireEvent.change(input, { target: { value: "5678" } });
+    expect(baseProps.onChange).toHaveBeenCalled();
+  });
+
+  it("disables the input when disabled=true", () => {
+    render(<InputNumber {...baseProps} disabled />);
+    const input = screen.getByTestId("mock-baseinput");
+
+    expect(input).toBeDisabled();
+  });
+
+  it("sets max attribute and restricts value based on maxLength", () => {
+    render(<ControlledInputNumber />);
+    const input = screen.getByTestId("mock-baseinput");
+
+    expect(input).toHaveAttribute("max", "9999");
+
+    // Try valid value
+    fireEvent.input(input, { target: { value: "8888" } });
+    expect(input).toHaveValue(8888);
+    // Try value exceeding max
+    fireEvent.input(input, { target: { value: "12345" } });
+    // should be cleared by onInput
+    expect(input).toHaveValue(null);
+  });
+
+  it("clears value if it starts with 0", () => {
+    render(<ControlledInputNumber />);
+    const input = screen.getByTestId("mock-baseinput");
+
+    fireEvent.input(input, { target: { value: "0123" } });
+    // cleared due to leading zero
+    expect(input).toHaveValue(null);
+  });
+
+  it("renders with default styles even if className is empty", () => {
+    render(<InputNumber value="9" onChange={vi.fn()} />);
+    const input = screen.getByTestId("mock-baseinput");
+
+    expect(input.className).toContain("inp-txt");
+  });
+
+  it("does not set max or onInput if maxLength is not provided", () => {
+    render(<InputNumber {...baseProps} />);
+    const input = screen.getByTestId("mock-baseinput");
+
+    expect(input).not.toHaveAttribute("max");
+    expect(input.getAttribute("onInput")).toBeNull();
+  });
+});

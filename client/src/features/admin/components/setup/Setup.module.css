@@ -1,0 +1,254 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 56px;
+  border-radius: 16px;
+  box-shadow: var(--shadow-raised-lg);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 2rem;
+  text-align: center;
+}
+
+/* It takes focus when the step changes, but it isn't something to press. */
+.title:focus {
+  outline: none;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.picks {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.picks:empty {
+  display: none;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  align-items: center;
+  gap: 24px 28px;
+}
+
+.status {
+  text-align: center;
+}
+
+.status:empty {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.next {
+  margin-left: auto;
+}
+
+/* The knobs on their groove, which runs from the middle of the first to that of the last */
+.progress {
+  position: relative;
+}
+
+.track {
+  position: absolute;
+  top: 23px;
+  right: calc(50% / var(--step-count));
+  left: calc(50% / var(--step-count));
+  height: 10px;
+  padding: 3px 0;
+  border-radius: 10px;
+  box-shadow: var(--shadow-pressed-sm);
+}
+
+.trackFill {
+  height: 4px;
+  border-radius: 4px;
+  background: #1d4ed8;
+  transition: width 0.3s ease-in-out;
+}
+
+.steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--step-count), minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #111827;
+  font: inherit;
+}
+
+.knob {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--palette-blue-faded);
+  color: #1d4ed8;
+  font-size: 1.125rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-raised-sm);
+  transition: box-shadow 0.2s ease-in-out;
+}
+
+.step:disabled .knob {
+  color: #56657f;
+}
+
+.step:hover:enabled .knob,
+.step[aria-current="step"] .knob {
+  box-shadow: var(--shadow-pressed-sm);
+}
+
+.step:focus-visible {
+  outline: none;
+}
+
+.step:focus-visible .knob,
+.pick:focus-visible,
+.toggle button:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+
+.stepLabel {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.stepValue {
+  max-width: 100%;
+  color: #475569;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+/* A pressed-in track with one raised side */
+.toggle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-pressed);
+}
+
+.toggle button,
+.pick {
+  display: flex;
+  align-items: center;
+  border: none;
+  border-radius: 999px;
+  background: var(--palette-blue-faded);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  transition: box-shadow 0.2s ease-in-out;
+}
+
+.toggle button {
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  color: #475569;
+}
+
+.toggle button[aria-pressed="true"] {
+  color: #1d4ed8;
+  box-shadow: var(--shadow-raised-sm);
+}
+
+.pick {
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 22px;
+  color: #111827;
+  text-align: left;
+  box-shadow: var(--shadow-raised-sm);
+}
+
+.pick svg {
+  flex: none;
+}
+
+.pick:hover {
+  box-shadow: var(--shadow-pressed-sm);
+}
+
+.pick[aria-pressed="true"] {
+  color: #1d4ed8;
+  box-shadow: var(--shadow-pressed-sm);
+}
+
+.pickName {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pickNote {
+  color: #475569;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+@media (max-width: 560px) {
+  .panel {
+    padding: 32px 20px;
+  }
+
+  /* Leaves room for four steps side by side. */
+  .progress {
+    margin: 0 -12px;
+  }
+
+  .steps {
+    gap: 4px;
+  }
+
+  .stepLabel,
+  .stepValue {
+    font-size: 0.8125rem;
+  }
+}

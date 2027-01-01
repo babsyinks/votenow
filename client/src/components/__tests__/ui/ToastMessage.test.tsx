@@ -1,0 +1,48 @@
+import { render, screen } from "@testing-library/react";
+import ToastMessage from "components/ui/ToastMessage";
+import { Toast } from "components/ui/ToastMessage";
+import { vi } from "vitest";
+
+vi.mock("components/ui/ToastMessage.module.css", () => ({
+  default: {
+    display: "toast-display",
+    success: "toast-success",
+    failure: "toast-failure",
+  },
+}));
+
+describe("<ToastMessage />", () => {
+  it("renders success message with correct role and class", () => {
+    const toast: Toast = {
+      status: "success",
+      message: "Action completed successfully!",
+    };
+
+    render(<ToastMessage toast={toast} />);
+
+    const toastElement = screen.getByRole("status");
+
+    expect(toastElement).toBeInTheDocument();
+    expect(toastElement).toHaveTextContent(toast.message);
+    expect(toastElement).toHaveClass("toast-display");
+    expect(toastElement).toHaveClass("toast-success");
+    expect(toastElement).toHaveAttribute("aria-live", "assertive");
+  });
+
+  it("renders failure message with correct role and class", () => {
+    const toast: Toast = {
+      status: "failure",
+      message: "An error occurred.",
+    };
+
+    render(<ToastMessage toast={toast} />);
+
+    const toastElement = screen.getByRole("alert");
+
+    expect(toastElement).toBeInTheDocument();
+    expect(toastElement).toHaveTextContent(toast.message);
+    expect(toastElement).toHaveClass("toast-display");
+    expect(toastElement).toHaveClass("toast-failure");
+    expect(toastElement).toHaveAttribute("aria-live", "assertive");
+  });
+});

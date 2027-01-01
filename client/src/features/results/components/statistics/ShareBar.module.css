@@ -1,0 +1,17 @@
+.track {
+  padding: 5px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-pressed-sm);
+}
+
+.track:empty {
+  min-height: 20px;
+}
+
+.fill {
+  width: calc(100% * var(--share));
+  min-width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #1d4ed8;
+}

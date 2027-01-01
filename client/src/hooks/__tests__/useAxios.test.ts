@@ -1,0 +1,364 @@
+import { renderHook, act } from "@testing-library/react";
+import axios from "axios";
+import type { CancelTokenSource, Method } from "axios";
+import { useAxios } from "hooks/useAxios";
+import { useDispatch } from "react-redux";
+import { type Mocked, vi, type Mock } from "vitest";
+
+vi.mock("axios");
+vi.mock("react-redux", () => ({
+  useDispatch: vi.fn(),
+}));
+
+const mockedAxios = axios as Mocked<typeof axios>;
+
+describe("useAxios hook", () => {
+  let dispatchMock: Mock;
+  let cancelMock: Mock;
+  let interceptorSuccessFn: (res: { data: { message: string } }) => unknown;
+  let interceptorReject: (err: unknown) => Promise<unknown>;
+  let useResponseMock: Mock;
+
+  beforeEach(() => {
+    // Also drops one-time results that an earlier test did not use up
+    vi.resetAllMocks();
+    dispatchMock = vi.fn();
+    (useDispatch as unknown as Mock).mockReturnValue(dispatchMock);
+
+    cancelMock = vi.fn();
+    mockedAxios.CancelToken.source = vi.fn(
+      () =>
+        ({
+          token: "mockToken",
+          cancel: cancelMock,
+        }) as unknown as CancelTokenSource,
+    );
+
+    useResponseMock = mockedAxios.interceptors.response.use as Mock;
+
+    useResponseMock.mockImplementation((success, error) => {
+      interceptorSuccessFn = success;
+      interceptorReject = error;
+      return 123;
+    });
+
+    mockedAxios.isCancel = vi.fn(
+      () => false,
+    ) as unknown as typeof mockedAxios.isCancel;
+  });
+
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("performs a successful request and sets response", async () => {
+    const responseData = { success: true };
+    mockedAxios.request.mockResolvedValueOnce({ data: responseData });
+
+    const { result } = renderHook(() => useAxios());
+
+    await act(async () => {
+      const data = await result.current.triggerRequest({
+        params: { url: "/test", method: "get" },
+        useDefaultJsonHeader: false,
+      });
+      expect(data).toEqual(responseData);
+    });
+
+    expect(dispatchMock).toHaveBeenCalledWith({ type: "loader/pending" });
+    expect(dispatchMock).toHaveBeenCalledWith({ type: "loader/fulfilled" });
+    expect(result.current.response).toEqual(responseData);
+    expect(result.current.error).toBe(null);
+  });
+
+  it("interceptor success function returns response unchanged", async () => {
+    const dummyResponse = { data: { message: "ok" } };
+
+    const result = interceptorSuccessFn(dummyResponse);
+
+    expect(result).toBe(dummyResponse);
+  });
+
+  it("handles rejection of request", async () => {
+    const originalRequest = {
+      url: "/api/v1/some-error",
+      method: "get",
+    };
+
+    const errorObject = {
+      config: originalRequest,
+      response: { status: 500 },
+    };
+
+    (mockedAxios.CancelToken.source as Mock).mockReturnValue({
+      token: "mockToken",
+      cancel: vi.fn(),
+    });
+
+    useResponseMock.mockImplementation((_success, error) => {
+      interceptorReject = error;
+      return () => {};
+    });
+
+    renderHook(() => useAxios());
+
+    await act(async () => {
+      await expect(interceptorReject(errorObject)).rejects.toBe(errorObject);
+    });
+  });
+
+  it("covers failed refresh in response interceptor", async () => {
+    const originalRequest = {
+      url: "/api/v1/protected",
+      method: "get",
+      _retry: false,
+    };
+
+    const refreshError = new Error("Refresh failed");
+
+    (mockedAxios.CancelToken.source as Mock).mockReturnValue({
+      token: "mockToken",
+      cancel: vi.fn(),
+    });
+
+    mockedAxios.request.mockRejectedValueOnce({
+      config: originalRequest,
+      response: { status: 401 },
+    });
+
+    mockedAxios.post.mockRejectedValueOnce(refreshError); // Refresh token fails
+
+    useResponseMock.mockImplementation((_success, error) => {
+      interceptorReject = error;
+      return () => {};
+    });
+
+    renderHook(() => useAxios());
+
+    await act(async () => {
+      await expect(
+        interceptorReject({
+          config: originalRequest,
+          response: { status: 401 },
+        }),
+      ).rejects.toBe(refreshError);
+    });
+
+    expect(mockedAxios.post).toHaveBeenCalledWith("/api/v1/token/refresh");
+  });
+
+  it("handles a non-cancelled error and sets error message", async () => {
+    const errorMessage = "Something went wrong";
+    mockedAxios.request.mockRejectedValueOnce({
+      message: errorMessage,
+      response: { data: { message: errorMessage } },
+    });
+
+    const { result } = renderHook(() => useAxios());
+
+    await act(async () => {
+      const data = await result.current.triggerRequest({
+        params: { url: "/error", method: "get" },
+      });
+      expect(data).toBe(null);
+    });
+
+    expect(dispatchMock).toHaveBeenCalledWith({ type: "loader/pending" });
+    expect(dispatchMock).toHaveBeenCalledWith({ type: "loader/rejected" });
+    expect(result.current.error).toEqual({ message: errorMessage });
+    expect(result.current.response).toBe(null);
+  });
+
+  it("handles a cancelled request without setting error", async () => {
+    const cancelError = { message: "Cancelled!", __CANCEL__: true };
+    mockedAxios.isCancel.mockReturnValueOnce(true);
+    mockedAxios.request.mockRejectedValueOnce(cancelError);
+
+    const { result } = renderHook(() => useAxios());
+
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    await act(async () => {
+      await result.current.triggerRequest({
+        params: { url: "/cancel", method: "get" },
+      });
+    });
+
+    expect(console.warn).toHaveBeenCalledWith(
+      "Request canceled:",
+      "Cancelled!",
+    );
+    expect(dispatchMock).toHaveBeenCalledWith({ type: "loader/pending" });
+    expect(dispatchMock).not.toHaveBeenCalledWith({ type: "loader/rejected" });
+    expect(result.current.error).toBe(null);
+    expect(result.current.response).toBe(null);
+
+    warnSpy.mockRestore();
+  });
+
+  it("clears error when clearError is called", async () => {
+    mockedAxios.request.mockRejectedValueOnce({
+      message: "Error",
+      response: { data: { message: "Error" } },
+    });
+
+    const { result } = renderHook(() => useAxios());
+
+    await act(async () => {
+      await result.current.triggerRequest({
+        params: { url: "/error", method: "get" },
+      });
+    });
+
+    expect(result.current.error).toEqual({ message: "Error" });
+
+    act(() => {
+      result.current.clearError();
+    });
+
+    expect(result.current.error).toBe(null);
+  });
+
+  it("cancels request on unmount", async () => {
+    mockedAxios.request.mockResolvedValueOnce({ data: { message: "ok" } });
+
+    const { result, unmount } = renderHook(() => useAxios());
+
+    await act(async () => {
+      await result.current.triggerRequest({
+        params: { url: "/test", method: "get" },
+      });
+    });
+
+    unmount();
+
+    expect(cancelMock).toHaveBeenCalledWith("Component unmounted.");
+  });
+
+  it("registers response interceptor on mount", () => {
+    const mockUse = vi.fn();
+    mockedAxios.interceptors.response.use = mockUse;
+
+    renderHook(() => useAxios());
+
+    expect(mockUse).toHaveBeenCalledTimes(1);
+    const [successFn, errorFn] = mockUse.mock.calls[0];
+
+    expect(typeof successFn).toBe("function");
+    expect(typeof errorFn).toBe("function");
+  });
+
+  it("sets up CancelToken and response interceptor after a request", async () => {
+    const { result } = renderHook(() => useAxios());
+
+    await act(async () => {
+      await result.current.triggerRequest({
+        params: { url: "/something", method: "get" },
+      });
+    });
+
+    expect(mockedAxios.CancelToken.source).toHaveBeenCalled();
+    expect(useResponseMock).toHaveBeenCalled();
+  });
+
+  it("retries once on 401 with refresh token and succeeds", async () => {
+    const originalRequest: { url: string; method: Method } = {
+      url: "/api/v1/user",
+      method: "get",
+    };
+
+    const firstError = {
+      config: originalRequest,
+      response: { status: 401 },
+    };
+
+    const retriedResponse = {
+      data: { user: "retried" },
+      status: 200,
+      statusText: "ok",
+      headers: {},
+      config: originalRequest,
+    };
+    // 1. First call to mockedAxios.request will simulate a 401
+    mockedAxios.request.mockRejectedValueOnce(firstError);
+
+    // 2. mockedAxios.post for token refresh will succeed
+    mockedAxios.post.mockResolvedValueOnce({});
+
+    // 3. axios (function call used for retry) must also return success
+    (axios as unknown as Mock).mockResolvedValueOnce(retriedResponse); // axios(originalRequest)
+
+    useResponseMock.mockImplementation((_success, error) => {
+      interceptorReject = error;
+    });
+
+    const { result } = renderHook(() => useAxios());
+
+    // First call triggers request + sets up interceptor
+    await act(async () => {
+      await result.current.triggerRequest({
+        params: originalRequest,
+      });
+    });
+
+    // Simulate Axios invoking the response interceptor with a 401
+    let retryResult!: { data: { user: string } };
+    await act(async () => {
+      retryResult = (await interceptorReject({
+        config: { ...originalRequest },
+        response: { status: 401 },
+      })) as typeof retryResult;
+    });
+
+    expect(retryResult.data).toEqual({ user: "retried" });
+    expect(mockedAxios.post).toHaveBeenCalledWith("/api/v1/token/refresh");
+    expect(mockedAxios.request).toHaveBeenCalledTimes(1);
+    expect(axios).toHaveBeenCalledTimes(1); // The retry via axios(originalRequest)
+  });
+
+  it("does not retry on 401 for excluded paths like /signin", async () => {
+    const originalRequest = { url: "/api/v1/auth/signin", method: "POST" };
+    const error401 = {
+      config: originalRequest,
+      response: { status: 401 },
+    };
+
+    mockedAxios.request.mockRejectedValueOnce(error401);
+
+    const { result } = renderHook(() => useAxios());
+
+    await act(async () => {
+      const data = await result.current.triggerRequest({
+        params: { url: "/api/v1/auth/signin", method: "POST" },
+      });
+      expect(data).toBe(null);
+    });
+
+    expect(mockedAxios.post).not.toHaveBeenCalled();
+    expect(mockedAxios.request).toHaveBeenCalledTimes(1);
+  });
+
+  it("covers 'Cancel token not initialized' path when CancelToken.source returns undefined", async () => {
+    // make CancelToken.source return undefined for this test run
+    // cast to vi.Mock so ts accepts mockReturnValueOnce
+    (mockedAxios.CancelToken.source as Mock).mockReturnValueOnce(undefined);
+
+    const { result } = renderHook(() => useAxios());
+
+    await act(async () => {
+      // triggerRequest will call initCancelToken which will set cancelSourceRef.current =
+      // undefined, then makeRequest will throw; triggerRequest catches it and returns null
+      const data = await result.current.triggerRequest({
+        params: { url: "/no-token", method: "get" },
+      });
+      expect(data).toBeNull();
+    });
+
+    expect(result.current.error).toEqual({
+      message: "Cancel token not initialized",
+    });
+
+    expect(dispatchMock).toHaveBeenCalledWith({ type: "loader/pending" });
+    expect(dispatchMock).toHaveBeenCalledWith({ type: "loader/rejected" });
+  });
+});

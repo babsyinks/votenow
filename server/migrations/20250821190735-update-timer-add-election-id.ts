@@ -1,0 +1,36 @@
+"use strict";
+import { QueryInterface } from "sequelize";
+type SequelizeType = typeof import("sequelize");
+module.exports = {
+  async up(queryInterface: QueryInterface, Sequelize: SequelizeType) {
+    await queryInterface.addColumn("timers", "election_id", {
+      type: Sequelize.UUID,
+      allowNull: false,
+      defaultValue: Sequelize.UUIDV4,
+      unique: true,
+    });
+
+    await queryInterface.addConstraint("timers", {
+      fields: ["election_id"],
+      type: "foreign key",
+      name: "fk_timer_election",
+      references: {
+        table: "elections",
+        field: "election_id",
+      },
+      onDelete: "CASCADE",
+      onUpdate: "CASCADE",
+    });
+
+    await queryInterface.addIndex("timers", ["election_id"], {
+      unique: true,
+      name: "uq_timer_per_election",
+    });
+  },
+
+  async down(queryInterface: QueryInterface) {
+    await queryInterface.removeIndex("timers", "uq_timer_per_election");
+    await queryInterface.removeConstraint("timers", "fk_timer_election");
+    await queryInterface.removeColumn("timers", "election_id");
+  },
+};
