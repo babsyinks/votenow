@@ -1,17 +1,19 @@
-import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
-import Select from "components/ui/Select";
 import getCompClasses from "util/getCompClasses";
 
-jest.mock("util/getCompClasses");
-jest.mock("./Select.module.css", () => ({
-  sel: "default-sel-class",
+import { render, screen, fireEvent } from "@testing-library/react";
+import Select from "components/ui/Select";
+import { vi } from "vitest";
+
+vi.mock("util/getCompClasses");
+vi.mock("components/ui/Select.module.css", () => ({
+  default: {
+    sel: "default-sel-class",
+  },
 }));
 
-const mockedGetCompClasses = jest.mocked(getCompClasses);
+const mockedGetCompClasses = vi.mocked(getCompClasses);
 
 describe("<Select />", () => {
-
   const mockOptions = [
     { optionLabel: "Option A", optionValue: "a" },
     { optionLabel: "Option B" }, // will fallback to label.toLowerCase()
@@ -21,13 +23,13 @@ describe("<Select />", () => {
   const baseProps = {
     name: "test-select",
     value: "a",
-    onChange: jest.fn(),
+    onChange: vi.fn(),
     selectOptions: mockOptions,
   };
 
   beforeEach(() => {
     mockedGetCompClasses.mockReturnValue("resolved-class");
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("renders with default props and options", () => {
@@ -68,11 +70,11 @@ describe("<Select />", () => {
         {...baseProps}
         className="custom-class"
         style={{ color: "red" }}
-      />
+      />,
     );
     const select = screen.getByRole("combobox");
 
-    expect(select).toHaveStyle({ color: "red" });
+    expect(select).toHaveStyle({ color: "rgb(255, 0, 0)" });
     expect(select).toHaveClass("default-sel-class resolved-class");
   });
 
@@ -83,7 +85,7 @@ describe("<Select />", () => {
         aria-label="Accessible Select"
         aria-labelledby="select-label"
         aria-describedby="select-help"
-      />
+      />,
     );
 
     const select = screen.getByLabelText("Accessible Select");

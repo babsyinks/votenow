@@ -1,63 +1,77 @@
-import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
-import ElectionDetailsHeaderButtons from "features/election/components/ElectionDetailsHeaderButtons";
-import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import { useAxios } from "hooks/useAxios";
-import useOrientation from "hooks/useOrientation";
-import { userNotAuthenticated } from "features/auth/userAuthSlice";
 import { BlockProps } from "components/ui/Block";
 import { ElectionDetailsHeaderButtonProps } from "features/election/components/ElectionDetailsHeaderButton";
+import ElectionDetailsHeaderButtons from "features/election/components/ElectionDetailsHeaderButtons";
+import useOrientation from "hooks/useOrientation";
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { vi, type Mock } from "vitest";
 
-jest.mock("react-redux", () => ({
-  useDispatch: jest.fn(),
+vi.mock("react-router-dom", () => ({
+  useNavigate: vi.fn(),
 }));
 
-jest.mock("react-router-dom", () => ({
-  useNavigate: jest.fn(),
+vi.mock("react-redux", () => ({ useSelector: vi.fn() }));
+
+vi.mock("features/election/components/voterKey/FinishVotingButton", () => ({
+  default: () => <button>Finish</button>,
 }));
 
-jest.mock("hooks/useOrientation", () => jest.fn());
-jest.mock("hooks/useAxios", () => ({
-  useAxios: jest.fn(),
+vi.mock("hooks/useOrientation", () => ({ default: vi.fn() }));
+
+vi.mock("features/auth/components/SignOutButton", () => ({
+  default: () => <button data-testid="btn-Sign Out">Sign Out</button>,
 }));
 
-jest.mock("components/ui/Block", () => ({ children, type }: BlockProps) => (
-  <div data-testid={`block-${type}`}>{children}</div>
-));
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, type }: BlockProps) => (
+    <div data-testid={`block-${type}`}>{children}</div>
+  ),
+}));
 
-jest.mock(
-  "features/election/components/ElectionDetailsHeaderButton",
-  () =>
-    ({ onClick, btnLabel, className }: ElectionDetailsHeaderButtonProps) => (
-      <button onClick={onClick} className={className} data-testid={`btn-${btnLabel}`}>
-        {btnLabel}
-      </button>
-    ),
-);
+vi.mock("features/election/components/ElectionDetailsHeaderButton", () => ({
+  default: ({
+    onClick,
+    btnLabel,
+    className,
+  }: ElectionDetailsHeaderButtonProps) => (
+    <button
+      onClick={onClick}
+      className={className}
+      data-testid={`btn-${btnLabel}`}
+    >
+      {btnLabel}
+    </button>
+  ),
+}));
 
-const mockNavigate = jest.fn();
-const mockDispatch = jest.fn();
-const mockTriggerRequest = jest.fn(() => Promise.resolve());
+const mockNavigate = vi.fn();
 
 describe("ElectionDetailsHeaderButtons", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
-    (useNavigate as jest.Mock).mockReturnValue(mockNavigate);
-    (useDispatch as jest.Mock).mockReturnValue(mockDispatch);
-    (useAxios as jest.Mock).mockReturnValue({ triggerRequest: mockTriggerRequest });
-    (useOrientation as jest.Mock).mockReturnValue(true); // portrait
+    (useNavigate as Mock).mockReturnValue(mockNavigate);
+    (useOrientation as Mock).mockReturnValue(true); // portrait
+    vi.mocked(useSelector).mockReturnValue(false);
   });
 
-  it("renders both buttons for admin role", () => {
+  it("lets voters without an account finish instead of signing out", () => {
+    vi.mocked(useSelector).mockReturnValue(true);
+    render(<ElectionDetailsHeaderButtons role="user" />);
+
+    expect(screen.getByText("Finish")).toBeInTheDocument();
+    expect(screen.queryByText("Sign Out")).not.toBeInTheDocument();
+  });
+
+  it("renders the admin button for admin role", () => {
     render(<ElectionDetailsHeaderButtons role="admin" />);
 
     expect(screen.getByTestId("btn-Admin In")).toBeInTheDocument();
     expect(screen.getByTestId("btn-Sign Out")).toBeInTheDocument();
   });
 
-  it("renders only Sign Out button for non-admin role", () => {
+  it("does not render the admin button for non-admin role", () => {
     render(<ElectionDetailsHeaderButtons role="user" />);
 
     expect(screen.queryByTestId("btn-Admin In")).not.toBeInTheDocument();
@@ -68,15 +82,15 @@ describe("ElectionDetailsHeaderButtons", () => {
     render(<ElectionDetailsHeaderButtons role="admin" />);
 
     expect(screen.getByTestId("block-flex-vert-sb")).toBeInTheDocument();
-    expect(screen.getByTestId("btn-Admin In")).toHaveClass("mb-5");
+    expect(screen.getByTestId("btn-Admin In")).toHaveClass("mb-5p");
   });
 
   it("sets the right block type and class for landscape orientation", () => {
-    (useOrientation as jest.Mock).mockReturnValue(false);
+    (useOrientation as Mock).mockReturnValue(false);
     render(<ElectionDetailsHeaderButtons role="admin" />);
 
     expect(screen.getByTestId("block-flex-horz-sb")).toBeInTheDocument();
-    expect(screen.getByTestId("btn-Admin In")).toHaveClass("mr-5");
+    expect(screen.getByTestId("btn-Admin In")).toHaveClass("mr-5p");
   });
 
   it("navigates to /admin when admin clicks Admin In", () => {
@@ -88,24 +102,10 @@ describe("ElectionDetailsHeaderButtons", () => {
   });
 
   it("Does not navigate to /admin if user is not admin", () => {
-    render(<ElectionDetailsHeaderButtons role="admin" />);
+    render(<ElectionDetailsHeaderButtons role="user" />);
 
-    fireEvent.click(screen.getByTestId("btn-Admin In"));
+    expect(screen.queryByTestId("btn-Admin In")).not.toBeInTheDocument();
 
-    expect(mockNavigate).toHaveBeenCalledWith("/admin");
-  });
-
-  it("signs out user and dispatches logout action", async () => {
-    render(<ElectionDetailsHeaderButtons role="admin" />);
-
-    fireEvent.click(screen.getByTestId("btn-Sign Out"));
-
-    await new Promise((resolve) => setTimeout(resolve, 0));
-
-    expect(mockTriggerRequest).toHaveBeenCalledWith({
-      params: { method: "POST", url: "/api/v1/auth/signout" },
-    });
-
-    expect(mockDispatch).toHaveBeenCalledWith(userNotAuthenticated());
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 });

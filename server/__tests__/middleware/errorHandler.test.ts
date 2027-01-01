@@ -1,9 +1,10 @@
-import jwt from "jsonwebtoken";
-import { ValidationError, ValidationErrorItem } from "sequelize";
-import errorHandler from "../../middleware/errorHandler";
-import logger from "../../utils/logger";
 import { Request, Response, NextFunction } from "express";
+import jwt from "jsonwebtoken";
+import { ValidationError, ValidationErrorItem, type Model } from "sequelize";
+
+import errorHandler from "../../middleware/errorHandler";
 import { CustomError } from "../../utils/generateCustomError";
+import logger from "../../utils/logger";
 
 jest.mock("../../utils/logger", () => ({
   error: jest.fn(),
@@ -71,7 +72,7 @@ describe("errorHandler middleware", () => {
         "validation error",
         "path",
         "error",
-        undefined as any,
+        {} as Model,
         "validation_key",
         "fn",
         [],
@@ -81,7 +82,7 @@ describe("errorHandler middleware", () => {
         "validation error",
         "path",
         "error",
-        undefined as any,
+        {} as Model,
         "validation_key",
         "fn",
         [],
@@ -125,6 +126,21 @@ describe("errorHandler middleware", () => {
       expect.objectContaining({
         error: { message: "Custom error" },
       }),
+    );
+  });
+
+  it("passes on the code of the app's own errors, but not of others", () => {
+    errorHandler(new CustomError("No", 403, "NOT_A_VOTER"), req, res, next);
+    expect(res.json).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        error: { message: "No", code: "NOT_A_VOTER" },
+      }),
+    );
+
+    const other = Object.assign(new Error("Refused"), { code: "ECONNREFUSED" });
+    errorHandler(other, req, res, next);
+    expect(res.json).toHaveBeenLastCalledWith(
+      expect.objectContaining({ error: { message: "Refused" } }),
     );
   });
 

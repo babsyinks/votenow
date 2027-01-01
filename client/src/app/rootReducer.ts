@@ -1,4 +1,10 @@
 import { configureStore, combineReducers } from "@reduxjs/toolkit";
+import userAuthReducer from "features/auth/userAuthSlice";
+import verificationReducer from "features/auth/verificationSlice";
+import electionReducer from "features/election/electionSlice";
+import pendingVotesReducer from "features/election/pendingVotesSlice";
+import timerReducer from "features/timer/timerSlice";
+import userInfoReducer from "features/user/userSlice";
 import {
   persistStore,
   persistReducer,
@@ -9,14 +15,9 @@ import {
   PURGE,
   REGISTER,
 } from "redux-persist";
-import storage from "redux-persist/lib/storage";
+import storage from "redux-persist/es/storage";
 
 import loaderReducer from "./loaderSlice";
-import userInfoReducer from "features/user/userSlice";
-import userAuthReducer from "features/auth/userAuthSlice";
-import timerReducer from "features/timer/timerSlice";
-import electionReducer from "features/election/electionSlice";
-import verificationReducer from "features/auth/verificationSlice";
 
 const rootReducer = combineReducers({
   loader: loaderReducer,
@@ -24,6 +25,7 @@ const rootReducer = combineReducers({
   userAuth: userAuthReducer,
   timer: timerReducer,
   election: electionReducer,
+  pendingVotes: pendingVotesReducer,
   verificationStatus: verificationReducer,
 });
 
@@ -44,6 +46,12 @@ export const store = configureStore({
       },
     }),
 });
+
+/**
+ * The state before anything saved in the browser is read. Public pages are built with it, so the
+ * browser has to start from it too.
+ */
+export const initialState = store.getState();
 
 export const persistor = persistStore(store);
 

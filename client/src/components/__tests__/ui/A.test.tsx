@@ -1,15 +1,18 @@
-import React from "react";
-import { render, screen } from "@testing-library/react";
-import A from "components/ui/A";
 import getCompClasses from "util/getCompClasses";
 
-jest.mock("components/ui/A.module.css", () => ({
-  link: "mock-link-class",
+import { render, screen } from "@testing-library/react";
+import A from "components/ui/A";
+import { vi } from "vitest";
+
+vi.mock("components/ui/A.module.css", () => ({
+  default: {
+    link: "mock-link-class",
+  },
 }));
 
-jest.mock("util/getCompClasses");
+vi.mock("util/getCompClasses");
 
-const mockedGetCompClasses = jest.mocked(getCompClasses);
+const mockedGetCompClasses = vi.mocked(getCompClasses);
 
 describe("<A />", () => {
   const href = "https://example.com";
@@ -80,8 +83,11 @@ describe("<A />", () => {
     );
     const link = screen.getByRole("link");
 
-    expect(link).toHaveStyle("color: red");
-    expect(mockedGetCompClasses).toHaveBeenCalledWith(expect.any(Object), "my-class");
+    expect(link).toHaveStyle("color: rgb(255, 0, 0)");
+    expect(mockedGetCompClasses).toHaveBeenCalledWith(
+      expect.any(Object),
+      "my-class",
+    );
     expect(link).toHaveClass("mock-link-class");
     expect(link).toHaveClass("resolved-class");
   });

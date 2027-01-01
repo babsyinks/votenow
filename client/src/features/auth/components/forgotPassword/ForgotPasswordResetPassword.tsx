@@ -1,10 +1,12 @@
+import Block from "components/ui/Block";
+import useWindowSize from "hooks/useWindowSize";
+import { KeyRound } from "lucide-react";
 import { useState, useEffect, ChangeEvent } from "react";
 import { useParams } from "react-router-dom";
-import useWindowSize from "hooks/useWindowSize";
+
 import ForgotPasswordCommonForm from "./ForgotPasswordCommonForm";
-import Block from "components/ui/Block";
-import AuthFrame from "../AuthFrame";
 import AuthFieldPassword from "../AuthFieldPassword";
+import AuthFrame from "../AuthFrame";
 import AuthPasswordValidator from "../AuthPasswordValidator";
 import AuthValidationIndicator from "../AuthValidationIndicator";
 
@@ -43,6 +45,7 @@ export default function ForgotPasswordResetPassword({
         path="/reset-password"
         data={{ resetCode, password }}
         buttonLabel="Update Password"
+        buttonIcon={KeyRound}
         clearField={() => {
           setPassword("");
           setPasswordDup("");
@@ -70,7 +73,7 @@ export default function ForgotPasswordResetPassword({
             type="flex"
             className={`${
               passwordMatch ? "text-green" : "text-red"
-            } flex align-items-center justify-content-center mb-0p5r text-base transition-color`}
+            } flex align-items-center justify-content-center mb-0p5r text-base-r transition-color`}
           >
             <AuthValidationIndicator
               label={passwordMatch ? "Password Match" : "Password Mismatch"}

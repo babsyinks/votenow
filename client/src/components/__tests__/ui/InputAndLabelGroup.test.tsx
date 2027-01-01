@@ -1,24 +1,30 @@
-/* eslint-disable testing-library/no-node-access */
 import { render, screen } from "@testing-library/react";
+import { BaseInputProps } from "components/ui/BaseInput";
+import { BlockProps } from "components/ui/Block";
 import InputAndLabelGroup from "components/ui/InputAndLabelGroup";
 import { InputAndLabelGroupProps } from "components/ui/InputAndLabelGroup";
-import { BlockProps } from "components/ui/Block";
-import { BaseInputProps } from "components/ui/BaseInput";
 import { LabelProps } from "components/ui/Label";
+import { vi } from "vitest";
 
-jest.mock("components/ui/Label", () => (props: LabelProps) => (
-  <label data-testid="mock-label" htmlFor={props.name}>
-    {props.children}
-  </label>
-));
+vi.mock("components/ui/Label", () => ({
+  default: (props: LabelProps) => (
+    <label data-testid="mock-label" htmlFor={props.name}>
+      {props.children}
+    </label>
+  ),
+}));
 
-jest.mock("components/ui/Input", () => (props: BaseInputProps) => (
-  <input data-testid="mock-input" {...props} />
-));
+vi.mock("components/ui/Input", () => ({
+  default: (props: BaseInputProps) => (
+    <input data-testid="mock-input" {...props} />
+  ),
+}));
 
-jest.mock("components/ui/Block", () => (props: BlockProps) => (
-  <div data-testid="mock-block">{props.children}</div>
-));
+vi.mock("components/ui/Block", () => ({
+  default: (props: BlockProps) => (
+    <div data-testid="mock-block">{props.children}</div>
+  ),
+}));
 
 describe("<InputAndLabelGroup />", () => {
   const baseProps: InputAndLabelGroupProps = {
@@ -26,7 +32,7 @@ describe("<InputAndLabelGroup />", () => {
     type: "email",
     name: "email",
     value: "test@example.com",
-    onChange: jest.fn(),
+    onChange: vi.fn(),
     placeholder: "Enter your email",
     className: "email-class",
     style: { color: "blue" },
@@ -52,7 +58,7 @@ describe("<InputAndLabelGroup />", () => {
     expect(input).toHaveAttribute("value", "test@example.com");
     expect(input).toHaveAttribute("placeholder", "Enter your email");
     expect(input).toHaveClass("email-class");
-    expect(input).toHaveStyle("color: blue");
+    expect(input).toHaveStyle("color: rgb(0, 0, 255)");
   });
 
   it("renders Label with empty htmlFor if name is not provided", () => {

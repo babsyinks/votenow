@@ -1,18 +1,18 @@
-describe("votesService", () => {
-  let Votes: any;
-  let votesService: ReturnType<
-    typeof import("../../services/votesService").createVotesService
-  >;
+import type { Votes as VotesModel } from "../../models/votes";
+import { createVotesService } from "../../services/votesService";
 
-  beforeEach(async () => {
+describe("votesService", () => {
+  let Votes: { findAll: jest.Mock; create: jest.Mock; destroy: jest.Mock };
+  let votesService: ReturnType<typeof createVotesService>;
+
+  beforeEach(() => {
     Votes = {
       findAll: jest.fn(),
       create: jest.fn(),
       destroy: jest.fn(),
     };
 
-    const { createVotesService } = require("../../services/votesService");
-    votesService = createVotesService(Votes);
+    votesService = createVotesService(Votes as unknown as typeof VotesModel);
 
     jest.clearAllMocks();
   });
@@ -46,6 +46,16 @@ describe("votesService", () => {
       expect(Votes.findAll).toHaveBeenCalledTimes(1);
       expect(result).toEqual([]);
     });
+
+    it("filters votes by election when an election ID is supplied", async () => {
+      Votes.findAll.mockResolvedValue([]);
+
+      await votesService.getAllVotes("election-1");
+
+      expect(Votes.findAll).toHaveBeenCalledWith({
+        where: { election_id: "election-1" },
+      });
+    });
   });
 
   describe("castVote", () => {
@@ -68,16 +78,6 @@ describe("votesService", () => {
         election_id: "ele232",
       });
       expect(result).toBe(mockCreatedVote);
-    });
-  });
-
-  describe("clearVotes", () => {
-    it("deletes all votes using truncate", async () => {
-      Votes.destroy.mockResolvedValue(undefined);
-
-      await votesService.clearVotes();
-
-      expect(Votes.destroy).toHaveBeenCalledWith({ truncate: true });
     });
   });
 });

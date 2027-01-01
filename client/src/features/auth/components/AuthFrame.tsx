@@ -1,6 +1,6 @@
-import React from "react";
 import Block from "components/ui/Block";
 import { BlockProps } from "components/ui/Block";
+import type { JSX } from "react";
 
 /**
  * Props for the AuthFrame component

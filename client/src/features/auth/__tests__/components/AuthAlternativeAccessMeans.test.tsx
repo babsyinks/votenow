@@ -1,74 +1,53 @@
-import { render, screen, fireEvent } from "@testing-library/react";
-import { useNavigate } from "react-router-dom";
+import { fireEvent, render, screen } from "@testing-library/react";
 import AuthAlternativeAccessMeans from "features/auth/components/AuthAlternativeAccessMeans";
-import { ParagraphProps } from "components/ui/Paragraph";
-import { ButtonProps } from "components/ui/Button";
+import { MemoryRouter } from "react-router-dom";
 
-jest.mock("react-router-dom", () => ({
-  useNavigate: jest.fn(),
-}));
-jest.mock(
-  "components/ui/Paragraph",
-  () =>
-    ({ children, className }: ParagraphProps) => (
-      <p className={className} data-testid="paragraph">
-        {children}
-      </p>
-    ),
-);
-jest.mock(
-  "components/ui/Button",
-  () =>
-    ({ children, className, onClick }: ButtonProps) => (
-      <button className={className} onClick={onClick} data-testid="button">
-        {children}
-      </button>
-    ),
-);
+import { renderWithSlowPage } from "@/__tests__/testUtils/renderWithSlowPage";
 
 describe("AuthAlternativeAccessMeans", () => {
-  const mockNavigate = jest.fn();
-  const mockedUseNavigate = jest.mocked(useNavigate);
-
-  beforeEach(() => {
-    jest.clearAllMocks();
-    mockedUseNavigate.mockReturnValue(mockNavigate);
-  });
-
-  it("renders Paragraph and Button with correct props", () => {
+  it("shows the question before the button", () => {
     render(
       <AuthAlternativeAccessMeans
         question="Don't have an account?"
         btnLabel="Sign Up"
-        route="/signup"
+        route="/signup-start"
       />,
+      { wrapper: MemoryRouter },
     );
-    expect(screen.getByTestId("paragraph")).toHaveClass("text-sm ta-center");
-    expect(screen.getByTestId("paragraph")).toHaveTextContent(
-      "Don't have an account?",
-    );
-    expect(screen.getByTestId("button")).toHaveTextContent("Sign Up");
-    expect(screen.getByTestId("button")).toHaveClass(
+
+    const button = screen.getByRole("button", { name: "Sign Up" });
+    expect(button).toHaveClass(
       "text-blueviolet-mute td-none-with-hover fw-500 bg-transparent",
     );
-  });
-
-  it("renders without question prop and only displays btnLabel", () => {
-    render(<AuthAlternativeAccessMeans btnLabel="Sign In" route="/signin" />);
-    expect(screen.getByTestId("paragraph")).toHaveTextContent("Sign In");
-    expect(screen.getByTestId("button")).toHaveTextContent("Sign In");
-  });
-
-  it("calls navigate with the correct route when Button is clicked", () => {
-    render(
-      <AuthAlternativeAccessMeans
-        question="Already have an account?"
-        btnLabel="Sign In"
-        route="/signin"
-      />,
+    expect(button.parentElement).toHaveTextContent(
+      "Don't have an account? Sign Up",
     );
-    const button = screen.getByTestId("button");
+  });
+
+  it("shows only the button when there is no question", () => {
+    render(<AuthAlternativeAccessMeans btnLabel="Sign In" route="/signin" />, {
+      wrapper: MemoryRouter,
+    });
+
+    const button = screen.getByRole("button", { name: "Sign In" });
+    expect(button.parentElement).toHaveTextContent(/^Sign In$/);
+  });
+
+  it("shows that the page is loading until it opens", async () => {
+    const { openPage } = renderWithSlowPage(
+      <AuthAlternativeAccessMeans btnLabel="Sign In" route="/signin" />,
+      "/signin",
+    );
+    const button = screen.getByRole("button", { name: "Sign In" });
+    expect(button).toBeEnabled();
+
     fireEvent.click(button);
-    expect(mockNavigate).toHaveBeenCalledWith("/signin");
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("aria-busy", "true");
+
+    await openPage();
+    expect(
+      await screen.findByRole("heading", { name: "New page" }),
+    ).toBeInTheDocument();
   });
 });

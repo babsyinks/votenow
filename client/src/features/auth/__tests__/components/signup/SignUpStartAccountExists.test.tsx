@@ -1,26 +1,25 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import SignUpStartAccountExists from "features/auth/components/signup/SignUpStartAccountExists";
 import { ButtonProps } from "components/ui/Button";
 import { ParagraphProps } from "components/ui/Paragraph";
+import SignUpStartAccountExists from "features/auth/components/signup/SignUpStartAccountExists";
+import { vi } from "vitest";
 
-const mockNavigate = jest.fn();
+const mockNavigate = vi.fn();
 
-jest.mock("react-router-dom", () => ({
+vi.mock("react-router-dom", () => ({
   useNavigate: () => mockNavigate,
 }));
 
-jest.mock(
-  "components/ui/Button",
-  () =>
-    ({ children, ...props }: ButtonProps) => (
-      <button {...props}>{children}</button>
-    ),
-);
-jest.mock(
-  "components/ui/Paragraph",
-  () =>
-    ({ children, ...props }: ParagraphProps) => <p {...props}>{children}</p>,
-);
+vi.mock("components/ui/Button", () => ({
+  default: ({ children, ...props }: ButtonProps) => (
+    <button {...props}>{children}</button>
+  ),
+}));
+vi.mock("components/ui/Paragraph", () => ({
+  default: ({ children, ...props }: ParagraphProps) => (
+    <p {...props}>{children}</p>
+  ),
+}));
 
 describe("SignUpStartAccountExists", () => {
   beforeEach(() => {

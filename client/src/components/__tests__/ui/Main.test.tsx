@@ -1,4 +1,3 @@
-import React from "react";
 import { render, screen } from "@testing-library/react";
 import Main from "components/ui/Main";
 
@@ -25,6 +24,6 @@ describe("<Main />", () => {
     render(<Main style={style}>Styled Content</Main>);
     const main = screen.getByRole("main");
     expect(main).toHaveStyle("padding: 10px");
-    expect(main).toHaveStyle("background-color: lightgray");
+    expect(main).toHaveStyle("background-color: rgb(211, 211, 211)");
   });
 });

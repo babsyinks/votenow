@@ -1,4 +1,8 @@
-import { minuteSeconds, hourSeconds, daySeconds } from "../../data/timePartsInSeconds";
+import {
+  minuteSeconds,
+  hourSeconds,
+  daySeconds,
+} from "../../data/timePartsInSeconds";
 
 describe("timePartsInSeconds", () => {
   test("should export correct values for time units in seconds", () => {

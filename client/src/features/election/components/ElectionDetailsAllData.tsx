@@ -1,14 +1,15 @@
+import Block from "components/ui/Block";
+import LiveTimer from "features/timer/components/liveElectionTimer/LiveTimer";
+import { timerData } from "features/timer/timerSlice";
 import { memo } from "react";
 import { useSelector } from "react-redux";
 import Particles from "react-tsparticles";
 import { Engine, Container } from "tsparticles-engine";
-import { useParticles } from "../hooks/useParticles";
-import Block from "components/ui/Block";
+
 import ElectionDetailsHeader from "./ElectionDetailsHeader";
 import ElectivePositionDetails from "./ElectivePositionDetails";
-import { timerData } from "features/timer/timerSlice";
-import LiveTimer from "features/timer/components/liveElectionTimer/LiveTimer";
 import params from "../config/particlesConfig";
+import { useParticles } from "../hooks/useParticles";
 
 export interface ElectionData {
   position: string;
@@ -25,11 +26,13 @@ const ElectionDetailsAllData: React.FC<ElectionDetailsAllDataProps> = ({
   const { particlesInit, particlesLoaded } = useParticles();
 
   return (
-    <Block className="bg-blue-mute px-0-py-10 w-full">
+    <Block className="bg-blue-mute px-0-py-10p w-full">
       <Particles
         id="tsparticles"
         init={particlesInit as (engine: Engine) => Promise<void>}
-        loaded={particlesLoaded as unknown as (container?: Container) => Promise<void>}
+        loaded={
+          particlesLoaded as unknown as (container?: Container) => Promise<void>
+        }
         options={params}
       />
       <ElectionDetailsHeader message="Please Proceed To Vote." />

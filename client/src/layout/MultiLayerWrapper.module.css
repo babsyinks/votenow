@@ -1,0 +1,10 @@
+/* Keeps the content away from the edges of small screens */
+.background {
+  padding: 2rem;
+}
+
+@media (min-width: 800px) {
+  .background {
+    padding: 0;
+  }
+}

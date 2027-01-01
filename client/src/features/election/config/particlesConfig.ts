@@ -1,6 +1,6 @@
 import type { IOptions, RecursivePartial } from "tsparticles-engine";
 
-const params: RecursivePartial<IOptions>  = {
+const params: RecursivePartial<IOptions> = {
   fps_limit: 60,
   interactivity: {
     detect_on: "canvas",

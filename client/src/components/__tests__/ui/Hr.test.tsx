@@ -1,15 +1,16 @@
-import React from "react";
-import { render, screen } from "@testing-library/react";
-import Hr from "components/ui/Hr";
 import getCompClasses from "util/getCompClasses";
 
-jest.mock("util/getCompClasses", () => jest.fn());
+import { render, screen } from "@testing-library/react";
+import Hr from "components/ui/Hr";
+import { vi } from "vitest";
 
-const mockedGetCompClasses = jest.mocked(getCompClasses);
+vi.mock("util/getCompClasses", () => ({ default: vi.fn() }));
+
+const mockedGetCompClasses = vi.mocked(getCompClasses);
 
 describe("<Hr />", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("renders an <hr> element", () => {
@@ -20,7 +21,7 @@ describe("<Hr />", () => {
   });
 
   it("applies default and custom classes", () => {
-    mockedGetCompClasses.mockReturnValue("resolved-class")
+    mockedGetCompClasses.mockReturnValue("resolved-class");
     render(<Hr className="custom-class" />);
     const hr = screen.getByRole("separator");
     expect(hr).toHaveClass("hr-line");
@@ -34,8 +35,10 @@ describe("<Hr />", () => {
   });
 
   it("calls getCompClasses with correct arguments", () => {
-    const getCompClasses = require("util/getCompClasses");
     render(<Hr className="my-hr" />);
-    expect(getCompClasses).toHaveBeenCalledWith(expect.any(Object), "my-hr");
+    expect(mockedGetCompClasses).toHaveBeenCalledWith(
+      expect.any(Object),
+      "my-hr",
+    );
   });
 });

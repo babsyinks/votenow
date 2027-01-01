@@ -1,75 +1,69 @@
-/* eslint-disable testing-library/no-node-access */
 import { render, screen } from "@testing-library/react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { useSelector } from "react-redux";
-import useWindowSize from "hooks/useWindowSize";
-import Register from "pages/Register";
 import type { AuthFrameProps } from "features/auth/components/AuthFrame";
 import type { AuthHeadingProps } from "features/auth/components/AuthHeading";
 import type { SignUpRegistrationFormProps } from "features/auth/components/signup/SignUpRegistrationForm";
+import useStatusOfElectionRedirect from "features/auth/hooks/useStatusOfElectionRedirect";
+import useWindowSize from "hooks/useWindowSize";
+import Register from "pages/Register";
+import { useSelector } from "react-redux";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { vi } from "vitest";
 
-jest.mock("react-router-dom", () => ({
-  ...jest.requireActual("react-router-dom"),
-  useNavigate: jest.fn(),
-  useSearchParams: jest.fn(),
+vi.mock("react-router-dom", async () => ({
+  ...(await vi.importActual("react-router-dom")),
+  useNavigate: vi.fn(),
+  useSearchParams: vi.fn(),
 }));
 
-jest.mock("react-redux", () => ({
-  useSelector: jest.fn(),
+vi.mock("react-redux", () => ({
+  useSelector: vi.fn(),
 }));
 
-jest.mock("hooks/useWindowSize");
+vi.mock("hooks/useWindowSize");
 
-jest.mock("features/auth/hooks/useStatusOfElectionRedirect", () => ({
+vi.mock("features/auth/hooks/useStatusOfElectionRedirect", () => ({
   __esModule: true,
-  default: jest.fn(),
+  default: vi.fn(),
 }));
 
-jest.mock(
-  "features/auth/components/AuthFrame",
-  () =>
-    ({ children, className }: AuthFrameProps) => (
-      <div data-testid="auth-frame" className={className}>
-        {children}
-      </div>
-    ),
-);
+vi.mock("features/auth/components/AuthFrame", () => ({
+  default: ({ children, className }: AuthFrameProps) => (
+    <div data-testid="auth-frame" className={className}>
+      {children}
+    </div>
+  ),
+}));
 
-jest.mock(
-  "features/auth/components/AuthHeading",
-  () =>
-    ({ children }: AuthHeadingProps) => <h1>{children}</h1>,
-);
+vi.mock("features/auth/components/AuthHeading", () => ({
+  default: ({ children }: AuthHeadingProps) => <h1>{children}</h1>,
+}));
 
-jest.mock(
-  "features/auth/components/signup/SignUpRegistrationForm",
-  () =>
-    ({ email }: SignUpRegistrationFormProps) => (
-      <div data-testid="signup-form">Form for: {email}</div>
-    ),
-);
+vi.mock("features/auth/components/signup/SignUpRegistrationForm", () => ({
+  default: ({ email }: SignUpRegistrationFormProps) => (
+    <div data-testid="signup-form">Form for: {email}</div>
+  ),
+}));
 
 describe("Register component", () => {
-  const mockNavigate = jest.fn();
-  const mockUseNavigate = jest.mocked(useNavigate);
-  const mockUseSearchParams = jest.mocked(useSearchParams);
-  const mockUseSelector = jest.mocked(useSelector);
-  const mockUseWindowSize = jest.mocked(useWindowSize);
+  const mockNavigate = vi.fn();
+  const mockUseNavigate = vi.mocked(useNavigate);
+  const mockUseSearchParams = vi.mocked(useSearchParams);
+  const mockUseSelector = vi.mocked(useSelector);
+  const mockUseWindowSize = vi.mocked(useWindowSize);
+  const mockUseRedirect = vi.mocked(useStatusOfElectionRedirect);
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockUseNavigate.mockReturnValue(mockNavigate);
     mockUseWindowSize.mockReturnValue({ height: 1000, width: 1500 });
   });
 
   it("redirects when redirect is present", () => {
-    require("features/auth/hooks/useStatusOfElectionRedirect").default.mockReturnValue(
-      "/vote",
-    );
+    mockUseRedirect.mockReturnValue("/vote");
 
     mockUseSearchParams.mockReturnValue([
       new URLSearchParams("?email=test@example.com"),
-      jest.fn(),
+      vi.fn(),
     ]);
     mockUseSelector.mockReturnValue(true);
 
@@ -80,12 +74,10 @@ describe("Register component", () => {
 
   describe("redirect not present", () => {
     beforeEach(() => {
-      require("features/auth/hooks/useStatusOfElectionRedirect").default.mockReturnValue(
-        "",
-      );
+      mockUseRedirect.mockReturnValue("");
       mockUseSearchParams.mockReturnValue([
         new URLSearchParams("?email=test@example.com"),
-        jest.fn(),
+        vi.fn(),
       ]);
       mockUseSelector.mockReturnValue(true);
     });
@@ -103,7 +95,7 @@ describe("Register component", () => {
     });
 
     it("renders null if email is missing", () => {
-      mockUseSearchParams.mockReturnValue([new URLSearchParams(""), jest.fn()]);
+      mockUseSearchParams.mockReturnValue([new URLSearchParams(""), vi.fn()]);
 
       const { container } = render(<Register />);
       expect(container.firstChild).toBeNull();

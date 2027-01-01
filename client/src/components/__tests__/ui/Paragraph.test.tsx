@@ -1,11 +1,12 @@
-import React from "react";
-import { render, screen } from "@testing-library/react";
-import Paragraph from "components/ui/Paragraph";
 import getCompClasses from "util/getCompClasses";
 
-jest.mock("util/getCompClasses");
+import { render, screen } from "@testing-library/react";
+import Paragraph from "components/ui/Paragraph";
+import { vi } from "vitest";
 
-const mockedGetCompClasses = jest.mocked(getCompClasses);
+vi.mock("util/getCompClasses");
+
+const mockedGetCompClasses = vi.mocked(getCompClasses);
 
 describe("<Paragraph />", () => {
   beforeEach(() => {
@@ -27,7 +28,10 @@ describe("<Paragraph />", () => {
     render(<Paragraph className="custom-class">Styled text</Paragraph>);
     const paragraph = screen.getByText("Styled text");
     expect(paragraph).toHaveClass("resolved-class");
-    expect(mockedGetCompClasses).toHaveBeenCalledWith(expect.any(Object), "custom-class");
+    expect(mockedGetCompClasses).toHaveBeenCalledWith(
+      expect.any(Object),
+      "custom-class",
+    );
   });
 
   it("applies default and resolved class from module CSS", () => {
@@ -50,6 +54,8 @@ describe("<Paragraph />", () => {
 
   it("applies inline styles", () => {
     render(<Paragraph style={{ color: "red" }}>Styled Text</Paragraph>);
-    expect(screen.getByText("Styled Text")).toHaveStyle("color: red");
+    expect(screen.getByText("Styled Text")).toHaveStyle(
+      "color: rgb(255, 0, 0)",
+    );
   });
 });

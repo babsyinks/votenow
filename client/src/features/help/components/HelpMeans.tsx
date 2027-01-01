@@ -1,19 +1,20 @@
-import useBreakpoint from "hooks/useBreakpoint";
 import Block from "components/ui/Block";
-import HelpMeansWhatsApp from "./HelpMeansWhatsApp";
+
+import styles from "./HelpMeans.module.css";
 import HelpMeansEmail from "./HelpMeansEmail";
+import HelpMeansWhatsApp from "./HelpMeansWhatsApp";
 import helpNums from "../data/helpNums";
-import { BlockProps } from "components/ui/Block";
 
 function HelpMeans() {
-  const breakpoint = useBreakpoint();
-  let blockType: BlockProps["type"] = "flex-vert";
-  if (breakpoint !== "mobile") blockType = "flex-horz-sa";
   return (
     <>
-      <Block type={blockType} className="gap-1p5r mb-1p5r">
+      <Block type="flex" className={`gap-1p5r mb-1p5r ${styles.desks}`}>
         {helpNums.map((phoneNumber, i) => (
-          <HelpMeansWhatsApp phoneNumber={phoneNumber} helpDeskSlot={i + 1} key={i} />
+          <HelpMeansWhatsApp
+            phoneNumber={phoneNumber}
+            helpDeskSlot={i + 1}
+            key={i}
+          />
         ))}
       </Block>
       <HelpMeansEmail />

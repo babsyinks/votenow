@@ -3,6 +3,5 @@ export interface ContestantType {
   votes: string[];
   surname: string;
   firstname: string;
-  manifesto: string;
   picture: string;
 }

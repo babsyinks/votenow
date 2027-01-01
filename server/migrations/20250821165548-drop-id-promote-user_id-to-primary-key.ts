@@ -8,8 +8,6 @@ module.exports = {
     await queryInterface.changeColumn("users", "user_id", {
       type: Sequelize.UUID,
       allowNull: false,
-      defaultValue: Sequelize.UUID,
-      primaryKey: true,
     });
   },
 
@@ -23,8 +21,7 @@ module.exports = {
 
     await queryInterface.changeColumn("users", "user_id", {
       type: Sequelize.UUID,
-      allowNull: false,
-      defaultValue: Sequelize.UUID,
+      allowNull: true,
     });
   },
 };

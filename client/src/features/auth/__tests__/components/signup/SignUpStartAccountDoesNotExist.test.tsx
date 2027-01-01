@@ -1,41 +1,33 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import SignUpStartAccountDoesNotExist from "features/auth/components/signup/SignUpStartAccountDoesNotExist";
+import { vi } from "vitest";
+
 import { mockErrorType } from "../types/authResults";
 
-const mockTriggerRequest = jest.fn();
-const mockTriggerFailureToast = jest.fn();
-const mockNavigate = jest.fn();
+const mockTriggerRequest = vi.fn();
+const mockClearError = vi.fn();
+const mockNavigate = vi.fn();
 
 let mockResponse: { success: boolean } | null = null;
 let mockError: mockErrorType = null;
-let mockToastDetailsSet = () => false;
-let mockToast = { status: "failure", message: "Something went wrong" };
 
-jest.mock("hooks/useAxios", () => ({
+vi.mock("hooks/useAxios", () => ({
   useAxios: () => ({
     triggerRequest: mockTriggerRequest,
     response: mockResponse,
     error: mockError,
+    clearError: mockClearError,
   }),
 }));
 
-jest.mock("hooks/useToastMessage", () => ({
-  useToastMessage: () => ({
-    toast: mockToast,
-    triggerFailureToast: mockTriggerFailureToast,
-    toastDetailsSet: mockToastDetailsSet,
-  }),
-}));
-
-jest.mock("react-router-dom", () => ({
+vi.mock("react-router-dom", () => ({
   useNavigate: () => mockNavigate,
 }));
 
 beforeEach(() => {
   mockResponse = null;
   mockError = null;
-  mockToastDetailsSet = () => false;
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe("SignUpStartAccountDoesNotExist", () => {
@@ -80,20 +72,18 @@ describe("SignUpStartAccountDoesNotExist", () => {
     });
   });
 
-  it("calls triggerFailureToast when error exists", async () => {
-    mockError = { message: "Oops" };
+  it("marks the email and says what is wrong with it until it is changed", () => {
+    mockError = { message: "This User Exists Already!" };
 
     render(<SignUpStartAccountDoesNotExist />);
-    await waitFor(() => {
-      expect(mockTriggerFailureToast).toHaveBeenCalledWith("Oops");
-    });
-  });
+    const input = screen.getByPlaceholderText(/email/i);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "This User Exists Already!",
+    );
+    expect(input).toBeInvalid();
 
-  it("renders ToastMessage when toastDetailsSet returns true", () => {
-    mockToastDetailsSet = () => true;
-    mockToast = { status: "failure", message: "Invalid email" };
-
-    render(<SignUpStartAccountDoesNotExist />);
-    expect(screen.getByText(/invalid email/i)).toBeInTheDocument();
+    expect(mockClearError).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: "new@example.com" } });
+    expect(mockClearError).toHaveBeenCalled();
   });
 });

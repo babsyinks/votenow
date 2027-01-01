@@ -1,5 +1,5 @@
-import sendEmail from "../../helpers/sendEmail";
 import apiInstance from "../../config/brevo";
+import sendEmail from "../../helpers/sendEmail";
 import logger from "../../utils/logger";
 
 jest.mock("../../config/brevo", () => ({
@@ -46,7 +46,7 @@ describe("sendEmail", () => {
 
     expect(logger.info).toHaveBeenCalledWith(
       "Email sent to test@example.com",
-      mockResponse
+      mockResponse,
     );
     expect(logger.error).not.toHaveBeenCalled();
   });
@@ -73,7 +73,7 @@ describe("sendEmail", () => {
 
     expect(logger.error).toHaveBeenCalledWith(
       "Error sending email to fail@example.com",
-      mockError
+      mockError,
     );
     expect(logger.info).not.toHaveBeenCalled();
   });

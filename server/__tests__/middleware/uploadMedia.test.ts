@@ -22,13 +22,12 @@ jest.mock("multer-storage-cloudinary", () => ({
 
 /**
  * Helper to load the middleware after setting environment variables.
- * This uses require (not import) so the module loads under Jest's mocked module system.
+ * It is imported here, not at the top, so the module loads after the mocks and variables are set.
  */
 function loadUploadMedia() {
-  // clear the require cache so module re-evaluates with current env/mocks
+  // clear the module cache so the module re-evaluates with current env/mocks
   jest.resetModules();
-  // require the module freshly
-  return require("../../middleware/uploadMedia");
+  return import("../../middleware/uploadMedia");
 }
 
 describe("uploadMedia middleware", () => {
@@ -49,8 +48,8 @@ describe("uploadMedia middleware", () => {
     process.env = OLD_ENV;
   });
 
-  it("configures Cloudinary with environment variables", () => {
-    const mod = loadUploadMedia();
+  it("configures Cloudinary with environment variables", async () => {
+    const mod = await loadUploadMedia();
 
     // Grab the mock implementation returned by jest.mock for 'cloudinary'
     const mockCloudinary = jest.requireMock("cloudinary").v2;
@@ -66,7 +65,7 @@ describe("uploadMedia middleware", () => {
   });
 
   it("creates CloudinaryStorage with correct parameters", async () => {
-    const mod = loadUploadMedia();
+    const mod = await loadUploadMedia();
 
     const CloudinaryStorageMock = jest.requireMock("multer-storage-cloudinary")
       .CloudinaryStorage as jest.Mock;
@@ -98,8 +97,8 @@ describe("uploadMedia middleware", () => {
     expect(params.public_id).toMatch(/_example$/);
   });
 
-  it("creates multer instance with the CloudinaryStorage", () => {
-    const mod = loadUploadMedia();
+  it("creates multer instance with the CloudinaryStorage", async () => {
+    const mod = await loadUploadMedia();
 
     const multerMock = jest.requireMock("multer") as jest.Mock;
     expect(multerMock).toHaveBeenCalledTimes(1);
@@ -111,8 +110,8 @@ describe("uploadMedia middleware", () => {
     expect(mod.upload).toEqual({ mocked: "multerInstance" });
   });
 
-  it("exports configured Cloudinary instance", () => {
-    const mod = loadUploadMedia();
+  it("exports configured Cloudinary instance", async () => {
+    const mod = await loadUploadMedia();
     expect(mod.cloudinary).toBeDefined();
   });
 });

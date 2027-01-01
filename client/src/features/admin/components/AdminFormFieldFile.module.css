@@ -1,0 +1,68 @@
+.picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.circle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  color: #1d4ed8;
+  box-shadow: var(--shadow-pressed);
+  transition: box-shadow 0.2s ease-in-out;
+}
+
+.picker:hover .circle {
+  box-shadow: var(--shadow-raised-sm);
+}
+
+.picker:focus-within:has(:focus-visible) .circle {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+
+/* Smaller than the circle, so its pressed-in edge still shows around the picture. */
+.preview {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.label {
+  color: #111827;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  color: #475569;
+  font-size: 0.875rem;
+}
+
+/* Covers the whole field, so it can be clicked anywhere and pictures can be dropped on it. */
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}

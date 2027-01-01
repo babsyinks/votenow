@@ -1,37 +1,31 @@
 import React from "react";
-import Block from "components/ui/Block";
-import Label from "components/ui/Label";
+
+import styles from "./users/AdminUsers.module.css";
 
 export interface AdminFormFieldGroupProps {
   /** The label text to display for the form field */
   label: React.ReactNode;
-  /** The name/id associated with the label */
+  /** The id of the form field the label belongs to */
   name: string;
-  /** The form field element(s) to render next to the label */
+  /** The form field element(s) to render below the label */
   children: React.ReactNode;
 }
 
-/**
- * AdminFormFieldGroup component
- *
- * Renders a label and its corresponding form field(s) in a horizontal layout.
- * 
- * @param props - Component props
- * @returns The rendered AdminFormFieldGroup component.
- */
-const AdminFormFieldGroup: React.FC<AdminFormFieldGroupProps> = ({
+/** The id of a field's label, for fields that a `for` attribute can't point to. */
+export const getLabelId = (name: string) => `${name}-label`;
+
+/** Renders a label with its form field below it. */
+export default function AdminFormFieldGroup({
   label,
   name,
   children,
-}) => {
+}: AdminFormFieldGroupProps) {
   return (
-    <Block type="flex-horz-fs" className="mb-2p">
-      <Label name={name} className="wd-md bld">
+    <div className={styles.field}>
+      <label id={getLabelId(name)} htmlFor={name}>
         {label}
-      </Label>
+      </label>
       {children}
-    </Block>
+    </div>
   );
-};
-
-export default AdminFormFieldGroup;
+}

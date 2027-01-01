@@ -1,5 +1,5 @@
-import request from "supertest";
 import express, { Express } from "express";
+import request from "supertest";
 
 jest.mock("../../controllers/timerController", () => ({
   setTimer: jest.fn((req, res) =>

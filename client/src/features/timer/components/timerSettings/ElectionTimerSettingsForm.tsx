@@ -1,86 +1,53 @@
-import { useEffect } from "react";
+import FormError from "components/ui/FormError";
+import AdminFormFieldText from "features/admin/components/AdminFormFieldText";
+import setupStyles from "features/admin/components/setup/Setup.module.css";
+import styles from "features/admin/components/users/AdminUsers.module.css";
+import readSchedule from "features/timer/helpers/readSchedule";
+import type { ElectionTimer } from "features/timer/hooks/useElectionTimer";
 import useTimerSchedule from "features/timer/hooks/useTimerSchedule";
-import Block from "components/ui/Block";
-import ElectionTimerSettingsFormInput from "./ElectionTimerSettingsFormInput";
-import type { UseToastMessageReturn } from "hooks/useToastMessage";
+import { CalendarClock } from "lucide-react";
+import type { FormEvent } from "react";
 
-export interface ElectionTimerSettingsFormProps {
-  setElectionSchedule: React.Dispatch<
-    React.SetStateAction<{
-      startDate: number;
-      endDate: number;
-    }>
-  >;
-  setEnableDone: React.Dispatch<React.SetStateAction<boolean>>;
-  triggerFailureToast: UseToastMessageReturn["triggerFailureToast"];
+interface ElectionTimerSettingsFormProps {
+  timer: ElectionTimer;
 }
 
-function ElectionTimerSettingsForm({
-  setElectionSchedule,
-  setEnableDone,
-  triggerFailureToast,
+export default function ElectionTimerSettingsForm({
+  timer,
 }: ElectionTimerSettingsFormProps) {
-  const { mergedTimerState, startDate, startTime, endDate, endTime } =
-    useTimerSchedule();
+  const { mergedTimerState, ...fields } = useTimerSchedule();
+  const { dates, problem } = readSchedule(fields);
 
-  useEffect(() => {
-    if (startDate && startTime && endDate && endTime) {
-      const setElectionScheduleStatus = () => {
-        const startTimeStamp = getTimeStamp(startDate, startTime);
-        const endTimeStamp = getTimeStamp(endDate, endTime);
-        if (startTimeStamp < Date.now()) {
-          triggerFailureToast("Election Date Should Not Be Set To The Past");
-        } else if (endTimeStamp - startTimeStamp >= 0) {
-          setEnableDone(true);
-          setElectionSchedule({
-            startDate: startTimeStamp,
-            endDate: endTimeStamp,
-          });
-        } else {
-          triggerFailureToast("End Date Must Be Greater Than Start Date");
-        }
-      };
-
-      const getTimeStamp = (date: string, time: string) => {
-        const dateMillisecondsTuned = getDateMillisecondsNumArray(date);
-        const timeMillisecondsTuned = getTimeMillisecondsNumArray(time);
-        return new Date(
-          ...dateMillisecondsTuned,
-          ...timeMillisecondsTuned,
-        ).getTime();
-      };
-
-      const getDateMillisecondsNumArray = (date: string): [number, number, number] => {
-        return date.split("-").map((v, i) => {
-          if (i === 1) {
-            return +v - 1;
-          } else {
-            return +v;
-          }
-        }) as [number, number, number];
-      };
-
-      const getTimeMillisecondsNumArray = (time: string) =>
-        time.split(":").map((v) => +v);
-
-      setElectionScheduleStatus();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [startDate, startTime, endDate, endTime]);
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (dates && !problem) void timer.setTimer(dates);
+  };
 
   return (
-    <Block>
-      {" "}
-      {mergedTimerState.map(({ value, onChange, ...rest }, i) => (
-        <ElectionTimerSettingsFormInput
-          {...rest}
-          value={value}
-          onChange={onChange}
-          key={i}
-        />
-      ))}
-    </Block>
+    <form onSubmit={handleSubmit} onChange={timer.clearError}>
+      <fieldset disabled={timer.isSaving} className={setupStyles.stack}>
+        <div className={setupStyles.columns}>
+          {mergedTimerState.map(({ label, ...field }) => (
+            <AdminFormFieldText
+              key={label}
+              label={label}
+              name={label.replace(/\s+/g, "-").toLowerCase()}
+              required
+              {...field}
+            />
+          ))}
+        </div>
+        <FormError message={problem || timer.errorMessage} />
+        <button
+          type="submit"
+          className={styles.primary}
+          disabled={!dates || Boolean(problem)}
+          aria-busy={timer.isSaving}
+        >
+          <CalendarClock size={18} aria-hidden="true" />
+          {timer.isSaving ? "Setting schedule…" : "Set schedule"}
+        </button>
+      </fieldset>
+    </form>
   );
 }
-
-export default ElectionTimerSettingsForm;

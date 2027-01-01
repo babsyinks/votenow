@@ -5,7 +5,7 @@ export default function useOrientation(): boolean {
     window.matchMedia("(orientation: portrait)");
 
   const [isPortrait, setIsPortrait] = useState<boolean>(
-    getOrientation().matches
+    getOrientation().matches,
   );
 
   useEffect(() => {

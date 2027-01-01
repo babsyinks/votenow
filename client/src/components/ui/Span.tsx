@@ -1,4 +1,5 @@
-import React from "react";
+import React, { type JSX } from "react";
+
 import defaultStyle from "./Base.module.css";
 import getCompClasses from "../../util/getCompClasses";
 
@@ -33,7 +34,8 @@ export interface SpanProps extends React.HTMLAttributes<HTMLSpanElement> {
  * A span element for inline text or components with optional styling.
  *
  * Accessibility:
- * - Any valid HTML span attribute (role, aria-*, title, etc.) may be passed and will be spread onto the element.
+ * - Any valid HTML span attribute (role, aria-*, title, etc.) may be passed and will be spread onto
+ *   the element.
  */
 export default function Span({
   type = "inline",

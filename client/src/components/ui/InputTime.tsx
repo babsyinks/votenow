@@ -1,4 +1,5 @@
-import React from "react";
+import type { JSX } from "react";
+
 import BaseInput, { BaseInputProps } from "./BaseInput";
 
 export interface InputTimeProps extends Omit<BaseInputProps, "type"> {

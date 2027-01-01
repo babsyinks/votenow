@@ -1,22 +1,25 @@
-import React from "react";
 import { render, screen } from "@testing-library/react";
-import ContestantVotesInfoSummary from "features/election/components/contestant/info/ContestantVotesInfoSummary";
-import { ContestantVotesInfoProps } from "features/election/components/contestant/info/ContestantVotesInfo";
 import { SpanProps } from "components/ui/Span";
+import { ContestantVotesInfoProps } from "features/election/components/contestant/info/ContestantVotesInfo";
+import ContestantVotesInfoSummary from "features/election/components/contestant/info/ContestantVotesInfoSummary";
+import { vi } from "vitest";
 
-jest.mock(
+vi.mock(
   "features/election/components/contestant/info/ContestantVotesInfo",
-  () =>
-    ({ type, showInfo, children }: ContestantVotesInfoProps) => (
+  () => ({
+    default: ({ type, showInfo, children }: ContestantVotesInfoProps) => (
       <div data-testid="votes-info-mock">
         {type}:{showInfo ? children : null}
       </div>
     ),
+  }),
 );
 
-jest.mock("components/ui/Span", () => ({ children, ...props }: SpanProps) => (
-  <span {...props}>{children}</span>
-));
+vi.mock("components/ui/Span", () => ({
+  default: ({ children, ...props }: SpanProps) => (
+    <span {...props}>{children}</span>
+  ),
+}));
 
 describe("ContestantVotesInfoSummary", () => {
   const defaultProps = {
@@ -34,7 +37,12 @@ describe("ContestantVotesInfoSummary", () => {
   });
 
   it("renders only contestantVotes when showExpandedStats is false", () => {
-    render(<ContestantVotesInfoSummary {...defaultProps} showExpandedStats={false} />);
+    render(
+      <ContestantVotesInfoSummary
+        {...defaultProps}
+        showExpandedStats={false}
+      />,
+    );
 
     const wrapper = screen.getByTestId("votes-info-mock");
     expect(wrapper).toHaveTextContent("Votes:120");

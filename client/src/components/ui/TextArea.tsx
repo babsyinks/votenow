@@ -1,10 +1,10 @@
-import React from "react";
-import defaultStyle from "./TextArea.module.css";
-import getCompClasses from "../../util/getCompClasses";
-import useOrientation from "../../hooks/useOrientation";
+import React, { type JSX } from "react";
 
-export interface TextAreaProps
-  extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+import defaultStyle from "./TextArea.module.css";
+import useOrientation from "../../hooks/useOrientation";
+import getCompClasses from "../../util/getCompClasses";
+
+export interface TextAreaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   /** The name of the text area component. */
   name: string;
   /** The value displayed in the text area. */
@@ -59,7 +59,7 @@ export default function TextArea({
       disabled={disabled}
       className={`${defaultStyle["txt-area"]} ${getCompClasses(
         defaultStyle,
-        className
+        className,
       )}`}
       style={{ resize: "none", ...style }}
       {...rest}

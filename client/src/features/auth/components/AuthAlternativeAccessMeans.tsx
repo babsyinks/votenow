@@ -1,6 +1,8 @@
-import { useNavigate } from "react-router-dom";
 import Button from "components/ui/Button";
 import Paragraph from "components/ui/Paragraph";
+import { usePending } from "hooks/usePending";
+import type { JSX } from "react";
+import { useNavigate } from "react-router-dom";
 
 export interface AuthAlternativeAccessMeansProps {
   /** Optional question text displayed before the button */
@@ -26,13 +28,17 @@ export default function AuthAlternativeAccessMeans({
   route,
 }: AuthAlternativeAccessMeansProps): JSX.Element {
   const navigate = useNavigate();
+  // The page it opens may take a moment to load
+  const { isPending, track } = usePending();
 
   return (
-    <Paragraph className="text-sm ta-center">
+    <Paragraph className="text-sm-r ta-center">
       {question}{" "}
       <Button
-        className="text-blueviolet-mute td-none-with-hover fw-500 bg-transparent"
-        onClick={() => navigate(route)}
+        className="link-btn text-blueviolet-mute td-none-with-hover fw-500 bg-transparent"
+        onClick={() => track(navigate(route))}
+        disabled={isPending}
+        aria-busy={isPending}
       >
         {btnLabel}
       </Button>

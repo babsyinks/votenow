@@ -3,6 +3,9 @@ import { Sequelize } from "sequelize";
 import { Code } from "./code";
 import { Contestants } from "./contestants";
 import { Election } from "./election";
+import { ElectionVoter } from "./electionVoter";
+import { KeyVoter } from "./keyVoter";
+import { KeyVoterEvent } from "./keyVoterEvent";
 import { Organization } from "./organization";
 import { Timer } from "./timer";
 import type { Models } from "./types/models";
@@ -18,7 +21,11 @@ let sequelize: Sequelize;
 
 if (env === "test") {
   // Override Postgres with SQLite in-memory for tests
-  sequelize = new Sequelize("sqlite::memory:", { logging: false });
+  sequelize = new Sequelize({
+    dialect: "sqlite",
+    storage: ":memory:",
+    logging: false,
+  });
 } else {
   const config = configFile[env];
   if ("use_env_variable" in config) {
@@ -42,6 +49,9 @@ const models: Models = {
   Organization: Organization.initModel(sequelize),
   UserOrganization: UserOrganization.initModel(sequelize),
   Election: Election.initModel(sequelize),
+  ElectionVoter: ElectionVoter.initModel(sequelize),
+  KeyVoter: KeyVoter.initModel(sequelize),
+  KeyVoterEvent: KeyVoterEvent.initModel(sequelize),
   Contestants: Contestants.initModel(sequelize),
   Timer: Timer.initModel(sequelize),
   Votes: Votes.initModel(sequelize),
@@ -61,6 +71,9 @@ export {
   Organization,
   UserOrganization,
   Election,
+  ElectionVoter,
+  KeyVoter,
+  KeyVoterEvent,
   Contestants,
   Timer,
   Votes,

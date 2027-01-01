@@ -1,5 +1,10 @@
 import { Response } from "express";
 
+import {
+  ACCESS_TOKEN_LIFETIME,
+  REFRESH_TOKEN_LIFETIME,
+} from "../config/tokenLifetimes";
+
 type CookieSettings = {
   httpOnly: boolean;
   secure: boolean;
@@ -7,7 +12,8 @@ type CookieSettings = {
   maxAge?: number;
 };
 
-const cookieSettings: CookieSettings = {
+/** What every cookie has in common. Without a maxAge, it goes when the browser closes. */
+export const cookieSettings: CookieSettings = {
   httpOnly: true,
   secure: false,
   sameSite: "lax",
@@ -33,8 +39,8 @@ export function setAccessTokenOnCookie({
 }) {
   const settings: CookieSettings = {
     ...cookieSettings,
-    maxAge: 24 * 60 * 60 * 1000,
-  }; // 1 day
+    maxAge: ACCESS_TOKEN_LIFETIME * 1000,
+  };
   return res.cookie("access_token", accessToken, settings);
 }
 
@@ -53,7 +59,7 @@ export function setRefreshTokenOnCookie({
 }) {
   const settings: CookieSettings = {
     ...cookieSettings,
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-  }; // 7 days
+    maxAge: REFRESH_TOKEN_LIFETIME * 1000,
+  };
   return res.cookie("refresh_token", refreshToken, settings);
 }

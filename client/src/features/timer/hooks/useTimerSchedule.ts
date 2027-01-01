@@ -1,10 +1,10 @@
 import { useState, ChangeEvent } from "react";
+
 import timerLabelsWithTypes from "../data/timerLabelsWithTypes";
-import type { BaseInputProps } from "components/ui/BaseInput";
 
 type TimerLabelWithType = {
   label: string;
-  type: BaseInputProps["type"];
+  type: "date" | "time";
 };
 
 type StateMapEntry = {
@@ -42,7 +42,7 @@ function useTimerSchedule() {
       ...obj,
       value: stateMap[i].value,
       onChange: stateMap[i].onChange,
-    })
+    }),
   );
 
   return { mergedTimerState, startDate, startTime, endDate, endTime };

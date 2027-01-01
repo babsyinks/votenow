@@ -1,54 +1,66 @@
 import { renderHook } from "@testing-library/react";
-import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
 import useStatusOfElectionRedirect from "features/auth/hooks/useStatusOfElectionRedirect";
+import { useSelector } from "react-redux";
+import { vi } from "vitest";
 
-jest.mock("react-redux", () => ({
-  useSelector: jest.fn(),
-}));
-
-jest.mock("react-router-dom", () => ({
-  useNavigate: jest.fn(),
+vi.mock("react-redux", () => ({
+  useSelector: vi.fn(),
 }));
 
 describe("useStatusOfElectionRedirect", () => {
-  const mockNavigate = jest.fn();
-  const mockUseNavigate = jest.mocked(useNavigate);
-  const mockUseSelector = jest.mocked(useSelector);
+  const mockUseSelector = vi.mocked(useSelector);
 
   beforeEach(() => {
-    mockUseNavigate.mockReturnValue(mockNavigate);
     mockUseSelector.mockReset();
-    mockNavigate.mockReset();
   });
 
   it("returns an empty string if user is not authenticated", () => {
     mockUseSelector
       .mockImplementationOnce(() => false)
-      .mockImplementationOnce(() => "active");
+      .mockImplementationOnce(() => false);
 
     const { result } = renderHook(() => useStatusOfElectionRedirect());
 
     expect(result.current).toBe("");
   });
 
-  it('returns "/vote" if user is authenticated and election is active', () => {
+  it('returns "/dashboard" for an authenticated user', () => {
     mockUseSelector
       .mockImplementationOnce(() => true)
-      .mockImplementationOnce(() => "active");
+      .mockImplementationOnce(() => false);
 
     const { result } = renderHook(() => useStatusOfElectionRedirect());
 
-    expect(result.current).toBe("/vote");
+    expect(result.current).toBe("/dashboard");
   });
 
-  it('returns "/results" if user is authenticated and election ended', () => {
+  it('returns "/admin" for an authenticated admin', () => {
     mockUseSelector
       .mockImplementationOnce(() => true)
-      .mockImplementationOnce(() => "active_election_ended");
+      .mockImplementationOnce(() => true);
 
     const { result } = renderHook(() => useStatusOfElectionRedirect());
 
-    expect(result.current).toBe("/results");
+    expect(result.current).toBe("/admin");
+  });
+
+  it.each([
+    [
+      "a user",
+      false,
+      "/election-manager-dashboard",
+      "/election-manager-dashboard",
+    ],
+    ["a user", false, "/abc/vote", "/abc/vote"],
+    ["an admin", true, "/abc/vote", "/abc/vote"],
+    ["an admin", true, "/election-manager-dashboard", "/admin"],
+  ])("sends %s (admin: %s) who came from %s to %s", (_, isAdmin, from, to) => {
+    mockUseSelector
+      .mockImplementationOnce(() => true)
+      .mockImplementationOnce(() => isAdmin);
+
+    const { result } = renderHook(() => useStatusOfElectionRedirect(from));
+
+    expect(result.current).toBe(to);
   });
 });

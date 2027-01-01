@@ -1,48 +1,49 @@
 import { render, screen, fireEvent } from "@testing-library/react";
+import { IProps } from "components/ui/I";
 import AuthFieldPassword from "features/auth/components/AuthFieldPassword";
 import { AuthFieldWithIconProps } from "features/auth/components/AuthFieldWithIcon";
-import { IProps } from "components/ui/I";
+import { vi } from "vitest";
 
-jest.mock("components/ui/I", () => ({ className, onClick, role }: IProps) => (
-  <i
-    className={className}
-    onClick={onClick}
-    role={role}
-    data-testid="eye-icon"
-  />
-));
+vi.mock("components/ui/I", () => ({
+  default: ({ className, onClick, role }: IProps) => (
+    <i
+      className={className}
+      onClick={onClick}
+      role={role}
+      data-testid="eye-icon"
+    />
+  ),
+}));
 
-jest.mock(
-  "features/auth/components/AuthFieldWithIcon",
-  () =>
-    ({
-      type,
-      onChange,
-      placeholder,
-      iconClass,
-      rightIcon,
-    }: AuthFieldWithIconProps) => (
-      <div>
-        <input
-          type={type}
-          onChange={onChange}
-          placeholder={placeholder}
-          className={iconClass}
-          data-testid="auth-password-input"
-        />
-        {rightIcon}
-      </div>
-    ),
-);
+vi.mock("features/auth/components/AuthFieldWithIcon", () => ({
+  default: ({
+    type,
+    onChange,
+    placeholder,
+    iconClass,
+    rightIcon,
+  }: AuthFieldWithIconProps) => (
+    <div>
+      <input
+        type={type}
+        onChange={onChange}
+        placeholder={placeholder}
+        className={iconClass}
+        data-testid="auth-password-input"
+      />
+      {rightIcon}
+    </div>
+  ),
+}));
 
 describe("AuthFieldPassword", () => {
   const defaultProps = {
     value: "",
-    onChange: jest.fn(),
+    onChange: vi.fn(),
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("renders input with password type and correct props initially", () => {

@@ -1,5 +1,6 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import I from "components/ui/I";
+import { vi } from "vitest";
 
 describe("<I />", () => {
   it("renders an <i> tag with children", () => {
@@ -16,11 +17,11 @@ describe("<I />", () => {
     );
     const el = screen.getByText("Styled Icon");
     expect(el).toHaveClass("my-icon");
-    expect(el).toHaveStyle("color: red");
+    expect(el).toHaveStyle("color: rgb(255, 0, 0)");
   });
 
   it("handles onClick events", () => {
-    const handleClick = jest.fn();
+    const handleClick = vi.fn();
     render(<I onClick={handleClick}>Clickable</I>);
     fireEvent.click(screen.getByText("Clickable"));
     expect(handleClick).toHaveBeenCalledTimes(1);

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { type JSX } from "react";
 
 export interface MainProps extends React.HTMLAttributes<HTMLElement> {
   /** Additional class names. */

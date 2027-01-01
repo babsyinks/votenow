@@ -1,15 +1,23 @@
 import { Op } from "sequelize";
 
-import { hashPassWord } from "../helpers/authControllerHelpers";
+import { hashPassWord } from "../helpers/authHelpers";
 import { User } from "../models/user";
 import type {
   UserAttributesWithRoles,
   UserCreationAttributes,
 } from "../models/user";
+import generateCustomError from "../utils/generateCustomError";
 import {
   failIfUserDoesNotExist,
   failIfPasswordWeak,
 } from "../validators/authValidators";
+
+export interface ProfileChanges {
+  firstname: string;
+  lastname: string;
+  /** The URL of a new picture. Leave out to keep the one they have. */
+  picture?: string;
+}
 
 export interface UserService {
   getUserByEmail(email: string): Promise<UserAttributesWithRoles | null>;
@@ -24,6 +32,10 @@ export interface UserService {
   }): Promise<UserAttributesWithRoles | null>;
   createUser(params: UserCreationAttributes): Promise<User>;
   updatePassword(email: string, password: string): Promise<void>;
+  updateProfile(
+    userId: string,
+    changes: ProfileChanges,
+  ): Promise<UserAttributesWithRoles>;
 }
 
 export const createUserService = (UserModel: typeof User): UserService => {
@@ -80,7 +92,7 @@ export const createUserService = (UserModel: typeof User): UserService => {
         firstname,
         lastname,
         password: hashedPassword,
-        isAdmin: false,
+        plan: "free",
       });
     },
 
@@ -100,6 +112,20 @@ export const createUserService = (UserModel: typeof User): UserService => {
 
       user.password = await hashPassWord(password);
       await user.save();
+    },
+
+    /**
+     * Change a user's name, and their picture if there is a new one.
+     */
+    async updateProfile(userId, { firstname, lastname, picture }) {
+      const user = await UserModel.findByPk(userId);
+      if (!user) return generateCustomError("User not found", 404);
+      await user.update({
+        firstname,
+        lastname,
+        ...(picture && { picture }),
+      });
+      return user.toJSON();
     },
   };
 };

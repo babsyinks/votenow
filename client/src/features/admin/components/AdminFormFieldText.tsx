@@ -1,41 +1,29 @@
-import React from "react";
-import Input from "components/ui/Input";
 import AdminFormFieldGroup from "./AdminFormFieldGroup";
-import { AdminFormFieldBaseProps } from "../types/adminFormFieldTypes";
+import styles from "./users/AdminUsers.module.css";
+import type { AdminFormFieldBaseProps } from "../types/adminFormFieldTypes";
 
-/**
- * Props for the AdminFormFieldText component.
- * Reuses the shared base props but ensures value and onChange are required.
- */
-export type AdminFormFieldTextProps = Required<
-  Pick<AdminFormFieldBaseProps<HTMLInputElement>, "label" | "name" | "value" | "onChange">
->;
+export interface AdminFormFieldTextProps extends AdminFormFieldBaseProps<HTMLInputElement> {
+  type?: "text" | "email" | "search" | "date" | "time";
+  required?: boolean;
+  "aria-invalid"?: boolean;
+}
 
-/**
- * Admin form field component for rendering a text input with label.
- *
- * Renders a labeled text input field wrapped in an AdminFormFieldGroup
- * 
- * @param props - Component props
- * @returns The rendered AdminFormFieldText component.
- */
-const AdminFormFieldText: React.FC<AdminFormFieldTextProps> = ({
+/** Renders a single-line text field with its label. */
+export default function AdminFormFieldText({
   label,
   name,
-  value,
-  onChange,
-}) => {
+  type = "text",
+  ...inputProps
+}: AdminFormFieldTextProps) {
   return (
     <AdminFormFieldGroup label={label} name={name}>
-      <Input
-        type="text"
+      <input
+        id={name}
         name={name}
-        value={value}
-        onChange={onChange}
-        className="line-input"
+        type={type}
+        className={styles.input}
+        {...inputProps}
       />
     </AdminFormFieldGroup>
   );
-};
-
-export default AdminFormFieldText;
+}

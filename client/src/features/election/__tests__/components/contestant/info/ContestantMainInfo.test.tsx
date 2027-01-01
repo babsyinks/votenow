@@ -1,45 +1,48 @@
 import { render, screen } from "@testing-library/react";
+import { ContestantBasicInfoProps } from "features/election/components/contestant/info/ContestantBasicInfo";
 import ContestantMainInfo from "features/election/components/contestant/info/ContestantMainInfo";
 import { ContestantPictureProps } from "features/election/components/contestant/info/ContestantPicture";
-import { ContestantBasicInfoProps } from "features/election/components/contestant/info/ContestantBasicInfo";
-import { ContestantVotesInfoSummaryProps } from "features/election/components/contestant/info/ContestantVotesInfoSummary";
 import { ContestantVotesInfoStatProps } from "features/election/components/contestant/info/ContestantVotesInfoStat";
+import { ContestantVotesInfoSummaryProps } from "features/election/components/contestant/info/ContestantVotesInfoSummary";
+import { vi } from "vitest";
 
-jest.mock(
+vi.mock(
   "features/election/components/contestant/info/ContestantPicture",
-  () =>
-    ({ picture, showFullPicture }: ContestantPictureProps) => (
+  () => ({
+    default: ({ picture, showFullPicture }: ContestantPictureProps) => (
       <div data-testid="mock-picture">{`${picture} - ${showFullPicture}`}</div>
     ),
+  }),
 );
 
-jest.mock(
+vi.mock(
   "features/election/components/contestant/info/ContestantBasicInfo",
-  () =>
-    ({ type, value }: ContestantBasicInfoProps) => (
+  () => ({
+    default: ({ type, value }: ContestantBasicInfoProps) => (
       <div data-testid="mock-basic-info">{`${type}: ${value}`}</div>
     ),
+  }),
 );
 
-jest.mock(
+vi.mock(
   "features/election/components/contestant/info/ContestantVotesInfoSummary",
-  () =>
-    ({
+  () => ({
+    default: ({
       showInfo,
       contestantVotes,
       totalVotes,
-      showExpandedStats,
     }: ContestantVotesInfoSummaryProps) => (
       <div data-testid="mock-summary">
         {showInfo ? `${contestantVotes} out of ${totalVotes}` : "Hidden"}
       </div>
     ),
+  }),
 );
 
-jest.mock(
+vi.mock(
   "features/election/components/contestant/info/ContestantVotesInfoStat",
-  () =>
-    ({
+  () => ({
+    default: ({
       showInfo,
       contestantVotes,
       totalVotes,
@@ -51,6 +54,7 @@ jest.mock(
           : ""}
       </div>
     ),
+  }),
 );
 
 describe("ContestantMainInfo", () => {
@@ -60,8 +64,7 @@ describe("ContestantMainInfo", () => {
       surname: "Doe",
       firstname: "John",
       picture: "img-url",
-      manifesto: 'manifesto',
-      votes: ['id1', 'id2', 'id3'],
+      votes: ["id1", "id2", "id3"],
     },
     totalVotes: 10,
     showInfo: true,
@@ -96,8 +99,20 @@ describe("ContestantMainInfo", () => {
   it("does not show hidden info if showInfo is false", () => {
     render(<ContestantMainInfo {...defaultProps} showInfo={false} />);
 
-    expect(screen.getByTestId("mock-summary")).not.toHaveTextContent("3 out of 10");
-    expect(screen.getByTestId("mock-stat")).not.toHaveTextContent("3/10 % - green");
+    expect(screen.getByTestId("mock-summary")).not.toHaveTextContent(
+      "3 out of 10",
+    );
+    expect(screen.getByTestId("mock-stat")).not.toHaveTextContent(
+      "3/10 % - green",
+    );
+  });
+
+  it("leaves out the votes and vote percent together if votesShown is false", () => {
+    render(<ContestantMainInfo {...defaultProps} votesShown={false} />);
+
+    expect(screen.getByTestId("mock-basic-info")).toBeInTheDocument();
+    expect(screen.queryByTestId("mock-summary")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("mock-stat")).not.toBeInTheDocument();
   });
 
   it("handles zero votes gracefully", () => {

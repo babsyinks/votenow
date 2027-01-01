@@ -1,33 +1,32 @@
 import { render, screen } from "@testing-library/react";
-import { LucideIcon } from "lucide-react";
+import type { MiniFeatureCardProps } from "features/home/components/MiniFeatureCard";
 import MiniFeatureSection from "features/home/components/MiniFeatureSection";
 import type { FeatureSection } from "features/home/data/featureCardConfig";
-import type { MiniFeatureCardProps } from "features/home/components/MiniFeatureCard";
+import { LucideIcon } from "lucide-react";
+import { vi } from "vitest";
 
-jest.mock(
-  "features/home/components/MiniFeatureCard",
-  () =>
-    ({ title, description, icon: Icon }: MiniFeatureCardProps) => (
-      <div data-testid="framer-id">
-        {Icon && <span data-testid="icon">{Icon.name}</span>}
-        <h3>{title}</h3>
-        <p>{description}</p>
-      </div>
-    ),
-);
+vi.mock("features/home/components/MiniFeatureCard", () => ({
+  default: ({ title, description, icon: Icon }: MiniFeatureCardProps) => (
+    <div data-testid="framer-id">
+      {Icon && <span data-testid="icon">{Icon.name}</span>}
+      <h3>{title}</h3>
+      <p>{description}</p>
+    </div>
+  ),
+}));
 
 describe("MiniFeatureSection Component", () => {
   const mockSection: FeatureSection = {
     title: "Our Features",
     contents: [
       {
-        id: '1',
+        id: "1",
         title: "Feature One",
         description: "Description of feature one",
         icon: function MockIcon() {} as unknown as LucideIcon,
       },
       {
-        id: '2',
+        id: "2",
         title: "Feature Two",
         description: "Description of feature two",
         icon: function AnotherMockIcon() {} as unknown as LucideIcon,

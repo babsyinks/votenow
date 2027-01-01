@@ -1,11 +1,16 @@
 import { Sequelize } from "sequelize";
+
 import { UserOrganization } from "../../models/userOrganization";
 
 describe("UserOrganization Model", () => {
   let sequelize: Sequelize;
 
   beforeAll(async () => {
-    sequelize = new Sequelize("sqlite::memory:", { logging: false });
+    sequelize = new Sequelize({
+      dialect: "sqlite",
+      storage: ":memory:",
+      logging: false,
+    });
     UserOrganization.initModel(sequelize);
     await sequelize.sync();
   });

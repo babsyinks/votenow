@@ -1,19 +1,19 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`particlesConfig should match the expected shape and values snapshot 1`] = `
-Object {
+exports[`particlesConfig > should match the expected shape and values snapshot 1`] = `
+{
   "fps_limit": 60,
-  "interactivity": Object {
+  "interactivity": {
     "detect_on": "canvas",
-    "events": Object {
-      "onclick": Object {
+    "events": {
+      "onclick": {
         "enable": true,
         "mode": "push",
       },
-      "onhover": Object {
+      "onhover": {
         "enable": true,
         "mode": "repulse",
-        "parallax": Object {
+        "parallax": {
           "enable": false,
           "force": 60,
           "smooth": 10,
@@ -21,30 +21,30 @@ Object {
       },
       "resize": true,
     },
-    "modes": Object {
-      "attract": Object {
+    "modes": {
+      "attract": {
         "distance": 200,
         "duration": 0.4,
         "factor": 5,
       },
-      "push": Object {
+      "push": {
         "quantity": 4,
       },
     },
   },
-  "particles": Object {
-    "color": Object {
+  "particles": {
+    "color": {
       "value": "#ffffff",
     },
-    "line_linked": Object {
+    "line_linked": {
       "color": "#ffffff",
       "distance": 150,
       "enable": true,
       "opacity": 0.4,
       "width": 1,
     },
-    "move": Object {
-      "attract": Object {
+    "move": {
+      "attract": {
         "enable": false,
         "rotateX": 600,
         "rotateY": 1200,
@@ -57,15 +57,15 @@ Object {
       "speed": 2,
       "straight": false,
     },
-    "number": Object {
-      "density": Object {
+    "number": {
+      "density": {
         "enable": true,
         "value_area": 800,
       },
       "value": 80,
     },
-    "opacity": Object {
-      "anim": Object {
+    "opacity": {
+      "anim": {
         "enable": false,
         "opacity_min": 0.1,
         "speed": 1,
@@ -74,31 +74,31 @@ Object {
       "random": false,
       "value": 0.5,
     },
-    "shape": Object {
-      "character": Object {
+    "shape": {
+      "character": {
         "fill": false,
         "font": "Verdana",
         "style": "",
         "value": "*",
         "weight": "400",
       },
-      "image": Object {
+      "image": {
         "height": 100,
         "replace_color": true,
         "src": "images/github.svg",
         "width": 100,
       },
-      "polygon": Object {
+      "polygon": {
         "nb_sides": 5,
       },
-      "stroke": Object {
+      "stroke": {
         "color": "#000000",
         "width": 0,
       },
       "type": "circle",
     },
-    "size": Object {
-      "anim": Object {
+    "size": {
+      "anim": {
         "enable": false,
         "size_min": 0.1,
         "speed": 40,
@@ -108,13 +108,13 @@ Object {
       "value": 5,
     },
   },
-  "polygon": Object {
-    "draw": Object {
+  "polygon": {
+    "draw": {
       "enable": false,
       "lineColor": "#ffffff",
       "lineWidth": 0.5,
     },
-    "move": Object {
+    "move": {
       "radius": 10,
     },
     "scale": 1,

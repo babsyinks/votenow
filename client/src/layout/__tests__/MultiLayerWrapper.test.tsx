@@ -1,62 +1,24 @@
 import { render, screen } from "@testing-library/react";
 import MultiLayerWrapper from "layout/MultiLayerWrapper";
-import useWindowSize from "hooks/useWindowSize";
-
-jest.mock("hooks/useWindowSize");
-const mockedUseWindowSize = jest.mocked(useWindowSize);
 
 describe("MultiLayerWrapper", () => {
   const TestContent = () => <div>Wrapped content</div>;
 
-  afterEach(() => {
-    jest.clearAllMocks();
-  });
-
   it("renders children inside the inner Block", () => {
-    mockedUseWindowSize.mockReturnValue({ width: 1024, height: 768 });
-
     render(
       <MultiLayerWrapper>
         <TestContent />
-      </MultiLayerWrapper>
+      </MultiLayerWrapper>,
     );
 
     expect(screen.getByText("Wrapped content")).toBeInTheDocument();
   });
 
-  it("applies padding class for small screens (width < 800)", () => {
-    mockedUseWindowSize.mockReturnValue({ width: 600, height: 768 });
-
-    render(
-      <MultiLayerWrapper>
-        <TestContent />
-      </MultiLayerWrapper>
-    );
-
-    const outerBlock = screen.getByTestId("outer-block");
-    expect(outerBlock).toHaveClass("p-2r");
-  });
-
-  it("does NOT apply padding class for large screens (width >= 800)", () => {
-    mockedUseWindowSize.mockReturnValue({ width: 1200, height: 768 });
-
-    render(
-      <MultiLayerWrapper>
-        <TestContent />
-      </MultiLayerWrapper>
-    );
-
-    const outerBlock = screen.getByTestId("outer-block");
-    expect(outerBlock).not.toHaveClass("p-2r");
-  });
-
   it("applies correct class names to both Block layers", () => {
-    mockedUseWindowSize.mockReturnValue({ width: 1024, height: 768 });
-
     render(
       <MultiLayerWrapper>
         <TestContent />
-      </MultiLayerWrapper>
+      </MultiLayerWrapper>,
     );
 
     const outerBlock = screen.getByTestId("outer-block");

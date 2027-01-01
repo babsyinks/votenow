@@ -1,0 +1,78 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  padding: 30px 26px 32px;
+  border-radius: 40px;
+  box-shadow: var(--shadow-raised-lg);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 0 6px;
+}
+
+.position {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-transform: capitalize;
+}
+
+.count {
+  color: #475569;
+}
+
+.contestants {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 28px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contestant {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 154px;
+  text-align: center;
+}
+
+.frame {
+  width: 136px;
+  height: 136px;
+  padding: 9px;
+  border-radius: 50%;
+  box-shadow: var(--shadow-raised);
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+/* The buttons stay in line when one name takes more lines than another */
+.name {
+  flex: 1;
+  max-width: 100%;
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-transform: capitalize;
+}

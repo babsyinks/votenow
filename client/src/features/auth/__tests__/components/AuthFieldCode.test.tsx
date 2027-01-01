@@ -1,38 +1,37 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import AuthFieldCode from "features/auth/components/AuthFieldCode";
 import { AuthFieldWithIconProps } from "features/auth/components/AuthFieldWithIcon";
+import { vi } from "vitest";
 
-jest.mock(
-  "features/auth/components/AuthFieldWithIcon",
-  () =>
-    ({
-      type,
-      name,
-      onChange,
-      placeholder,
-      maxLength,
-      iconClass,
-    }: AuthFieldWithIconProps) => (
-      <input
-        type={type}
-        name={name}
-        onChange={onChange}
-        placeholder={placeholder}
-        maxLength={maxLength}
-        className={iconClass}
-        data-testid="auth-field-with-icon"
-      />
-    ),
-);
+vi.mock("features/auth/components/AuthFieldWithIcon", () => ({
+  default: ({
+    type,
+    name,
+    onChange,
+    placeholder,
+    maxLength,
+    iconClass,
+  }: AuthFieldWithIconProps) => (
+    <input
+      type={type}
+      name={name}
+      onChange={onChange}
+      placeholder={placeholder}
+      maxLength={maxLength}
+      className={iconClass}
+      data-testid="auth-field-with-icon"
+    />
+  ),
+}));
 
 describe("AuthFieldCode", () => {
   const defaultProps = {
     value: "",
-    onChange: jest.fn(),
+    onChange: vi.fn(),
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("renders AuthFieldWithIcon with default props", () => {

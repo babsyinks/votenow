@@ -1,29 +1,28 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import AuthFieldUser from "features/auth/components/AuthFieldUser";
 import { AuthFieldWithIconProps } from "features/auth/components/AuthFieldWithIcon";
+import { vi } from "vitest";
 
-jest.mock(
-  "features/auth/components/AuthFieldWithIcon",
-  () =>
-    ({ onChange, placeholder, iconClass }: AuthFieldWithIconProps) => (
-      <input
-        onChange={onChange}
-        placeholder={placeholder}
-        className={iconClass}
-        data-testid="auth-user-input"
-      />
-    )
-);
+vi.mock("features/auth/components/AuthFieldWithIcon", () => ({
+  default: ({ onChange, placeholder, iconClass }: AuthFieldWithIconProps) => (
+    <input
+      onChange={onChange}
+      placeholder={placeholder}
+      className={iconClass}
+      data-testid="auth-user-input"
+    />
+  ),
+}));
 
 describe("AuthFieldUser", () => {
   const defaultProps = {
     value: "",
-    onChange: jest.fn(),
+    onChange: vi.fn(),
     placeholder: "Username",
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("renders AuthFieldWithIcon with correct props", () => {

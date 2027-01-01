@@ -1,24 +1,24 @@
 import { render, screen, fireEvent } from "@testing-library/react";
+import { ForgotPasswordCommonFormProps } from "features/auth/components/forgotPassword/ForgotPasswordCommonForm";
 import ForgotPasswordStartForm from "features/auth/components/forgotPassword/ForgotPasswordStartForm";
 import { AuthFieldBaseProps } from "features/auth/types/authFieldTypes";
-import { ForgotPasswordCommonFormProps } from "features/auth/components/forgotPassword/ForgotPasswordCommonForm";
+import { vi } from "vitest";
 
-jest.mock(
-  "features/auth/components/AuthFieldEmail",
-  () =>
-    ({ value, onChange }: AuthFieldBaseProps) => (
-      <input
-        type="email"
-        value={value}
-        onChange={onChange}
-        data-testid="email-input"
-      />
-    ),
-);
-jest.mock(
+vi.mock("features/auth/components/AuthFieldEmail", () => ({
+  default: ({ value, onChange, isInvalid }: AuthFieldBaseProps) => (
+    <input
+      type="email"
+      value={value}
+      onChange={onChange}
+      aria-invalid={isInvalid}
+      data-testid="email-input"
+    />
+  ),
+}));
+vi.mock(
   "features/auth/components/forgotPassword/ForgotPasswordCommonForm",
-  () =>
-    ({
+  () => ({
+    default: ({
       path,
       data,
       buttonLabel,
@@ -26,7 +26,7 @@ jest.mock(
       children,
     }: ForgotPasswordCommonFormProps) => (
       <div data-testid="forgot-password-common-form">
-        <div>{children}</div>
+        <div>{typeof children === "function" ? children(true) : children}</div>
         <button onClick={clearField} data-testid="clear-field-button">
           {buttonLabel}
         </button>
@@ -35,12 +35,13 @@ jest.mock(
         </div>
       </div>
     ),
+  }),
 );
 
 describe("ForgotPasswordStartForm", () => {
   it("renders AuthFieldEmail and ForgotPasswordCommonForm with correct props", () => {
     render(<ForgotPasswordStartForm />);
-    expect(screen.getByTestId("email-input")).toBeInTheDocument();
+    expect(screen.getByTestId("email-input")).toBeInvalid();
     expect(
       screen.getByTestId("forgot-password-common-form"),
     ).toBeInTheDocument();

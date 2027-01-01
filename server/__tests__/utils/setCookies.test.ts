@@ -1,9 +1,9 @@
+import { Response } from "express";
+
 import {
   setAccessTokenOnCookie,
   setRefreshTokenOnCookie,
 } from "../../utils/setCookies";
-
-import { Response } from "express";
 
 describe("setCookies utility", () => {
   let res: Response;
@@ -13,7 +13,7 @@ describe("setCookies utility", () => {
     res = {
       cookie: jest.fn(),
     } as unknown as Response;
-    
+
     jest.resetModules();
     process.env.NODE_ENV = "test";
   });
@@ -33,17 +33,16 @@ describe("setCookies utility", () => {
           httpOnly: true,
           secure: false,
           sameSite: "lax",
-          maxAge: 24 * 60 * 60 * 1000,
+          maxAge: 15 * 60 * 1000,
         }),
       );
     });
 
-    test("should set access_token cookie with correct settings (production)", () => {
+    test("should set access_token cookie with correct settings (production)", async () => {
       process.env.NODE_ENV = "production";
       jest.resetModules();
-      const {
-        setAccessTokenOnCookie: prodSetAccessTokenOnCookie,
-      } = require("../../utils/setCookies");
+      const { setAccessTokenOnCookie: prodSetAccessTokenOnCookie } =
+        await import("../../utils/setCookies");
 
       prodSetAccessTokenOnCookie({ res, accessToken: "xyz789" });
 
@@ -54,7 +53,7 @@ describe("setCookies utility", () => {
           httpOnly: true,
           secure: true,
           sameSite: "none",
-          maxAge: 24 * 60 * 60 * 1000,
+          maxAge: 15 * 60 * 1000,
         }),
       );
     });
@@ -76,12 +75,11 @@ describe("setCookies utility", () => {
       );
     });
 
-    test("should set refresh_token cookie with correct settings (production)", () => {
+    test("should set refresh_token cookie with correct settings (production)", async () => {
       process.env.NODE_ENV = "production";
       jest.resetModules();
-      const {
-        setRefreshTokenOnCookie: prodSetRefreshTokenOnCookie,
-      } = require("../../utils/setCookies");
+      const { setRefreshTokenOnCookie: prodSetRefreshTokenOnCookie } =
+        await import("../../utils/setCookies");
 
       prodSetRefreshTokenOnCookie({ res, refreshToken: "refreshProd" });
 

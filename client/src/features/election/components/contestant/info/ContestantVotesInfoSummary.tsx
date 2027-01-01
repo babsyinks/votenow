@@ -1,5 +1,6 @@
-import React from "react";
 import Span from "components/ui/Span";
+import React from "react";
+
 import ContestantVotesInfo from "./ContestantVotesInfo";
 
 export interface ContestantVotesInfoSummaryProps {
@@ -14,7 +15,7 @@ export interface ContestantVotesInfoSummaryProps {
 }
 
 /**
- * It details the summary of current election voting status for a contestant; 
+ * It details the summary of current election voting status for a contestant;
  * it shows the votes obtained by a contestant out of total votes cast.
  */
 const ContestantVotesInfoSummary: React.FC<ContestantVotesInfoSummaryProps> = ({
@@ -26,7 +27,7 @@ const ContestantVotesInfoSummary: React.FC<ContestantVotesInfoSummaryProps> = ({
   return (
     <ContestantVotesInfo type="Votes" showInfo={showInfo}>
       <Span>
-        <Span className="text-purple-cool fs-italic px-0-py-5">
+        <Span className="text-purple-cool fs-italic px-0-py-5p">
           {contestantVotes}
         </Span>{" "}
         {showExpandedStats && (

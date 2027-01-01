@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
-import axios from "axios";
 import type { RootState } from "app/rootReducer";
+import axios from "axios";
 
 export interface TimerState {
   startDate?: number;
@@ -9,22 +9,22 @@ export interface TimerState {
 
 const initialState: TimerState = {};
 
-export const fetchThenSetCurrentTimerStatus = createAsyncThunk<TimerState>(
-  "timer/fetchThenSetCurrentTimerStatus",
-  async () => {
-    const { data } = await axios.get<TimerState>("/api/v1/timer/status");
-    return data;
-  },
-);
+export const fetchThenSetCurrentTimerStatus = createAsyncThunk<
+  TimerState,
+  string | undefined
+>("timer/fetchThenSetCurrentTimerStatus", async (electionId) => {
+  const url = electionId
+    ? `/api/v1/timer/status?electionId=${encodeURIComponent(electionId)}`
+    : "/api/v1/timer/status";
+  const { data } = await axios.get<TimerState>(url);
+  return data;
+});
 
 const timerSlice = createSlice({
   name: "timer",
   initialState,
   reducers: {
-    setTimerData: (
-      state,
-      action: PayloadAction<TimerState>,
-    ) => {
+    setTimerData: (state, action: PayloadAction<TimerState>) => {
       state.startDate = action.payload.startDate;
       state.endDate = action.payload.endDate;
     },

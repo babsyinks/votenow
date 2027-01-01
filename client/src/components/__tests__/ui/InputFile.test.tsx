@@ -1,25 +1,25 @@
-import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
-import InputFile from "components/ui/InputFile";
 import { BaseInputProps } from "components/ui/BaseInput";
+import InputFile from "components/ui/InputFile";
+import { vi } from "vitest";
 
-jest.mock("components/ui/BaseInput", () => (props: BaseInputProps) => {
-  const { onChange, resetKey, ...rest } = props;
+vi.mock("components/ui/BaseInput", () => ({
+  default: (props: BaseInputProps) => {
+    const { onChange, resetKey, ...rest } = props;
 
-  return (
-    <input
-      data-testid="mock-baseinput"
-      onChange={onChange}
-      key={resetKey}
-      {...rest}
-    />
-  );
-});
-
-
+    return (
+      <input
+        data-testid="mock-baseinput"
+        onChange={onChange}
+        key={resetKey}
+        {...rest}
+      />
+    );
+  },
+}));
 
 describe("<InputFile />", () => {
-  const onChangeMock = jest.fn();
+  const onChangeMock = vi.fn();
 
   const baseProps = {
     name: "upload",
@@ -49,7 +49,7 @@ describe("<InputFile />", () => {
     expect(input).toHaveAttribute("accept", ".png,.jpg");
     expect(input).not.toBeDisabled();
     expect(input).toHaveClass("custom-file-input");
-    expect(input).toHaveStyle("border-color: green");
+    expect(input).toHaveStyle("border-color: rgb(0, 128, 0)");
   });
 
   it("handles missing className safely", () => {

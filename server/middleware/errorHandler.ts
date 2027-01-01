@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { TokenExpiredError, JsonWebTokenError } from "jsonwebtoken";
 import { ValidationError } from "sequelize";
 
+import { CustomError as CodedError } from "../utils/generateCustomError";
 import logger from "../utils/logger";
 
 interface StatusErrorWithMessage {
@@ -18,7 +19,8 @@ export function errorHandler(
   err: CustomError,
   req: Request,
   res: Response,
-  next: NextFunction,
+  // Express only treats functions with four parameters as error handlers.
+  _next: NextFunction,
 ): void {
   const errorDetails: StatusErrorWithMessage = {
     statusCode: err.statusCode || 400,
@@ -29,11 +31,13 @@ export function errorHandler(
   handleValidationErrors(err, errorDetails);
 
   const { statusCode, message } = errorDetails;
+  // Other errors, such as the database's, have codes that are not meant for the client.
+  const code = err instanceof CodedError ? err.code : undefined;
 
   logger.error(err);
 
   res.status(statusCode).json({
-    error: { message },
+    error: { message, ...(code && { code }) },
     ...(process.env.NODE_ENV !== "production" && { stack: err.stack }),
   });
 }

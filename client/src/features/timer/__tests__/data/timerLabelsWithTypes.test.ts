@@ -7,10 +7,10 @@ describe("timerLabelsWithTypes", () => {
 
   test("should contain correct labels and types", () => {
     expect(timerLabelsWithTypes).toEqual([
-      { label: "Election Start Day", type: "date" },
-      { label: "Election Start Time", type: "time" },
-      { label: "Election End Day", type: "date" },
-      { label: "Election End Time", type: "time" },
+      { label: "Start day", type: "date" },
+      { label: "Start time", type: "time" },
+      { label: "End day", type: "date" },
+      { label: "End time", type: "time" },
     ]);
   });
 

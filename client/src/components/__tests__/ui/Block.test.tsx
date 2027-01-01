@@ -1,16 +1,19 @@
-import React from "react";
-import { render, screen } from "@testing-library/react";
-import Block from "components/ui/Block";
 import getCompClasses from "util/getCompClasses";
 
-jest.mock("components/ui/Base.module.css", () => ({
-  block: "base-block",
-  "flex-vert": "base-flex-vert",
+import { render, screen } from "@testing-library/react";
+import Block from "components/ui/Block";
+import { vi } from "vitest";
+
+vi.mock("components/ui/Base.module.css", () => ({
+  default: {
+    block: "base-block",
+    "flex-vert": "base-flex-vert",
+  },
 }));
 
-jest.mock("util/getCompClasses");
+vi.mock("util/getCompClasses");
 
-const mockedGetCompClasses = jest.mocked(getCompClasses);
+const mockedGetCompClasses = vi.mocked(getCompClasses);
 
 describe("<Block />", () => {
   beforeEach(() => {
@@ -22,8 +25,10 @@ describe("<Block />", () => {
 
     const block = screen.getByText("Default Content");
     expect(block).toBeInTheDocument();
-    // eslint-disable-next-line testing-library/no-node-access
-    expect(block.parentElement).not.toHaveAttribute("data-testid", "accessible-wrapper");
+    expect(block.parentElement).not.toHaveAttribute(
+      "data-testid",
+      "accessible-wrapper",
+    );
     expect(block).toHaveClass("base-block resolved-class");
   });
 
@@ -43,7 +48,7 @@ describe("<Block />", () => {
     render(<Block style={{ backgroundColor: "red" }}>Styled Block</Block>);
 
     const block = screen.getByText("Styled Block");
-    expect(block).toHaveStyle({ backgroundColor: "red" });
+    expect(block).toHaveStyle({ backgroundColor: "rgb(255, 0, 0)" });
   });
 
   test("wraps with accessibility", () => {

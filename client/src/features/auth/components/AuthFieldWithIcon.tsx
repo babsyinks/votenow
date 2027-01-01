@@ -1,8 +1,10 @@
 import InputWithIcon from "components/ui/InputWithIcon";
 import { InputWithIconProps } from "components/ui/InputWithIcon";
 
-export interface AuthFieldWithIconProps
-  extends Omit<InputWithIconProps, "type"> {
+export interface AuthFieldWithIconProps extends Omit<
+  InputWithIconProps,
+  "type"
+> {
   type?: "text" | "password" | "email" | "number";
 }
 

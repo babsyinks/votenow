@@ -1,0 +1,17 @@
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 24px 40px;
+  color: #475569;
+  font-size: 0.875rem;
+}
+
+.footer a {
+  color: #1d4ed8;
+  font-weight: 500;
+}

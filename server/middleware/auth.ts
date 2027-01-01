@@ -1,7 +1,9 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt, { JwtPayload } from "jsonwebtoken";
 
-import { User } from "../models";
+import { canCreateOrganizations } from "../config/plans";
+import { isElectionManager } from "../helpers/isElectionManager";
+import { Election, User } from "../models";
 import type { UserAttributesWithRoles } from "../models/user";
 
 // Define a type for the decoded JWT payload
@@ -10,6 +12,12 @@ interface AuthTokenPayload extends JwtPayload {
     user_id: string;
   };
 }
+
+type DenyIfUnauthorized = (context: {
+  req: Request;
+  res: Response;
+  user: UserAttributesWithRoles;
+}) => Promise<boolean>;
 
 /**
  * Middleware to check if the user is authenticated.
@@ -23,7 +31,8 @@ const checkAuthenticationStatus = async (
 };
 
 /**
- * Middleware to check if the user is authorized (admin only).
+ * Middleware to check if the user is an admin or an election manager in the
+ * organization targeted by the request.
  */
 const checkAuthorizationStatus = async (
   req: Request,
@@ -34,9 +43,42 @@ const checkAuthorizationStatus = async (
 };
 
 /**
- * Shared handler for both authentication and authorization checks.
+ * Middleware to check if the user is an admin.
  */
-function _handleAuth(statusType: "authentication" | "authorization") {
+const checkAdminStatus = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  await _handleAuth(
+    "authorization",
+    _denyAuthorizationUnless(({ role }) => role === "admin"),
+  )(req, res, next);
+};
+
+/**
+ * Middleware to check if the user is an admin or on a paid plan. It says nothing about which
+ * organizations they manage; use checkAuthorizationStatus for that.
+ */
+const checkPaidPlanStatus = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  await _handleAuth(
+    "authorization",
+    _denyAuthorizationUnless(({ plan }) => canCreateOrganizations(plan)),
+  )(req, res, next);
+};
+
+/**
+ * Shared handler for both authentication and authorization checks. For authorization,
+ * denyIfUnauthorized sends the error response and resolves to true when access is denied.
+ */
+function _handleAuth(
+  statusType: "authentication" | "authorization",
+  denyIfUnauthorized: DenyIfUnauthorized = _denyAuthorizationIfNotManager,
+) {
   return async (
     req: Request,
     res: Response,
@@ -48,14 +90,19 @@ function _handleAuth(statusType: "authentication" | "authorization") {
       const token = req.cookies.access_token;
       const user = await _retrieveUser(token);
       if (!token || !user) {
+        // 401 even for authorization checks: it tells the client to refresh the session and retry.
         res
-          .status(statusObj.statusCode)
+          .status(401)
           .json({ [statusObj.type]: false, error: statusObj.message });
         return;
       }
 
       if (statusType === "authorization") {
-        const denied = _denyAuthorizationIfNotAdmin({ res, user });
+        const denied = await denyIfUnauthorized({
+          req,
+          res,
+          user,
+        });
         if (denied) return;
       }
       req.user = user;
@@ -69,23 +116,81 @@ function _handleAuth(statusType: "authentication" | "authorization") {
 }
 
 /**
- * Restricts access if user is not an admin.
+ * Restricts access to admins and election managers for their own organizations.
  */
-function _denyAuthorizationIfNotAdmin({
+async function _denyAuthorizationIfNotManager({
+  req,
+  res,
+  user,
+}: {
+  req: Request;
+  res: Response;
+  user: UserAttributesWithRoles;
+}): Promise<boolean> {
+  const body = req.body as
+    | { electionId?: string; election_id?: string; organizationId?: string }
+    | undefined;
+  const queryElectionId =
+    typeof req.query.electionId === "string" ? req.query.electionId : undefined;
+  const targetElectionId =
+    body?.electionId || body?.election_id || queryElectionId;
+  // Controllers must act on this election: the request could name others that weren't checked.
+  req.electionId = targetElectionId;
+  if (user.role === "admin") return false;
+
+  const organizationId = (req.params.id ||
+    req.params.organizationId ||
+    body?.organizationId) as string | undefined;
+  let resourceOrganizationId = organizationId;
+
+  if (targetElectionId) {
+    const election = await Election.findByPk(targetElectionId);
+    if (
+      !election ||
+      (organizationId && election.organization_id !== organizationId)
+    ) {
+      return _denyAuthorization({ res, user });
+    }
+    resourceOrganizationId = election.organization_id;
+  }
+
+  if (!resourceOrganizationId) {
+    res.status(400).json({
+      authorized: false,
+      error: "An organization or election ID is required.",
+    });
+    return true;
+  }
+
+  if (!(await isElectionManager(user.user_id, resourceOrganizationId))) {
+    return _denyAuthorization({ res, user });
+  }
+
+  return false;
+}
+
+/**
+ * Restricts access using only the user's own details.
+ */
+function _denyAuthorizationUnless(
+  isAllowed: (user: UserAttributesWithRoles) => boolean,
+): DenyIfUnauthorized {
+  return async ({ res, user }) =>
+    isAllowed(user) ? false : _denyAuthorization({ res, user });
+}
+
+function _denyAuthorization({
   res,
   user,
 }: {
   res: Response;
   user: UserAttributesWithRoles;
-}) {
-  if (user.role !== "admin") {
-    res.status(403).json({
-      authorized: false,
-      error: `${user.username} is unauthorized to access this resource.`,
-    });
-    return true;
-  }
-  return false;
+}): true {
+  res.status(403).json({
+    authorized: false,
+    error: `${user.username} is unauthorized to access this resource.`,
+  });
+  return true;
 }
 
 /**
@@ -94,12 +199,10 @@ function _denyAuthorizationIfNotAdmin({
 function _getAuthStatusObject(statusType: "authentication" | "authorization") {
   const authObj = {
     authentication: {
-      statusCode: 401,
       message: "authentication failed!",
       type: "authenticated",
     },
     authorization: {
-      statusCode: 403,
       message: "authorization denied!",
       type: "authorized",
     },
@@ -126,4 +229,9 @@ async function _retrieveUser(
   return user ? user.toJSON() : null;
 }
 
-export { checkAuthenticationStatus, checkAuthorizationStatus };
+export {
+  checkAdminStatus,
+  checkAuthenticationStatus,
+  checkAuthorizationStatus,
+  checkPaidPlanStatus,
+};

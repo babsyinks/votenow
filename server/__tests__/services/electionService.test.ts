@@ -1,11 +1,13 @@
-import generateCustomError from "../../utils/generateCustomError";
+import { Op } from "sequelize";
+
 import {
   userHasVoted,
   getAllVotesForAPosition,
   getVotesForAContestant,
   getAllContestantsElectionDetails,
-} from "../../helpers/electionControllerHelpers";
+} from "../../helpers/electionHelpers";
 import createElectionService from "../../services/electionService";
+import generateCustomError from "../../utils/generateCustomError";
 
 // Mock dependencies
 jest.mock("../../utils/generateCustomError", () =>
@@ -14,7 +16,7 @@ jest.mock("../../utils/generateCustomError", () =>
   }),
 );
 
-jest.mock("../../helpers/electionControllerHelpers", () => ({
+jest.mock("../../helpers/electionHelpers", () => ({
   userHasVoted: jest.fn(),
   getAllVotesForAPosition: jest.fn(),
   getVotesForAContestant: jest.fn(),
@@ -23,15 +25,31 @@ jest.mock("../../helpers/electionControllerHelpers", () => ({
 
 describe("electionService", () => {
   let electionService: ReturnType<typeof createElectionService>;
-  let votesService: any;
-  let contestantsService: any;
-  let timerService: any;
+  let electionSettingsService: {
+    areVotesShown: jest.Mock;
+    getVoteCountdown: jest.Mock;
+    usesVoterKeys: jest.Mock;
+  };
+  let electionVotersService: { canVote: jest.Mock };
+  let votesService: { getAllVotes: jest.Mock; castVote: jest.Mock };
+  let contestantsService: {
+    createContestant: jest.Mock;
+    findContestantById: jest.Mock;
+    getAllContestants: jest.Mock;
+  };
+  let timerService: { findTimerByElectionId: jest.Mock };
+  let ElectionModel: { findAll: jest.Mock; findOne: jest.Mock };
 
   beforeEach(() => {
+    electionSettingsService = {
+      areVotesShown: jest.fn().mockResolvedValue(true),
+      getVoteCountdown: jest.fn().mockResolvedValue(null),
+      usesVoterKeys: jest.fn().mockResolvedValue(false),
+    };
+    electionVotersService = { canVote: jest.fn().mockResolvedValue(true) };
     votesService = {
       getAllVotes: jest.fn(),
       castVote: jest.fn(),
-      clearVotes: jest.fn(),
     };
     contestantsService = {
       createContestant: jest.fn(),
@@ -39,16 +57,26 @@ describe("electionService", () => {
       getAllContestants: jest.fn(),
     };
     timerService = {
-      clearTimer: jest.fn(),
+      findTimerByElectionId: jest.fn().mockResolvedValue({
+        startDate: new Date(Date.now() - 60000),
+        endDate: new Date(Date.now() + 60000),
+      }),
+    };
+    ElectionModel = {
+      findAll: jest.fn(),
+      findOne: jest.fn(),
     };
 
     jest.clearAllMocks();
 
     electionService = createElectionService({
+      electionSettingsService,
+      electionVotersService,
       votesService,
       contestantsService,
       timerService,
-    });
+      ElectionModel,
+    } as unknown as Parameters<typeof createElectionService>[0]);
   });
 
   describe("createContestant", () => {
@@ -84,6 +112,20 @@ describe("electionService", () => {
     });
   });
 
+  describe("findElectionByShortLink", () => {
+    it("finds the election by the token at the end of its full short link", async () => {
+      const election = { election_id: "election-1" };
+      ElectionModel.findOne.mockResolvedValue(election);
+
+      const result = await electionService.findElectionByShortLink("_wZCZdux");
+
+      expect(ElectionModel.findOne).toHaveBeenCalledWith({
+        where: { short_link: { [Op.endsWith]: "/_wZCZdux" } },
+      });
+      expect(result).toBe(election);
+    });
+  });
+
   describe("getElectionSummary", () => {
     it("returns empty array if no contestants", async () => {
       contestantsService.getAllContestants.mockResolvedValue([]);
@@ -113,18 +155,47 @@ describe("electionService", () => {
       });
       expect(result).toBe(mockDetails);
     });
+
+    it("scopes contestants and votes to the requested election", async () => {
+      contestantsService.getAllContestants.mockResolvedValue([]);
+      votesService.getAllVotes.mockResolvedValue([]);
+
+      await electionService.getElectionSummary("election-1");
+
+      expect(contestantsService.getAllContestants).toHaveBeenCalledWith(
+        "election-1",
+      );
+      expect(votesService.getAllVotes).toHaveBeenCalledWith("election-1");
+    });
   });
 
   describe("castVote", () => {
-    it("throws an error if user already voted", async () => {
+    const voter = {
+      user_id: "user1",
+      email: "voter@example.com",
+      role: "user" as const,
+    };
+
+    beforeEach(() => {
+      contestantsService.findContestantById.mockResolvedValue({
+        contestant_id: "contestant1",
+        election_id: "ele1",
+        position: "president",
+      });
+    });
+
+    it("throws an error if user already voted for the position", async () => {
+      const votes = [{ id: 1 }];
+      votesService.getAllVotes.mockResolvedValue(votes);
       (userHasVoted as jest.Mock).mockReturnValue(true);
 
       await expect(
-        electionService.castVote("user1", "contestant1", "president", "ele1"),
-      ).rejects.toThrow("403: User has already voted");
+        electionService.castVote(voter, "contestant1", "ele1"),
+      ).rejects.toThrow("403: You have already voted for this position");
 
+      expect(userHasVoted).toHaveBeenCalledWith(votes, "user1", "president");
       expect(generateCustomError).toHaveBeenCalledWith(
-        "User has already voted",
+        "You have already voted for this position",
         403,
       );
       expect(votesService.castVote).not.toHaveBeenCalled();
@@ -139,13 +210,12 @@ describe("electionService", () => {
         .mockResolvedValueOnce(finalVotes); // after vote
 
       (userHasVoted as jest.Mock).mockReturnValue(false);
-      (getAllVotesForAPosition as jest.Mock).mockReturnValue("posVotes");
-      (getVotesForAContestant as jest.Mock).mockReturnValue("contestantVotes");
+      (getAllVotesForAPosition as jest.Mock).mockReturnValue(["user1"]);
+      (getVotesForAContestant as jest.Mock).mockReturnValue(["user1"]);
 
       const result = await electionService.castVote(
-        "user1",
+        voter,
         "contestant1",
-        "president",
         "ele1",
       );
 
@@ -155,19 +225,13 @@ describe("electionService", () => {
         position: "president",
         electionId: "ele1",
       });
+      expect(votesService.getAllVotes).toHaveBeenNthCalledWith(1, "ele1");
+      expect(votesService.getAllVotes).toHaveBeenNthCalledWith(2, "ele1");
       expect(result).toEqual({
-        positionVotes: "posVotes",
-        contestantVotes: "contestantVotes",
+        positionVotes: ["user1"],
+        contestantVotes: ["user1"],
+        votesShown: true,
       });
-    });
-  });
-
-  describe("clearElectionData", () => {
-    it("clears votes and timer", async () => {
-      await electionService.clearElectionData();
-
-      expect(votesService.clearVotes).toHaveBeenCalled();
-      expect(timerService.clearTimer).toHaveBeenCalled();
     });
   });
 });

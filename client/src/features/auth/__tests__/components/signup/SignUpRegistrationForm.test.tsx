@@ -1,38 +1,31 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import SignUpRegistrationForm from "features/auth/components/signup/SignUpRegistrationForm";
+import { vi } from "vitest";
+
 import { mockResponseType, mockErrorType } from "../types/authResults";
 
-const mockDispatch = jest.fn();
-const mockTriggerRequest = jest.fn();
-const mockTriggerFailureToast = jest.fn();
+const mockDispatch = vi.fn();
+const mockTriggerRequest = vi.fn();
+const mockClearError = vi.fn();
 let mockResponse: mockResponseType = null;
 let mockError: mockErrorType = null;
-let mockToast = { status: "failure", message: "Something went wrong" };
-let mockToastDetailsSet = () => false;
 
 type nonNullmockResponseType = NonNullable<mockResponseType>;
 
-jest.mock("react-redux", () => ({
+vi.mock("react-redux", () => ({
   useDispatch: () => mockDispatch,
 }));
 
-jest.mock("hooks/useAxios", () => ({
+vi.mock("hooks/useAxios", () => ({
   useAxios: () => ({
     triggerRequest: mockTriggerRequest,
     response: mockResponse,
     error: mockError,
+    clearError: mockClearError,
   }),
 }));
 
-jest.mock("hooks/useToastMessage", () => ({
-  useToastMessage: () => ({
-    toast: mockToast,
-    triggerFailureToast: mockTriggerFailureToast,
-    toastDetailsSet: mockToastDetailsSet,
-  }),
-}));
-
-jest.mock("features/auth/userAuthSlice", () => ({
+vi.mock("features/auth/userAuthSlice", () => ({
   userAuthenticated: (user: nonNullmockResponseType["user"]) => ({
     type: "user/authenticated",
     payload: user,
@@ -40,14 +33,14 @@ jest.mock("features/auth/userAuthSlice", () => ({
   userNotAuthenticated: () => ({ type: "user/notAuthenticated" }),
 }));
 
-jest.mock("features/user/userSlice", () => ({
+vi.mock("features/user/userSlice", () => ({
   setUserInfo: (user: nonNullmockResponseType["user"]) => ({
     type: "user/setInfo",
     payload: user,
   }),
 }));
 
-jest.mock("features/auth/verificationSlice", () => ({
+vi.mock("features/auth/verificationSlice", () => ({
   resetUserJustVerified: () => ({ type: "user/resetVerified" }),
 }));
 
@@ -56,7 +49,7 @@ beforeEach(() => {
   mockTriggerRequest.mockClear();
   mockResponse = null;
   mockError = null;
-  mockToastDetailsSet = () => false;
+  mockClearError.mockClear();
 });
 
 describe("SignUpRegistrationForm", () => {
@@ -177,9 +170,8 @@ describe("SignUpRegistrationForm", () => {
     });
   });
 
-  it("dispatches userNotAuthenticated and shows toast on error", async () => {
-    const errorMessage = "Email already taken";
-    mockError = { message: errorMessage };
+  it("dispatches userNotAuthenticated and shows the error until a field is changed", async () => {
+    mockError = { message: "Username already taken" };
 
     render(<SignUpRegistrationForm email="test@example.com" />);
     await waitFor(() => {
@@ -187,16 +179,14 @@ describe("SignUpRegistrationForm", () => {
         type: "user/notAuthenticated",
       });
     });
-    await waitFor(() => {
-      expect(mockTriggerFailureToast).toHaveBeenCalledWith(errorMessage);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Username already taken",
+    );
+
+    expect(mockClearError).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByPlaceholderText("Username"), {
+      target: { value: "ada" },
     });
-  });
-
-  it("renders ToastMessage when toastDetailsSet returns true", () => {
-    mockToastDetailsSet = () => true;
-    mockToast = { status: "failure", message: "Registration failed" };
-
-    render(<SignUpRegistrationForm email="test@example.com" />);
-    expect(screen.getByText(/registration failed/i)).toBeInTheDocument();
+    expect(mockClearError).toHaveBeenCalled();
   });
 });

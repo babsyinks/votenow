@@ -1,19 +1,20 @@
-import { useState, useEffect, ChangeEvent } from "react";
-import { useDispatch } from "react-redux";
-import { useToastMessage } from "hooks/useToastMessage";
-import { useAxios } from "hooks/useAxios";
 import {
   userAuthenticated,
   userNotAuthenticated,
 } from "features/auth/userAuthSlice";
-import { setUserInfo } from "features/user/userSlice";
 import { resetUserJustVerified } from "features/auth/verificationSlice";
-import AuthFieldUser from "../AuthFieldUser";
-import AuthFieldPassword from "../AuthFieldPassword";
-import AuthButton from "../AuthButton";
-import ToastMessage from "components/ui/ToastMessage";
-import AuthPasswordValidator from "../AuthPasswordValidator";
+import { setUserInfo, type UserState } from "features/user/userSlice";
+import { useAxios } from "hooks/useAxios";
+import { usePending } from "hooks/usePending";
+import { UserPlus } from "lucide-react";
+import { useState, useEffect, ChangeEvent, type JSX } from "react";
+import { useDispatch } from "react-redux";
 
+import AuthButton from "../AuthButton";
+import AuthFieldPassword from "../AuthFieldPassword";
+import AuthFieldUser from "../AuthFieldUser";
+import AuthFormError from "../AuthFormError";
+import AuthPasswordValidator from "../AuthPasswordValidator";
 
 export interface SignUpRegistrationFormProps {
   /** The email already verified in the previous step */
@@ -32,9 +33,11 @@ export default function SignUpRegistrationForm({
   const [lastname, setLastname] = useState<string>("");
   const [passwordValid, setPasswordValid] = useState<boolean>(false);
 
-  const { triggerRequest, response, error } = useAxios();
+  const { triggerRequest, response, error, clearError } = useAxios<{
+    user: UserState;
+  }>();
+  const { isPending, track } = usePending();
   const dispatch = useDispatch();
-  const { toast, triggerFailureToast, toastDetailsSet } = useToastMessage();
 
   useEffect(() => {
     if (response?.user) {
@@ -47,28 +50,31 @@ export default function SignUpRegistrationForm({
   useEffect(() => {
     if (error) {
       dispatch(userNotAuthenticated());
-      triggerFailureToast(error.message);
     }
-  }, [error, triggerFailureToast, dispatch]);
+  }, [error, dispatch]);
 
   const register = async (): Promise<void> => {
-    await triggerRequest({
-      params: {
-        method: "POST",
-        url: "/api/v1/auth/register",
-        data: { username, password, email, firstname, lastname },
-      },
-    });
+    clearError();
+    await track(
+      triggerRequest({
+        params: {
+          method: "POST",
+          url: "/api/v1/auth/register",
+          data: { username, password, email, firstname, lastname },
+        },
+      }),
+    );
   };
 
   const handleChange =
     (setter: React.Dispatch<React.SetStateAction<string>>) =>
-    (e: ChangeEvent<HTMLInputElement>) =>
+    (e: ChangeEvent<HTMLInputElement>) => {
+      clearError();
       setter(e.target.value);
+    };
 
   return (
     <>
-      {toastDetailsSet() && <ToastMessage toast={toast} />}
       <AuthFieldUser
         value={firstname}
         onChange={handleChange(setFirstname)}
@@ -84,8 +90,18 @@ export default function SignUpRegistrationForm({
         onChange={handleChange(setUsername)}
         placeholder="Username"
       />
-      <AuthFieldPassword value={password} onChange={handleChange(setPassword)} />
-      <AuthButton onClick={register} disabled={!passwordValid}>
+      <AuthFieldPassword
+        value={password}
+        onChange={handleChange(setPassword)}
+      />
+      <AuthFormError message={error?.message} />
+      <AuthButton
+        onClick={register}
+        disabled={!passwordValid}
+        // The next page may take a moment to open after the account is created
+        isLoading={isPending || Boolean(response?.user)}
+      >
+        <UserPlus aria-hidden="true" />
         Register
       </AuthButton>
       <AuthPasswordValidator

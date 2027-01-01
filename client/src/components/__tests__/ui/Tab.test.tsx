@@ -1,21 +1,24 @@
-import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
-import Tab from "components/ui/Tab";
 import getCompClasses from "util/getCompClasses";
 
-jest.mock("util/getCompClasses");
-jest.mock("components/ui/Tab.module.css", () => ({
-  tb: "default-tab-class",
+import { render, screen, fireEvent } from "@testing-library/react";
+import Tab from "components/ui/Tab";
+import { vi } from "vitest";
+
+vi.mock("util/getCompClasses");
+vi.mock("components/ui/Tab.module.css", () => ({
+  default: {
+    tb: "default-tab-class",
+  },
 }));
 
-const mockedGetCompClasses = jest.mocked(getCompClasses);
+const mockedGetCompClasses = vi.mocked(getCompClasses);
 
 describe("<Tab />", () => {
   const labels = ["Home", "Profile", "Settings"];
 
   beforeEach(() => {
     mockedGetCompClasses.mockReturnValue("resolved-class");
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("renders all tab labels", () => {
@@ -69,7 +72,7 @@ describe("<Tab />", () => {
 
     tabs.forEach((tab) => {
       expect(tab).toHaveClass("default-tab-class resolved-class");
-      expect(tab).toHaveStyle({ color: "blue" });
+      expect(tab).toHaveStyle({ color: "rgb(0, 0, 255)" });
     });
   });
 

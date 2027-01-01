@@ -21,9 +21,14 @@ export class Votes
   public user_id!: string;
   public contestant_id!: string;
   public position!: string;
+  public readonly createdAt!: Date;
 
   static associate(models: Models) {
-    Votes.belongsTo(models.User, { foreignKey: "user_id" });
+    // The votes of people with a Voter ID and Key are saved under their ballot id instead.
+    Votes.belongsTo(models.User, {
+      foreignKey: "user_id",
+      constraints: false,
+    });
     Votes.belongsTo(models.Contestants, { foreignKey: "contestant_id" });
     Votes.belongsTo(models.Election, { foreignKey: "election_id" });
   }

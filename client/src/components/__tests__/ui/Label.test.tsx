@@ -1,12 +1,14 @@
-import React from "react";
-import { render, screen } from "@testing-library/react";
-import Label from "../../ui/Label";
 import "@testing-library/jest-dom";
 import getCompClasses from "util/getCompClasses";
 
-jest.mock("util/getCompClasses"); 
+import { render, screen } from "@testing-library/react";
+import { vi } from "vitest";
 
-const mockedGetCompClasses = jest.mocked(getCompClasses);
+import Label from "../../ui/Label";
+
+vi.mock("util/getCompClasses");
+
+const mockedGetCompClasses = vi.mocked(getCompClasses);
 
 describe("<Label />", () => {
   it("renders label text via children", () => {
@@ -21,16 +23,24 @@ describe("<Label />", () => {
   });
 
   it("applies default and resolved classes", () => {
-    mockedGetCompClasses.mockReturnValue("resolved-class")
-    render(<Label name="test" className="custom-class">Label</Label>);
+    mockedGetCompClasses.mockReturnValue("resolved-class");
+    render(
+      <Label name="test" className="custom-class">
+        Label
+      </Label>,
+    );
     const label = screen.getByText("Label");
     expect(label).toHaveClass("mg-r-5 pd-05 resolved-class");
   });
 
   it("applies inline styles when passed", () => {
     const style = { color: "red" };
-    render(<Label name="styled" style={style}>Styled</Label>);
+    render(
+      <Label name="styled" style={style}>
+        Styled
+      </Label>,
+    );
     const label = screen.getByText("Styled");
-    expect(label).toHaveStyle("color: red");
+    expect(label).toHaveStyle("color: rgb(255, 0, 0)");
   });
 });

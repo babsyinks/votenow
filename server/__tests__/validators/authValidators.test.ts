@@ -1,6 +1,15 @@
 import bcrypt from "bcryptjs";
-import { CustomError } from "../../utils/generateCustomError";
+
 import type { ValidUser } from "../../helpers/types/validAuthUser";
+import generateCustomError from "../../utils/generateCustomError";
+import {
+  failIfEmpty,
+  failIfUserExists,
+  failIfUserDoesNotExist,
+  validateCredentials,
+  failIfVerificationCodeIsNotValid,
+  failIfPasswordWeak,
+} from "../../validators/authValidators";
 
 jest.mock("bcryptjs");
 
@@ -11,17 +20,6 @@ jest.mock("../../utils/generateCustomError", () => {
   });
 });
 
-import generateCustomError from "../../utils/generateCustomError";
-
-import {
-  failIfEmpty,
-  failIfUserExists,
-  failIfUserDoesNotExist,
-  validateCredentials,
-  failIfVerificationCodeIsNotValid,
-  failIfPasswordWeak,
-} from "../../validators/authValidators";
-
 describe("authValidators", () => {
   const mockedUser: ValidUser = {
     user_id: "1",
@@ -30,7 +28,7 @@ describe("authValidators", () => {
     lastname: "doe",
     email: "user@mail.com",
     password: "pw",
-    isAdmin: false,
+    plan: "free",
     role: "user",
   };
 

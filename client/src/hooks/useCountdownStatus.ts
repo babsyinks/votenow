@@ -1,10 +1,10 @@
+import type { AppDispatch } from "app/rootReducer";
+import { updateElectionStatusFromTimer } from "features/election/electionSlice";
+import { timerData } from "features/timer/timerSlice";
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { timerData } from "features/timer/timerSlice";
-import { updateElectionStatusFromTimer } from "features/election/electionSlice";
-import type { AppDispatch } from "app/rootReducer";
 
-const useCountdownStatus = (time: number | undefined): boolean => { 
+const useCountdownStatus = (time: number | undefined): boolean => {
   const [countDownOver, setCountDownOver] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
   const timer = useSelector(timerData);

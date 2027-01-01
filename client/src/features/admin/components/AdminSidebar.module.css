@@ -1,0 +1,101 @@
+.sidebar {
+  position: sticky;
+  top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  height: calc(100vh - 56px);
+  padding: 28px 20px;
+  border-radius: 24px;
+  box-shadow: var(--shadow-raised-lg);
+  overflow-y: auto;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 999px;
+  color: var(--palette-black-cool);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: box-shadow 0.2s ease-in-out;
+}
+
+.link svg {
+  flex: none;
+}
+
+.link:hover {
+  box-shadow: var(--shadow-pressed-sm);
+  text-decoration: none;
+}
+
+.link[aria-current="page"] {
+  color: #1d4ed8;
+  font-weight: 700;
+  box-shadow: var(--shadow-pressed);
+}
+
+.link:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.groove {
+  width: calc(100% - 24px);
+  height: 4px;
+  margin: 14px 12px;
+  border: none;
+  border-radius: 4px;
+  box-shadow: var(--shadow-groove);
+}
+
+.signOut {
+  margin-top: auto;
+}
+
+/* On small screens the sidebar becomes a card above the page. */
+@media (max-width: 900px) {
+  .sidebar {
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 20px 16px;
+    height: auto;
+    padding: 20px;
+  }
+
+  .links {
+    display: grid;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(auto-fit, minmax(min(136px, 100%), 1fr));
+    gap: 6px;
+  }
+
+  .link {
+    gap: 8px;
+    padding: 0 12px;
+    font-size: 0.875rem;
+  }
+
+  .groove {
+    display: none;
+  }
+
+  .signOut {
+    margin: 0;
+  }
+}

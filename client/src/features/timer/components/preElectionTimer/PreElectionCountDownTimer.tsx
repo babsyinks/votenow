@@ -1,8 +1,8 @@
-import React from "react";
-import useOrientation from "hooks/useOrientation";
-import getTimeStatus from "features/timer/helpers/getTimeStatus";
-import getPreElectionTimerSettings from "features/timer/data/getPreElectionTimerSettings";
 import Block from "components/ui/Block";
+import getPreElectionTimerSettings from "features/timer/data/getPreElectionTimerSettings";
+import getTimeStatus from "features/timer/helpers/getTimeStatus";
+import useOrientation from "hooks/useOrientation";
+
 import PreElectionCountDownTimerPart from "./PreElectionCountDownTimerPart";
 
 function PreElectionCountDownTimer({ endTime }: { endTime: number }) {

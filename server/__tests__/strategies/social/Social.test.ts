@@ -2,8 +2,9 @@ import bcrypt from "bcryptjs";
 import type { Profile } from "passport";
 import { v4 as uuidv4 } from "uuid";
 
-import Social from "../../../strategies/social/Social";
 import { User } from "../../../models";
+import type { UserAttributes } from "../../../models/user";
+import Social from "../../../strategies/social/Social";
 
 jest.mock("bcryptjs");
 jest.mock("uuid");
@@ -11,7 +12,7 @@ jest.mock("../../../models");
 
 describe("Social Strategy", () => {
   let mockProfile: Profile;
-  let mockUser: any;
+  let mockUser: UserAttributes;
   let mockDone: jest.Mock;
 
   beforeEach(() => {
@@ -24,7 +25,7 @@ describe("Social Strategy", () => {
       password: "hashed-password",
       firstname: "John",
       lastname: "Doe",
-      isAdmin: false,
+      plan: "free",
     };
 
     mockDone = jest.fn();
@@ -78,7 +79,7 @@ describe("Social Strategy", () => {
         password: "hashed-password",
         firstname: "John",
         lastname: "Doe",
-        isAdmin: false,
+        plan: "free",
       });
       expect(mockDone).toHaveBeenCalledWith(null, mockUser);
     });
@@ -300,7 +301,7 @@ describe("Social Strategy", () => {
         expect.objectContaining({
           email: "test@example.com",
           firstname: "Alan",
-          isAdmin: false,
+          plan: "free",
           lastname: "Smith",
           password: "hashed-password",
           user_id: "test-uuid",
@@ -330,7 +331,7 @@ describe("Social Strategy", () => {
         expect.objectContaining({
           email: "test@example.com",
           firstname: "Alice",
-          isAdmin: false,
+          plan: "free",
           lastname: "Baker",
           password: "hashed-password",
           user_id: "test-uuid",
@@ -428,7 +429,7 @@ describe("Social Strategy", () => {
   });
 
   describe("user properties", () => {
-    it("should create user with isAdmin set to false", async () => {
+    it("should create user on the free plan", async () => {
       mockProfile = {
         provider: "test",
         id: "123",
@@ -444,7 +445,7 @@ describe("Social Strategy", () => {
 
       expect(User.create).toHaveBeenCalledWith(
         expect.objectContaining({
-          isAdmin: false,
+          plan: "free",
         }),
       );
     });

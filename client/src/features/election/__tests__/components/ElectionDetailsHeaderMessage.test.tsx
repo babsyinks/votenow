@@ -1,13 +1,15 @@
-import React from "react";
 import { render, screen } from "@testing-library/react";
-import ElectionDetailsHeaderMessage from "features/election/components/ElectionDetailsHeaderMessage";
 import type { BlockProps } from "components/ui/Block";
+import ElectionDetailsHeaderMessage from "features/election/components/ElectionDetailsHeaderMessage";
+import { vi } from "vitest";
 
-jest.mock("components/ui/Block", () => ({ children, ...props }: BlockProps) => (
-  <div data-testid="mock-block" {...props}>
-    {children}
-  </div>
-));
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, ...props }: BlockProps) => (
+    <div data-testid="mock-block" {...props}>
+      {children}
+    </div>
+  ),
+}));
 
 describe("ElectionDetailsHeaderMessage", () => {
   const baseProps = {
@@ -31,7 +33,7 @@ describe("ElectionDetailsHeaderMessage", () => {
       "fs-italic",
       "ff-merienda",
       "tt-cap",
-      "mx-10-my-0",
+      "mx-10-my-0p",
       "text-blue",
     );
   });
@@ -44,7 +46,7 @@ describe("ElectionDetailsHeaderMessage", () => {
       "fs-italic",
       "ta-center",
       "ff-cormorant",
-      "mx-10-my-0",
+      "mx-10-my-0p",
     );
   });
 });

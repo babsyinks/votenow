@@ -21,7 +21,7 @@ module.exports = {
 
     if (queryInterface.sequelize.getDialect() === "postgres") {
       await queryInterface.sequelize.query(
-        "DROP TYPE IF EXISTS 'enum_elections_mode';",
+        "DROP TYPE IF EXISTS enum_elections_mode;",
       );
     }
   },

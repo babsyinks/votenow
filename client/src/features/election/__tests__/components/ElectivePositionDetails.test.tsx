@@ -1,45 +1,46 @@
-import React from "react";
 import { render, screen } from "@testing-library/react";
+import ElectivePositionDetails from "features/election/components/ElectivePositionDetails";
+import { ElectivePositionDetailsContestantsProps } from "features/election/components/ElectivePositionDetailsContestants";
+import { ElectivePositionDetailsSummaryProps } from "features/election/components/ElectivePositionDetailsSummary";
+import type { ContestantType } from "features/election/types/contestantType";
 import { useSelector } from "react-redux";
+import { vi, type Mock } from "vitest";
+
 import {
+  areVotesShown,
   getAllVotesInACategory,
   getAllContestantsInCategory,
 } from "../../electionSlice";
-import ElectivePositionDetails from "features/election/components/ElectivePositionDetails";
-import { ElectivePositionDetailsSummaryProps } from "features/election/components/ElectivePositionDetailsSummary";
-import { ElectivePositionDetailsContestantsProps } from "features/election/components/ElectivePositionDetailsContestants";
 import { mockContestants } from "../testData/mockContestants";
-import type { ContestantType } from "features/election/types/contestantType";
 
-jest.mock("react-redux", () => ({
-  useSelector: jest.fn(),
+vi.mock("react-redux", () => ({
+  useSelector: vi.fn(),
 }));
 
-jest.mock("../../electionSlice", () => ({
-  getAllVotesInACategory: jest.fn(),
-  getAllContestantsInCategory: jest.fn(),
+vi.mock("../../electionSlice", () => ({
+  areVotesShown: vi.fn(),
+  getAllVotesInACategory: vi.fn(),
+  getAllContestantsInCategory: vi.fn(),
 }));
 
-jest.mock(
-  "features/election/components/ElectivePositionDetailsSummary",
-  () =>
-    ({
-      position,
-      totalContestants,
-      totalVotes,
-    }: ElectivePositionDetailsSummaryProps) => (
-      <div data-testid="summary">
-        {`position - ${position}`}
-        {`totalContestants - ${totalContestants}`}
-        {`totalVotes - ${totalVotes}`}
-      </div>
-    ),
-);
+vi.mock("features/election/components/ElectivePositionDetailsSummary", () => ({
+  default: ({
+    position,
+    totalContestants,
+    totalVotes,
+  }: ElectivePositionDetailsSummaryProps) => (
+    <div data-testid="summary">
+      {`position - ${position}`}
+      {`totalContestants - ${totalContestants}`}
+      {`totalVotes - ${totalVotes}`}
+    </div>
+  ),
+}));
 
-jest.mock(
+vi.mock(
   "features/election/components/ElectivePositionDetailsContestants",
-  () =>
-    ({
+  () => ({
+    default: ({
       contestantsList,
       position,
       listOfVotesCastInCategory,
@@ -50,13 +51,13 @@ jest.mock(
         {`listOfVotesCastInCategory - ${JSON.stringify(listOfVotesCastInCategory)}`}
       </div>
     ),
+  }),
 );
 
 describe("ElectivePositionDetails", () => {
-  const mockedGetAllVotesInACategory = getAllVotesInACategory as jest.Mock;
-  const mockedGetAllContestantsInCategory =
-    getAllContestantsInCategory as jest.Mock;
-  const mockedUseSelector = useSelector as jest.Mock;
+  const mockedGetAllVotesInACategory = getAllVotesInACategory as Mock;
+  const mockedGetAllContestantsInCategory = getAllContestantsInCategory as Mock;
+  const mockedUseSelector = useSelector as unknown as Mock;
   let mockPosition = "President";
   const mockProps = {
     contestantsDetailsByPosition: { position: mockPosition },
@@ -66,24 +67,25 @@ describe("ElectivePositionDetails", () => {
   let contestants: ContestantType[];
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     contestants = [...mockContestants];
+    vi.mocked(areVotesShown).mockReturnValue(true);
 
     mockedGetAllVotesInACategory.mockImplementation((pos: string) => {
-      return (_state: any) => {
+      return () => {
         return pos === "President" ? mockVotes : [];
       };
     });
 
     mockedGetAllContestantsInCategory.mockImplementation((pos: string) => {
-      return (_state: any) => {
+      return () => {
         return pos === "President" ? contestants : [];
       };
     });
 
-    mockedUseSelector.mockImplementation((selector: any) =>
-      selector(undefined),
+    mockedUseSelector.mockImplementation(
+      (selector: (state: unknown) => unknown) => selector(undefined),
     );
   });
 
@@ -118,6 +120,15 @@ describe("ElectivePositionDetails", () => {
         `listOfVotesCastInCategory - ${JSON.stringify(mockVotes)}`,
       ),
     ).toBe(true);
+  });
+
+  it("does not pass on the total votes when votes are hidden", () => {
+    vi.mocked(areVotesShown).mockReturnValue(false);
+    render(<ElectivePositionDetails {...mockProps} />);
+
+    expect(screen.getByTestId("summary")).toHaveTextContent(
+      "totalVotes - undefined",
+    );
   });
 
   it("renders summary and contestant components using default empty lists when lists are not set", () => {
@@ -155,16 +166,16 @@ describe("ElectivePositionDetails", () => {
   });
 
   it("falls back to empty arrays when selectors return undefined", () => {
-    mockedGetAllVotesInACategory.mockImplementation((_pos: string) => {
+    mockedGetAllVotesInACategory.mockImplementation(() => {
       return () => undefined;
     });
 
-    mockedGetAllContestantsInCategory.mockImplementation((_pos: string) => {
+    mockedGetAllContestantsInCategory.mockImplementation(() => {
       return () => undefined;
     });
 
-    mockedUseSelector.mockImplementation((selector: any) =>
-      selector(undefined),
+    mockedUseSelector.mockImplementation(
+      (selector: (state: unknown) => unknown) => selector(undefined),
     );
 
     render(<ElectivePositionDetails {...mockProps} />);

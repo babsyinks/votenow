@@ -1,0 +1,22 @@
+.button {
+  border-color: currentColor;
+  background: transparent;
+  color: var(--color-text-grey-firm);
+  font-weight: 500;
+}
+
+.button:hover {
+  background: var(--palette-white-mute);
+}
+
+.button:focus-visible {
+  outline-color: currentColor;
+}
+
+.onDark {
+  color: var(--palette-white);
+}
+
+.onDark:hover {
+  background: rgba(255, 255, 255, 0.12);
+}

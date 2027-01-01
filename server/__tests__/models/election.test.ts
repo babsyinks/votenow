@@ -1,16 +1,22 @@
 import { Sequelize } from "sequelize";
-import { Election } from "../../models/election";
-import { Contestants } from "../../models/contestants";
-import { Votes } from "../../models/votes";
-import { Timer } from "../../models/timer";
-import { Organization } from "../../models/organization";
+
 import electionHooks from "../../hooks/electionHooks";
+import { Contestants } from "../../models/contestants";
+import { Election } from "../../models/election";
+import { Organization } from "../../models/organization";
+import { Timer } from "../../models/timer";
+import type { Models } from "../../models/types/models";
+import { Votes } from "../../models/votes";
 
 describe("Election Model", () => {
   let sequelize: Sequelize;
 
   beforeAll(() => {
-    sequelize = new Sequelize("sqlite::memory:", { logging: false });
+    sequelize = new Sequelize({
+      dialect: "sqlite",
+      storage: ":memory:",
+      logging: false,
+    });
   });
 
   afterAll(async () => {
@@ -83,7 +89,12 @@ describe("Election Model", () => {
     Timer.initModel(sequelize);
     Organization.initModel(sequelize);
 
-    Election.associate({ Contestants, Votes, Timer, Organization } as any);
+    Election.associate({
+      Contestants,
+      Votes,
+      Timer,
+      Organization,
+    } as Models);
 
     const assoc = Election.associations;
 

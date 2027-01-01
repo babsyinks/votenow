@@ -1,4 +1,8 @@
-import reducer, { setUserJustVerified, resetUserJustVerified, selectUserJustVerified } from "../verificationSlice";
+import reducer, {
+  setUserJustVerified,
+  resetUserJustVerified,
+  selectUserJustVerified,
+} from "../verificationSlice";
 
 describe("verificationSlice", () => {
   const initialState = {

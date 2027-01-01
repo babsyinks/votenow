@@ -1,19 +1,39 @@
-import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
+import type { BaseInputProps } from "components/ui/BaseInput";
 import InputNumber from "components/ui/InputNumber";
-jest.mock("components/ui/BaseInput");
+import { useState } from "react";
+import { vi } from "vitest";
 
-describe("<InputNumber />", () => { 
+vi.mock("components/ui/BaseInput", () => ({
+  default: (props: BaseInputProps) => (
+    <input data-testid="mock-baseinput" {...props} />
+  ),
+}));
+
+describe("<InputNumber />", () => {
   const baseProps = {
     name: "pin",
     value: "1234",
-    onChange: jest.fn(),
+    onChange: vi.fn(),
     placeholder: "Enter number",
     className: "extra-class",
   };
 
+  /** Keeps the typed value, as the pages that use the input do. */
+  const ControlledInputNumber = () => {
+    const [value, setValue] = useState("1234");
+    return (
+      <InputNumber
+        {...baseProps}
+        maxLength={4}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+      />
+    );
+  };
+
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("renders correctly with required props", () => {
@@ -44,31 +64,31 @@ describe("<InputNumber />", () => {
   });
 
   it("sets max attribute and restricts value based on maxLength", () => {
-    render(<InputNumber {...baseProps} maxLength={4} />);
+    render(<ControlledInputNumber />);
     const input = screen.getByTestId("mock-baseinput");
 
     expect(input).toHaveAttribute("max", "9999");
 
     // Try valid value
     fireEvent.input(input, { target: { value: "8888" } });
-    expect(input).toHaveAttribute("value", "8888");
+    expect(input).toHaveValue(8888);
     // Try value exceeding max
     fireEvent.input(input, { target: { value: "12345" } });
     // should be cleared by onInput
-    expect(input).toHaveAttribute("value", "");
+    expect(input).toHaveValue(null);
   });
 
   it("clears value if it starts with 0", () => {
-    render(<InputNumber {...baseProps} maxLength={4} />);
+    render(<ControlledInputNumber />);
     const input = screen.getByTestId("mock-baseinput");
 
     fireEvent.input(input, { target: { value: "0123" } });
     // cleared due to leading zero
-    expect(input).toHaveAttribute("value", "");
+    expect(input).toHaveValue(null);
   });
 
   it("renders with default styles even if className is empty", () => {
-    render(<InputNumber value="9" onChange={jest.fn()} />);
+    render(<InputNumber value="9" onChange={vi.fn()} />);
     const input = screen.getByTestId("mock-baseinput");
 
     expect(input.className).toContain("inp-txt");

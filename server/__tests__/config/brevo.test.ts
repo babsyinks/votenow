@@ -1,5 +1,3 @@
-import SibApiV3Sdk from "sib-api-v3-sdk";
-
 // Mock the SDK
 jest.mock("sib-api-v3-sdk", () => {
   const mockAuth = { apiKey: "" };
@@ -28,16 +26,16 @@ describe("Brevo config", () => {
     process.env = OLD_ENV;
   });
 
-  it("should configure the Brevo client with API key", () => {
+  it("should configure the Brevo client with API key", async () => {
     process.env.BREVO_API_KEY = "test-api-key";
 
-    const apiInstance = require("../../config/brevo").default;
+    const { default: apiInstance } = await import("../../config/brevo");
 
     // Verify API key was set
-    const mockSdk = require("sib-api-v3-sdk").default;
-    expect(
-      mockSdk.ApiClient.instance.authentications["api-key"].apiKey
-    ).toBe("test-api-key");
+    const mockSdk = jest.requireMock("sib-api-v3-sdk").default;
+    expect(mockSdk.ApiClient.instance.authentications["api-key"].apiKey).toBe(
+      "test-api-key",
+    );
 
     // Verify TransactionalEmailsApi was instantiated
     expect(mockSdk.TransactionalEmailsApi).toHaveBeenCalledTimes(1);
@@ -47,14 +45,14 @@ describe("Brevo config", () => {
     expect(apiInstance.sendTransacEmail).toEqual(expect.any(Function));
   });
 
-  it("should handle missing API key gracefully", () => {
+  it("should handle missing API key gracefully", async () => {
     delete process.env.BREVO_API_KEY;
 
-    const apiInstance = require("../../config/brevo").default;
+    const { default: apiInstance } = await import("../../config/brevo");
 
-    const mockSdk = require("sib-api-v3-sdk").default;
+    const mockSdk = jest.requireMock("sib-api-v3-sdk").default;
     expect(
-      mockSdk.ApiClient.instance.authentications["api-key"].apiKey
+      mockSdk.ApiClient.instance.authentications["api-key"].apiKey,
     ).toBeUndefined();
 
     expect(apiInstance).toEqual(expect.any(Object));

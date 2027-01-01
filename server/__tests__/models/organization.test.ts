@@ -1,6 +1,8 @@
 import { Sequelize } from "sequelize";
-import { Organization } from "../../models/organization";
+
 import { Election } from "../../models/election";
+import { Organization } from "../../models/organization";
+import type { Models } from "../../models/types/models";
 import { User } from "../../models/user";
 import { UserOrganization } from "../../models/userOrganization";
 
@@ -8,7 +10,11 @@ describe("Organization Model", () => {
   let sequelize: Sequelize;
 
   beforeAll(() => {
-    sequelize = new Sequelize("sqlite::memory:", { logging: false });
+    sequelize = new Sequelize({
+      dialect: "sqlite",
+      storage: ":memory:",
+      logging: false,
+    });
   });
 
   afterAll(async () => {
@@ -30,7 +36,7 @@ describe("Organization Model", () => {
         sequelize,
         modelName: "Organization",
         tableName: "organizations",
-      })
+      }),
     );
 
     initSpy.mockRestore();
@@ -64,7 +70,7 @@ describe("Organization Model", () => {
     User.initModel(sequelize);
     UserOrganization.initModel(sequelize);
 
-    Organization.associate({ Election, User, UserOrganization } as any);
+    Organization.associate({ Election, User, UserOrganization } as Models);
 
     const assoc = Organization.associations;
 

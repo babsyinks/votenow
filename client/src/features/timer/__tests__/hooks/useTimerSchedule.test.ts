@@ -1,14 +1,18 @@
-import React from "react";
 import { renderHook, act } from "@testing-library/react";
-import useTimerSchedule from "../../hooks/useTimerSchedule";
-import timerLabelsWithTypes from "../../data/timerLabelsWithTypes";
+import React from "react";
+import { vi } from "vitest";
 
-jest.mock("../../data/timerLabelsWithTypes", () => [
-  { label: "Election Start Day", type: "date" },
-  { label: "Election Start Time", type: "time" },
-  { label: "Election End Day", type: "date" },
-  { label: "Election End Time", type: "time" },
-]);
+import timerLabelsWithTypes from "../../data/timerLabelsWithTypes";
+import useTimerSchedule from "../../hooks/useTimerSchedule";
+
+vi.mock("../../data/timerLabelsWithTypes", () => ({
+  default: [
+    { label: "Start day", type: "date" },
+    { label: "Start time", type: "time" },
+    { label: "End day", type: "date" },
+    { label: "End time", type: "time" },
+  ],
+}));
 
 describe("useTimerSchedule", () => {
   test("should initialize all values as empty strings", () => {

@@ -1,4 +1,5 @@
-npm cache clean --force
-npm install --no-package-lock
+#!/bin/sh
+# Starts the server image: update the database, then run the built server.
+set -e
 npx sequelize-cli db:migrate
-npm start
+exec node dist/server.js

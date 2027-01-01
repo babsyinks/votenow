@@ -1,0 +1,64 @@
+.banner {
+  border-radius: 0 0 32px 32px;
+  background: linear-gradient(
+    135deg,
+    var(--palette-blue-gradient-start) 0%,
+    var(--palette-blue-gradient-end) 100%
+  );
+  color: var(--palette-white);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 24px 56px;
+}
+
+.topBar,
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.topBar {
+  gap: 16px;
+}
+
+.intro {
+  gap: 32px;
+}
+
+.welcome {
+  display: flex;
+  flex: 1 1 360px;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.heading {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.name {
+  color: #fbbf24;
+}
+
+.summary {
+  max-width: 520px;
+  margin: 0;
+  color: #f3f7ff;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}

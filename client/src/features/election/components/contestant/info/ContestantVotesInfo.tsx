@@ -1,4 +1,5 @@
 import React from "react";
+
 import ContestantTextInfoWrapper from "./ContestantTextInfoWrapper";
 
 export interface ContestantVotesInfoProps {
@@ -11,7 +12,7 @@ export interface ContestantVotesInfoProps {
 }
 
 /**
- * Holds a contestant's voting statistics and formats it. 
+ * Holds a contestant's voting statistics and formats it.
  * E.g percentage of votes for a contestant.
  */
 const ContestantVotesInfo: React.FC<ContestantVotesInfoProps> = ({

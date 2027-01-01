@@ -1,23 +1,26 @@
-import React from "react";
 import { render, screen } from "@testing-library/react";
-import ElectivePositionDetailsSummary from "features/election/components/ElectivePositionDetailsSummary";
 import { BlockProps } from "components/ui/Block";
+import ElectivePositionDetailsSummary from "features/election/components/ElectivePositionDetailsSummary";
 import { ElectivePositionDetailsSummaryPartProps } from "features/election/components/ElectivePositionDetailsSummaryPart";
+import { vi } from "vitest";
 
-jest.mock("components/ui/Block", () => ({ children, ...props }: BlockProps) => (
-  <div data-testid="mock-block" {...props}>
-    {children}
-  </div>
-));
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, ...props }: BlockProps) => (
+    <div data-testid="mock-block" {...props}>
+      {children}
+    </div>
+  ),
+}));
 
-jest.mock(
+vi.mock(
   "features/election/components/ElectivePositionDetailsSummaryPart",
-  () =>
-    ({ label, value }: ElectivePositionDetailsSummaryPartProps) => (
+  () => ({
+    default: ({ label, value }: ElectivePositionDetailsSummaryPartProps) => (
       <div data-testid="summary-part">
         {label}: {value}
       </div>
     ),
+  }),
 );
 
 describe("ElectivePositionDetailsSummary", () => {
@@ -40,14 +43,27 @@ describe("ElectivePositionDetailsSummary", () => {
     expect(screen.getByText(/Total Votes Cast: 1000/i)).toBeInTheDocument();
   });
 
+  it("shows a total of 0, but leaves out one that is hidden", () => {
+    const { rerender } = render(
+      <ElectivePositionDetailsSummary {...mockProps} totalVotes={0} />,
+    );
+    expect(screen.getByText(/Total Votes Cast: 0/i)).toBeInTheDocument();
+
+    rerender(
+      <ElectivePositionDetailsSummary {...mockProps} totalVotes={undefined} />,
+    );
+    expect(screen.queryByText(/Total Votes Cast/i)).not.toBeInTheDocument();
+    expect(screen.getAllByTestId("summary-part")).toHaveLength(2);
+  });
+
   it("renders wrapper with correct classes", () => {
     render(<ElectivePositionDetailsSummary {...mockProps} />);
     const wrapper = screen.getByTestId("mock-block");
-    expect(wrapper).toHaveClass("border-rounded-5"); 
+    expect(wrapper).toHaveClass("border-rounded-5");
     expect(wrapper).toHaveClass("bg-black");
     expect(wrapper).toHaveClass("text-white");
     expect(wrapper).toHaveClass("ff-patrick");
-    expect(wrapper).toHaveClass("mx-5-my-10");
+    expect(wrapper).toHaveClass("mx-5-my-10p");
     expect(wrapper).toHaveClass("tt-cap");
   });
 });

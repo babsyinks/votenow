@@ -1,37 +1,40 @@
-import React from "react";
-import Select from "components/ui/Select";
 import AdminFormFieldGroup from "./AdminFormFieldGroup";
-import getOptions from "../helpers/options";
-import { AdminFormFieldBaseProps } from "../types/adminFormFieldTypes";
+import styles from "./users/AdminUsers.module.css";
+import type { AdminFormFieldBaseProps } from "../types/adminFormFieldTypes";
 
-export type AdminFormFieldSelectProps = Required<
-  Pick<AdminFormFieldBaseProps<HTMLSelectElement>, "label" | "name" | "value" | "onChange">
->;
+export interface AdminFormFieldSelectProps extends AdminFormFieldBaseProps<HTMLSelectElement> {
+  options: string[];
+  /** What to show until something is chosen. */
+  placeholder: string;
+}
 
-/**
- * AdminFormFieldSelect component
- *
- * Renders a select dropdown field with a label in a consistent admin form layout.
- * 
- * @param props - Component props
- * @returns The rendered AdminFormFieldSelect component.
- */
-const AdminFormFieldSelect: React.FC<AdminFormFieldSelectProps> = ({
+/** Renders a list of options to choose from, with its label. */
+export default function AdminFormFieldSelect({
   label,
   name,
   value,
   onChange,
-}) => {
+  options,
+  placeholder,
+}: AdminFormFieldSelectProps) {
   return (
     <AdminFormFieldGroup label={label} name={name}>
-      <Select
+      <select
+        id={name}
         name={name}
         value={value}
         onChange={onChange}
-        selectOptions={getOptions()}
-      />
+        className={styles.input}
+      >
+        <option value="" disabled>
+          {placeholder}
+        </option>
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
     </AdminFormFieldGroup>
   );
-};
-
-export default AdminFormFieldSelect;
+}

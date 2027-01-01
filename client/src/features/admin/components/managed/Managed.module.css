@@ -1,0 +1,53 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 4px 22px;
+  border: none;
+  border-radius: 999px;
+  background: var(--palette-blue-faded);
+  color: #b91c1c;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow: var(--shadow-raised-sm);
+  transition: box-shadow 0.2s ease-in-out;
+}
+
+.danger:hover:enabled {
+  box-shadow: var(--shadow-pressed-sm);
+}
+
+.danger:disabled {
+  color: #56657f;
+}
+
+.danger:focus-visible {
+  outline: 3px solid #b91c1c;
+  outline-offset: 2px;
+}
+
+.dangerZone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px;
+  border-radius: 24px;
+  box-shadow: var(--shadow-raised-lg);
+}
+
+.dangerText {
+  flex: 1 1 260px;
+}

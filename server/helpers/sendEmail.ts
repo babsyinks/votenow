@@ -7,11 +7,15 @@ export interface SendEmailParams {
   htmlContent: string;
 }
 
+/**
+ * Sends an email. Resolves to the message's id, which delivery reports use too, or to null if it
+ * could not be sent.
+ */
 async function sendEmail({
   toEmail,
   subject,
   htmlContent,
-}: SendEmailParams): Promise<void> {
+}: SendEmailParams): Promise<string | null> {
   const emailConf = {
     to: [{ email: toEmail }],
     sender: {
@@ -25,8 +29,10 @@ async function sendEmail({
   try {
     const response = await apiInstance.sendTransacEmail(emailConf);
     logger.info(`Email sent to ${toEmail}`, response);
+    return response?.messageId ?? "";
   } catch (error) {
     logger.error(`Error sending email to ${toEmail}`, error);
+    return null;
   }
 }
 

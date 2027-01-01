@@ -1,13 +1,14 @@
+import type { Request, Response } from "express";
+
+import { generateTokensAndRedirect } from "../../helpers/authHelpers";
 import {
   handleOauthCallback,
   sessionOff,
 } from "../../helpers/oAuthCallbackHandler";
-import { generateTokensAndRedirect } from "../../helpers/authControllerHelpers";
-import type { Request, Response } from "express";
 import type { PassportError } from "../../helpers/oAuthCallbackHandler";
 import type { User } from "../../models";
 
-jest.mock("../../helpers/authControllerHelpers", () => ({
+jest.mock("../../helpers/authHelpers", () => ({
   generateTokensAndRedirect: jest.fn(),
 }));
 
@@ -88,7 +89,7 @@ describe("oAuthCallbackHandler", () => {
       const user = {
         user_id: "1",
         username: "doe",
-        isAdmin: false,
+        plan: "free",
       } as unknown as User;
 
       handler(req, res)(null, user);
@@ -107,7 +108,7 @@ describe("oAuthCallbackHandler", () => {
       const user = {
         user_id: "456",
         username: "doe",
-        isAdmin: false,
+        plan: "free",
       } as unknown as User;
 
       handler(req, res)(null, user);

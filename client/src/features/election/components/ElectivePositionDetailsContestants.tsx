@@ -1,11 +1,11 @@
+import { userInfo } from "features/user/userSlice";
+import Grid from "layout/Grid";
 import React, { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
-import Grid from "layout/Grid";
+
 import ContestantView from "./contestant/ContestantView";
-import { userInfo } from "features/user/userSlice";
 import assignVoteStatusColor from "../helpers/assignVoteStatusColor";
 import { ContestantType } from "../types/contestantType";
-
 
 export interface ElectivePositionDetailsContestantsProps {
   contestantsList: ContestantType[];

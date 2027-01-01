@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import * as helpers from "../../helpers/oAuthControllerHelpers";
+
 import {
   googleOauthStart,
   googleOauthConclude,
@@ -9,9 +9,10 @@ import {
   githubOauthConclude,
   getUserDetailsOnOauthSuccess,
 } from "../../controllers/oAuthController";
+import * as helpers from "../../helpers/oAuthHelpers";
 
 // Mock helpers
-jest.mock("../../helpers/oAuthControllerHelpers", () => ({
+jest.mock("../../helpers/oAuthHelpers", () => ({
   passportCallbackWrapper: jest.fn(
     (provider: string) => `${provider}CallbackWrapper`,
   ),

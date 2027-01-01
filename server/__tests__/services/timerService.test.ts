@@ -1,7 +1,15 @@
+import { Op } from "sequelize";
+
+import type { Timer as TimerModel } from "../../models/timer";
 import { createTimerService } from "../../services/timerService";
 
 describe("timerService", () => {
-  let Timer: any;
+  let Timer: {
+    findAll: jest.Mock;
+    findOne: jest.Mock;
+    create: jest.Mock;
+    destroy: jest.Mock;
+  };
   let timerService: ReturnType<typeof createTimerService>;
 
   beforeEach(() => {
@@ -12,7 +20,7 @@ describe("timerService", () => {
       destroy: jest.fn(),
     };
 
-    timerService = createTimerService(Timer);
+    timerService = createTimerService(Timer as unknown as typeof TimerModel);
     jest.clearAllMocks();
   });
 
@@ -111,7 +119,10 @@ describe("timerService", () => {
       const mockTimer = { set: jest.fn(), save: jest.fn() };
       const update = { endDate: new Date("2025-03-01") };
 
-      await timerService.updateExistingTimer(mockTimer as any, update);
+      await timerService.updateExistingTimer(
+        mockTimer as unknown as TimerModel,
+        update,
+      );
 
       expect(mockTimer.set).toHaveBeenCalledWith(update);
       expect(mockTimer.save).toHaveBeenCalledTimes(1);
@@ -125,6 +136,17 @@ describe("timerService", () => {
       const result = await timerService.clearTimer();
 
       expect(Timer.destroy).toHaveBeenCalledWith({ truncate: true });
+      expect(result).toBe(1);
+    });
+
+    it("clears timers for the supplied elections only", async () => {
+      Timer.destroy.mockResolvedValue(1);
+
+      const result = await timerService.clearTimer(["election-1"]);
+
+      expect(Timer.destroy).toHaveBeenCalledWith({
+        where: { election_id: { [Op.in]: ["election-1"] } },
+      });
       expect(result).toBe(1);
     });
   });

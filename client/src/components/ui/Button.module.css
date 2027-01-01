@@ -1,32 +1,77 @@
-.btn{
-    outline: none;
-    border: none;
-    text-decoration: none;
+/* The structure every button shares. The classes below only set colors, or
+   opt out of the pill shape where a button has to look different. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 20px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+
+/* A link that looks like a button */
+a.btn:hover {
+  text-decoration: none;
+}
+
+.btn svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.btn:focus-visible {
+  outline: 3px solid #0f172a;
+  outline-offset: 2px;
+}
+
+/* A button that reads as a link inside a sentence. */
+.link-btn {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  font-size: inherit;
+  white-space: normal;
+}
+
+.link-btn[aria-busy="true"]::before {
+  width: 1em;
+  height: 1em;
+  margin-right: 0.4em;
+  vertical-align: -0.15em;
 }
 
 .rnd-btn{
-    width: 3.5em;
-    height: 3.5em;
+    width: 48px;
+    height: 48px;
     margin: 5px;
-    border-radius: 100%;
+    padding: 0;
 }
 
-.rnd-corner-btn{
-    border-radius: 5px;
-}
-
-.rnd-corner-btn-sized{
-    padding: 10px;
+.contestant-btn {
     width: 70%;
+    min-width: min(100%, 12rem);
     margin-bottom: 5px;
 }
 
-.rnd-corner-btn-sized:hover{
-    border:1px solid var(--color-button-grey-rnd-corner);
+.contestant-btn:hover {
+    border-color: var(--color-button-grey-rnd-corner);
 }
 
-.rect-btn {
-    padding: 5px 20px;
+/* Can't be used while a vote is counting down. A busy button has a spinner instead. */
+.contestant-btn:disabled:not([aria-busy="true"]) {
+    opacity: 0.45;
 }
 
 .shd-grn{
@@ -97,6 +142,14 @@
     color: var(--color-text-white);
 }
 
+/* It has the same red on hover, because the pointer is on it when it appears. The digits are equally
+   wide, so the text doesn't move while it counts down. */
+.cancel-btn {
+  background-color: var(--color-button-cancel);
+  color: var(--color-text-white);
+  font-variant-numeric: tabular-nums;
+}
+
 .swp-col-blv{
     background-color: var(--color-button-blv-rect);
     color: var(--color-text-white);
@@ -107,42 +160,31 @@
     color: var(--color-button-blv-rect);
 }
 
-.swp-col-lime{
-    background-color: var(--color-button-lime-light-rect);
+.swp-col-grn{
+    background-color: var(--color-button-green-rect);
     color: var(--color-text-white);
 }
 
-.swp-col-lime:hover{
+.swp-col-grn:hover{
     background-color: var(--color-button-white-rect);
-    color: var(--color-button-lime-light-rect);
+    color: var(--color-button-green-rect);
 }
 
-.swp-col-crm{
-    background-color:var(--color-button-crm-rect);
+.swp-col-blu{
+    background-color: var(--color-primary-btn);
     color: var(--color-text-white);
 }
 
-.swp-col-crm:hover{
+.swp-col-blu:hover{
     background-color: var(--color-button-white-rect);
-    color: var(--color-button-crm-rect);
+    color: var(--color-primary-btn);
 }
 
 .primary-btn,
 .primary-btn-2,
 .secondary-btn,
 .neutral-btn {
-  display: inline-flex;
   color: var(--color-text-white);
-}
-
-.primary-btn,
-.secondary-btn,
-.neutral-btn
- {
-  padding: 0.75rem 2rem;
-  font-size: 1.1rem;
-  border-radius: 0.75rem;
-  transition: background 0.3s ease;
 }
 
 .primary-btn {
@@ -162,12 +204,7 @@
 }
 
 .primary-btn-2 {
-  align-items: center;
-  gap: 0.5rem;
   background-color: var(--color-primary-btn2);
-  padding: 0.75rem 1.25rem;
-  font-size: 1rem;
-  border-radius: 8px;
   transition: transform 0.25s ease, background-color 0.3s ease;
 }
 
@@ -178,11 +215,6 @@
 
 .neumorphic-button {
   background: var(--color-background-blue-faded);
-  border: none;
-  border-radius: 2rem;
-  padding: 0.75rem 1.25rem;
-  font-weight: 600;
-  cursor: pointer;
   box-shadow:
     6px 6px 12px var(--color-background-blue-faded-mild),
     -6px -6px 12px var(--color-background-white);
@@ -197,11 +229,7 @@
 }
 
 .btn-social {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   font-weight: 500;
-  font-size: 0.95rem;
 }
 
 .btn-social:active {

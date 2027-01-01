@@ -1,27 +1,34 @@
-import React from "react";
 import { render, screen } from "@testing-library/react";
 import PreElectionCountDown from "features/timer/components/preElectionTimer/PreElectionCountDown";
 import type { MultiLayerWrapperProps } from "layout/MultiLayerWrapper";
+import { MemoryRouter } from "react-router-dom";
+import { vi } from "vitest";
 
-jest.mock(
-  "layout/MultiLayerWrapper",
-  () =>
-    ({ children }: MultiLayerWrapperProps) => (
-      <div data-testid="multi-layer-wrapper">{children}</div>
-    ),
-);
+vi.mock("layout/MultiLayerWrapper", () => ({
+  default: ({ children }: MultiLayerWrapperProps) => (
+    <div data-testid="multi-layer-wrapper">{children}</div>
+  ),
+}));
 
-jest.mock(
+vi.mock(
   "features/timer/components/preElectionTimer/PreElectionCountDownTimer",
-  () =>
-    ({ endTime }: { endTime: number }) => (
+  () => ({
+    default: ({ endTime }: { endTime: number }) => (
       <div data-testid="pre-election-timer">Timer: {endTime}</div>
     ),
+  }),
 );
+
+const renderCountDown = (endTime: number, address = "/Ab3dE6gH/vote") =>
+  render(
+    <MemoryRouter initialEntries={[address]}>
+      <PreElectionCountDown endTime={endTime} shortLink="Ab3dE6gH" />
+    </MemoryRouter>,
+  );
 
 describe("PreElectionCountDown", () => {
   it("renders headings and timer correctly", () => {
-    render(<PreElectionCountDown endTime={12345} />);
+    renderCountDown(12345);
 
     expect(
       screen.getByRole("heading", { name: /The Election Will Start In:/i }),
@@ -38,9 +45,27 @@ describe("PreElectionCountDown", () => {
   });
 
   it("passes the endTime prop to PreElectionCountDownTimer", () => {
-    render(<PreElectionCountDown endTime={98765} />);
+    renderCountDown(98765);
     expect(screen.getByTestId("pre-election-timer")).toHaveTextContent(
       "Timer: 98765",
     );
   });
+
+  it.each([
+    ["Profiles", "contestants", ""],
+    ["Profiles", "contestants", "#48217730-K7PM9QXT"],
+    ["Manifestos", "manifestos", ""],
+    ["Manifestos", "manifestos", "#48217730-K7PM9QXT"],
+  ])(
+    "opens the contestants' %s in a new tab, at /%s with the voter's codes if there are any: %s",
+    (name, path, codes) => {
+      renderCountDown(12345, `/Ab3dE6gH/vote${codes}`);
+      const link = screen.getByRole("link", {
+        name: `View Contestants ${name} (opens in a new tab)`,
+      });
+      expect(link).toHaveTextContent(`View Contestants ${name}`);
+      expect(link).toHaveAttribute("href", `/Ab3dE6gH/${path}${codes}`);
+      expect(link).toHaveAttribute("target", "_blank");
+    },
+  );
 });

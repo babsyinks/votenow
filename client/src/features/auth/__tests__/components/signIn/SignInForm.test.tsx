@@ -1,102 +1,84 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { AuthAlternativeAccessMeansProps } from "features/auth/components/AuthAlternativeAccessMeans";
+import { AuthButtonProps } from "features/auth/components/AuthButton";
 import SignInForm from "features/auth/components/signIn/SignInForm";
-import { setUserInfo } from "features/user/userSlice";
+import { AuthFieldBaseProps } from "features/auth/types/authFieldTypes";
 import {
   userAuthenticated,
   userNotAuthenticated,
 } from "features/auth/userAuthSlice";
-import { ToastMessageProps } from "components/ui/ToastMessage";
-import { AuthAlternativeAccessMeansProps } from "features/auth/components/AuthAlternativeAccessMeans";
-import { AuthFieldBaseProps } from "features/auth/types/authFieldTypes";
-import { AuthButtonProps } from "features/auth/components/AuthButton";
+import { setUserInfo } from "features/user/userSlice";
+import { vi } from "vitest";
+
 import { mockResponseType, mockErrorType } from "../types/authResults";
 
-const mockDispatch = jest.fn();
-jest.mock("react-redux", () => ({
+const mockDispatch = vi.fn();
+vi.mock("react-redux", () => ({
   useDispatch: () => mockDispatch,
 }));
 
-const mockNavigate = jest.fn();
-jest.mock("react-router-dom", () => ({
+const mockNavigate = vi.fn();
+vi.mock("react-router-dom", () => ({
   useNavigate: () => mockNavigate,
+  useLocation: () => ({ state: null }),
 }));
 
-const mockTriggerRequest = jest.fn();
+const mockTriggerRequest = vi.fn();
 const mockUser = { username: "john", userId: "1", role: "user" };
 let mockResponse: mockResponseType = { user: mockUser };
 let mockError: mockErrorType = null;
-const mockTriggerFailureToast = jest.fn();
-let mockToastDetailsSet = jest.fn(() => false);
+const mockClearError = vi.fn();
 
-jest.mock("hooks/useAxios", () => ({
+vi.mock("hooks/useAxios", () => ({
   useAxios: () => ({
     triggerRequest: mockTriggerRequest,
     response: mockResponse,
     error: mockError,
-  }),
-}));
-
-jest.mock("hooks/useToastMessage", () => ({
-  useToastMessage: () => ({
-    toast: { status: "failure", message: "Invalid credentials" },
-    triggerFailureToast: mockTriggerFailureToast,
-    toastDetailsSet: mockToastDetailsSet,
+    clearError: mockClearError,
   }),
 }));
 
 let mockRedirect = "";
 
-jest.mock("features/auth/hooks/useStatusOfElectionRedirect", () => ({
+vi.mock("features/auth/hooks/useStatusOfElectionRedirect", () => ({
   __esModule: true,
   default: () => mockRedirect,
 }));
 
-jest.mock(
-  "components/ui/ToastMessage",
-  () =>
-    ({ toast }: ToastMessageProps) => <div>Toast: {toast.message}</div>,
-);
-jest.mock(
-  "features/auth/components/AuthFieldUser",
-  () =>
-    ({ value, onChange, placeholder }: AuthFieldBaseProps) => (
-      <input value={value} onChange={onChange} placeholder={placeholder} />
-    ),
-);
-jest.mock(
-  "features/auth/components/AuthFieldPassword",
-  () =>
-    ({ value, onChange }: AuthFieldBaseProps) => (
-      <input
-        type="password"
-        value={value}
-        onChange={onChange}
-        placeholder="Password"
-      />
-    ),
-);
-jest.mock(
-  "features/auth/components/AuthButton",
-  () =>
-    ({ onClick, disabled, children }: AuthButtonProps) => (
-      <button onClick={onClick} disabled={disabled}>
-        {children}
-      </button>
-    ),
-);
-jest.mock(
-  "features/auth/components/AuthAlternativeAccessMeans",
-  () =>
-    ({ btnLabel }: AuthAlternativeAccessMeansProps) => (
-      <button>{btnLabel}</button>
-    ),
-);
+vi.mock("features/auth/components/AuthFieldUser", () => ({
+  default: ({ value, onChange, placeholder }: AuthFieldBaseProps) => (
+    <input value={value} onChange={onChange} placeholder={placeholder} />
+  ),
+}));
+vi.mock("features/auth/components/AuthFieldPassword", () => ({
+  default: ({ value, onChange }: AuthFieldBaseProps) => (
+    <input
+      type="password"
+      value={value}
+      onChange={onChange}
+      placeholder="Password"
+    />
+  ),
+}));
+vi.mock("features/auth/components/AuthButton", () => ({
+  default: ({ onClick, disabled, children }: AuthButtonProps) => (
+    <button onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
+  ),
+}));
+vi.mock("features/auth/components/AuthAlternativeAccessMeans", () => ({
+  default: ({ btnLabel }: AuthAlternativeAccessMeansProps) => (
+    <button>{btnLabel}</button>
+  ),
+}));
 
 describe("SignInForm", () => {
   beforeEach(() => {
     mockTriggerRequest.mockClear();
     mockDispatch.mockClear();
     mockNavigate.mockClear();
+    mockClearError.mockClear();
   });
 
   it("renders all fields and buttons", () => {
@@ -194,7 +176,7 @@ describe("SignInForm", () => {
     });
   });
 
-  it("dispatches userNotAuthenticated and shows error toast on sign-in failure", async () => {
+  it("dispatches userNotAuthenticated and shows the error until a field is changed", async () => {
     mockResponse = null;
     mockError = { message: "Invalid credentials" };
 
@@ -203,18 +185,12 @@ describe("SignInForm", () => {
     await waitFor(() => {
       expect(mockDispatch).toHaveBeenCalledWith(userNotAuthenticated());
     });
-    await waitFor(() => {
-      expect(mockTriggerFailureToast).toHaveBeenCalledWith(
-        "Invalid credentials",
-      );
+    expect(screen.getByRole("alert")).toHaveTextContent("Invalid credentials");
+
+    expect(mockClearError).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByPlaceholderText(/password/i), {
+      target: { value: "Another1!" },
     });
-  });
-
-  it("renders ToastMessage when toastDetailsSet returns true", () => {
-    mockToastDetailsSet.mockReturnValueOnce(true);
-
-    render(<SignInForm />);
-
-    expect(screen.getByText(/invalid credentials/i)).toBeInTheDocument();
+    expect(mockClearError).toHaveBeenCalled();
   });
 });

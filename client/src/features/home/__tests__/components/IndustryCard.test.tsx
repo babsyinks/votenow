@@ -1,5 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import IndustryCard from "features/home/components/IndustryCard";
+import { vi } from "vitest";
+
+vi.mock(
+  "framer-motion",
+  () => import("features/home/__tests__/testUtils/framerMotionMock"),
+);
 
 describe("IndustryCard component", () => {
   const mockName = "Corporate Bodies";
@@ -29,7 +35,7 @@ describe("IndustryCard component", () => {
       "justify-content-center",
       "ta-center",
       "text-black-firm",
-      "fw-500"
+      "fw-500",
     );
   });
 

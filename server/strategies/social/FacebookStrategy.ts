@@ -2,6 +2,7 @@ import { Strategy as FacebookStrategy, Profile } from "passport-facebook";
 import { VerifyFunction } from "passport-facebook";
 
 import Social from "./Social";
+import { getOAuthCallbackUrl } from "../../helpers/getOAuthCallbackUrl";
 
 class FacebookSocial extends Social {
   constructor(profile: Profile) {
@@ -24,7 +25,7 @@ export default () =>
     {
       clientID: process.env.FACEBOOK_APP_ID as string,
       clientSecret: process.env.FACEBOOK_APP_SECRET as string,
-      callbackURL: "/api/v1/oauth/facebook/callback",
+      callbackURL: getOAuthCallbackUrl("facebook"),
       profileFields: ["id", "emails", "name", "displayName"],
     },
     verify,

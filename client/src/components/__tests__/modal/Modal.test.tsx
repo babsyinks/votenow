@@ -1,28 +1,26 @@
-import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import Modal from "components/modal/Modal";
 import { ModalProps } from "components/modal/Modal";
 import { ButtonProps } from "components/ui/Button";
+import { vi } from "vitest";
 
-jest.mock(
-  "components/ui/Button",
-  () =>
-    ({ children, ...props }: ButtonProps) => (
-      <button {...props}>{children}</button>
-    ),
-);
+vi.mock("components/ui/Button", () => ({
+  default: ({ children, ...props }: ButtonProps) => (
+    <button {...props}>{children}</button>
+  ),
+}));
 
 describe("Modal", () => {
   let defaultProps: ModalProps;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     defaultProps = {
       message: "Are you sure you want to proceed?",
       positiveBtnTxt: "Yes",
       negativeBtnTxt: "No",
-      positiveHandler: jest.fn(),
-      negativeHandler: jest.fn(),
+      positiveHandler: vi.fn(),
+      negativeHandler: vi.fn(),
       ariaLabel: "Confirmation Modal",
       ariaLabelledBy: "modal-title",
       ariaDescribedBy: "modal-description",

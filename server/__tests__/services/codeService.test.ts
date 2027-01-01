@@ -7,33 +7,34 @@ jest.mock("../../utils/randomCodeGenerator", () => ({
   getHashedHexCode: jest.fn(),
 }));
 
+import type { Models } from "../../models/types/models";
+import createCodeService from "../../services/codeService";
 import {
   generateRandomDigitsCode,
   getHashedDigitCode,
   generateRandomHexCode,
   getHashedHexCode,
 } from "../../utils/randomCodeGenerator";
-import createCodeService from "../../services/codeService";
-import type { Models } from "../../models/types/models";
 
 describe("codeService", () => {
   type CodeType = Models["Code"];
 
   let Code: CodeType;
-  let codeService: any;
+  let codeService: ReturnType<typeof createCodeService>;
   const mockedGenerateRandomDigitsCode = jest.mocked(generateRandomDigitsCode);
   const mockedGetHashedDigitCode = jest.mocked(getHashedDigitCode);
   const mockedGenerateRandomHexCode = jest.mocked(generateRandomHexCode);
   const mockedGetHashedHexCode = jest.mocked(getHashedHexCode);
-  let mockedCodeFindOne: any;
+  let mockedCodeFindOne: jest.Mock;
 
   beforeEach(() => {
     Code = {
       create: jest.fn(),
+      destroy: jest.fn(),
       findOne: jest.fn(),
     } as unknown as CodeType;
     codeService = createCodeService(Code);
-    mockedCodeFindOne = jest.mocked(Code.findOne);
+    mockedCodeFindOne = Code.findOne as jest.Mock;
     jest.clearAllMocks();
   });
 
@@ -55,11 +56,23 @@ describe("codeService", () => {
         }),
       );
     });
+
+    it("should delete the email's older signup codes before creating one", async () => {
+      await codeService.createSignupCode("test@example.com");
+
+      expect(Code.destroy).toHaveBeenCalledWith({
+        where: { email: "test@example.com", type: "signup" },
+      });
+      const [destroyedAt] = (Code.destroy as jest.Mock).mock
+        .invocationCallOrder;
+      const [createdAt] = (Code.create as jest.Mock).mock.invocationCallOrder;
+      expect(destroyedAt).toBeLessThan(createdAt);
+    });
   });
 
   describe("getLatestValidSignupCode", () => {
     it("should return latest valid signup code", async () => {
-      const mockCode = { id: 1};
+      const mockCode = { id: 1 };
       mockedCodeFindOne.mockResolvedValue(mockCode);
 
       const result =
@@ -107,6 +120,16 @@ describe("codeService", () => {
     });
   });
 
+  describe("deleteResetCodes", () => {
+    it("should delete only the password reset codes of the email", async () => {
+      await codeService.deleteResetCodes("reset@example.com");
+
+      expect(Code.destroy).toHaveBeenCalledWith({
+        where: { email: "reset@example.com", type: "password_reset" },
+      });
+    });
+  });
+
   describe("findValidResetCodeRecord", () => {
     it("should find and return valid reset code record", async () => {
       const mockRecord = { id: 99 };
@@ -134,4 +157,15 @@ describe("codeService", () => {
       expect(result).toBeNull();
     });
   });
+
+  it.each(["createSignupCode", "createResetCode"] as const)(
+    "%s should delete the expired codes of every email",
+    async (create) => {
+      await codeService[create]("test@example.com");
+
+      expect(Code.destroy).toHaveBeenCalledWith({
+        where: { expiresAt: { [Op.lt]: expect.any(Date) } },
+      });
+    },
+  );
 });

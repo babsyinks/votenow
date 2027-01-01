@@ -1,7 +1,7 @@
-import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import BaseInput from "components/ui/BaseInput";
 import { BaseInputProps } from "components/ui/BaseInput";
+import { vi } from "vitest";
 
 describe("<BaseInput />", () => {
   let defaultProps: BaseInputProps;
@@ -11,10 +11,10 @@ describe("<BaseInput />", () => {
       type: "text",
       name: "username",
       value: "test",
-      onChange: jest.fn(),
-      onInput: jest.fn(),
+      onChange: vi.fn(),
+      onInput: vi.fn(),
     };
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   test("renders input with default props", () => {
@@ -67,7 +67,7 @@ describe("<BaseInput />", () => {
     const input = screen.getByRole("textbox");
     expect(input).toBeDisabled();
     expect(input).toHaveClass("custom-class");
-    expect(input).toHaveStyle({ backgroundColor: "red" });
+    expect(input).toHaveStyle({ backgroundColor: "rgb(255, 0, 0)" });
   });
 
   test("supports max for number types", () => {

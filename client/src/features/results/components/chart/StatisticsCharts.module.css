@@ -1,0 +1,13 @@
+.charts {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* The choices of what the results' chart shows */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 20px 32px;
+}

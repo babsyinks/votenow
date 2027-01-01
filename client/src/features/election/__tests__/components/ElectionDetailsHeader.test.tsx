@@ -1,51 +1,46 @@
 import { render, screen } from "@testing-library/react";
+import { BlockProps } from "components/ui/Block";
 import ElectionDetailsHeader from "features/election/components/ElectionDetailsHeader";
+import { ElectionDetailsHeaderMessageProps } from "features/election/components/ElectionDetailsHeaderMessage";
 import useOrientation from "hooks/useOrientation";
 import { useSelector } from "react-redux";
-import { BlockProps } from "components/ui/Block";
-import { ElectionDetailsHeaderMessageProps } from "features/election/components/ElectionDetailsHeaderMessage";
+import { vi, type Mock } from "vitest";
 
-jest.mock("hooks/useOrientation", () => ({
+vi.mock("hooks/useOrientation", () => ({
   __esModule: true,
-  default: jest.fn(),
+  default: vi.fn(),
 }));
 
-jest.mock("react-redux", () => ({
-  useSelector: jest.fn(),
+vi.mock("react-redux", () => ({
+  useSelector: vi.fn(),
 }));
 
-jest.mock(
-  "components/ui/Block",
-  () =>
-    ({ children, type, ...props }: BlockProps) => (
-      <div data-testid={`mock-block-${type}`} {...props}>
-        {children}
-      </div>
-    ),
-);
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, type, ...props }: BlockProps) => (
+    <div data-testid={`mock-block-${type}`} {...props}>
+      {children}
+    </div>
+  ),
+}));
 
-jest.mock(
-  "features/election/components/ElectionDetailsHeaderButtons",
-  () => () => <div data-testid="buttons" />,
-);
-jest.mock(
-  "features/election/components/ElectionDetailsHeaderHomeIcon",
-  () => () => <div data-testid="home-icon" />,
-);
-jest.mock(
-  "features/election/components/ElectionDetailsHeaderMessage",
-  () =>
-    ({ message, username }: ElectionDetailsHeaderMessageProps) => (
-      <div data-testid="message">{`${message} ${username}`}</div>
-    ),
-);
+vi.mock("features/election/components/ElectionDetailsHeaderButtons", () => ({
+  default: () => <div data-testid="buttons" />,
+}));
+vi.mock("features/election/components/ElectionDetailsHeaderHomeIcon", () => ({
+  default: () => <div data-testid="home-icon" />,
+}));
+vi.mock("features/election/components/ElectionDetailsHeaderMessage", () => ({
+  default: ({ message, username }: ElectionDetailsHeaderMessageProps) => (
+    <div data-testid="message">{`${message} ${username}`}</div>
+  ),
+}));
 
 describe("ElectionDetailsHeader", () => {
-  let useSelectorMock = useSelector as jest.Mock;
-  let useOrientationMock = useOrientation as jest.Mock;
+  let useSelectorMock = useSelector as unknown as Mock;
+  let useOrientationMock = useOrientation as Mock;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("renders with portrait font size and all child components", () => {

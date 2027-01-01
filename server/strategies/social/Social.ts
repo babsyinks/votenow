@@ -40,7 +40,7 @@ class Social {
       password: await bcrypt.hash(uuidv4(), 10),
       firstname,
       lastname,
-      isAdmin: false,
+      plan: "free",
     });
   }
 

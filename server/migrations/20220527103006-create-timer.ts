@@ -5,7 +5,7 @@ module.exports = {
     queryInterface: QueryInterface,
     Sequelize: typeof import("sequelize"),
   ) {
-    await queryInterface.createTable("timer", {
+    await queryInterface.createTable("timers", {
       id: {
         allowNull: false,
         autoIncrement: true,
@@ -29,6 +29,6 @@ module.exports = {
     });
   },
   async down(queryInterface: QueryInterface) {
-    await queryInterface.dropTable("Timers");
+    await queryInterface.dropTable("timers");
   },
 };

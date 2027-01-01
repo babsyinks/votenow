@@ -1,4 +1,5 @@
 import { Sequelize } from "sequelize";
+
 import modelsIndex, { sequelize } from "../../models";
 
 describe("Models Index", () => {
@@ -27,15 +28,15 @@ describe("Models Index", () => {
       "Code",
     ];
     expectedModels.forEach((modelName) => {
-      expect((modelsIndex as any)[modelName]).toBeDefined();
+      expect(modelsIndex).toHaveProperty(modelName, expect.any(Function));
     });
   });
 
   test("associations are set up without throwing", () => {
     expect(() => {
-      Object.values(modelsIndex).forEach((model: any) => {
-        if (model && typeof model.associate === "function") {
-          model.associate(modelsIndex as any);
+      Object.values(modelsIndex).forEach((model) => {
+        if ("associate" in model) {
+          model.associate(modelsIndex);
         }
       });
     }).not.toThrow();

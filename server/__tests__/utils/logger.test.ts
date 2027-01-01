@@ -1,4 +1,6 @@
-import path from "path"
+import path from "path";
+
+import type * as Winston from "winston";
 
 jest.mock("fs");
 
@@ -6,7 +8,7 @@ jest.mock("winston", () => {
   const actual = jest.requireActual("winston");
 
   class ConsoleStub {
-    constructor(opts: any) {
+    constructor(opts: object) {
       Object.assign(this, opts, { __isStub: true });
     }
   }
@@ -34,48 +36,51 @@ jest.mock("winston", () => {
 });
 
 jest.mock("winston-daily-rotate-file", () => {
-  return jest.fn().mockImplementation(function DailyRotateFile(this: any, opts) {
+  return jest.fn().mockImplementation(function DailyRotateFile(
+    this: object,
+    opts,
+  ) {
     Object.assign(this, opts, { __isStub: true });
   });
 });
 
 describe("logger", () => {
-  let fs: any;
-  let winston: any;
-  let DailyRotateFile: any;
+  let fs: { existsSync: jest.Mock; mkdirSync: jest.Mock };
+  let winston: typeof Winston;
+  let DailyRotateFile: jest.Mock;
   const logDirPath = path.join(__dirname, "..", "..", "logs");
 
   beforeEach(() => {
     jest.resetModules();
-    fs = require("fs");
-    winston = require("winston");
-    DailyRotateFile = require("winston-daily-rotate-file");
+    fs = jest.requireMock("fs");
+    winston = jest.requireMock("winston");
+    DailyRotateFile = jest.requireMock("winston-daily-rotate-file");
   });
 
-  it("should create the log directory if it does not exist", () => {
+  it("should create the log directory if it does not exist", async () => {
     fs.existsSync.mockReturnValue(false);
 
-    require("../../utils/logger");
+    await import("../../utils/logger");
 
     expect(fs.existsSync).toHaveBeenCalledWith(logDirPath);
     expect(fs.mkdirSync).toHaveBeenCalledWith(logDirPath);
   });
 
-  it("should not create the log directory if it exists", () => {
+  it("should not create the log directory if it exists", async () => {
     fs.existsSync.mockReturnValue(true);
 
-    require("../../utils/logger");
+    await import("../../utils/logger");
 
     expect(fs.existsSync).toHaveBeenCalledWith(logDirPath);
     expect(fs.mkdirSync).not.toHaveBeenCalled();
   });
 
-  it("should configure the logger with correct transports and format in development", () => {
+  it("should configure the logger with correct transports and format in development", async () => {
     const originalEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = "development";
     fs.existsSync.mockReturnValue(true);
 
-    require("../../utils/logger");
+    await import("../../utils/logger");
 
     expect(winston.createLogger).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -94,12 +99,12 @@ describe("logger", () => {
     process.env.NODE_ENV = originalEnv;
   });
 
-  it("should configure the logger with correct transports and format in production", () => {
+  it("should configure the logger with correct transports and format in production", async () => {
     const originalEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = "production";
     fs.existsSync.mockReturnValue(true);
 
-    require("../../utils/logger");
+    await import("../../utils/logger");
 
     expect(winston.createLogger).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -118,11 +123,10 @@ describe("logger", () => {
     process.env.NODE_ENV = originalEnv;
   });
 
-  it("should expose info and error methods", () => {
+  it("should expose info and error methods", async () => {
     fs.existsSync.mockReturnValue(true);
 
-    const loggerModule = require("../../utils/logger");
-    const logger = loggerModule.default || loggerModule;
+    const { default: logger } = await import("../../utils/logger");
 
     logger.info("Test info");
     logger.error("Test error");
@@ -131,8 +135,12 @@ describe("logger", () => {
     expect(logger.error).toHaveBeenCalledWith("Test error");
   });
 
-  it("should use the custom devFormat in development", () => {
-    const { devFormat } = require("../../utils/logger");
+  it("should use the custom devFormat in development", async () => {
+    const loggerModule = await import("../../utils/logger");
+    // The winston mock returns the formatting function itself.
+    const devFormat = loggerModule.devFormat as unknown as (
+      info: object,
+    ) => string;
 
     const logMessage = devFormat({
       level: "info",

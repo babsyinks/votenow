@@ -1,4 +1,3 @@
-import React from "react";
 import { render, screen } from "@testing-library/react";
 import Blockquote from "components/ui/Blockquote";
 
@@ -15,11 +14,9 @@ describe("Blockquote Component", () => {
   });
 
   it("applies inline styles", () => {
-    render(
-      <Blockquote style={{ color: "red" }}>Styled quote</Blockquote>
-    );
+    render(<Blockquote style={{ color: "red" }}>Styled quote</Blockquote>);
     const element = screen.getByText("Styled quote");
-    expect(element).toHaveStyle({ color: "red" });
+    expect(element).toHaveStyle({ color: "rgb(255, 0, 0)" });
   });
 
   it("sets role attribute when provided", () => {

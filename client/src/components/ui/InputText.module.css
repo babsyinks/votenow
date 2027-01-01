@@ -32,6 +32,13 @@
   outline: none;
 }
 
+.neumorphic-input[aria-invalid="true"] {
+  box-shadow:
+    0 0 0 1px var(--palette-red-cool),
+    inset 4px 4px 8px var(--color-background-blue-faded-mild),
+    inset -4px -4px 8px var(--color-background-white);
+}
+
 .wd-300{
     width: 300px;
 }

@@ -1,0 +1,28 @@
+.page,
+.intro {
+  display: flex;
+  flex-direction: column;
+}
+
+.page {
+  gap: 40px;
+}
+
+.intro {
+  gap: 16px;
+}
+
+.positions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr));
+  gap: 40px;
+}
+
+.none {
+  margin: 0;
+  padding: 48px 24px;
+  border-radius: 36px;
+  font-size: 1.125rem;
+  text-align: center;
+  box-shadow: var(--shadow-raised-lg);
+}

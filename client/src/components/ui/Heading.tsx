@@ -25,7 +25,6 @@ export default function Heading({
   children,
   ...rest
 }: HeadingProps): JSX.Element {
-
   return React.createElement(
     type,
     {
@@ -33,6 +32,6 @@ export default function Heading({
       style,
       ...rest,
     },
-    children
+    children,
   );
 }

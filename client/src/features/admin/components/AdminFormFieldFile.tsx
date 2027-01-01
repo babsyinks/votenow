@@ -1,32 +1,70 @@
-import React from "react";
-import Input from "components/ui/Input";
-import AdminFormFieldGroup from "./AdminFormFieldGroup";
-import { AdminFormFieldBaseProps } from "../types/adminFormFieldTypes";
+import { Camera } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
-export type AdminFormFieldFileProps = Pick<
-  AdminFormFieldBaseProps<HTMLInputElement>,
-  "label" | "name" | "onChange" | "resetFile"
->;
+import styles from "./AdminFormFieldFile.module.css";
 
-/**
- * AdminFormFieldFile component
- *
- * Renders a file input field with a label in a consistent admin form layout.
- * 
- * @param props - Component props
- * @returns The rendered AdminFormFieldFile component.
- */
-const AdminFormFieldFile: React.FC<AdminFormFieldFileProps> = ({
+export interface AdminFormFieldFileProps {
+  /** What the field asks for, shown until a picture is chosen */
+  label: string;
+  /** Where or how the picture is used */
+  hint: string;
+  name: string;
+  /** The chosen picture */
+  file: File | null;
+  /** The URL of the picture in use, shown until another one is chosen */
+  currentPicture?: string;
+  onChange: (file: File | null) => void;
+}
+
+/** A round button for choosing a picture, which then shows the picture inside the circle. */
+export default function AdminFormFieldFile({
   label,
+  hint,
   name,
-  resetFile,
+  file,
+  currentPicture,
   onChange,
-}) => {
-  return (
-    <AdminFormFieldGroup label={label} name={name}>
-      <Input type="file" name={name} resetKey={resetFile} onChange={onChange} />
-    </AdminFormFieldGroup>
-  );
-};
+}: AdminFormFieldFileProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [preview, setPreview] = useState("");
+  const picture = preview || currentPicture;
 
-export default AdminFormFieldFile;
+  useEffect(() => {
+    if (!file) {
+      // Otherwise choosing the same picture again would not count as a change
+      if (inputRef.current) inputRef.current.value = "";
+      return undefined;
+    }
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => {
+      URL.revokeObjectURL(url);
+      setPreview("");
+    };
+  }, [file]);
+
+  return (
+    <label className={styles.picker}>
+      <span className={styles.circle}>
+        {picture ? (
+          <img src={picture} alt="" className={styles.preview} />
+        ) : (
+          <Camera size={30} aria-hidden="true" />
+        )}
+      </span>
+      <span className={styles.text}>
+        <span className={styles.label}>{file?.name ?? label}</span>
+        <span className={styles.hint}>{hint}</span>
+      </span>
+      <input
+        ref={inputRef}
+        type="file"
+        name={name}
+        accept="image/*"
+        aria-label={label}
+        className={styles.input}
+        onChange={(event) => onChange(event.target.files?.[0] ?? null)}
+      />
+    </label>
+  );
+}

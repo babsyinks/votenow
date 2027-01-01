@@ -1,9 +1,11 @@
-import React from "react";
 import Button from "components/ui/Button";
+import React, { type JSX } from "react";
 
 export interface AuthButtonProps {
   onClick: React.MouseEventHandler<HTMLButtonElement>;
   disabled?: boolean;
+  /** Whether what the button started is still going. It can't be clicked again until then. */
+  isLoading?: boolean;
   className?: string;
   children: React.ReactNode;
 }
@@ -17,6 +19,7 @@ export interface AuthButtonProps {
 export default function AuthButton({
   onClick,
   disabled = false,
+  isLoading = false,
   className = "",
   children,
 }: AuthButtonProps): JSX.Element {
@@ -24,7 +27,8 @@ export default function AuthButton({
     <Button
       className={`neumorphic-button mb-1r ${className}`}
       onClick={onClick}
-      disabled={disabled}
+      disabled={disabled || isLoading}
+      aria-busy={isLoading}
     >
       {children}
     </Button>

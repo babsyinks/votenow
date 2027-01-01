@@ -1,70 +1,63 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import ContestantButtonVote from "features/election/components/contestant/buttons/ContestantButtonVote";
-import { useSelector, useDispatch } from "react-redux";
+import {
+  activeElectionId,
+  setVoterSession,
+  updateVotes,
+  usesVoterKeys,
+} from "features/election/electionSlice";
 import { useAxios } from "hooks/useAxios";
-import { useToastMessage } from "hooks/useToastMessage";
-import { updateVotes } from "features/election/electionSlice";
+import { useSelector, useDispatch } from "react-redux";
+import { toast } from "sonner";
+import { vi, type Mock } from "vitest";
 
-jest.mock("react-redux", () => ({
-  useSelector: jest.fn(),
-  useDispatch: jest.fn(),
+vi.mock("react-redux", () => ({
+  useSelector: vi.fn(),
+  useDispatch: vi.fn(),
 }));
-jest.mock("hooks/useAxios", () => ({
-  useAxios: jest.fn(),
+vi.mock("hooks/useAxios", () => ({
+  useAxios: vi.fn(),
 }));
-jest.mock("hooks/useToastMessage", () => ({
-  useToastMessage: jest.fn(),
-}));
+vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 
-jest.mock("features/election/electionSlice", () => ({
-  updateVotes: jest.fn(),
+vi.mock("features/election/electionSlice", () => ({
+  activeElectionId: vi.fn(),
+  updateVotes: vi.fn(),
+  usesVoterKeys: vi.fn(),
+  voteCountdownSeconds: vi.fn(),
+  setVoterSession: vi.fn((payload) => ({ type: "SET_SESSION", payload })),
 }));
 
 describe("ContestantButtonVote", () => {
-  let mockDispatch: jest.Mock;
-  let mockTriggerRequest: jest.Mock;
-  let mockTriggerFailureToast: jest.Mock;
-  let mockTriggerSuccessToast: jest.Mock;
-  let mockedUseDispatch = jest.mocked(useDispatch);
-  let mockedUseSelector = jest.mocked(useSelector);
-  let mockedUseAxios = jest.mocked(useAxios);
-  let mockedUseToastMessage = jest.mocked(useToastMessage);
+  let mockDispatch: Mock;
+  let mockTriggerRequest: Mock;
+  let mockedUseDispatch = vi.mocked(useDispatch);
+  let mockedUseSelector = vi.mocked(useSelector);
+  let mockedUseAxios = vi.mocked(useAxios);
 
   const defaultProps = {
     contestantId: "abc123",
     position: "president",
   };
 
-  const mockUserId = "user42";
-
   beforeEach(() => {
-    mockDispatch = jest.fn();
-    mockTriggerRequest = jest.fn();
-    mockTriggerFailureToast = jest.fn();
-    mockTriggerSuccessToast = jest.fn();
+    mockDispatch = vi.fn();
+    mockTriggerRequest = vi.fn();
 
     mockedUseDispatch.mockReturnValue(mockDispatch);
     mockedUseSelector.mockImplementation((selector) =>
-      selector === expect.any(Function)
-        ? selector({ user: { userId: mockUserId } })
-        : { userId: mockUserId },
+      selector === activeElectionId ? "election-1" : undefined,
     );
     mockedUseAxios.mockReturnValue({
       response: null,
       error: null,
       triggerRequest: mockTriggerRequest,
-      clearError: jest.fn(),
-    });
-    mockedUseToastMessage.mockReturnValue({
-      toast: { message: "Test toast", status: "success" },
-      triggerSuccessToast: mockTriggerSuccessToast,
-      triggerFailureToast: mockTriggerFailureToast,
-      toastDetailsSet: () => true,
+      clearError: vi.fn(),
     });
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("renders vote button enabled by default", () => {
@@ -73,6 +66,28 @@ describe("ContestantButtonVote", () => {
     expect(button).toBeInTheDocument();
     expect(button).toBeEnabled();
   });
+
+  it.each([true, false])(
+    "looks up a voter's session again when a vote fails, if they have no account: %s",
+    (isKeyVoter) => {
+      mockedUseSelector.mockImplementation((selector) =>
+        selector === usesVoterKeys ? isKeyVoter : "election-1",
+      );
+      mockedUseAxios.mockReturnValue({
+        response: null,
+        error: { message: "Your session has ended" },
+        triggerRequest: mockTriggerRequest,
+        clearError: vi.fn(),
+      });
+      render(<ContestantButtonVote {...defaultProps} />);
+      expect(toast.error).toHaveBeenCalledWith("Your vote was not counted", {
+        description: "Your session has ended",
+      });
+      expect(mockDispatch.mock.calls).toEqual(
+        isKeyVoter ? [[setVoterSession("unknown")]] : [],
+      );
+    },
+  );
 
   it("disables button when clicked and calls triggerRequest", async () => {
     render(<ContestantButtonVote {...defaultProps} />);
@@ -87,26 +102,34 @@ describe("ContestantButtonVote", () => {
           method: "POST",
           url: "/api/v1/election/vote",
           data: {
-            userId: mockUserId,
             contestantId: defaultProps.contestantId,
-            position: defaultProps.position,
+            electionId: "election-1",
           },
         },
       });
     });
   });
 
+  it("disables voting when there is no election context", () => {
+    mockedUseSelector.mockReturnValue(null);
+
+    render(<ContestantButtonVote {...defaultProps} />);
+
+    expect(screen.getByRole("button", { name: /vote/i })).toBeDisabled();
+  });
+
   it("dispatches updateVotes when response is present", async () => {
     const mockResponse = {
       positionVotes: ["id1", "id2", "id3", "id4", "id5"],
       contestantVotes: ["id1", "id2", "id3"],
+      votesShown: true,
     };
 
     mockedUseAxios.mockReturnValue({
       response: mockResponse,
       error: null,
       triggerRequest: mockTriggerRequest,
-      clearError: jest.fn(),
+      clearError: vi.fn(),
     });
 
     render(<ContestantButtonVote {...defaultProps} />);
@@ -118,25 +141,27 @@ describe("ContestantButtonVote", () => {
           contestantVotes: mockResponse.contestantVotes,
           contestantId: defaultProps.contestantId,
           position: defaultProps.position,
+          votesShown: true,
         }),
       );
     });
   });
 
-  it("triggers toast error when error is present", async () => {
+  it("says why a vote was refused and lets the voter try again", async () => {
     mockedUseAxios.mockReturnValue({
       response: null,
-      error: {message: "Some error" },
+      error: { message: "Voting has closed" },
       triggerRequest: mockTriggerRequest,
-      clearError: jest.fn(),
+      clearError: vi.fn(),
     });
 
     render(<ContestantButtonVote {...defaultProps} />);
 
     await waitFor(() => {
-      expect(mockTriggerFailureToast).toHaveBeenCalledWith(
-        "An error occured! Try again later.",
-      );
+      expect(toast.error).toHaveBeenCalledWith("Your vote was not counted", {
+        description: "Voting has closed",
+      });
     });
+    expect(screen.getByRole("button", { name: /vote/i })).toBeEnabled();
   });
 });

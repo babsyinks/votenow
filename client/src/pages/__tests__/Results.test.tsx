@@ -1,48 +1,68 @@
 import { render, screen, waitFor } from "@testing-library/react";
-import Results from "../Results";
+import type { ElectionCategory } from "features/election/types/electionCategoryType";
+import { useAxios } from "hooks/useAxios";
 import { useSelector, useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { useAxios } from "hooks/useAxios";
-import type { ElectionCategory } from "features/election/types/electionCategoryType";
+import { vi } from "vitest";
 
-jest.mock("react-redux", () => ({
-  useDispatch: jest.fn(),
-  useSelector: jest.fn(),
-}));
-jest.mock("react-router-dom", () => ({
-  useNavigate: jest.fn(),
-}));
-jest.mock("hooks/useAxios");
+import Results from "../Results";
 
-jest.mock(
-  "features/results/components/ResultsAll",
-  () =>
-    ({ result }: { result: ElectionCategory[] }) => (
-      <div data-testid="results-all">{result.length} results</div>
-    ),
-);
-jest.mock("features/results/components/ResultsRemoved", () => () => (
-  <div data-testid="results-removed">No Results</div>
-));
-jest.mock("features/results/components/ResultsNotAvailable", () => () => (
-  <div data-testid="results-na">Not Available</div>
-));
+vi.mock("react-redux", () => ({
+  useDispatch: vi.fn(),
+  useSelector: vi.fn(),
+}));
+vi.mock("react-router-dom", () => ({
+  useNavigate: vi.fn(),
+  useLocation: () => ({ pathname: "/token123/results" }),
+}));
+vi.mock("hooks/useAxios");
+vi.mock("features/election/hooks/useElectionShortLink", () => ({
+  __esModule: true,
+  default: () => ({
+    shortLink: "token123",
+    electionId: "election-1",
+    isLoading: false,
+    error: null,
+  }),
+}));
+vi.mock("features/timer/timerSlice", () => ({
+  fetchThenSetCurrentTimerStatus: vi.fn((electionId) => ({
+    type: "FETCH_TIMER",
+    payload: electionId,
+  })),
+}));
+
+vi.mock("features/results/components/ResultsAll", () => ({
+  default: ({ result }: { result: ElectionCategory[] }) => (
+    <div data-testid="results-all">{result.length} results</div>
+  ),
+}));
+vi.mock("features/results/components/ResultsRemoved", () => ({
+  default: () => <div data-testid="results-removed">No Results</div>,
+}));
+vi.mock("features/results/components/ResultsNotAvailable", () => ({
+  default: () => <div data-testid="results-na">Not Available</div>,
+}));
 
 describe("Results component", () => {
-  const mockDispatch = jest.fn();
-  const mockNavigate = jest.fn();
-  const mockUseDispatch = jest.mocked(useDispatch);
-  const mockUseNavigate = jest.mocked(useNavigate);
-  const mockUseSelector = jest.mocked(useSelector);
-  const mockUseAxios = jest.mocked(useAxios);
+  const mockDispatch = vi.fn();
+  const mockNavigate = vi.fn();
+  const mockUseDispatch = vi.mocked(useDispatch);
+  const mockUseNavigate = vi.mocked(useNavigate);
+  const mockUseSelector = vi.mocked(useSelector);
+  const mockUseAxios = vi.mocked(useAxios);
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
+    mockDispatch.mockImplementation(() => ({
+      unwrap: () => Promise.resolve({}),
+    }));
     mockUseDispatch.mockReturnValue(mockDispatch);
     mockUseNavigate.mockReturnValue(mockNavigate);
     mockUseSelector.mockImplementation((selector) => {
       if (selector.name === "userAuth") return true;
       if (selector.name === "electionStatus") return "active_election_ended";
+      if (selector.name === "activeElectionId") return "election-1";
     });
   });
 
@@ -53,35 +73,47 @@ describe("Results component", () => {
     });
 
     mockUseAxios.mockReturnValue({
-      triggerRequest: jest.fn(),
+      triggerRequest: vi.fn(),
       response: null,
       error: null,
-      clearError: jest.fn(),
+      clearError: vi.fn(),
     });
 
     render(<Results />);
 
-    expect(mockNavigate).toHaveBeenCalledWith("/signin");
+    expect(mockNavigate).toHaveBeenCalledWith("/signin", {
+      replace: true,
+      state: { from: "/token123/results" },
+    });
   });
 
-  it("dispatches fetchThenSetCurrentTimerStatus", async () => {
+  it("loads the timer and election-specific results", async () => {
+    const triggerRequest = vi.fn();
     mockUseAxios.mockReturnValue({
-      triggerRequest: jest.fn(),
+      triggerRequest,
       response: null,
       error: null,
-      clearError: jest.fn(),
+      clearError: vi.fn(),
     });
 
     render(<Results />);
+    await waitFor(() => {
+      expect(triggerRequest).toHaveBeenCalledWith({
+        params: {
+          method: "GET",
+          url: "/api/v1/election/details?electionId=election-1",
+        },
+      });
+    });
     expect(mockDispatch).toHaveBeenCalled();
   });
 
   it("renders ResultsAll when election ended and results exist", async () => {
     mockUseAxios.mockReturnValue({
-      triggerRequest: jest.fn(),
+      triggerRequest: vi.fn(),
       response: { electionData: [{ id: 1 }, { id: 2 }] },
       error: null,
-      clearError: jest.fn(),
+      clearError: vi.fn(),
     });
 
     render(<Results />);
@@ -97,10 +129,10 @@ describe("Results component", () => {
 
   it("renders ResultsRemoved when election ended and no results", async () => {
     mockUseAxios.mockReturnValue({
-      triggerRequest: jest.fn(),
+      triggerRequest: vi.fn(),
       response: { electionData: [] },
       error: null,
-      clearError: jest.fn(),
+      clearError: vi.fn(),
     });
 
     render(<Results />);
@@ -114,13 +146,14 @@ describe("Results component", () => {
     mockUseSelector.mockImplementation((selector) => {
       if (selector.name === "userAuth") return true;
       if (selector.name === "electionStatus") return "active_election_live";
+      if (selector.name === "activeElectionId") return "election-1";
     });
 
     mockUseAxios.mockReturnValue({
-      triggerRequest: jest.fn(),
+      triggerRequest: vi.fn(),
       response: { electionData: [{ id: 1 }] },
       error: null,
-      clearError: jest.fn(),
+      clearError: vi.fn(),
     });
 
     render(<Results />);
@@ -130,22 +163,41 @@ describe("Results component", () => {
     });
   });
 
+  it("renders ResultsNotAvailable when the server still leaves out votes", async () => {
+    mockUseAxios.mockReturnValue({
+      triggerRequest: vi.fn(),
+      response: { electionData: [{ id: 1 }], votesShown: false },
+      error: null,
+      clearError: vi.fn(),
+    });
+
+    render(<Results />);
+
+    expect(await screen.findByTestId("results-na")).toBeInTheDocument();
+    expect(screen.queryByTestId("results-all")).not.toBeInTheDocument();
+  });
+
   it("dispatches userNotAuthenticated and redirects on error", async () => {
     mockUseAxios.mockReturnValue({
-      triggerRequest: jest.fn(),
+      triggerRequest: vi.fn(),
       response: null,
       error: { message: "Some error" },
-      clearError: jest.fn(),
+      clearError: vi.fn(),
     });
 
     render(<Results />);
 
     await waitFor(() => {
-      expect(mockDispatch).toHaveBeenCalledWith(expect.any(Function));
+      expect(mockDispatch).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "user_auth/userNotAuthenticated" }),
+      );
     });
 
     await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith("/signin");
+      expect(mockNavigate).toHaveBeenCalledWith("/signin", {
+        replace: true,
+        state: { from: "/token123/results" },
+      });
     });
   });
 });

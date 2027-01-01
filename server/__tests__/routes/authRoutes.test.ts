@@ -1,5 +1,6 @@
 import express, { Express } from "express";
 import request from "supertest";
+
 import * as authController from "../../controllers/authController";
 import authRoutes from "../../routes/authRoutes";
 
@@ -66,4 +67,14 @@ describe("authRoutes", () => {
       ).toEqual(payload);
     });
   });
+
+  it.each(["/request-signup-code", "/forgot-password"])(
+    "POST %s stops after five requests for one email",
+    async (path) => {
+      const send = () =>
+        request(app).post(path).send({ email: "ada@example.com" });
+      for (let i = 0; i < 5; i++) expect((await send()).status).toBe(200);
+      expect((await send()).status).toBe(429);
+    },
+  );
 });

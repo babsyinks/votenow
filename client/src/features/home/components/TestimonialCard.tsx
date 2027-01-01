@@ -1,9 +1,9 @@
 import Blockquote from "components/ui/Blockquote";
-import Paragraph from "components/ui/Paragraph";
 import Footer from "components/ui/Footer";
+import Paragraph from "components/ui/Paragraph";
 
 export interface TestimonialCardProps {
-  quote: string;  
+  quote: string;
   author: string;
 }
 

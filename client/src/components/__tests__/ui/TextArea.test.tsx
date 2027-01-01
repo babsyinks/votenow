@@ -1,17 +1,22 @@
+import getCompClasses from "util/getCompClasses";
+
 import { render, screen, fireEvent } from "@testing-library/react";
 import TextArea from "components/ui/TextArea";
-import getCompClasses from "util/getCompClasses";
 import { TextAreaProps } from "components/ui/TextArea";
+import useOrientation from "hooks/useOrientation";
+import { vi } from "vitest";
 
-jest.mock("util/getCompClasses", () => jest.fn());
-jest.mock("components/ui/TextArea.module.css", () => ({
-  "txt-area": "default-textarea-class",
+vi.mock("util/getCompClasses", () => ({ default: vi.fn() }));
+vi.mock("components/ui/TextArea.module.css", () => ({
+  default: {
+    "txt-area": "default-textarea-class",
+  },
 }));
-jest.mock("hooks/useOrientation", () => jest.fn());
+vi.mock("hooks/useOrientation", () => ({ default: vi.fn() }));
 
-const mockUseOrientation = require("hooks/useOrientation");
+const mockUseOrientation = vi.mocked(useOrientation);
 
-const mockedGetCompClasses = jest.mocked(getCompClasses);
+const mockedGetCompClasses = vi.mocked(getCompClasses);
 
 describe("<TextArea />", () => {
   let baseProps: TextAreaProps;
@@ -21,11 +26,11 @@ describe("<TextArea />", () => {
       name: "comment",
       value: "Initial text",
       dimension: { rows: 5, cols: 60 },
-      onChange: jest.fn(),
+      onChange: vi.fn(),
       placeholder: "Enter your comment",
     };
     mockedGetCompClasses.mockReturnValue("resolved-class");
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("renders with default values", () => {
@@ -33,11 +38,11 @@ describe("<TextArea />", () => {
     baseProps = {
       name: "comment",
       value: "Initial text",
-      onChange: jest.fn(),
+      onChange: vi.fn(),
       placeholder: "Enter your comment",
     };
     // Suppress expected console error temporarily
-    const spy = jest.spyOn(console, "error").mockImplementation(() => {});
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
 
     render(<TextArea {...baseProps} />);
 
@@ -102,7 +107,7 @@ describe("<TextArea />", () => {
 
     expect(textarea).toHaveClass("default-textarea-class resolved-class");
     expect(textarea).toHaveStyle({
-      backgroundColor: "lightgray",
+      backgroundColor: "rgb(211, 211, 211)",
       resize: "none",
     });
   });

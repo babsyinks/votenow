@@ -1,13 +1,19 @@
 import { Sequelize } from "sequelize";
-import { User } from "../../models/user";
+
 import { Organization } from "../../models/organization";
+import type { Models } from "../../models/types/models";
+import { User } from "../../models/user";
 import { Votes } from "../../models/votes";
 
 describe("User Model", () => {
   let sequelize: Sequelize;
 
   beforeAll(() => {
-    sequelize = new Sequelize("sqlite::memory:", { logging: false });
+    sequelize = new Sequelize({
+      dialect: "sqlite",
+      storage: ":memory:",
+      logging: false,
+    });
   });
 
   afterAll(async () => {
@@ -30,8 +36,8 @@ describe("User Model", () => {
         "email",
         "firstname",
         "lastname",
-        "isAdmin",
-      ])
+        "plan",
+      ]),
     );
 
     // Check model options
@@ -41,7 +47,7 @@ describe("User Model", () => {
       expect.arrayContaining([
         expect.objectContaining({ fields: ["username"] }),
         expect.objectContaining({ fields: ["email"] }),
-      ])
+      ]),
     );
 
     initSpy.mockRestore();
@@ -57,7 +63,7 @@ describe("User Model", () => {
       email: "john@example.com",
       firstname: "John",
       lastname: "Doe",
-      isAdmin: true,
+      plan: "admin",
     });
 
     expect(user.user_id).toBe("user-123");
@@ -66,7 +72,7 @@ describe("User Model", () => {
     expect(user.email).toBe("john@example.com");
     expect(user.firstname).toBe("John");
     expect(user.lastname).toBe("Doe");
-    expect(user.isAdmin).toBe(true);
+    expect(user.plan).toBe("admin");
   });
 
   test("toJSON returns attributes with role field", () => {
@@ -78,7 +84,7 @@ describe("User Model", () => {
       email: "jane@example.com",
       firstname: "Jane",
       lastname: "Doe",
-      isAdmin: false,
+      plan: "free",
     });
 
     const json = user.toJSON();
@@ -91,25 +97,24 @@ describe("User Model", () => {
       email: "admin@example.com",
       firstname: "Alice",
       lastname: "Admin",
-      isAdmin: true,
+      plan: "admin",
     });
 
     expect(admin.toJSON().role).toBe("admin");
   });
 
-test("associate sets up relations", () => {
-  User.initModel(sequelize);
-  Organization.initModel(sequelize);
-  Votes.initModel(sequelize);
+  test("associate sets up relations", () => {
+    User.initModel(sequelize);
+    Organization.initModel(sequelize);
+    Votes.initModel(sequelize);
 
-  User.associate({
-    Organization,
-    Votes,
-    UserOrganization: "user_organizations",
-  } as any);
+    User.associate({
+      Organization,
+      Votes,
+      UserOrganization: "user_organizations",
+    } as unknown as Models);
 
-  expect(User.associations.Organizations).toBeDefined();
-  expect(User.associations.Votes).toBeDefined();
-});
-
+    expect(User.associations.Organizations).toBeDefined();
+    expect(User.associations.Votes).toBeDefined();
+  });
 });

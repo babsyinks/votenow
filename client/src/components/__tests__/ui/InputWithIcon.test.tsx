@@ -1,26 +1,31 @@
-import { render, screen } from "@testing-library/react";
-import InputWithIcon, { InputWithIconProps } from "../../ui/InputWithIcon";
-import getCompClasses from "util/getCompClasses";
-import { BlockProps } from "components/ui/Block";
-import { BaseInputProps } from "components/ui/BaseInput";
-import { IProps } from "components/ui/I";
 import "@testing-library/jest-dom";
+import getCompClasses from "util/getCompClasses";
 
-jest.mock("../../ui/Input", () => (props: BaseInputProps) => (
-  <input data-testid="mock-input" {...props} />
-));
+import { render, screen } from "@testing-library/react";
+import { BaseInputProps } from "components/ui/BaseInput";
+import { BlockProps } from "components/ui/Block";
+import { IProps } from "components/ui/I";
+import { vi } from "vitest";
 
-jest.mock("../../ui/Block", () => (props: BlockProps) => (
-  <div data-testid="mock-block" {...props} />
-));
+import InputWithIcon, { InputWithIconProps } from "../../ui/InputWithIcon";
 
-jest.mock("../../ui/I", () => (props: IProps) => (
-  <i data-testid="mock-icon" {...props} />
-));
+vi.mock("../../ui/Input", () => ({
+  default: (props: BaseInputProps) => (
+    <input data-testid="mock-input" {...props} />
+  ),
+}));
 
-jest.mock("util/getCompClasses");
+vi.mock("../../ui/Block", () => ({
+  default: (props: BlockProps) => <div data-testid="mock-block" {...props} />,
+}));
 
-const mockedGetCompClasses = jest.mocked(getCompClasses);
+vi.mock("../../ui/I", () => ({
+  default: (props: IProps) => <i data-testid="mock-icon" {...props} />,
+}));
+
+vi.mock("util/getCompClasses");
+
+const mockedGetCompClasses = vi.mocked(getCompClasses);
 
 describe("<InputWithIcon />", () => {
   let baseProps: InputWithIconProps;
@@ -30,7 +35,7 @@ describe("<InputWithIcon />", () => {
       type: "text",
       name: "testInput",
       value: "",
-      onChange: jest.fn(),
+      onChange: vi.fn(),
       placeholder: "Enter value",
       className: "test-class",
       style: { color: "blue" },

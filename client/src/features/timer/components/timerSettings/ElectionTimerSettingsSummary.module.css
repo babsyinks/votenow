@@ -1,0 +1,25 @@
+.moments {
+  margin: 0;
+}
+
+.moment {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 24px;
+  border-radius: 24px;
+  color: #475569;
+  font-size: 0.9375rem;
+  text-align: center;
+  box-shadow: var(--shadow-pressed);
+}
+
+.moment dd {
+  margin: 0;
+}
+
+.moment .day {
+  color: #111827;
+  font-size: 1.25rem;
+  font-weight: 700;
+}

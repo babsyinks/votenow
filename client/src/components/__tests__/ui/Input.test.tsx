@@ -1,33 +1,43 @@
-import React from "react";
 import { render, screen } from "@testing-library/react";
 import Input from "components/ui/Input";
-import { InputTextProps } from "components/ui/InputText";
-import { InputFileProps } from "components/ui/InputFile";
 import { InputDateProps } from "components/ui/InputDate";
-import { InputTimeProps } from "components/ui/InputTime";
+import { InputFileProps } from "components/ui/InputFile";
 import { InputNumberProps } from "components/ui/InputNumber";
+import { InputTextProps } from "components/ui/InputText";
+import { InputTimeProps } from "components/ui/InputTime";
+import { vi } from "vitest";
 
 // Mock all input subcomponents
-jest.mock("components/ui/InputText", () => (props: InputTextProps) => (
-  <input data-testid="text-input" {...props} />
-));
-jest.mock("components/ui/InputFile", () => (props: InputFileProps) => (
-  <input data-testid="file-input" {...props} />
-));
-jest.mock("components/ui/InputDate", () => (props: InputDateProps) => (
-  <input data-testid="date-input" {...props} />
-));
-jest.mock("components/ui/InputTime", () => (props: InputTimeProps) => (
-  <input data-testid="time-input" {...props} />
-));
-jest.mock("components/ui/InputNumber", () => (props: InputNumberProps) => (
-  <input data-testid="number-input" {...props} />
-));
+vi.mock("components/ui/InputText", () => ({
+  default: (props: InputTextProps) => (
+    <input data-testid="text-input" {...props} />
+  ),
+}));
+vi.mock("components/ui/InputFile", () => ({
+  default: (props: InputFileProps) => (
+    <input data-testid="file-input" {...props} />
+  ),
+}));
+vi.mock("components/ui/InputDate", () => ({
+  default: (props: InputDateProps) => (
+    <input data-testid="date-input" {...props} />
+  ),
+}));
+vi.mock("components/ui/InputTime", () => ({
+  default: (props: InputTimeProps) => (
+    <input data-testid="time-input" {...props} />
+  ),
+}));
+vi.mock("components/ui/InputNumber", () => ({
+  default: (props: InputNumberProps) => (
+    <input data-testid="number-input" {...props} />
+  ),
+}));
 
 describe("<Input />", () => {
   const baseProps = {
     name: "testInput",
-    onChange: jest.fn(),
+    onChange: vi.fn(),
     placeholder: "Enter value",
     className: "test-class",
     style: { color: "blue" },

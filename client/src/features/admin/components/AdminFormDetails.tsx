@@ -1,108 +1,117 @@
-import React, { useState, useEffect } from "react";
-import Heading from "components/ui/Heading";
-import Block from "components/ui/Block";
-import AdminFormFieldText from "./AdminFormFieldText";
-import AdminFormFieldSelect from "./AdminFormFieldSelect";
-import AdminFormFieldTextArea from "./AdminFormFieldTextArea";
-import AdminFormFieldFile from "./AdminFormFieldFile";
+import FormError from "components/ui/FormError";
+import { Save, UserPlus, X } from "lucide-react";
+import { useEffect, useRef, type FormEvent } from "react";
 
-/**
- * Props for the AdminFormDetails component.
- */
+import AdminFormFieldFile from "./AdminFormFieldFile";
+import AdminFormFieldRichText from "./AdminFormFieldRichText";
+import AdminFormFieldSelect from "./AdminFormFieldSelect";
+import AdminFormFieldText from "./AdminFormFieldText";
+import type { ContestantForm } from "../hooks/useContestantForm";
+import setupStyles from "./setup/Setup.module.css";
+import styles from "./users/AdminUsers.module.css";
+
 export interface AdminFormDetailsProps {
-  /** Setter to enable or disable form submission button */
-  setIsDisabled: React.Dispatch<React.SetStateAction<boolean>>;
-  /** Setter to provide the composed FormData back to parent */
-  setFormData: React.Dispatch<React.SetStateAction<FormData | null>>;
-  /** Flag to indicate that data was submitted successfully and fields should reset */
-  dataSubmitted: boolean;
+  form: ContestantForm;
 }
 
-/**
- * Admin form component for adding a contestant.
- * Handles local state, resets on submission, and passes back FormData.
- * 
- * @param props - Component props
- * @returns The rendered AdminFormDetails component.
- */
-const AdminFormDetails: React.FC<AdminFormDetailsProps> = ({
-  setIsDisabled,
-  setFormData,
-  dataSubmitted,
-}) => {
-  const [surname, setSurname] = useState<string>("");
-  const [firstName, setFirstName] = useState<string>("");
-  const [post, setPost] = useState<string>("President");
-  const [manifesto, setManifesto] = useState<string>("");
-  const [picture, setPicture] = useState<File | null>(null);
-  const [resetFile, setResetFile] = useState<number>(0);
+/** The form for adding a contestant to the chosen election, or editing one of its contestants. */
+export default function AdminFormDetails({ form }: AdminFormDetailsProps) {
+  const { contestant, original, positions, isSaving, change } = form;
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const editedId = original?.contestant_id;
+  const SubmitIcon = original ? Save : UserPlus;
 
+  // The button that starts editing is in the list below, so the form may be out of view.
   useEffect(() => {
-    if (surname && firstName && post && manifesto && picture) {
-      setIsDisabled(false);
-      const formData = new FormData();
-      formData.set("surname", surname);
-      formData.set("firstName", firstName);
-      formData.set("post", post);
-      formData.set("manifesto", manifesto);
-      formData.set("picture", picture);
-      setFormData(formData);
-    } else {
-      setIsDisabled(true);
-    }
-  }, [surname, firstName, post, manifesto, picture, setIsDisabled, setFormData]);
+    if (editedId) titleRef.current?.focus();
+  }, [editedId]);
 
-  useEffect(() => {
-    if (dataSubmitted) {
-      setSurname("");
-      setFirstName("");
-      setPost("President");
-      setManifesto("");
-      setPicture(null);
-      setResetFile((prev) => prev + 1);
-    }
-  }, [dataSubmitted]);
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    void form.submit();
+  };
 
   return (
-    <>
-      <Heading className="ta-center">Add A Contestant</Heading>
-      <Block type="flex-vert-fs">
-        <AdminFormFieldText
-          label="Surname"
-          name="surname"
-          value={surname}
-          onChange={(e) => setSurname(e.target.value)}
-        />
-        <AdminFormFieldText
-          label="First Name"
-          name="firstName"
-          value={firstName}
-          onChange={(e) => setFirstName(e.target.value)}
-        />
-        <AdminFormFieldSelect
-          label="Post"
-          name="post"
-          value={post}
-          onChange={(e) => setPost(e.target.value)}
-        />
-        <AdminFormFieldTextArea
+    <form onSubmit={handleSubmit}>
+      <fieldset disabled={isSaving} className={setupStyles.stack}>
+        {original && (
+          <h2 ref={titleRef} tabIndex={-1} className={styles.editing}>
+            Editing {original.firstname} {original.surname}
+          </h2>
+        )}
+        <div className={setupStyles.columns}>
+          <AdminFormFieldText
+            label="Surname"
+            name="surname"
+            value={contestant.surname}
+            onChange={(event) => change({ surname: event.target.value })}
+          />
+          <AdminFormFieldText
+            label="First name"
+            name="firstName"
+            value={contestant.firstName}
+            onChange={(event) => change({ firstName: event.target.value })}
+          />
+          <AdminFormFieldSelect
+            label="Position"
+            name="post"
+            options={positions}
+            placeholder="Select a position"
+            value={contestant.post}
+            onChange={(event) => change({ post: event.target.value })}
+          />
+          <AdminFormFieldFile
+            label={original ? "Choose a new picture" : "Choose a picture"}
+            hint={
+              original?.picture
+                ? "Or keep the one they have"
+                : "Shown on the ballot"
+            }
+            name="picture"
+            file={contestant.picture}
+            currentPicture={original?.picture}
+            onChange={(picture) => change({ picture })}
+          />
+        </div>
+        <AdminFormFieldRichText
           label="Manifesto"
           name="manifesto"
-          value={manifesto}
-          onChange={(e) => setManifesto(e.target.value)}
+          value={contestant.manifesto}
+          onChange={(manifesto) => change({ manifesto })}
+          disabled={isSaving}
         />
-        <AdminFormFieldFile
-          label="Upload Picture"
-          name="picture"
-          resetFile={resetFile}
-          onChange={(e) => {
-            const file = e.target.files?.[0] ?? null;
-            setPicture(file);
-          }}
+        <AdminFormFieldRichText
+          label="Profile (optional), such as education and work"
+          name="profile"
+          value={contestant.profile}
+          onChange={(profile) => change({ profile })}
+          disabled={isSaving}
         />
-      </Block>
-    </>
+        <FormError message={form.errorMessage} />
+        <p role="status" className={styles.success}>
+          {form.successMessage}
+        </p>
+        <button
+          type="submit"
+          className={styles.primary}
+          disabled={!form.isComplete}
+          aria-busy={isSaving}
+        >
+          <SubmitIcon size={18} aria-hidden="true" />
+          {isSaving && (original ? "Saving changes…" : "Adding contestant…")}
+          {!isSaving && (original ? "Save changes" : "Add contestant")}
+        </button>
+        {original && (
+          <button
+            type="button"
+            className={`${styles.secondary} ${styles.back}`}
+            onClick={form.stopEditing}
+          >
+            <X size={18} aria-hidden="true" />
+            Cancel
+          </button>
+        )}
+      </fieldset>
+    </form>
   );
-};
-
-export default AdminFormDetails;
+}

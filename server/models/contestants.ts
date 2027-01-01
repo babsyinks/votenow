@@ -8,7 +8,10 @@ export interface ContestantsAttributes {
   surname: string;
   firstname: string;
   position: string;
+  /** Rich text, as HTML. It is empty when there is none, and so is the profile. */
   manifesto: string;
+  /** Rich text about their background. Ballots and results leave it out, as it can be long. */
+  profile?: string;
   picture: string;
 }
 
@@ -27,6 +30,7 @@ export class Contestants
   public firstname!: string;
   public position!: string;
   public manifesto!: string;
+  public profile!: string;
   public picture!: string;
 
   static associate(models: Models) {
@@ -51,6 +55,7 @@ export class Contestants
         firstname: { type: DataTypes.STRING, allowNull: false },
         position: { type: DataTypes.STRING, allowNull: false },
         manifesto: { type: DataTypes.TEXT, allowNull: false },
+        profile: { type: DataTypes.TEXT, allowNull: false, defaultValue: "" },
         picture: { type: DataTypes.STRING, allowNull: false },
       },
       {

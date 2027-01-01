@@ -51,7 +51,7 @@ describe("GoogleSocial Strategy", () => {
       () =>
         ({
           authenticate: mockAuthenticate,
-        }) as any,
+        }) as unknown as Social,
     );
 
     // Set up environment variables
@@ -66,7 +66,7 @@ describe("GoogleSocial Strategy", () => {
 
   describe("GoogleStrategy initialization", () => {
     it("should create GoogleStrategy with correct configuration", () => {
-      const strategy = googleStrategy();
+      googleStrategy();
 
       expect(GoogleStrategy).toHaveBeenCalledWith(
         {

@@ -1,85 +1,71 @@
-import React from 'react';
-import { render, screen } from '@testing-library/react';
-import HeroSectionLink from 'features/home/components/HeroSectionLink';
-import { useSelector } from 'react-redux';
-import { MemoryRouter } from 'react-router-dom';
-import { BlockProps } from 'components/ui/Block';
-import { ButtonProps } from 'components/ui/Button';
+import { fireEvent, render, screen } from "@testing-library/react";
+import { BlockProps } from "components/ui/Block";
+import HeroSectionLink from "features/home/components/HeroSectionLink";
+import { MemoryRouter } from "react-router-dom";
+import { vi } from "vitest";
 
+import { renderWithSlowPage } from "@/__tests__/testUtils/renderWithSlowPage";
 
-jest.mock('react-redux', () => ({
-  useSelector: jest.fn(),
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, ...props }: BlockProps) => (
+    <div data-testid="block" {...props}>
+      {children}
+    </div>
+  ),
 }));
 
-jest.mock('components/ui/Block', () => ({ children, ...props }: BlockProps) => (
-  <div data-testid="block" {...props}>
-    {children}
-  </div>
-));
-
-jest.mock('components/ui/Button', () => ({ children, ...props }: ButtonProps) => (
-  <button data-testid="button" {...props}>
-    {children}
-  </button>
-));
-
-describe('HeroSectionLink', () => {
-  const mockUseSelector = useSelector as jest.Mock;
+describe("HeroSectionLink", () => {
   const renderComponent = (props = { userIsAuthenticated: true }) =>
     render(
       <MemoryRouter>
         <HeroSectionLink {...props} />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
-  afterEach(() => {
-    jest.clearAllMocks();
-  });
-
-  it('renders vote button for authenticated users when election is ongoing', () => {
-    mockUseSelector.mockReturnValue('active_election_live');
-
+  it("renders only a dashboard link for authenticated users", () => {
     renderComponent({ userIsAuthenticated: true });
 
-    const button = screen.getByTestId('button');
-    expect(button).toHaveTextContent('Go to Voting Page');
-    expect(button.className).toContain('secondary-btn');
-
-    const link = screen.getByRole('link');
-    expect(link).toHaveAttribute('href', '/vote');
+    const link = screen.getByRole("link");
+    expect(link).toHaveTextContent("Go to Dashboard");
+    expect(link).toHaveAttribute("href", "/dashboard");
   });
 
-  it('renders results button for authenticated users when election ended', () => {
-    mockUseSelector.mockReturnValue('active_election_ended');
-
-    renderComponent({ userIsAuthenticated: true });
-
-    const button = screen.getByTestId('button');
-    expect(button).toHaveTextContent('Go to Results Page');
-    expect(button.className).toContain('neutral-btn');
-    expect(button.className).toContain('bg-grey-mute');
-
-    const link = screen.getByRole('link');
-    expect(link).toHaveAttribute('href', '/results');
-  });
-
-  it('renders sign in and sign up buttons for unauthenticated users', () => {
-    mockUseSelector.mockReturnValue('active_preElectionCountdown');
-
+  it("renders sign up and sign in links for unauthenticated users", () => {
     renderComponent({ userIsAuthenticated: false });
 
-    const buttons = screen.getAllByTestId('button');
-    expect(buttons).toHaveLength(2);
+    const links = screen.getAllByRole("link");
+    expect(links).toHaveLength(2);
 
-    expect(buttons[0]).toHaveTextContent('Sign In');
-    expect(buttons[0].className).toContain('neutral-btn');
-    expect(buttons[0].className).toContain('bg-blueviolet-cool');
+    expect(links[0]).toHaveTextContent("Sign Up");
+    expect(links[0]).toHaveClass("hero-sign-up-btn");
+    expect(links[0]).toHaveAttribute("href", "/signup-start");
 
-    expect(buttons[1]).toHaveTextContent('Sign up');
-    expect(buttons[1].className).toContain('primary-btn');
-
-    const links = screen.getAllByRole('link');
-    expect(links[0]).toHaveAttribute('href', '/signin');
-    expect(links[1]).toHaveAttribute('href', '/signup-start');
+    expect(links[1]).toHaveTextContent("Sign In");
+    expect(links[1]).toHaveClass("hero-sign-in-btn");
+    expect(links[1]).toHaveAttribute("href", "/signin");
   });
+
+  it.each([
+    ["Go to Dashboard", "/dashboard", true],
+    ["Sign Up", "/signup-start", false],
+    ["Sign In", "/signin", false],
+  ])(
+    "shows that the page %s opens is loading",
+    async (name, path, userIsAuthenticated) => {
+      const { openPage } = renderWithSlowPage(
+        <HeroSectionLink userIsAuthenticated={userIsAuthenticated} />,
+        path,
+      );
+      const link = screen.getByRole("link", { name });
+
+      fireEvent.click(link);
+      // global.css shows a spinner in links with this class
+      expect(link).toHaveClass("pending");
+
+      await openPage();
+      expect(
+        await screen.findByRole("heading", { name: "New page" }),
+      ).toBeInTheDocument();
+    },
+  );
 });

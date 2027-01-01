@@ -1,12 +1,17 @@
 import { Op } from "sequelize";
+
+import { hashPassWord } from "../../helpers/authHelpers";
+import type {
+  User as UserModel,
+  UserCreationAttributes,
+} from "../../models/user";
 import { createUserService } from "../../services/userService";
-import { hashPassWord } from "../../helpers/authControllerHelpers";
 import {
   failIfUserDoesNotExist,
   failIfPasswordWeak,
 } from "../../validators/authValidators";
 
-jest.mock("../../helpers/authControllerHelpers", () => ({
+jest.mock("../../helpers/authHelpers", () => ({
   hashPassWord: jest.fn(),
 }));
 
@@ -16,7 +21,7 @@ jest.mock("../../validators/authValidators", () => ({
 }));
 
 describe("userService", () => {
-  let User: any;
+  let User: { findOne: jest.Mock; create: jest.Mock };
   let userService: ReturnType<typeof createUserService>;
 
   beforeEach(() => {
@@ -25,7 +30,7 @@ describe("userService", () => {
       create: jest.fn(),
     };
 
-    userService = createUserService(User);
+    userService = createUserService(User as unknown as typeof UserModel);
     jest.clearAllMocks();
   });
 
@@ -110,7 +115,7 @@ describe("userService", () => {
     });
 
     it("throws error if neither email nor username provided", async () => {
-      await expect(userService.getUserByIdentity({} as any)).rejects.toThrow(
+      await expect(userService.getUserByIdentity({})).rejects.toThrow(
         "Either email or username must be provided",
       );
     });
@@ -166,7 +171,7 @@ describe("userService", () => {
         firstname: "User",
         lastname: "A",
         password: "hashed-pass",
-        isAdmin: false,
+        plan: "free",
       });
       expect(result).toBe(mockCreatedUser);
     });
@@ -178,7 +183,7 @@ describe("userService", () => {
           username: "nopass",
           firstname: "No",
           lastname: "Pass",
-        } as any),
+        } as UserCreationAttributes),
       ).rejects.toThrow("Password is required");
     });
   });

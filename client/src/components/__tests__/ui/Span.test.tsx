@@ -1,16 +1,19 @@
-import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
-import Span from "components/ui/Span";
 import getCompClasses from "util/getCompClasses";
 
-jest.mock("components/ui/Base.module.css", () => ({
-  inline: "base-inline",
-  "inline-block": "base-inline-block",
+import { render, screen, fireEvent } from "@testing-library/react";
+import Span from "components/ui/Span";
+import { vi } from "vitest";
+
+vi.mock("components/ui/Base.module.css", () => ({
+  default: {
+    inline: "base-inline",
+    "inline-block": "base-inline-block",
+  },
 }));
 
-jest.mock("util/getCompClasses");
+vi.mock("util/getCompClasses");
 
-const mockedGetCompClasses = jest.mocked(getCompClasses);
+const mockedGetCompClasses = vi.mocked(getCompClasses);
 
 describe("<Span />", () => {
   beforeEach(() => {
@@ -30,7 +33,7 @@ describe("<Span />", () => {
     render(
       <Span type="inline-block" className="extra-class">
         Custom Span
-      </Span>
+      </Span>,
     );
 
     const span = screen.getByText("Custom Span");
@@ -42,11 +45,11 @@ describe("<Span />", () => {
     render(<Span style={{ color: "blue" }}>Styled Span</Span>);
     const span = screen.getByText("Styled Span");
 
-    expect(span).toHaveStyle({ color: "blue" });
+    expect(span).toHaveStyle({ color: "rgb(0, 0, 255)" });
   });
 
   test("calls onClick when clicked", () => {
-    const handleClick = jest.fn();
+    const handleClick = vi.fn();
     render(<Span onClick={handleClick}>Clickable</Span>);
 
     const span = screen.getByText("Clickable");
@@ -57,13 +60,9 @@ describe("<Span />", () => {
 
   test("wraps with Accessibility", () => {
     render(
-      <Span
-        role="button"
-        aria-label="Clickable Span"
-        title="Click me"
-      >
+      <Span role="button" aria-label="Clickable Span" title="Click me">
         Accessible Span
-      </Span>
+      </Span>,
     );
 
     const span = screen.getByText("Accessible Span");

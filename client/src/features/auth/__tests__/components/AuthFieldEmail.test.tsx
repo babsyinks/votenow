@@ -1,38 +1,37 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import AuthFieldEmail from "features/auth/components/AuthFieldEmail";
 import { AuthFieldWithIconProps } from "features/auth/components/AuthFieldWithIcon";
+import { vi } from "vitest";
 
-jest.mock(
-  "features/auth/components/AuthFieldWithIcon",
-  () =>
-    ({
-      type,
-      name,
-      onChange,
-      placeholder,
-      maxLength,
-      iconClass,
-    }: AuthFieldWithIconProps) => (
-      <input
-        type={type}
-        name={name}
-        onChange={onChange}
-        placeholder={placeholder}
-        maxLength={maxLength}
-        className={iconClass}
-        data-testid="auth-field-with-icon"
-      />
-    ),
-);
+vi.mock("features/auth/components/AuthFieldWithIcon", () => ({
+  default: ({
+    type,
+    name,
+    onChange,
+    placeholder,
+    maxLength,
+    iconClass,
+  }: AuthFieldWithIconProps) => (
+    <input
+      type={type}
+      name={name}
+      onChange={onChange}
+      placeholder={placeholder}
+      maxLength={maxLength}
+      className={iconClass}
+      data-testid="auth-field-with-icon"
+    />
+  ),
+}));
 
 describe("AuthFieldEmail", () => {
   const defaultProps = {
     value: "",
-    onChange: jest.fn(),
+    onChange: vi.fn(),
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("renders AuthFieldWithIcon with correct props", () => {
@@ -47,7 +46,9 @@ describe("AuthFieldEmail", () => {
 
   it("calls onChange handler when input value changes", () => {
     render(<AuthFieldEmail {...defaultProps} />);
-    const input = screen.getByTestId("auth-field-with-icon") as HTMLInputElement;
+    const input = screen.getByTestId(
+      "auth-field-with-icon",
+    ) as HTMLInputElement;
 
     fireEvent.change(input, { target: { value: "test@example.com" } });
 

@@ -1,4 +1,3 @@
-import React from "react";
 import { render, screen, within } from "@testing-library/react";
 import HelpMeansEmail from "features/help/components/HelpMeansEmail";
 
@@ -18,7 +17,9 @@ describe("HelpMeansEmail component", () => {
 
   it("renders the correct instruction text and email link inside the same paragraph", () => {
     render(<HelpMeansEmail />);
-    const paragraph = screen.getByText(/alternatively, you can send an email to/i);
+    const paragraph = screen.getByText(
+      /alternatively, you can send an email to/i,
+    );
     const utils = within(paragraph);
     const link = utils.getByRole("link", { name: /multac@proton\.me/i });
     expect(link).toBeInTheDocument();

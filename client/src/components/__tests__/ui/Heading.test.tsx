@@ -1,4 +1,3 @@
-import React from "react";
 import { render, screen } from "@testing-library/react";
 import Heading from "components/ui/Heading";
 
@@ -15,7 +14,6 @@ describe("<Heading />", () => {
     expect(el.tagName.toLowerCase()).toBe("h3");
   });
 
-
   it("applies className and style", () => {
     render(
       <Heading className="my-heading" style={{ color: "red" }}>
@@ -24,7 +22,7 @@ describe("<Heading />", () => {
     );
     const el = screen.getByText("Styled Heading");
     expect(el).toHaveClass("my-heading");
-    expect(el).toHaveStyle({ color: "red" });
+    expect(el).toHaveStyle({ color: "rgb(255, 0, 0)" });
   });
 
   it("sets accessibility attributes correctly", () => {

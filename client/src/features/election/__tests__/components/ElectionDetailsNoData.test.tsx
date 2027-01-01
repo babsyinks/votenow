@@ -1,14 +1,13 @@
 import { render, screen } from "@testing-library/react";
-import ElectionDetailsNoData from "features/election/components/ElectionDetailsNoData";
 import { ElectionDetailsHeaderProps } from "features/election/components/ElectionDetailsHeader";
+import ElectionDetailsNoData from "features/election/components/ElectionDetailsNoData";
+import { vi } from "vitest";
 
-jest.mock(
-  "features/election/components/ElectionDetailsHeader",
-  () =>
-    ({ message }: ElectionDetailsHeaderProps) => (
-      <div data-testid="election-header">{message}</div>
-    ),
-);
+vi.mock("features/election/components/ElectionDetailsHeader", () => ({
+  default: ({ message }: ElectionDetailsHeaderProps) => (
+    <div data-testid="election-header">{message}</div>
+  ),
+}));
 
 describe("ElectionDetailsNoData", () => {
   it("renders ElectionDetailsHeader with correct message", () => {

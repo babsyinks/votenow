@@ -37,7 +37,7 @@ describe("FacebookSocial Strategy", () => {
       () =>
         ({
           authenticate: mockAuthenticate,
-        }) as any,
+        }) as unknown as Social,
     );
 
     process.env.FACEBOOK_APP_ID = "test-app-id";
@@ -51,7 +51,7 @@ describe("FacebookSocial Strategy", () => {
 
   describe("FacebookStrategy initialization", () => {
     it("should create FacebookStrategy with correct configuration", () => {
-      const strategy = facebookStrategy();
+      facebookStrategy();
 
       expect(FacebookStrategy).toHaveBeenCalledWith(
         {

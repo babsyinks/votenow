@@ -1,6 +1,5 @@
 import { Request, Response, NextFunction } from "express";
 
-import { Timer } from "../models/timer";
 import type { TimerAttributes } from "../models/timer";
 import { timerService } from "../services";
 import generateCustomError from "../utils/generateCustomError";
@@ -14,27 +13,50 @@ export const setTimer = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const { startDate, endDate } = req.body as {
+    const {
+      startDate,
+      endDate,
+      electionId: requestElectionId,
+      election_id,
+    } = req.body as {
       startDate?: string | Date;
       endDate?: string | Date;
+      electionId?: string;
+      election_id?: string;
     };
+    const electionId = requestElectionId || election_id;
 
+    if (!electionId) {
+      generateCustomError("An election is required to set its timer", 400);
+      return;
+    }
     if (!startDate || !endDate) {
       generateCustomError("Start and end dates must be set!", 400);
+      return;
     }
 
-    // Fetch all timers (using raw for plain objects)
-    const timers = (await timerService.getAllTimers({
-      raw: true,
-    })) as Timer[];
+    const matchingTimer = await timerService.findTimerByElectionId(electionId);
 
-    if (timers.length === 0) {
-      await timerService.createTimer(req.body);
+    const timerData = {
+      election_id: electionId,
+      startDate: new Date(startDate),
+      endDate: new Date(endDate),
+    };
+    if (
+      Number.isNaN(timerData.startDate.getTime()) ||
+      Number.isNaN(timerData.endDate.getTime())
+    ) {
+      generateCustomError("Start and end dates must be valid dates", 400);
+      return;
+    }
+
+    if (!matchingTimer) {
+      await timerService.createTimer(timerData);
     } else {
-      await timerService.updateExistingTimer(timers[0], req.body);
+      await timerService.updateExistingTimer(matchingTimer, timerData);
     }
 
-    res.json({ startDate, endDate });
+    res.json({ startDate, endDate, electionId });
   } catch (error) {
     next(error);
   }
@@ -50,7 +72,13 @@ export const getTimerStatus = async (
 ): Promise<void> => {
   try {
     const timers: TimerAttributes[] = await timerService.getAllTimers();
-    const timer = timers[0];
+    const electionId =
+      typeof req.query?.electionId === "string"
+        ? req.query.electionId
+        : undefined;
+    const timer = electionId
+      ? timers.find((candidate) => candidate.election_id === electionId)
+      : timers[0];
 
     let timerObj: Partial<
       Record<
@@ -87,7 +115,15 @@ export const cancelTimer = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    await timerService.clearTimer();
+    const { electionId: requestElectionId, election_id } =
+      (req.body as { electionId?: string; election_id?: string } | undefined) ||
+      {};
+    const electionId = requestElectionId || election_id;
+    if (!electionId) {
+      generateCustomError("An election is required to cancel its timer", 400);
+      return;
+    }
+    await timerService.clearTimer([electionId]);
     res.json({});
   } catch (error) {
     next(error);

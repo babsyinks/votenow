@@ -1,9 +1,10 @@
 import express, { Express, RequestHandler } from "express";
 import request from "supertest";
-import type * as ElectionControllerType from "../../controllers/electionController";
-import electionRoutes from "../../routes/electionRoutes";
 
-const stack: string[] = [];
+import type * as ElectionControllerType from "../../controllers/electionController";
+let stack: string[] = []; // create stack array before importing electionRoutes to put it in scope
+// for the mock of "../../middleware/uploadMedia"
+import electionRoutes from "../../routes/electionRoutes";
 
 jest.mock("../../middleware/uploadMedia", () => ({
   upload: {
@@ -21,13 +22,21 @@ jest.mock("../../controllers/electionController", () => ({
   getElectionDetails: jest.fn((_req, res) =>
     res.status(200).json({ details: true }),
   ),
+  createElection: jest.fn(),
+  renameElection: jest.fn(),
+  getElections: jest.fn(),
+  getElectionByShortLink: jest.fn(),
   castVote: jest.fn((_req, res) => res.status(200).json({ vote: true })),
   deleteElection: jest.fn((_req, res) => res.status(204).send()),
 }));
 
 jest.mock("../../middleware/auth", () => ({
-  checkAuthenticationStatus: (_req: any, _res: any, next: any) => next(),
-  checkAuthorizationStatus: (_req: any, _res: any, next: any) => next(),
+  checkAuthenticationStatus: ((_req, _res, next) => next()) as RequestHandler,
+  checkAuthorizationStatus: ((_req, _res, next) => next()) as RequestHandler,
+}));
+
+jest.mock("../../middleware/voterAuth", () => ({
+  checkVoterStatus: ((_req, _res, next) => next()) as RequestHandler,
 }));
 
 const electionController = jest.requireMock(

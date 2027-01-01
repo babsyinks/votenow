@@ -12,4 +12,6 @@ export interface AuthFieldBaseProps {
   placeholder?: string;
   /** The maximum length permissible for the input field */
   maxLength?: number;
+  /** Whether the current value was refused */
+  isInvalid?: boolean;
 }

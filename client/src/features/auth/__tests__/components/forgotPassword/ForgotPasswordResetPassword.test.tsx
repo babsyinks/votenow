@@ -1,22 +1,24 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import { useParams } from "react-router-dom";
-import useWindowSize from "hooks/useWindowSize";
-import ForgotPasswordResetPassword from "features/auth/components/forgotPassword/ForgotPasswordResetPassword";
-import { ForgotPasswordCommonFormProps } from "features/auth/components/forgotPassword/ForgotPasswordCommonForm";
 import { BlockProps } from "components/ui/Block";
 import { AuthFrameProps } from "features/auth/components/AuthFrame";
-import { AuthFieldBaseProps } from "features/auth/types/authFieldTypes";
 import { AuthPasswordValidatorProps } from "features/auth/components/AuthPasswordValidator";
 import { AuthValidationIndicatorProps } from "features/auth/components/AuthValidationIndicator";
+import { ForgotPasswordCommonFormProps } from "features/auth/components/forgotPassword/ForgotPasswordCommonForm";
+import ForgotPasswordResetPassword from "features/auth/components/forgotPassword/ForgotPasswordResetPassword";
+import { AuthFieldBaseProps } from "features/auth/types/authFieldTypes";
+import useWindowSize from "hooks/useWindowSize";
+import { useEffect } from "react";
+import { useParams } from "react-router-dom";
+import { vi } from "vitest";
 
-jest.mock("react-router-dom", () => ({
-  useParams: jest.fn(),
+vi.mock("react-router-dom", () => ({
+  useParams: vi.fn(),
 }));
-jest.mock("hooks/useWindowSize");
-jest.mock(
+vi.mock("hooks/useWindowSize");
+vi.mock(
   "features/auth/components/forgotPassword/ForgotPasswordCommonForm",
-  () =>
-    ({
+  () => ({
+    default: ({
       path,
       data,
       buttonLabel,
@@ -25,7 +27,7 @@ jest.mock(
       children,
     }: ForgotPasswordCommonFormProps) => (
       <div data-testid="forgot-password-common-form">
-        <div>{children}</div>
+        <div>{typeof children === "function" ? children(false) : children}</div>
         <button onClick={clearField} data-testid="clear-field-button">
           {buttonLabel}
         </button>
@@ -35,72 +37,65 @@ jest.mock(
         </div>
       </div>
     ),
+  }),
 );
-jest.mock(
-  "components/ui/Block",
-  () =>
-    ({ children, className }: BlockProps) => (
-      <div className={className} data-testid="block">
-        {children}
-      </div>
-    ),
-);
-jest.mock(
-  "features/auth/components/AuthFrame",
-  () =>
-    ({ children, className }: AuthFrameProps) => (
-      <div className={className} data-testid="auth-frame">
-        {children}
-      </div>
-    ),
-);
-jest.mock(
-  "features/auth/components/AuthFieldPassword",
-  () =>
-    ({ value, onChange, placeholder }: AuthFieldBaseProps) => (
-      <input
-        type="password"
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        data-testid={
-          placeholder === "Enter New Password"
-            ? "password-input"
-            : "password-dup-input"
-        }
-      />
-    ),
-);
-jest.mock(
-  "features/auth/components/AuthPasswordValidator",
-  () =>
-    ({ password, setPasswordValid }: AuthPasswordValidatorProps) => {
-      const { useEffect } = require("react");
-      // Simulate password validation logic
-      useEffect(() => {
-        setPasswordValid(password.length >= 8);
-      }, [setPasswordValid, password]);
+vi.mock("components/ui/Block", () => ({
+  default: ({ children, className }: BlockProps) => (
+    <div className={className} data-testid="block">
+      {children}
+    </div>
+  ),
+}));
+vi.mock("features/auth/components/AuthFrame", () => ({
+  default: ({ children, className }: AuthFrameProps) => (
+    <div className={className} data-testid="auth-frame">
+      {children}
+    </div>
+  ),
+}));
+vi.mock("features/auth/components/AuthFieldPassword", () => ({
+  default: ({ value, onChange, placeholder }: AuthFieldBaseProps) => (
+    <input
+      type="password"
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      data-testid={
+        placeholder === "Enter New Password"
+          ? "password-input"
+          : "password-dup-input"
+      }
+    />
+  ),
+}));
+vi.mock("features/auth/components/AuthPasswordValidator", () => ({
+  default: function MockAuthPasswordValidator({
+    password,
+    setPasswordValid,
+  }: AuthPasswordValidatorProps) {
+    // Simulate password validation logic
+    useEffect(() => {
+      setPasswordValid(password.length >= 8);
+    }, [setPasswordValid, password]);
 
-      return <div data-testid="auth-password-validator">Validator</div>;
-    },
-);
-jest.mock(
-  "features/auth/components/AuthValidationIndicator",
-  () =>
-    ({ label, isValid }: AuthValidationIndicatorProps) => (
-      <div data-testid="auth-validation-indicator">
-        {label} (Valid: {isValid.toString()})
-      </div>
-    ),
-);
+    return <div data-testid="auth-password-validator">Validator</div>;
+  },
+}));
+vi.mock("features/auth/components/AuthValidationIndicator", () => ({
+  default: ({ label, isValid }: AuthValidationIndicatorProps) => (
+    <div data-testid="auth-validation-indicator">
+      {label} (Valid: {isValid.toString()})
+    </div>
+  ),
+}));
 
 describe("ForgotPasswordResetPassword", () => {
-  const mockSetBottomSpacingClass = jest.fn();
-  const mockUseParams = jest.mocked(useParams);
-  const mockUseWindowSize = jest.mocked(useWindowSize);
+  const mockSetBottomSpacingClass = vi.fn();
+  const mockUseParams = vi.mocked(useParams);
+  const mockUseWindowSize = vi.mocked(useWindowSize);
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockUseParams.mockReturnValue({ resetCode: "abc123" });
     mockUseWindowSize.mockReturnValue({ height: 700, width: 360 });
   });

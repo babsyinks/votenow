@@ -1,18 +1,19 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import SocialButton from "features/auth/components/socials/SocialButton";
 import { IProps } from "components/ui/I";
 import { SpanProps } from "components/ui/Span";
 import { AuthButtonProps } from "features/auth/components/AuthButton";
+import SocialButton from "features/auth/components/socials/SocialButton";
 import { SocialProvider } from "features/auth/components/socials/SocialButton";
+import { vi } from "vitest";
 
-jest.mock("components/ui/I", () => ({
+vi.mock("components/ui/I", () => ({
   __esModule: true,
   default: ({ className }: IProps) => (
     <i data-testid="social-icon" className={className} />
   ),
 }));
 
-jest.mock("components/ui/Span", () => ({
+vi.mock("components/ui/Span", () => ({
   __esModule: true,
   default: ({ children, ...props }: SpanProps) => (
     <span {...props}>{children}</span>
@@ -21,12 +22,12 @@ jest.mock("components/ui/Span", () => ({
 
 let mockWidth = 1024;
 
-jest.mock("hooks/useWindowSize", () => ({
+vi.mock("hooks/useWindowSize", () => ({
   __esModule: true,
   default: () => ({ width: mockWidth }),
 }));
 
-jest.mock("features/auth/components/AuthButton", () => ({
+vi.mock("features/auth/components/AuthButton", () => ({
   __esModule: true,
   default: ({ children, ...props }: AuthButtonProps) => (
     <button {...props}>{children}</button>
@@ -64,26 +65,37 @@ describe("SocialButton", () => {
     },
   );
 
-it("redirects to the correct OAuth URL on click", () => {
-  const originalLocation = window.location;
+  it("redirects to the correct OAuth URL on click", () => {
+    const originalLocation = window.location;
 
-  Object.defineProperty(window, "location", {
-    configurable: true,
-    value: { href: "" },
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { href: "" },
+    });
+
+    render(<SocialButton type="Github" />);
+    fireEvent.click(screen.getByRole("button"));
+
+    expect(window.location.href).toBe(
+      "http://localhost:3001/api/v1/oauth/github",
+    );
+
+    // restore original after test
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: originalLocation,
+    });
   });
 
-  render(<SocialButton type="Github" />);
-  fireEvent.click(screen.getByRole("button"));
+  it("stays on the site's own address in production", () => {
+    vi.stubEnv("DEV", false);
+    vi.stubGlobal("location", { href: "" });
 
-  expect(window.location.href).toBe(
-    "http://localhost:3001/api/v1/oauth/github",
-  );
+    render(<SocialButton type="Google" />);
+    fireEvent.click(screen.getByRole("button"));
 
-  // restore original after test
-  Object.defineProperty(window, "location", {
-    configurable: true,
-    value: originalLocation,
+    expect(window.location.href).toBe("/api/v1/oauth/google");
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
-});
-
 });

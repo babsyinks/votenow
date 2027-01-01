@@ -1,26 +1,32 @@
 import jwt, { SignOptions, Secret } from "jsonwebtoken";
 
+import {
+  ACCESS_TOKEN_LIFETIME,
+  REFRESH_TOKEN_LIFETIME,
+} from "../config/tokenLifetimes";
 import type { ValidUser } from "../helpers/types/validAuthUser";
 
+type TokenUser = Pick<ValidUser, "user_id">;
+
 interface GenerateTokenOptions {
-  user: ValidUser;
+  user: TokenUser;
   secret: "ACCESS_TOKEN_SECRET" | "REFRESH_TOKEN_SECRET";
-  expiresIn: string | number;
+  expiresIn: number;
 }
 
-export function generateAccessToken(user: ValidUser): string {
+export function generateAccessToken(user: TokenUser): string {
   return generateToken({
     user,
     secret: "ACCESS_TOKEN_SECRET",
-    expiresIn: "1d",
+    expiresIn: ACCESS_TOKEN_LIFETIME,
   });
 }
 
-export function generateRefreshToken(user: ValidUser): string {
+export function generateRefreshToken(user: TokenUser): string {
   return generateToken({
     user,
     secret: "REFRESH_TOKEN_SECRET",
-    expiresIn: "7d",
+    expiresIn: REFRESH_TOKEN_LIFETIME,
   });
 }
 
@@ -31,9 +37,7 @@ function generateToken({
 }: GenerateTokenOptions): string {
   const secretKey = process.env[secret];
 
-  const options: SignOptions = {
-    expiresIn: expiresIn as SignOptions["expiresIn"],
-  };
+  const options: SignOptions = { expiresIn };
 
   return jwt.sign(
     { user: { user_id: user.user_id } },

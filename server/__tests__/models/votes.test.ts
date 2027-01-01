@@ -1,14 +1,20 @@
 import { Sequelize } from "sequelize";
-import { Votes } from "../../models/votes";
-import { User } from "../../models/user";
+
 import { Contestants } from "../../models/contestants";
 import { Election } from "../../models/election";
+import type { Models } from "../../models/types/models";
+import { User } from "../../models/user";
+import { Votes } from "../../models/votes";
 
 describe("Votes Model", () => {
   let sequelize: Sequelize;
 
   beforeAll(async () => {
-    sequelize = new Sequelize("sqlite::memory:", { logging: false });
+    sequelize = new Sequelize({
+      dialect: "sqlite",
+      storage: ":memory:",
+      logging: false,
+    });
     Votes.initModel(sequelize);
     User.initModel(sequelize);
     Contestants.initModel(sequelize);
@@ -92,7 +98,7 @@ describe("Votes Model", () => {
     const belongsToContestants = jest.spyOn(Votes, "belongsTo");
     const belongsToElection = jest.spyOn(Votes, "belongsTo");
 
-    Votes.associate({ User, Contestants, Election } as any);
+    Votes.associate({ User, Contestants, Election } as Models);
 
     expect(belongsToUser).toHaveBeenNthCalledWith(
       1,

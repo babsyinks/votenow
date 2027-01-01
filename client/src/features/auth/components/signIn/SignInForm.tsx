@@ -1,29 +1,35 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
-import { useToastMessage } from "hooks/useToastMessage";
-import { useAxios } from "hooks/useAxios";
 import useStatusOfElectionRedirect from "features/auth/hooks/useStatusOfElectionRedirect";
 import {
   userAuthenticated,
   userNotAuthenticated,
 } from "features/auth/userAuthSlice";
-import { setUserInfo } from "features/user/userSlice";
+import { setUserInfo, type UserState } from "features/user/userSlice";
+import { useAxios } from "hooks/useAxios";
+import { usePending } from "hooks/usePending";
+import { LogIn } from "lucide-react";
+import { useState, useEffect, ChangeEvent } from "react";
+import { useDispatch } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
 import isEmail from "validator/lib/isEmail";
-import AuthFieldUser from "../AuthFieldUser";
-import AuthFieldPassword from "../AuthFieldPassword";
-import AuthButton from "../AuthButton";
+
 import AuthAlternativeAccessMeans from "../AuthAlternativeAccessMeans";
-import ToastMessage from "components/ui/ToastMessage";
+import AuthButton from "../AuthButton";
+import AuthFieldPassword from "../AuthFieldPassword";
+import AuthFieldUser from "../AuthFieldUser";
+import AuthFormError from "../AuthFormError";
 
 export default function SignInForm() {
   const [usernameOrEmail, setUsernameOrEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { triggerRequest, response, error } = useAxios();
+  const { triggerRequest, response, error, clearError } = useAxios<{
+    user: UserState;
+  }>();
+  const { isPending, track } = usePending();
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
-  const { toast, triggerFailureToast, toastDetailsSet } = useToastMessage();
-  const redirect = useStatusOfElectionRedirect();
+  const returnTo = (location.state as { from?: string } | null)?.from;
+  const redirect = useStatusOfElectionRedirect(returnTo);
 
   useEffect(() => {
     if (redirect.length > 0) {
@@ -41,9 +47,8 @@ export default function SignInForm() {
   useEffect(() => {
     if (error) {
       dispatch(userNotAuthenticated());
-      triggerFailureToast(error.message);
     }
-  }, [error, triggerFailureToast, dispatch]);
+  }, [error, dispatch]);
 
   const signIn = async () => {
     type signInPayload = {
@@ -57,31 +62,44 @@ export default function SignInForm() {
     } else {
       data.username = usernameOrEmail;
     }
-    await triggerRequest({
-      params: {
-        method: "POST",
-        url: "/api/v1/auth/signin",
-        data,
-      },
-    });
+    clearError();
+    await track(
+      triggerRequest({
+        params: {
+          method: "POST",
+          url: "/api/v1/auth/signin",
+          data,
+        },
+      }),
+    );
   };
+
+  const handleChange =
+    (setter: React.Dispatch<React.SetStateAction<string>>) =>
+    (e: ChangeEvent<HTMLInputElement>) => {
+      clearError();
+      setter(e.target.value);
+    };
 
   return (
     <>
-      {toastDetailsSet() && <ToastMessage toast={toast} />}
       <AuthFieldUser
         value={usernameOrEmail}
-        onChange={(e) => setUsernameOrEmail(e.target.value)}
+        onChange={handleChange(setUsernameOrEmail)}
         placeholder="Username or Email"
       />
       <AuthFieldPassword
         value={password}
-        onChange={(e) => setPassword(e.target.value)}
+        onChange={handleChange(setPassword)}
       />
+      <AuthFormError message={error?.message} />
       <AuthButton
         onClick={signIn}
         disabled={!(usernameOrEmail.length > 0 && password.length > 0)}
+        // The next page may take a moment to open after signing in
+        isLoading={isPending || Boolean(response?.user)}
       >
+        <LogIn aria-hidden="true" />
         Sign In
       </AuthButton>
       <AuthAlternativeAccessMeans

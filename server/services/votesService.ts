@@ -1,3 +1,6 @@
+import { col, fn, Op } from "sequelize";
+
+import type { VoteTime } from "../helpers/votingPeriods";
 import type { Votes } from "../models/votes";
 import type { VotesAttributes, VotesCreationAttributes } from "../models/votes";
 
@@ -13,9 +16,45 @@ export const createVotesService = (VotesModel: typeof Votes) => {
      *
      * @returns {Promise<VotesAttributes[]>}
      */
-    async getAllVotes(): Promise<VotesAttributes[]> {
-      const votes = await VotesModel.findAll();
+    async getAllVotes(electionId?: string): Promise<VotesAttributes[]> {
+      const votes = electionId
+        ? await VotesModel.findAll({ where: { election_id: electionId } })
+        : await VotesModel.findAll();
       return votes.map((vote) => vote.toJSON());
+    },
+
+    /**
+     * Count how many people have voted in each election. Elections without votes are left out.
+     */
+    async countVotersByElection(
+      electionIds: string[],
+    ): Promise<Map<string, number>> {
+      const rows = (await VotesModel.findAll({
+        attributes: [
+          "election_id",
+          [fn("COUNT", fn("DISTINCT", col("user_id"))), "voters"],
+        ],
+        where: { election_id: { [Op.in]: electionIds } },
+        group: ["election_id"],
+        raw: true,
+      })) as unknown as { election_id: string; voters: number | string }[];
+      // Postgres returns counts as strings.
+      return new Map(
+        rows.map(({ election_id, voters }) => [election_id, Number(voters)]),
+      );
+    },
+
+    /** Returns when each of an election's votes was cast, from the first to the last. */
+    async getVoteTimes(electionId: string): Promise<VoteTime[]> {
+      const votes = await VotesModel.findAll({
+        attributes: ["user_id", "createdAt"],
+        where: { election_id: electionId },
+        order: [["createdAt", "ASC"]],
+      });
+      return votes.map(({ user_id, createdAt }) => ({
+        voterId: user_id,
+        castAt: createdAt,
+      }));
     },
 
     /**
@@ -46,15 +85,6 @@ export const createVotesService = (VotesModel: typeof Votes) => {
         position,
         election_id: electionId,
       } as VotesCreationAttributes);
-    },
-
-    /**
-     * Delete all votes.
-     *
-     * @returns {Promise<void>}
-     */
-    async clearVotes(): Promise<void> {
-      await VotesModel.destroy({ truncate: true });
     },
   };
 };

@@ -1,15 +1,18 @@
 import { Request, Response, NextFunction } from "express";
-import * as electionController  from "../../controllers/electionController";
-import { electionService } from "../../services";
+
+import * as electionController from "../../controllers/electionController";
 import type { AuthenticatedRequest } from "../../controllers/electionController";
+import type { UserAttributesWithRoles } from "../../models/user";
+import { electionManagementService, electionService } from "../../services";
 
 jest.mock("../../services", () => ({
   electionService: {
     createContestant: jest.fn(),
-    getElectionSummary: jest.fn(),
+    getElectionForVoter: jest.fn(),
+    findElectionByShortLink: jest.fn(),
     castVote: jest.fn(),
-    clearElectionData: jest.fn(),
   },
+  electionManagementService: { deleteElection: jest.fn() },
 }));
 
 describe("electionController", () => {
@@ -18,7 +21,7 @@ describe("electionController", () => {
   let next: NextFunction;
 
   beforeEach(() => {
-    req = { body: {}, file: {} as any, user: {} };
+    req = { body: {}, file: {} as Express.Multer.File, user: {} };
     res = {
       json: jest.fn().mockReturnThis(),
       status: jest.fn().mockReturnThis(),
@@ -28,8 +31,8 @@ describe("electionController", () => {
   });
 
   describe("addNewContestant", () => {
-    it("should return 400 if no file is uploaded", async () => {
-      req.file = null as any;
+    it("requires an election id", async () => {
+      req.body = {};
 
       await electionController.addNewContestant(
         req as Request,
@@ -37,8 +40,12 @@ describe("electionController", () => {
         next,
       );
 
-      expect(res.status).toHaveBeenCalledWith(400);
-      expect(res.json).toHaveBeenCalledWith({ error: "No file uploaded" });
+      expect(next).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: "An election is required to create a contestant",
+          statusCode: 400,
+        }),
+      );
     });
 
     it("should create contestant and return 201", async () => {
@@ -47,10 +54,13 @@ describe("electionController", () => {
         surname: "Doe",
         firstName: "John",
         post: "President",
-        manifesto: "My vision...",
+        manifesto: "<p>My vision...</p><script>steal()</script>",
+        profile: '<h3 onclick="steal()">Education</h3>',
+        election_id: "unchecked-election",
       };
+      req.electionId = "election-1";
 
-      const newContestant = { id: '1', surname: "Doe" };
+      const newContestant = { id: "1", surname: "Doe" };
       (electionService.createContestant as jest.Mock).mockResolvedValue(
         newContestant,
       );
@@ -65,8 +75,10 @@ describe("electionController", () => {
         surname: "Doe",
         firstname: "John",
         position: "President",
-        manifesto: "My vision...",
+        manifesto: "<p>My vision...</p>",
+        profile: "<h3>Education</h3>",
         picture: "path/to/file.jpg",
+        election_id: "election-1",
       });
       expect(res.status).toHaveBeenCalledWith(201);
       expect(res.json).toHaveBeenCalledWith({
@@ -92,10 +104,16 @@ describe("electionController", () => {
   });
 
   describe("getElectionDetails", () => {
-    it("should return election summary with user info", async () => {
-      req.user = { user_id: '5', username: "john", role: "voter" } as any;
-      (electionService.getElectionSummary as jest.Mock).mockResolvedValue({
-        totalVotes: 100,
+    it("should return the election as the user may see it, with user info", async () => {
+      req.user = {
+        user_id: "5",
+        username: "john",
+        role: "user",
+      } as UserAttributesWithRoles;
+      req.query = { electionId: "election-1" };
+      (electionService.getElectionForVoter as jest.Mock).mockResolvedValue({
+        electionData: [{ position: "President" }],
+        votesShown: false,
       });
 
       await electionController.getElectionDetails(
@@ -104,17 +122,36 @@ describe("electionController", () => {
         next,
       );
 
-      expect(electionService.getElectionSummary).toHaveBeenCalled();
+      expect(electionService.getElectionForVoter).toHaveBeenCalledWith(
+        "election-1",
+        req.user,
+      );
       expect(res.json).toHaveBeenCalledWith({
-        electionData: { totalVotes: 100 },
-        userId: '5',
+        electionData: [{ position: "President" }],
+        votesShown: false,
+        userId: "5",
         username: "john",
-        role: "voter",
+        role: "user",
       });
     });
 
+    it("requires an election id to avoid returning cross-election data", async () => {
+      await electionController.getElectionDetails(
+        req as AuthenticatedRequest,
+        res as Response,
+        next,
+      );
+
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(res.json).toHaveBeenCalledWith({
+        message: "An election is required",
+      });
+      expect(electionService.getElectionForVoter).not.toHaveBeenCalled();
+    });
+
     it("should call next on error", async () => {
-      (electionService.getElectionSummary as jest.Mock).mockRejectedValue(
+      req.query = { electionId: "election-1" };
+      (electionService.getElectionForVoter as jest.Mock).mockRejectedValue(
         new Error("DB fail"),
       );
 
@@ -128,9 +165,46 @@ describe("electionController", () => {
     });
   });
 
+  describe("getElectionByShortLink", () => {
+    it("returns the election id resolved from its short-link token", async () => {
+      req.params = { shortLink: "_wZCZdux" };
+      (electionService.findElectionByShortLink as jest.Mock).mockResolvedValue({
+        election_id: "election-1",
+        name: "Election A",
+      });
+
+      await electionController.getElectionByShortLink(
+        req as Request,
+        res as Response,
+        next,
+      );
+
+      expect(electionService.findElectionByShortLink).toHaveBeenCalledWith(
+        "_wZCZdux",
+      );
+      expect(res.json).toHaveBeenCalledWith({
+        election_id: "election-1",
+        name: "Election A",
+      });
+    });
+
+    it("returns 404 for invalid tokens", async () => {
+      req.params = { shortLink: "bad" };
+
+      await electionController.getElectionByShortLink(
+        req as Request,
+        res as Response,
+        next,
+      );
+
+      expect(res.status).toHaveBeenCalledWith(404);
+      expect(electionService.findElectionByShortLink).not.toHaveBeenCalled();
+    });
+  });
+
   describe("castVote", () => {
     it("should return 400 if request is malformed", async () => {
-      req.body = { userId: '1', contestantId: null, position: "President" };
+      req.body = { contestantId: null, electionId: "3" };
 
       await electionController.castVote(req as Request, res as Response, next);
 
@@ -138,8 +212,9 @@ describe("electionController", () => {
       expect(res.json).toHaveBeenCalledWith({ message: "malformed request" });
     });
 
-    it("should cast vote and return updated vote counts", async () => {
-      req.body = { userId: '1', contestantId: '2', electionId: '3', position: "President" };
+    it("should cast the signed-in user's vote and return updated vote counts", async () => {
+      req.user = { user_id: "1" } as Request["user"];
+      req.body = { userId: "someone-else", contestantId: "2", electionId: "3" };
       (electionService.castVote as jest.Mock).mockResolvedValue({
         positionVotes: 10,
         contestantVotes: 4,
@@ -147,7 +222,7 @@ describe("electionController", () => {
 
       await electionController.castVote(req as Request, res as Response, next);
 
-      expect(electionService.castVote).toHaveBeenCalledWith('1', '2', "President", '3');
+      expect(electionService.castVote).toHaveBeenCalledWith(req.user, "2", "3");
       expect(res.json).toHaveBeenCalledWith({
         positionVotes: 10,
         contestantVotes: 4,
@@ -155,7 +230,7 @@ describe("electionController", () => {
     });
 
     it("should call next on error", async () => {
-      req.body = { userId: '1', contestantId: '2', electionId: '3', position: "President" };
+      req.body = { contestantId: "2", electionId: "3" };
       (electionService.castVote as jest.Mock).mockRejectedValue(
         new Error("Vote fail"),
       );
@@ -167,29 +242,39 @@ describe("electionController", () => {
   });
 
   describe("deleteElection", () => {
-    it("should clear election data and return success", async () => {
-      await electionController.deleteElection(
-        req as Request,
-        res as Response,
-        next,
-      );
+    const deleteElection =
+      electionManagementService.deleteElection as jest.Mock;
+    const run = () =>
+      electionController.deleteElection(req as Request, res as Response, next);
 
-      expect(electionService.clearElectionData).toHaveBeenCalled();
+    it("deletes the election that was checked", async () => {
+      req.electionId = "election-1";
+      deleteElection.mockResolvedValue(true);
+
+      await run();
+
+      expect(deleteElection).toHaveBeenCalledWith("election-1");
       expect(res.json).toHaveBeenCalledWith({ message: "success" });
     });
 
-    it("should call next on error", async () => {
-      (electionService.clearElectionData as jest.Mock).mockRejectedValue(
-        new Error("Delete fail"),
-      );
+    it("deletes nothing when no election is named", async () => {
+      await run();
 
-      await electionController.deleteElection(
-        req as Request,
-        res as Response,
-        next,
+      expect(deleteElection).not.toHaveBeenCalled();
+      expect(next).toHaveBeenCalledWith(
+        expect.objectContaining({ statusCode: 400 }),
       );
+    });
 
-      expect(next).toHaveBeenCalledWith(expect.any(Error));
+    it("says when there is no such election", async () => {
+      req.electionId = "election-1";
+      deleteElection.mockResolvedValue(false);
+
+      await run();
+
+      expect(next).toHaveBeenCalledWith(
+        expect.objectContaining({ statusCode: 404 }),
+      );
     });
   });
 });

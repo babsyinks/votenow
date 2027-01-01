@@ -25,12 +25,7 @@ export default function I({
   ...rest
 }: IProps): React.JSX.Element {
   return (
-    <i
-      className={className}
-      style={style}
-      onClick={onClick}
-      {...rest}
-    >
+    <i className={className} style={style} onClick={onClick} {...rest}>
       {children}
     </i>
   );

@@ -1,3 +1,5 @@
+import type { JSX } from "react";
+
 import BaseInput, { BaseInputProps } from "./BaseInput";
 
 export interface InputFileProps extends Omit<BaseInputProps, "type"> {
@@ -13,5 +15,5 @@ export default function InputFile({
   className = "",
   ...rest
 }: InputFileProps): JSX.Element {
-  return <BaseInput {...rest} className={className} type="file"/>;
+  return <BaseInput {...rest} className={className} type="file" />;
 }

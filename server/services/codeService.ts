@@ -9,18 +9,26 @@ import {
 } from "../utils/randomCodeGenerator";
 
 export const createCodeService = (CodeModel: typeof Code) => {
+  /** Deletes the codes of any email that expired, as those that are never used would pile up. */
+  const deleteExpiredCodes = () =>
+    CodeModel.destroy({ where: { expiresAt: { [Op.lt]: new Date() } } });
+
   return {
     /**
-     * Create and return a new signup code (raw form).
+     * Create and return a new signup code (raw form). Every signup code sent to the email before
+     * is deleted, so that only the new one works.
      *
      * @param email - The email of the user signing up
      * @returns The raw signup code
      */
     async createSignupCode(email: string): Promise<string> {
       const code = generateRandomDigitsCode();
+      const codeHash = await getHashedDigitCode(code);
+      await deleteExpiredCodes();
+      await CodeModel.destroy({ where: { email, type: "signup" } });
       await CodeModel.create({
         email,
-        codeHash: await getHashedDigitCode(code),
+        codeHash,
         type: "signup",
         expiresAt: new Date(Date.now() + 10 * 60 * 1000),
       });
@@ -53,6 +61,7 @@ export const createCodeService = (CodeModel: typeof Code) => {
      */
     async createResetCode(email: string): Promise<string> {
       const code = generateRandomHexCode();
+      await deleteExpiredCodes();
       await CodeModel.create({
         email,
         codeHash: getHashedHexCode(code),
@@ -76,6 +85,15 @@ export const createCodeService = (CodeModel: typeof Code) => {
         },
       });
       return resetCodeRecord;
+    },
+
+    /**
+     * Delete every password reset code sent to an email, also those that were never used.
+     *
+     * @param email - The email whose password was reset
+     */
+    async deleteResetCodes(email: string): Promise<void> {
+      await CodeModel.destroy({ where: { email, type: "password_reset" } });
     },
   };
 };

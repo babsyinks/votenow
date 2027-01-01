@@ -1,30 +1,36 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import AuthButton from "features/auth/components/AuthButton";
 import { ButtonProps } from "components/ui/Button";
+import AuthButton from "features/auth/components/AuthButton";
+import { vi } from "vitest";
 
-jest.mock(
-  "components/ui/Button",
-  () =>
-    ({ children, className, onClick, disabled }: ButtonProps) => (
-      <button
-        className={className}
-        onClick={onClick}
-        disabled={disabled}
-        data-testid="button"
-      >
-        {children}
-      </button>
-    ),
-);
+vi.mock("components/ui/Button", () => ({
+  default: ({
+    children,
+    className,
+    onClick,
+    disabled,
+    "aria-busy": isBusy,
+  }: ButtonProps) => (
+    <button
+      className={className}
+      onClick={onClick}
+      disabled={disabled}
+      aria-busy={isBusy}
+      data-testid="button"
+    >
+      {children}
+    </button>
+  ),
+}));
 
 describe("AuthButton", () => {
   const defaultProps = {
-    onClick: jest.fn(),
+    onClick: vi.fn(),
     children: "Click Me",
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("renders Button with default props and correct className", () => {
@@ -61,5 +67,12 @@ describe("AuthButton", () => {
     const button = screen.getByTestId("button");
     fireEvent.click(button);
     expect(defaultProps.onClick).not.toHaveBeenCalled();
+  });
+
+  it("is busy and can't be clicked while loading", () => {
+    render(<AuthButton {...defaultProps} isLoading />);
+    const button = screen.getByTestId("button");
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(button).toBeDisabled();
   });
 });

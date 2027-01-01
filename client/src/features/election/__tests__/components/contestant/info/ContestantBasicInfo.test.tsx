@@ -1,10 +1,13 @@
 import { render, screen } from "@testing-library/react";
-import ContestantBasicInfo from "features/election/components/contestant/info/ContestantBasicInfo";
 import { BlockProps } from "components/ui/Block";
+import ContestantBasicInfo from "features/election/components/contestant/info/ContestantBasicInfo";
+import { vi } from "vitest";
 
-jest.mock("components/ui/Block", () => (props: BlockProps) => (
-  <div data-testid="contestant-info-wrapper" {...props}></div>
-));
+vi.mock("components/ui/Block", () => ({
+  default: (props: BlockProps) => (
+    <div data-testid="contestant-info-wrapper" {...props}></div>
+  ),
+}));
 
 describe("ContestantBasicInfo", () => {
   it("renders the type and value correctly", () => {
@@ -21,7 +24,7 @@ describe("ContestantBasicInfo", () => {
     expect(valueSpan).toHaveClass(
       "tt-cap",
       "ff-berkshire",
-      "px-0-py-5",
+      "px-0-py-5p",
       "text-blue",
     );
   });

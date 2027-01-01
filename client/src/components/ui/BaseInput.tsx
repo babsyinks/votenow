@@ -20,12 +20,5 @@ export default function BaseInput({
   style,
   ...rest
 }: BaseInputProps): JSX.Element {
-  return (
-    <input
-      key={resetKey}
-      className={className}
-      style={style}
-      {...rest}
-    />
-  );
+  return <input key={resetKey} className={className} style={style} {...rest} />;
 }

@@ -1,6 +1,7 @@
-import { useState } from "react";
-import AuthFieldWithIcon from "./AuthFieldWithIcon";
 import I from "components/ui/I";
+import { useState } from "react";
+
+import AuthFieldWithIcon from "./AuthFieldWithIcon";
 import { AuthFieldBaseProps } from "../types/authFieldTypes";
 
 export default function AuthFieldPassword({

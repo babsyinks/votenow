@@ -26,7 +26,7 @@ export default function DataToolTip({
   ...rest
 }: DataToolTipProps): JSX.Element {
   return (
-    <div data-tooltip={data} {...rest} data-testid="data-tooltip-id" >
+    <div data-tooltip={data} {...rest} data-testid="data-tooltip-id">
       {children}
     </div>
   );

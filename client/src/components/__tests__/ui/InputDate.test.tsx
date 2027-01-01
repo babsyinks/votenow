@@ -1,17 +1,19 @@
-import React from "react";
 import { render, screen } from "@testing-library/react";
-import InputDate from "components/ui/InputDate";
 import { BaseInputProps } from "components/ui/BaseInput";
+import InputDate from "components/ui/InputDate";
+import { vi } from "vitest";
 
-jest.mock("components/ui/BaseInput", () => (props: BaseInputProps) => (
-  <input data-testid="mock-baseinput" {...props} />
-));
+vi.mock("components/ui/BaseInput", () => ({
+  default: (props: BaseInputProps) => (
+    <input data-testid="mock-baseinput" {...props} />
+  ),
+}));
 
 describe("<InputDate />", () => {
   const baseProps = {
     name: "dob",
     value: "2025-07-23",
-    onChange: jest.fn(),
+    onChange: vi.fn(),
     placeholder: "Enter your birth date",
     disabled: false,
     className: "custom-date-input",
@@ -32,7 +34,7 @@ describe("<InputDate />", () => {
     expect(input).toHaveAttribute("placeholder", "Enter your birth date");
     expect(input).not.toBeDisabled();
     expect(input).toHaveClass("custom-date-input");
-    expect(input).toHaveStyle("border-color: blue");
+    expect(input).toHaveStyle("border-color: rgb(0, 0, 255)");
   });
 
   it("handles missing className without error", () => {

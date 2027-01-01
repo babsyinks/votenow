@@ -8,7 +8,7 @@ export default function SignInAccountDoesNotExist() {
   return (
     <AuthAlternativeAccessMeans
       question="Don't have an account?"
-      btnLabel="Sign up"
+      btnLabel="Sign Up"
       route="/signup-start"
     />
   );

@@ -1,7 +1,12 @@
+import type { Contestants as ContestantsModel } from "../../models/contestants";
 import { createContestantsService } from "../../services/contestantsService";
 
 describe("contestantsService", () => {
-  let Contestants: any;
+  let Contestants: {
+    create: jest.Mock;
+    findOne: jest.Mock;
+    findAll: jest.Mock;
+  };
   let contestantsService: ReturnType<typeof createContestantsService>;
 
   beforeEach(() => {
@@ -11,7 +16,9 @@ describe("contestantsService", () => {
       findAll: jest.fn(),
     };
 
-    contestantsService = createContestantsService(Contestants);
+    contestantsService = createContestantsService(
+      Contestants as unknown as typeof ContestantsModel,
+    );
 
     jest.clearAllMocks();
   });
@@ -83,6 +90,17 @@ describe("contestantsService", () => {
       const result = await contestantsService.getAllContestants();
 
       expect(result).toEqual([]);
+    });
+
+    it("filters contestants by election when an election ID is supplied", async () => {
+      Contestants.findAll.mockResolvedValue([]);
+
+      await contestantsService.getAllContestants("election-1");
+
+      expect(Contestants.findAll).toHaveBeenCalledWith({
+        where: { election_id: "election-1" },
+        attributes: { exclude: ["manifesto", "profile"] },
+      });
     });
   });
 });

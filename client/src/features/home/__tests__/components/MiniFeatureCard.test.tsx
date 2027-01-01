@@ -1,8 +1,8 @@
-import React from "react";
 import { render, screen } from "@testing-library/react";
 import MiniFeatureCard from "features/home/components/MiniFeatureCard";
 import type { MiniFeatureCardProps } from "features/home/components/MiniFeatureCard";
 import { LucideIcon } from "lucide-react";
+import { vi } from "vitest";
 
 const MockIcon = ({ className, size }: { className: string; size: number }) => (
   <svg
@@ -11,6 +11,11 @@ const MockIcon = ({ className, size }: { className: string; size: number }) => (
     width={size}
     height={size}
   />
+);
+
+vi.mock(
+  "framer-motion",
+  () => import("features/home/__tests__/testUtils/framerMotionMock"),
 );
 
 describe("MiniFeatureCard Component", () => {
@@ -41,7 +46,7 @@ describe("MiniFeatureCard Component", () => {
   it("applies correct heading styles", () => {
     render(<MiniFeatureCard {...defaultProps} />);
     const heading = screen.getByRole("heading", { level: 3 });
-    expect(heading).toHaveClass("text-xl fw-600");
+    expect(heading).toHaveClass("text-xl-r fw-600");
   });
 
   it("renders description inside a paragraph", () => {

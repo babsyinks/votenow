@@ -2,8 +2,11 @@
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: var(--color-background-translucent-blue-dark);
-  background: linear-gradient(135deg, var(--color-background-translucent-blue-dark) 0%, var(--color-background-translucent-blue-lite) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--color-background-translucent-blue-gradient-start) 0%,
+    var(--color-background-translucent-blue-gradient-end) 100%
+  );
   padding: 10px 20px;
   display: flex;
   align-items: center;
@@ -18,12 +21,9 @@
   width: 100%;
 }
 
-.logo {
-  height: 55px;
-}
-
 .contact-info {
   display: flex;
+  align-items: center;
   gap: 20px;
 }
 
@@ -43,7 +43,6 @@
 
 .icon {
   margin-right: 6px;
-  font-size: 1rem;
 }
 
 /* Accessibility helper: visually hidden but still accessible */
@@ -72,6 +71,25 @@
   border: 0;
 }
 
+
+/* On phones, tighten the spacing so the Sign Out button fits beside the logo */
+@media (max-width: 480px) {
+  .header {
+    padding: 10px 12px;
+  }
+
+  .contact-info {
+    gap: 10px;
+  }
+
+  .contact-info button {
+    padding: 4px 12px;
+  }
+
+  .icon {
+    margin-right: 0;
+  }
+}
 
 /* On desktop, make the text visible */
 @media (min-width: 1024px) {

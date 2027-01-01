@@ -1,0 +1,21 @@
+/* The calendar is beside the chosen day, and above it where there is no room */
+.times {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 32px;
+}
+
+.times > * {
+  min-width: 0;
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: 40px;
+  box-shadow: var(--shadow-raised-lg);
+}
+
+.election {
+  display: flex;
+  flex: 1 1 340px;
+  flex-direction: column;
+  gap: 28px;
+}

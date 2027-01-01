@@ -1,0 +1,17 @@
+export const COMMON_POSITIONS = [
+  "Chairman",
+  "Vice Chairman",
+  "President",
+  "Vice President",
+  "General Secretary",
+  "Assistant General Secretary",
+  "Treasurer",
+  "Financial Secretary",
+  "Social Welfare Officer",
+  "Public Relations Officer",
+  "Legal Adviser",
+  "Internal Auditor",
+  "Chief Whip",
+  "Organizing Secretary",
+  "Welfare Officer",
+];

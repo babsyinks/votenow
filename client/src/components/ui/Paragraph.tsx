@@ -1,4 +1,5 @@
-import React from "react";
+import React, { type JSX } from "react";
+
 import defaultStyle from "./Paragraph.module.css";
 import getCompClasses from "../../util/getCompClasses";
 
@@ -34,7 +35,7 @@ export default function Paragraph({
     <p
       className={`${useDefaultStyle ? defaultStyle.paragraph : ""} ${getCompClasses(
         defaultStyle,
-        className
+        className,
       )}`}
       style={style}
       {...rest}

@@ -1,15 +1,19 @@
-import { render, screen } from "@testing-library/react";
-import List from "components/ui/List";
-import Li from "components/ui/Li";
 import getCompClasses from "util/getCompClasses";
 
-jest.mock("util/getCompClasses");
+import { render, screen } from "@testing-library/react";
+import Li from "components/ui/Li";
+import List from "components/ui/List";
+import { vi } from "vitest";
 
-const mockedGetCompClasses = jest.mocked(getCompClasses);
+vi.mock("util/getCompClasses");
 
-jest.mock("components/ui/List.module.css", () => ({
-  ul: "default-ul",
-  ol: "default-ol",
+const mockedGetCompClasses = vi.mocked(getCompClasses);
+
+vi.mock("components/ui/List.module.css", () => ({
+  default: {
+    ul: "default-ul",
+    ol: "default-ol",
+  },
 }));
 
 describe("List component", () => {
@@ -63,7 +67,7 @@ describe("List component", () => {
     const style = { backgroundColor: "lightblue" };
     render(<List items={["Styled"]} style={style} />);
     const list = screen.getByRole("list");
-    expect(list).toHaveStyle("background-color: lightblue");
+    expect(list).toHaveStyle("background-color: rgb(173, 216, 230)");
   });
 
   it("renders list items with custom object format", () => {
@@ -92,7 +96,7 @@ describe("List component", () => {
     render(<List items={customItems} />);
     const items = screen.getAllByRole("listitem");
     expect(items).toHaveLength(2);
-    expect(items[0]).toHaveTextContent('');
-    expect(items[1]).toHaveTextContent('');
+    expect(items[0]).toHaveTextContent("");
+    expect(items[1]).toHaveTextContent("");
   });
 });

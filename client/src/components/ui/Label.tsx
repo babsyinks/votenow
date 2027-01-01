@@ -1,4 +1,5 @@
-import React from "react";
+import React, { type JSX } from "react";
+
 import defaultStyle from "./Label.module.css";
 import getCompClasses from "../../util/getCompClasses";
 
@@ -30,7 +31,7 @@ export default function Label({
       htmlFor={name}
       className={`${defaultStyle["mg-r-5"]} ${defaultStyle["pd-05"]} ${getCompClasses(
         defaultStyle,
-        className
+        className,
       )}`}
       style={style}
       {...rest}

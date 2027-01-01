@@ -1,58 +1,64 @@
 import { render, screen, waitFor } from "@testing-library/react";
-import LiveTimer from "features/timer/components/liveElectionTimer/LiveTimer";
-import { useDispatch, useSelector } from "react-redux";
 import { updateElectionStatusFromTimer } from "features/election/electionSlice";
+import LiveTimer from "features/timer/components/liveElectionTimer/LiveTimer";
 import type { LiveTimerRendererProps } from "features/timer/components/liveElectionTimer/LiveTimerRenderer";
+import { useEffect, type ComponentType } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { vi, type Mock } from "vitest";
 
-jest.mock("react-redux", () => ({
-  useSelector: jest.fn(),
-  useDispatch: jest.fn(),
+vi.mock("react-redux", () => ({
+  useSelector: vi.fn(),
+  useDispatch: vi.fn(),
 }));
 
-jest.mock(
-  "features/timer/components/liveElectionTimer/LiveTimerRenderer",
-  () => {
-    return function MockRenderer() {
+vi.mock("features/timer/components/liveElectionTimer/LiveTimerRenderer", () => {
+  return {
+    default: function MockRenderer() {
       return <div>LiveTimerRendererMock</div>;
-    };
-  },
-);
+    },
+  };
+});
 
-jest.mock("features/election/electionSlice", () => ({
-  updateElectionStatusFromTimer: jest.fn(),
+vi.mock("features/election/electionSlice", () => ({
+  updateElectionStatusFromTimer: vi.fn(),
 }));
 
-jest.mock("react-countdown", () => {
-  return ({
-    date,
-    renderer: Renderer,
-    onComplete,
-  }: {
-    date: number;
-    renderer: React.ComponentType<LiveTimerRendererProps>;
-    onComplete: () => {};
-  }) => {
-    const React = require("react");
-    React.useEffect(() => {
-      onComplete();
-    }, [onComplete]);
-    return (
-      <Renderer days={1} hours={2} minutes={10} seconds={30} completed={true} />
-    );
+vi.mock("react-countdown", () => {
+  return {
+    default: function MockCountdown({
+      renderer: Renderer,
+      onComplete,
+    }: {
+      renderer: ComponentType<LiveTimerRendererProps>;
+      onComplete: () => void;
+    }) {
+      useEffect(() => {
+        onComplete();
+      }, [onComplete]);
+      return (
+        <Renderer
+          days={1}
+          hours={2}
+          minutes={10}
+          seconds={30}
+          completed={true}
+        />
+      );
+    },
   };
 });
 
 describe("LiveTimer", () => {
-  const mockDispatch = jest.fn();
+  const mockDispatch = vi.fn();
   const mockTimerState = {
-  startDate: 1758979661570,
-  endDate: 1758992341783
-};
+    startDate: 1758979661570,
+    endDate: 1758992341783,
+  };
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    (useDispatch as jest.Mock).mockReturnValue(mockDispatch);
-    (useSelector as jest.Mock).mockImplementation((selector) =>
+    vi.clearAllMocks();
+    (useDispatch as unknown as Mock).mockReturnValue(mockDispatch);
+    (useSelector as unknown as Mock).mockImplementation((selector) =>
       selector({ timer: mockTimerState }),
     );
   });
