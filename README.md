@@ -6,19 +6,19 @@ VoteNow Voting App is a React and Express voting application for managing organi
 
 | Layer | Technology | Evidence |
 |---|---|---|
-| Frontend | React 19, TypeScript, Redux Toolkit, React Router | `source/client/package.json`, `source/client/src/` |
-| API | Express, TypeScript, Passport, JWT | `source/server/package.json`, `source/server/server.ts` |
-| Database | PostgreSQL with Sequelize; SQLite is used for tests | `source/server/config/config.ts`, `source/server/models/index.ts` |
-| Authentication | Email/password flows, OAuth, access/refresh tokens | `source/server/routes/authRoutes.ts`, `source/server/routes/oauthRoutes.ts` |
-| Media and email | Cloudinary and Brevo | `source/server/middleware/uploadMedia.ts`, `source/server/config/brevo.ts` |
-| Tests | Jest and React Testing Library | `source/server/package.json`, `source/client/package.json` |
-| Containers | Docker Compose, Dockerfiles, Caddy | `source/docker-compose.yml`, `source/client/Dockerfile`, `source/server/Dockerfile` |
-| Website hosting | Cloudflare Worker, or Caddy | `source/client/wrangler.jsonc`, `source/client/worker/index.ts`, `source/client/Caddyfile` |
+| Frontend | React 19, TypeScript, Redux Toolkit, React Router | `client/package.json`, `client/src/` |
+| API | Express, TypeScript, Passport, JWT | `server/package.json`, `server/server.ts` |
+| Database | PostgreSQL with Sequelize; SQLite is used for tests | `server/config/config.ts`, `server/models/index.ts` |
+| Authentication | Email/password flows, OAuth, access/refresh tokens | `server/routes/authRoutes.ts`, `server/routes/oauthRoutes.ts` |
+| Media and email | Cloudinary and Brevo | `server/middleware/uploadMedia.ts`, `server/config/brevo.ts` |
+| Tests | Jest and React Testing Library | `server/package.json`, `client/package.json` |
+| Containers | Docker Compose, Dockerfiles, Caddy | `docker-compose.yml`, `client/Dockerfile`, `server/Dockerfile` |
+| Website hosting | Cloudflare Worker, or Caddy | `client/wrangler.jsonc`, `client/worker/index.ts`, `client/Caddyfile` |
 
 ## Architecture / folder overview
 
 ```text
-source/
+.
 ├── docker-compose.yml       # Client, PostgreSQL, and server services
 ├── package.json             # Root development command
 ├── client/
@@ -52,10 +52,10 @@ The homepage and Help are built as HTML files, so search engines and link previe
 
 To add a public page, such as pricing:
 
-1. Create the page in `source/client/src/pages`. Export a `meta` that calls `getPageMeta` with its title, description and path, as `Help.tsx` does.
-2. Add its route to the public pages at the top of `source/client/src/routes.ts`.
-3. Add its path to `source/client/src/util/publicPages.ts`. This builds it as HTML and lists it in the sitemap.
-4. Add it to `source/client/src/__tests__/prerender.test.tsx`, which checks that it renders without a browser.
+1. Create the page in `client/src/pages`. Export a `meta` that calls `getPageMeta` with its title, description and path, as `Help.tsx` does.
+2. Add its route to the public pages at the top of `client/src/routes.ts`.
+3. Add its path to `client/src/util/publicPages.ts`. This builds it as HTML and lists it in the sitemap.
+4. Add it to `client/src/__tests__/prerender.test.tsx`, which checks that it renders without a browser.
 
 Public pages can't read `window` or `localStorage` while they render, because there is no browser during the build. Read them in an effect, and use CSS media queries for different screen sizes. Font Awesome icons don't work on them either; use Lucide icons.
 
@@ -63,17 +63,17 @@ Public pages can't read `window` or `localStorage` while they render, because th
 
 | Tool | Version | Source |
 |---|---|---|
-| Node.js | 26 | `source/server/Dockerfile`, `source/client/Dockerfile.dev` |
-| PostgreSQL | 19 | `source/docker-compose.yml` |
+| Node.js | 26 | `server/Dockerfile`, `client/Dockerfile.dev` |
+| PostgreSQL | 19 | `docker-compose.yml` |
 | npm | 11 | Included with Node.js 26; `npm ci` is used in the Dockerfiles |
-| Docker | 29 | Used in development with `source/docker-compose.yml` |
-| Docker Compose | 5 | Used in development with `source/docker-compose.yml` |
+| Docker | 29 | Used in development with `docker-compose.yml` |
+| Docker Compose | 5 | Used in development with `docker-compose.yml` |
 
 No project-wide Node.js version pin or `engines` field is present, so the Docker image versions are the most specific verified requirements.
 
 ## Environment variables
 
-Create `source/server/.env` before starting the server or Docker Compose. The values below are names or safe placeholders, not secret values.
+Create `server/.env` before starting the server or Docker Compose. The values below are names or safe placeholders, not secret values.
 
 | Variable | Purpose | Required? | Placeholder |
 |---|---|---|---|
@@ -114,12 +114,13 @@ Create `source/server/.env` before starting the server or Docker Compose. The va
 
 ## Local setup
 
+Run each block of commands from the repository root.
+
 ### Docker Compose
 
-Create `source/server/.env`, stop anything else using ports 3000 and 3001, and run:
+Create `server/.env`, stop anything else using ports 3000 and 3001, and run:
 
 ```bash
-cd source
 docker compose up --build
 ```
 
@@ -134,7 +135,6 @@ The Compose database is separate from a PostgreSQL installed on your computer. R
 The Compose database used PostgreSQL 14 before. PostgreSQL 19 cannot open its files, so it starts empty in a new volume, `postgres-19-data`. The old `postgres-data` volume is left alone. If you have data in it, copy it over in Bash (Git Bash on Windows), before starting the server for the first time:
 
 ```bash
-cd source
 docker compose up -d --wait postgres
 docker run -d --name votingapp-pg14 -v votingapp_postgres-data:/var/lib/postgresql/data postgres:14-alpine
 until docker exec votingapp-pg14 pg_isready -h 127.0.0.1 -U postgres; do sleep 1; done
@@ -148,36 +148,34 @@ docker rm -f votingapp-pg14
 
 This runs the client and server on your computer and only the database in Docker.
 
-1. Create `source/server/.env` with the required variables above and `DB_PORT=5433`.
+1. Create `server/.env` with the required variables above and `DB_PORT=5433`.
 2. Start Docker. On Windows with WSL, wait until Docker Desktop has connected to your Linux distribution. Until then, `docker` "could not be found".
 3. Install the packages and create the tables. Run the migrations again whenever new ones are added:
 
 ```bash
-cd source
 npm install
 npm install --prefix client
 npm install --prefix server
 docker compose up -d --wait postgres
-cd server && npm run migrate
+npm run migrate --prefix server
 ```
 
 4. Run the application from the repository root:
 
 ```bash
-cd source
 npm run dev
 ```
 
-The root `dev` script starts the Compose database, then `source/server` with nodemon, waits until it accepts connections on port 3001, then starts `source/client` with Vite on port 3000.
+The root `dev` script starts the Compose database, then `server` with nodemon, waits until it accepts connections on port 3001, then starts `client` with Vite on port 3000.
 
 Ctrl+C stops the client and server. The database keeps running until `docker compose stop`. If the Compose client and server are running, stop them first, because they use the same ports: `docker compose stop client myserver`.
 
-To use a PostgreSQL 19 installed on your computer instead, create the database `votingAppDB` with the development credentials in `source/server/config/config.ts`, leave out `DB_PORT`, and run `npm run dev --ignore-scripts`, which skips starting the Compose database.
+To use a PostgreSQL 19 installed on your computer instead, create the database `votingAppDB` with the development credentials in `server/config/config.ts`, leave out `DB_PORT`, and run `npm run dev --ignore-scripts`, which skips starting the Compose database.
 
 To try the production build of the client, stop the dev client and run it in Cloudflare's local runtime. It uses the server on port 3001:
 
 ```bash
-cd source/client
+cd client
 npm run build
 npm run preview
 ```
@@ -185,7 +183,7 @@ npm run preview
 To apply migrations separately, use the server startup command sequence:
 
 ```bash
-cd source/server
+cd server
 npm run migrate
 npm start
 ```
@@ -277,24 +275,26 @@ The text is stored as HTML. The server only keeps the formatting that the editor
 
 ## Running tests
 
+Run each block of commands from the repository root.
+
 Run the server suite:
 
 ```bash
-cd source/server
+cd server
 npm test
 ```
 
 Run the client suite once:
 
 ```bash
-cd source/client
+cd client
 npm test -- --run
 ```
 
 Check the client's types. `npm run build` does this first and stops if there are errors:
 
 ```bash
-cd source/client
+cd client
 npm run typecheck
 ```
 
@@ -323,12 +323,12 @@ Create a PostgreSQL project in Frankfurt. Copy the direct connection string, not
 2. Add a service that builds from this repository, with the Dockerfile `/server/Dockerfile` and the build context `/server`.
 3. Use one instance. Voter keys are sent by the server process itself, and two would send some twice.
 4. Make port 3001 public over HTTP.
-5. Add the variables from `source/server/.env.production.example`, plus `NODE_ENV=production` and `PORT=3001`. `CLIENT_URL` is the site's address and `DATABASE_URL` is Neon's connection string.
+5. Add the variables from `server/.env.production.example`, plus `NODE_ENV=production` and `PORT=3001`. `CLIENT_URL` is the site's address and `DATABASE_URL` is Neon's connection string.
 6. Note the address that Northflank gives the service. The server applies the migrations each time it starts.
 
 **3. Website, on Cloudflare**
 
-1. Create a Worker from this repository and name it `votenow`, as in `source/client/wrangler.jsonc`.
+1. Create a Worker from this repository and name it `votenow`, as in `client/wrangler.jsonc`.
 2. Set the root directory to `client`, the build command to `npm run build` and the deploy command to `npx wrangler deploy`.
 3. Add the build variable `VITE_SITE_URL` with the site's address.
 4. After the first deployment, add two variables to the Worker itself: `API_ORIGIN` with Northflank's address, and `PROXY_SECRET` as a secret.
@@ -357,11 +357,10 @@ To move the server later, run the same Docker image elsewhere and change `API_OR
 
 You need a computer with Docker that is reachable on ports 80 and 443, a domain name pointing to it, and a hosted PostgreSQL database that accepts SSL connections.
 
-1. Copy `source/server/.env.production.example` to `source/server/.env.production` and fill it in.
-2. Start the site:
+1. Copy `server/.env.production.example` to `server/.env.production` and fill it in.
+2. Start the site from the repository root:
 
 ```bash
-cd source
 docker compose -f docker-compose.prod.yml --env-file server/.env.production up -d --build
 ```
 
@@ -371,7 +370,7 @@ To try it on your own computer, set `CLIENT_URL=https://localhost` and accept th
 
 ### Other notes
 
-`source/.travis.yml` defines a CI pipeline that builds a server image, runs server tests in Docker, builds the client image, logs in to Docker Hub, and pushes both images. It requires `DOCKER_ID` and `DOCKER_PASSWORD`.
+`.travis.yml` defines a CI pipeline that builds a server image, runs server tests in Docker, builds the client image, logs in to Docker Hub, and pushes both images. It requires `DOCKER_ID` and `DOCKER_PASSWORD`.
 
 The server package also contains `render-postbuild`, which installs and builds the client before a Render-style deployment. The steps under "Free prototype hosting" have not been tried on live accounts yet.
 
