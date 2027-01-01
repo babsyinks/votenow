@@ -65,9 +65,9 @@ Public pages can't read `window` or `localStorage` while they render, because th
 |---|---|---|
 | Node.js | 26 | `source/server/Dockerfile`, `source/client/Dockerfile.dev` |
 | PostgreSQL | 19 | `source/docker-compose.yml` |
-| npm | UNVERIFIED | `npm ci` is used in the Dockerfiles |
-| Docker | UNVERIFIED | `source/docker-compose.yml` |
-| Docker Compose | UNVERIFIED | `source/docker-compose.yml` |
+| npm | 11 | Included with Node.js 26; `npm ci` is used in the Dockerfiles |
+| Docker | 29 | Used in development with `source/docker-compose.yml` |
+| Docker Compose | 5 | Used in development with `source/docker-compose.yml` |
 
 No project-wide Node.js version pin or `engines` field is present, so the Docker image versions are the most specific verified requirements.
 
