@@ -381,4 +381,3 @@ The server package also contains `render-postbuild`, which installs and builds t
 - PostgreSQL development configuration uses fixed local credentials and must be replaced for any non-local environment.
 - The Docker Compose `.env` file is required but is not included in the repository.
 - OAuth, Cloudinary, and Brevo integrations require external accounts and credentials.
-- The project is described in repository context as work in progress and not yet complete; feature completeness beyond the implemented routes and screens is UNVERIFIED.
